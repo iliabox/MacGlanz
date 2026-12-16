@@ -93,13 +93,21 @@ jobs:
               done
           fi
 
+      - name: Package CLI binary
+        working-directory: macos
+        run: |
+          mkdir -p cli-dist
+          cp .build/release/macglanz cli-dist/macglanz
+
       - name: Sign with Developer ID (hardened runtime)
         working-directory: macos
         env:
           DEVELOPER_ID: ${{ secrets.DEVELOPER_ID }}
         run: |
           codesign --force --deep --options runtime --sign "${DEVELOPER_ID}" MacGlanz.app
+          codesign --force --options runtime --sign "${DEVELOPER_ID}" --identifier dev.aistra.macglanz.cli cli-dist/macglanz
           codesign -dv --verbose=4 MacGlanz.app 2>&1 | grep -E "Authority|TeamIdentifier|flags"
+          codesign -dv --verbose=4 cli-dist/macglanz 2>&1 | grep -E "Authority|TeamIdentifier|flags"
 
       - name: Notarize and staple
         working-directory: macos
@@ -112,22 +120,19 @@ jobs:
           printf '%s' "${APP_STORE_CONNECT_KEY}" > AuthKey.p8
           chmod 600 AuthKey.p8
           zip -r "MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
+          zip -r "macglanz-cli-${VERSION}.zip" cli-dist >/dev/null
           xcrun notarytool submit "MacGlanz-${VERSION}.zip" \
             --key AuthKey.p8 --key-id "${APP_STORE_CONNECT_KEY_ID}" --issuer "${APP_STORE_CONNECT_ISSUER}" --wait
+          xcrun notarytool submit "macglanz-cli-${VERSION}.zip" \
+            --key AuthKey.p8 --key-id "${APP_STORE_CONNECT_KEY_ID}" --issuer "${APP_STORE_CONNECT_ISSUER}" --wait
           xcrun stapler staple MacGlanz.app
+          xcrun stapler staple cli-dist/macglanz
           xcrun stapler validate MacGlanz.app
-          rm -f "MacGlanz-${VERSION}.zip"
+          xcrun stapler validate cli-dist/macglanz
+          rm -f "MacGlanz-${VERSION}.zip" "macglanz-cli-${VERSION}.zip"
           zip -r "MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
-          echo "Created notarized MacGlanz-${VERSION}.zip"
-
-      - name: Package CLI binary
-        working-directory: macos
-        run: |
-          VERSION="${GITHUB_REF#refs/tags/}"
-          mkdir -p cli-dist
-          cp .build/release/macglanz "cli-dist/macglanz"
-          zip -r "macglanz-cli-${VERSION}.zip" cli-dist
-          echo "Created macglanz-cli-${VERSION}.zip"
+          zip -r "macglanz-cli-${VERSION}.zip" cli-dist >/dev/null
+          echo "Created notarized MacGlanz-${VERSION}.zip and macglanz-cli-${VERSION}.zip"
 
       - name: Upload notarized zips as artifact
         uses: actions/upload-artifact@v4
