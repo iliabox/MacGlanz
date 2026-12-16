@@ -18,14 +18,15 @@
 </header>
 <main>
   <h1>Privacy: we collect nothing</h1>
-  <p>MacGlanz has <strong>no analytics SDK, no telemetry, no accounts and no network
-  calls</strong> in the app or the CLI. It works fully offline. Your scan results,
-  history and audit log stay on your Mac, in your user’s Application Support folder,
-  and are never sent anywhere.</p>
-  <p>The only network requests the project makes are: the optional update check against
-  our own signed appcast (direct download build only, can be disabled), and — if you
-  choose — connecting the local <code>macglanz-mcp</code> server to your own AI assistant
-  on your own machine. Neither uploads your files.</p>
+  <p>MacGlanz has <strong>no analytics SDK, no telemetry, no accounts</strong> and makes
+  <strong>no network calls on its own</strong> in the app or the CLI. It works fully
+  offline. Your scan results, history and audit log stay on your Mac, in your user’s
+  Application Support folder, and are never sent anywhere.</p>
+  <p>The only network requests the project makes are: the optional update check — only
+  when you press Check for Updates yourself, MacGlanz reads over HTTPS the update feeds
+  that installed apps name in their own Info.plist, and downloads and installs nothing —
+  and — if you choose — connecting the local <code>macglanz-mcp</code> server to your
+  own AI assistant on your own machine. Neither uploads your files.</p>
   <p>This site loads no trackers, no fonts and no scripts from third parties.</p>
   <p>Questions: glanz@aistra.dev — see <a href="https://github.com/iliabox/mac-glanz">the repository</a>.</p>
 </main>
