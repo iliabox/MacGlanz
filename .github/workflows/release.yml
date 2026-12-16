@@ -6,7 +6,7 @@ on:
 
 jobs:
   build-binary:
-    runs-on: macos-26
+    runs-on: self-hosted
     permissions:
       contents: write
 
