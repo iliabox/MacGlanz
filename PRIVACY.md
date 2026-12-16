@@ -1,14 +1,19 @@
-# Privacy: we collect nothing
+# Privacy Policy
 
-MacGlanz has **no analytics SDK, no telemetry, no accounts and no network calls** in the app or the CLI. It works fully offline. Your scan results, history and audit log stay on your Mac, in your user's Application Support folder, and are never sent anywhere.
+MacGlanz collects nothing: **no analytics SDK, no telemetry, no accounts, no network calls** in the app or the CLI. Full policy text in your language:
 
-The only network requests the project makes are: the optional update check against our own signed appcast (direct download build only, can be disabled), and — if you choose — connecting the local `macglanz-mcp` server to your own AI assistant on your own machine. Neither uploads your files.
-
-This site loads no trackers, no fonts and no scripts from third parties.
+| Language | File |
+|---|---|
+| English | [PRIVACY.en.md](PrivacyPolicy/PRIVACY.en.md) |
+| Deutsch | [PRIVACY.de.md](PrivacyPolicy/PRIVACY.de.md) |
+| Español | [PRIVACY.es.md](PrivacyPolicy/PRIVACY.es.md) |
+| Français | [PRIVACY.fr.md](PrivacyPolicy/PRIVACY.fr.md) |
+| Italiano | [PRIVACY.it.md](PrivacyPolicy/PRIVACY.it.md) |
+| Português (Portugal) | [PRIVACY.pt-PT.md](PrivacyPolicy/PRIVACY.pt-PT.md) |
+| Українська | [PRIVACY.uk.md](PrivacyPolicy/PRIVACY.uk.md) |
 
 Questions: glanz@aistra.dev — see [the repository](https://github.com/iliabox/MacGlanz).
 
 ---
 
 © 2026 Ilia Bulychov — [GPL-3.0-only](https://github.com/iliabox/MacGlanz/blob/main/LICENSE)
-
