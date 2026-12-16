@@ -5,13 +5,17 @@ on:
     types: [published]
 
 jobs:
-  build-binary:
+  build-and-notarize:
     runs-on: self-hosted
     permissions:
       contents: write
 
     steps:
       - uses: actions/checkout@v7
+
+      - name: Extract version
+        id: meta
+        run: echo "version=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
 
       - name: Validate rules JSON
         run: |
@@ -107,13 +111,13 @@ jobs:
           VERSION="${GITHUB_REF#refs/tags/}"
           printf '%s' "${APP_STORE_CONNECT_KEY}" > AuthKey.p8
           chmod 600 AuthKey.p8
-          zip -r "../MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
-          xcrun notarytool submit "../MacGlanz-${VERSION}.zip" \
+          zip -r "MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
+          xcrun notarytool submit "MacGlanz-${VERSION}.zip" \
             --key AuthKey.p8 --key-id "${APP_STORE_CONNECT_KEY_ID}" --issuer "${APP_STORE_CONNECT_ISSUER}" --wait
           xcrun stapler staple MacGlanz.app
           xcrun stapler validate MacGlanz.app
-          rm -f "../MacGlanz-${VERSION}.zip"
-          zip -r "../MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
+          rm -f "MacGlanz-${VERSION}.zip"
+          zip -r "MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
           echo "Created notarized MacGlanz-${VERSION}.zip"
 
       - name: Package CLI binary
@@ -122,8 +126,29 @@ jobs:
           VERSION="${GITHUB_REF#refs/tags/}"
           mkdir -p cli-dist
           cp .build/release/macglanz "cli-dist/macglanz"
-          zip -r "../macglanz-cli-${VERSION}.zip" cli-dist
+          zip -r "macglanz-cli-${VERSION}.zip" cli-dist
           echo "Created macglanz-cli-${VERSION}.zip"
+
+      - name: Upload notarized zips as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: notarized-zips
+          path: |
+            macos/MacGlanz-${{ steps.meta.outputs.version }}.zip
+            macos/macglanz-cli-${{ steps.meta.outputs.version }}.zip
+
+  checksums-and-release:
+    needs: build-and-notarize
+    runs-on: self-hosted
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download notarized zips
+        uses: actions/download-artifact@v4
+        with:
+          name: notarized-zips
+          path: macos
 
       - name: SHA-256 checksums
         run: |
