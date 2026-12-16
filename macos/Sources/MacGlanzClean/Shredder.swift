@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+
+/// Opt-in permanent deletion of one file (REQ-SAF-06): overwrite with random data, then remove.
+/// The only place in MacGlanz that deletes without the Trash. On SSDs and APFS the overwrite
+/// cannot guarantee that old blocks are gone; the UI must say so before calling this.
+public struct Shredder: Sendable {
+    private let store: any FileStore
+    private let homeDirectory: URL
+
+    public init(store: any FileStore, homeDirectory: URL) {
+        self.store = store
+        self.homeDirectory = homeDirectory
+    }
+
+    public func shred(_ path: URL, passes: Int = 1) throws {
+        guard !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else {
+            throw MacGlanzError.protectedPath(path)
+        }
+        let attributes: FileAttributes
+        do {
+            attributes = try store.attributes(of: path)
+        } catch {
+            throw MacGlanzError.notFound(path)
+        }
+        guard attributes.kind == .file else {
+            throw MacGlanzError.notRegularFile(path)
+        }
+        try store.overwriteWithRandomData(at: path, size: attributes.size, passes: passes)
+        try store.removeItem(at: path)
+    }
+}
+
+extension Shredder: FileShredding {
+    /// One pass: on SSDs more passes add wear, not safety.
+    public func shred(_ path: URL) throws {
+        try shred(path, passes: 1)
+    }
+}

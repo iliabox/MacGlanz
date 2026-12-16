@@ -1,0 +1,115 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import SwiftUI
+import XCTest
+@testable import MacGlanzUI
+
+@MainActor
+final class AppModelTests: XCTestCase {
+    private func makeModel() -> AppModel {
+        AppModel(
+            junk: [
+                JunkCategory(id: "caches", title: "Caches", detail: "", size: 3 * .gigabyte, tint: .blue),
+                JunkCategory(id: "mail", title: "Mail", detail: "", size: 1 * .gigabyte, tint: .blue, selectedByDefault: false)
+            ],
+            files: [
+                LargeFile(id: "big-old", name: "a", location: "~", kind: "", symbol: "doc",
+                          modifiedAt: .distantPast, size: 2 * .gigabyte, isOld: true),
+                LargeFile(id: "small-new", name: "b", location: "~", kind: "", symbol: "doc",
+                          modifiedAt: .now, size: 500 * .megabyte, isOld: false)
+            ],
+            apps: [
+                InstalledApp(id: "one", name: "One", version: "1", size: .gigabyte, lastUsed: .now, isUnused: true, tint: .red)
+            ],
+            storage: [StorageSegment(id: "apps", title: "Apps", size: 100 * .gigabyte, color: .blue)],
+            capacity: 512 * .gigabyte
+        )
+    }
+
+    func testStartsOnSmartScanWithFirstAppSelected() {
+        let model = makeModel()
+        XCTAssertEqual(model.selection, .smartScan)
+        XCTAssertEqual(model.selectedAppID, "one")
+        XCTAssertEqual(model.scanPhase, .idle)
+    }
+
+    func testOptInJunkCategoriesStartUnchecked() {
+        let model = makeModel()
+        XCTAssertEqual(model.junkSelection, ["caches"])
+        XCTAssertEqual(model.selectedJunkSize, 3 * .gigabyte)
+        XCTAssertEqual(model.totalJunkSize, 4 * .gigabyte)
+    }
+
+    func testToggleAllJunkSelectsEverythingThenNothing() {
+        let model = makeModel()
+        model.toggleAllJunk()
+        XCTAssertTrue(model.allJunkSelected)
+        model.toggleAllJunk()
+        XCTAssertTrue(model.junkSelection.isEmpty)
+    }
+
+    func testCleanWithNothingSelectedAsksNothing() {
+        let model = makeModel()
+        model.setJunk("caches", selected: false)
+        model.requestCleanJunk()
+        XCTAssertNil(model.pendingConfirmation)
+    }
+
+    func testCleanAsksForNonDestructiveTrashConfirmation() {
+        let model = makeModel()
+        model.requestCleanJunk()
+        XCTAssertEqual(model.pendingConfirmation?.kind, .cleanJunk)
+        XCTAssertEqual(model.pendingConfirmation?.isDestructive, false)
+    }
+
+    func testSampleAppsCannotBeUninstalled() {
+        let model = makeModel()
+        model.requestUninstall()
+        XCTAssertNil(model.pendingConfirmation, "previews have no real app to uninstall")
+    }
+
+    func testConfirmAndCancelDismissTheConfirmation() {
+        let model = makeModel()
+        model.requestCleanJunk()
+        if let pending = model.pendingConfirmation { model.confirm(pending) }
+        XCTAssertNil(model.pendingConfirmation)
+        model.requestCleanJunk()
+        model.cancelConfirmation()
+        XCTAssertNil(model.pendingConfirmation)
+    }
+
+    func testFileFiltersNarrowTheList() {
+        let model = makeModel()
+        XCTAssertEqual(model.visibleFiles.map(\.id), ["big-old", "small-new"])
+        model.fileFilter = .large
+        XCTAssertEqual(model.visibleFiles.map(\.id), ["big-old"])
+        model.fileFilter = .old
+        XCTAssertEqual(model.visibleFiles.map(\.id), ["big-old"])
+    }
+
+    func testMoveToTrashNeedsASelection() {
+        let model = makeModel()
+        model.requestMoveFilesToTrash()
+        XCTAssertNil(model.pendingConfirmation)
+        model.fileSelection = ["small-new"]
+        model.requestMoveFilesToTrash()
+        XCTAssertEqual(model.pendingConfirmation?.kind, .moveFilesToTrash)
+        XCTAssertEqual(model.selectedFilesSize, 500 * .megabyte)
+    }
+
+    func testFreeSpaceIsCapacityMinusUsed() {
+        let model = makeModel()
+        XCTAssertEqual(model.usedSpace, 100 * .gigabyte)
+        XCTAssertEqual(model.freeSpace, 412 * .gigabyte)
+    }
+
+    func testWithoutServicesScanAndCleanDoNothing() async {
+        let model = makeModel()
+        model.startScan()
+        await model.scan()
+        XCTAssertEqual(model.scanPhase, .idle, "previews have no scanner")
+        await model.cleanSelectedJunk()
+        XCTAssertEqual(model.cleanPhase, .idle)
+    }
+}

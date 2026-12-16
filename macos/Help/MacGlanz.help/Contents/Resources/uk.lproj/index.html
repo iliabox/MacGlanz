@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Довідка MacGlanz</title>
+<style>
+body { font-family: -apple-system, sans-serif; margin: 24px; max-width: 640px; line-height: 1.5; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 24px; }
+nav a { display: block; margin: 4px 0; }
+code { background: #eee; padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Довідка MacGlanz</h1>
+<p>MacGlanz підтримує ваш Mac чистим, швидким і приватним. Він знаходить сміття, показує карту сховища, дублікати файлів і видаляє програми разом із їхніми залишками. Нічого не стирається остаточно за замовчуванням: усе йде в кошик, а скасувати можна в історії.</p>
+<p>Скорочення: ⌘R розумне сканування, ⌘, налаштування, ⌘Q вихід.</p>
+<nav>
+<h2>Теми</h2>
+<a href="#clean">Сканування, очищення та скасування</a>
+<a href="#mcp">Асистенти ШІ (MCP)</a>
+<a href="#safety">Модель безпеки</a>
+<a href="#cli">Командний рядок (macglanz)</a>
+</nav>
+<h2 id="clean">Сканування, очищення та скасування</h2>
+<p>Натисніть ⌘R (або Scan) для розумного сканування. Перегляньте елементи, потім Clean переміщує вибрані в кошик — нічого не видаляється. Історія показує кожну операцію очищення; Undo повертає елементи назад. Для деяких сканів потрібен повний доступ до диска (Системні налаштування → Конфіденційність і безпека).</p>
+<h2 id="mcp">Асистенти ШІ (MCP)</h2>
+<p>MacGlanz має MCP-сервер (macglanz-mcp), щоб асистенти ШІ (Claude Desktop, Cursor, …) могли безпечно працювати з вашим Mac. Дії лише для читання (скани, здоров'я, історія) не потребують підтвердження. Руйнівна дія показує короткий код GLZ-XXXX у popover пункту MacGlanz у рядку меню (плюс сповіщення) — прочитайте план агента і лише якщо схвалюєте, введіть код у чат. Те саме з термінала: macglanz approve GLZ-XXXX / macglanz cancel GLZ-XXXX. Для регулярних задач: macglanz policy allow --rules safe --cap 10GB. Усе, що робить агент, видно в історії з тригером «agent».</p>
+<h2 id="safety">Модель безпеки</h2>
+<p>Захищені шляхи (/System, /usr, keychains, iCloud Drive, Пошта, Повідомлення, …) ніколи не зачіпаються. Папки можна виключити в Налаштування → Ігноровані елементи. Подрібнювач — єдине остаточне видалення, і лише за вибором для одного файлу. Без телеметрії та облікових записів; мережа — лише перевірка оновлень і те, що ви самі запускаєте.</p>
+<h2 id="cli">Командний рядок (macglanz)</h2>
+<p><code>macglanz scan [--module <name>] [--root <path>] [--json] · macglanz clean --report <file> [--dry-run | --yes] · macglanz history · macglanz undo <id> · macglanz policy allow/list/revoke · macglanz approve/cancel GLZ-XXXX. Повна довідка: macglanz --help.</code></p>
+</body>
+</html>

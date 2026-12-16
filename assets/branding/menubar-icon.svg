@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <mask id="menubarCutout">
+      <rect x="0" y="0" width="512" height="512" fill="white"/>
+      <!-- Diagonal Shine Slash Cutout -->
+      <polygon points="300,158 346,158 214,326 168,326" fill="black"/>
+      <!-- Crisp 4-Point Sparkle Cutout -->
+      <path d="M 332,258 C 334,274 340,280 356,282 C 340,284 334,290 332,306 C 330,290 324,284 308,282 C 324,280 330,274 332,258 Z" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- Solid Monochrome MacBook Lid with Cutouts -->
+  <rect x="92" y="138" width="328" height="204" rx="20" fill="#000000" mask="url(#menubarCutout)"/>
+
+  <!-- Solid Monochrome MacBook Base with Thumb Notch -->
+  <path d="M 56,354 L 214,354 L 220,362 L 292,362 L 298,354 L 456,354 L 456,360 C 456,371 446,378 434,378 L 78,378 C 66,378 56,371 56,360 Z"
+        fill="#000000"/>
+</svg>

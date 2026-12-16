@@ -1,0 +1,69 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import TestingUtilities
+import XCTest
+@testable import MacGlanzUI
+
+/// SPEC-001 REQ-SAF-06 / SPEC-009 REQ-PRV-05 with owner decision 4A: the Shredder is off by
+/// default; once turned on it works on one selected file, after two confirmations, never on a
+/// protected path and never in dry-run mode. Tests use a spy; nothing is shredded.
+@MainActor
+final class ShredTests: XCTestCase {
+    private static let video = ScanItem(path: URL(filePath: "/Users/test/Movies/old.mov"), size: 900, category: .largeOldFiles)
+
+    private func model(_ fixture: JunkFixture, enabled: Bool) async throws -> AppModel {
+        let model = try fixture.makeModel()
+        await model.scan()
+        if enabled { model.setAllowsShredding(true) }
+        return model
+    }
+
+    private func fileID(_ model: AppModel) throws -> String {
+        try XCTUnwrap(model.files.first { $0.name == "old.mov" }?.id)
+    }
+
+    func testOffByDefault() async throws {
+        let fixture = JunkFixture(items: [Self.video])
+        let model = try await model(fixture, enabled: false)
+        XCTAssertFalse(model.allowsShredding)
+
+        model.requestShred(fileID: try fileID(model))
+
+        XCTAssertNil(model.pendingConfirmation)
+    }
+
+    func testTwoConfirmationsThenOneFileIsShredded() async throws {
+        let fixture = JunkFixture(items: [Self.video])
+        let model = try await model(fixture, enabled: true)
+
+        model.requestShred(fileID: try fileID(model))
+        let first = try XCTUnwrap(model.pendingConfirmation)
+        XCTAssertEqual(first.kind, .shredFile(path: "/Users/test/Movies/old.mov", confirmedOnce: false))
+        model.confirm(first)
+        let second = try XCTUnwrap(model.pendingConfirmation, "a second question follows")
+        XCTAssertEqual(second.kind, .shredFile(path: "/Users/test/Movies/old.mov", confirmedOnce: true))
+        XCTAssertTrue(second.isDestructive)
+        XCTAssertEqual(fixture.shredder.shredded, [], "nothing happens before the second yes")
+
+        await model.shredFile(path: "/Users/test/Movies/old.mov")
+
+        XCTAssertEqual(fixture.shredder.shredded, [Self.video.path])
+        XCTAssertFalse(model.files.contains { $0.name == "old.mov" })
+    }
+
+    func testNotInDryRunAndNotOnAProtectedPath() async throws {
+        let system = ScanItem(path: URL(filePath: "/System/Library/big.bin"), size: 900, category: .largeOldFiles)
+        let fixture = JunkFixture(items: [Self.video, system], preferences: InMemoryPreferencesStore(dryRun: true))
+        let model = try await model(fixture, enabled: true)
+
+        model.requestShred(fileID: try fileID(model))
+        XCTAssertNil(model.pendingConfirmation, "a dry run removes nothing")
+
+        model.setDryRun(false)
+        await model.shredFile(path: "/System/Library/big.bin")
+        XCTAssertEqual(fixture.shredder.shredded, [])
+    }
+}

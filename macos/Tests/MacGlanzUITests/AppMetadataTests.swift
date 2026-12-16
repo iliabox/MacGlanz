@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import MacGlanzCore
+import XCTest
+@testable import MacGlanzUI
+
+/// The custom About panel's data (SPEC-012, owner decision): name/version fallbacks and copyright.
+final class AppMetadataTests: XCTestCase {
+    func testFallsBackToDefaultsWithoutInfoPlist() {
+        let metadata = AppMetadata.metadata(plist: nil)
+
+        XCTAssertEqual(metadata.name, "MacGlanz")
+        XCTAssertEqual(metadata.version, "1.0")
+        XCTAssertNil(metadata.build)
+        XCTAssertEqual(metadata.copyrightLine, "Copyright © 2026 Ilia Bulychov glanz@aistra.dev")
+        XCTAssertEqual(metadata.repositoryURL, URL(string: "https://github.com/iliabox/MacGlanz")!)
+        XCTAssertEqual(metadata.supportURL, AppMetadata.defaultSupportURL)
+        XCTAssertEqual(metadata.licenseLine, "GPL-3.0-only")
+    }
+
+    func testReadsDisplayNameVersionAndBuild() {
+        let metadata = AppMetadata.metadata(
+            plist: AppInfoPlist(displayName: "MacGlanz", shortVersionString: "2.3", build: "45")
+        )
+
+        XCTAssertEqual(metadata.name, "MacGlanz")
+        XCTAssertEqual(metadata.version, "2.3")
+        XCTAssertEqual(metadata.build, "45")
+    }
+
+    func testVersionFallsBackToBuildNumber() {
+        let metadata = AppMetadata.metadata(plist: AppInfoPlist(build: "45"))
+
+        XCTAssertEqual(metadata.version, "45")
+        XCTAssertEqual(metadata.build, "45")
+    }
+}

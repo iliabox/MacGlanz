@@ -1,0 +1,159 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import MacGlanzScan
+import Synchronization
+import TestingUtilities
+import XCTest
+
+/// SPEC-004 REQ-JNK-01/03 on an in-memory file tree: no real file is read.
+final class JunkScannerTests: XCTestCase {
+    private let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+
+    private func rule(_ id: String, root: String, pattern: String = "**") throws -> PathRule {
+        try PathRule(id: id, summary: id, safety: .safe, rootPath: root, pattern: pattern, homeDirectory: home)
+    }
+
+    private func scan(
+        _ fileSystem: MockFileStore, _ rules: [PathRule], ignore: IgnoreList = IgnoreList(),
+        context: ScanContext = ScanContext()
+    ) async -> ScanReport {
+        let scanner = JunkScanner(
+            fileSystem: fileSystem, rules: RuleSet(rules: rules), index: DiskIndex(fileSystem: fileSystem),
+            ignore: ignore, homeDirectory: home
+        )
+        return await scanner.scan(context)
+    }
+
+    private func paths(_ report: ScanReport) -> [String] {
+        report.items.map { PathMath.path(of: $0.path) }.sorted()
+    }
+
+    func testFindsOnlyFilesMatchingRules() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Caches/com.example.app/blob", size: 2048)
+        fileSystem.addFile("/Users/test/Library/Caches/com.example.other/blob", size: 4096)
+        let rules = [try rule("example.cache", root: "~/Library/Caches", pattern: "com.example.app/**")]
+
+        let report = await scan(fileSystem, rules)
+
+        XCTAssertEqual(paths(report), ["/Users/test/Library/Caches/com.example.app"])
+        XCTAssertEqual(report.items.first?.size, 2048)
+        XCTAssertEqual(report.items.first?.ruleID, "example.cache")
+        XCTAssertEqual(report.items.first?.category, .systemJunk)
+        XCTAssertEqual(report.totalBytes, 2048)
+    }
+
+    func testSingleFilePatternsReportFilesOneByOne() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Logs/a.log", size: 10)
+        fileSystem.addFile("/Users/test/Library/Logs/sub/b.log", size: 20)
+        fileSystem.addFile("/Users/test/Library/Logs/c.txt", size: 30)
+        let report = await scan(fileSystem, [try rule("logs.flat", root: "~/Library/Logs", pattern: "*.log")])
+        XCTAssertEqual(paths(report), ["/Users/test/Library/Logs/a.log"])
+    }
+
+    func testIgnoreListExcludesItems() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Caches/one/blob", size: 1)
+        fileSystem.addFile("/Users/test/Library/Caches/two/keep/blob", size: 2)
+        fileSystem.addFile("/Users/test/Library/Caches/two/other", size: 3)
+        fileSystem.addFile("/Users/test/Library/Logs/x.log", size: 4)
+        let rules = [try rule("caches.all", root: "~/Library/Caches"), try rule("logs.all", root: "~/Library/Logs")]
+        let ignore = IgnoreList(paths: [URL(filePath: "/Users/test/Library/Caches/two/keep")], ruleIDs: ["logs.all"])
+
+        let report = await scan(fileSystem, rules, ignore: ignore)
+
+        XCTAssertEqual(paths(report), ["/Users/test/Library/Caches/one", "/Users/test/Library/Caches/two/other"])
+    }
+
+    func testProtectedPathsAreSkipped() async throws {
+        XCTAssertThrowsError(try rule("system.caches", root: "/System/Library/Caches"), "protected roots never load")
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Caches/app/blob", size: 5)
+        let report = await scan(fileSystem, [try rule("caches.all", root: "~/Library/Caches")])
+        XCTAssertEqual(report.items.count, 1)
+        XCTAssertFalse(report.items.contains { ProtectedPaths.isProtected($0.path, homeDirectory: home) })
+    }
+
+    func testFirstMatchingRuleOwnsOverlappingFolders() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Logs/DiagnosticReports/crash.ips", size: 7)
+        fileSystem.addFile("/Users/test/Library/Logs/DiagnosticReports/Retired/old.ips", size: 8)
+        fileSystem.addFile("/Users/test/Library/Logs/App/app.log", size: 9)
+        let rules = [
+            try rule("diagnostic.reports", root: "~/Library/Logs/DiagnosticReports"),
+            try rule("user.logs", root: "~/Library/Logs")
+        ]
+
+        let report = await scan(fileSystem, rules)
+
+        func found(by ruleID: String) -> [String] {
+            report.items.filter { $0.ruleID == ruleID }.map { PathMath.path(of: $0.path) }.sorted()
+        }
+        XCTAssertEqual(found(by: "diagnostic.reports"), [
+            "/Users/test/Library/Logs/DiagnosticReports/Retired",
+            "/Users/test/Library/Logs/DiagnosticReports/crash.ips"
+        ])
+        XCTAssertEqual(found(by: "user.logs"), ["/Users/test/Library/Logs/App"])
+        XCTAssertEqual(report.totalBytes, 24, "every byte is counted once")
+    }
+
+    func testMissingRootsAndEmptyFilesYieldNothingAndUnreadableFoldersWarn() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Caches/empty/zero", size: 0)
+        fileSystem.addUnreadableDirectory("/Users/test/Library/Containers/locked")
+        let rules = [
+            try rule("missing.root", root: "~/Library/Nothing"),
+            try rule("caches.all", root: "~/Library/Caches"),
+            try rule("containers.all", root: "~/Library/Containers", pattern: "*/*")
+        ]
+
+        let report = await scan(fileSystem, rules)
+
+        XCTAssertTrue(report.items.isEmpty)
+        XCTAssertEqual(report.warnings.count, 1)
+    }
+
+    func testSymbolicLinksAreNeverFollowedOrReported() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addSymbolicLink("/Users/test/Library/Caches/link")
+        fileSystem.addFile("/Users/test/Library/Caches/real.bin", size: 3)
+        let report = await scan(fileSystem, [try rule("caches.files", root: "~/Library/Caches", pattern: "*")])
+        XCTAssertEqual(paths(report), ["/Users/test/Library/Caches/real.bin"])
+    }
+
+    func testReportsProgressUpToOne() async throws {
+        let fileSystem = MockFileStore()
+        let scanner = JunkScanner(
+            fileSystem: fileSystem, rules: RuleSet(rules: [try rule("a.one", root: "/tmp/a"), try rule("a.two", root: "/tmp/b")]),
+            index: DiskIndex(fileSystem: fileSystem), ignore: IgnoreList(), homeDirectory: home
+        )
+        let recorder = ProgressRecorder()
+        _ = await scanner.scan(ScanContext()) { recorder.add($0) }
+        XCTAssertEqual(recorder.values, [0.5, 1])
+    }
+
+    /// SPEC-011 REQ-CLI-02: `--min-size` leaves out smaller items.
+    func testMinimumSizeLeavesOutSmallerItems() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Caches/small/blob", size: 100)
+        fileSystem.addFile("/Users/test/Library/Caches/large/blob", size: 5000)
+        let rules = [try rule("test.cache", root: "~/Library/Caches")]
+
+        let report = await scan(fileSystem, rules, context: ScanContext(minSize: 1000))
+
+        XCTAssertEqual(paths(report), ["/Users/test/Library/Caches/large"])
+    }
+}
+
+/// Collects progress values from the scanner's callback.
+private final class ProgressRecorder: Sendable {
+    private let storage = Mutex<[Double]>([])
+
+    func add(_ value: Double) { storage.withLock { $0.append(value) } }
+
+    var values: [Double] { storage.withLock { $0 } }
+}

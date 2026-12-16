@@ -1,0 +1,140 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+
+/// What kind of space an item takes (SPEC-003 §4).
+public enum ScanCategory: String, Codable, Sendable, CaseIterable {
+    case systemJunk
+    case trash
+    case largeOldFiles
+    case duplicates
+    case appLeftovers
+    case browserData
+    case other
+}
+
+/// One thing a scanner found. Every item names the rule that found it (CON-01).
+public struct ScanItem: Identifiable, Codable, Sendable, Hashable {
+    public let id: UUID
+    public let path: URL
+    public let size: Int64
+    public let category: ScanCategory
+    public let ruleID: String?
+    public let discoveredAt: Date
+    /// Last change of the content, when the scanner read it (large & old files, SPEC-005).
+    public let modifiedAt: Date?
+    /// SPEC-021: set by the tmp scanner when the file must not be offered (open or recently
+    /// modified); the Cleaner skips such items again. Nil = cleanable. Optional, so stored
+    /// reports and history decode unchanged.
+    public let skipReason: SkipReason?
+
+    public init(
+        id: UUID = UUID(),
+        path: URL,
+        size: Int64,
+        category: ScanCategory,
+        ruleID: String? = nil,
+        discoveredAt: Date = Date(),
+        modifiedAt: Date? = nil,
+        skipReason: SkipReason? = nil
+    ) {
+        self.id = id
+        self.path = path
+        self.size = size
+        self.category = category
+        self.ruleID = ruleID
+        self.discoveredAt = discoveredAt
+        self.modifiedAt = modifiedAt
+        self.skipReason = skipReason
+    }
+}
+
+/// The result of one scanner run (REQ-SCAN-04).
+public struct ScanReport: Codable, Sendable, Equatable {
+    public let module: String
+    public let items: [ScanItem]
+    public let totalBytes: Int64
+    public let startedAt: Date
+    public let finishedAt: Date
+    public let warnings: [String]
+
+    public init(module: String, items: [ScanItem], startedAt: Date, finishedAt: Date, warnings: [String] = []) {
+        self.module = module
+        self.items = items
+        self.totalBytes = items.reduce(0) { $0 + $1.size }
+        self.startedAt = startedAt
+        self.finishedAt = finishedAt
+        self.warnings = warnings
+    }
+}
+
+/// Who started a scan; it decides the scan's priority (SPEC-003 REQ-SCN-02).
+public enum ScanTrigger: String, Sendable, Equatable {
+    /// The user pressed Scan.
+    case user
+    /// A schedule or the menu bar agent started it (SPEC-010, SPEC-013).
+    case automatic
+}
+
+/// Input shared by all scanners (SPEC-003 §5).
+public struct ScanContext: Sendable {
+    public let roots: [URL]
+    public let minSize: Int64
+    public let olderThan: Date?
+    public let trigger: ScanTrigger
+
+    public init(roots: [URL] = [], minSize: Int64 = 0, olderThan: Date? = nil, trigger: ScanTrigger = .user) {
+        self.roots = roots
+        self.minSize = minSize
+        self.olderThan = olderThan
+        self.trigger = trigger
+    }
+}
+
+/// A read-only scan module (REQ-SCN-06). Progress goes from 0 to 1.
+public protocol Scanning: Sendable {
+    var name: String { get }
+    func scan(_ context: ScanContext, progress: @escaping @Sendable (Double) -> Void) async -> ScanReport
+}
+
+/// One `lsof` pass worth of in-use absolute paths (SPEC-021 REQ-TMP-03). The real adapter
+/// lives in MacGlanzSystem (`LsofOpenFileChecker`); tests use a fake.
+public protocol OpenFileChecking: Sendable {
+    func inUsePaths() async throws -> Set<String>
+}
+
+/// No in-use detection (previews, catalogs without a checker): nothing counts as in use.
+public struct NoOpenFileChecking: OpenFileChecking {
+    public init() {}
+    public func inUsePaths() async throws -> Set<String> { [] }
+}
+
+extension Scanning {
+    public func scan(_ context: ScanContext) async -> ScanReport {
+        await scan(context) { _ in }
+    }
+}
+
+/// Size of a file or a whole folder on disk (SPEC-003 §5).
+public protocol DiskIndexing: Sendable {
+    func size(of path: URL) -> Int64
+}
+
+/// Builds the scan modules by name, for the app and the `macglanz` command (SPEC-011 REQ-CLI-02).
+public protocol ScanModuleProviding: Sendable {
+    var moduleNames: [String] { get }
+    /// A scanner for `module`, nil for an unknown name. `root` replaces the folders it starts
+    /// from (for `junk`, the home folder its rules start from). Throws if its rules cannot be read.
+    func scanner(for module: String, root: URL?) throws -> (any Scanning)?
+}
+
+/// Stores scan reports so `clean --report <id>` can reference a past scan (SPEC-011 §10).
+public protocol ReportStore: Sendable {
+    /// Stores the report and returns its id.
+    func save(_ report: ScanReport) throws -> UUID
+    /// The stored report with this id, nil when there is none.
+    func report(id: UUID) throws -> ScanReport?
+    /// All stored reports, newest first.
+    func reports() throws -> [ScanReport]
+}

@@ -1,0 +1,25 @@
+{
+  "rules": [
+    {
+      "id": "tmp.private-tmp",
+      "summary": "Temporary files in /private/tmp",
+      "safety": "caution",
+      "rootPath": "/private/tmp",
+      "pattern": "**"
+    },
+    {
+      "id": "tmp.var-tmp",
+      "summary": "Temporary files in /private/var/tmp",
+      "safety": "caution",
+      "rootPath": "/private/var/tmp",
+      "pattern": "**"
+    },
+    {
+      "id": "tmp.var-folders",
+      "summary": "Temporary files in /private/var/folders",
+      "safety": "caution",
+      "rootPath": "/private/var/folders",
+      "pattern": "**"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Warm Satin Pearl Squircle Gradient -->
+    <linearGradient id="pearlBg" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#FAF9F5"/>
+      <stop offset="55%" stop-color="#F1EFE8"/>
+      <stop offset="100%" stop-color="#E5E2D8"/>
+    </linearGradient>
+
+    <!-- Subtle Squircle Shadow -->
+    <filter id="squircleShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0A1428" flood-opacity="0.14"/>
+    </filter>
+
+    <!-- Deep Midnight Navy Screen Base -->
+    <linearGradient id="screenNavy" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#07162E"/>
+      <stop offset="60%" stop-color="#0B2347"/>
+      <stop offset="100%" stop-color="#0E3466"/>
+    </linearGradient>
+
+    <!-- Luxury Cerulean-Azure Diagonal Gleam -->
+    <linearGradient id="azureGleam" x1="0.2" y1="0.9" x2="0.85" y2="0.1">
+      <stop offset="0%" stop-color="#1E6FB8" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#3898E2" stop-opacity="0.35"/>
+      <stop offset="82%" stop-color="#76C8FA" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#B8E6FF" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <clipPath id="screenClip">
+      <rect x="100" y="136" width="312" height="194" rx="8"/>
+    </clipPath>
+  </defs>
+
+  <!-- Borderless macOS Squircle -->
+  <path d="M 140,24 L 372,24 C 446,24 488,66 488,140 L 488,372 C 488,446 446,488 372,488 L 140,488 C 66,488 24,446 24,372 L 24,140 C 24,66 66,24 140,24 Z"
+        fill="url(#pearlBg)" filter="url(#squircleShadow)"/>
+  <path d="M 140,24.75 L 372,24.75 C 445.5,24.75 487.25,66.5 487.25,140 L 487.25,372 C 487.25,445.5 445.5,487.25 372,487.25 L 140,487.25 C 66.5,487.25 24.75,445.5 24.75,372 L 24.75,140 C 24.75,66.5 66.5,24.75 140,24.75 Z"
+        fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.5"/>
+
+  <!-- MacBook Lid -->
+  <rect x="88" y="124" width="336" height="218" rx="16" fill="#0A1E3E"/>
+
+  <!-- MacBook Screen + Diagonal Azure Gleam -->
+  <g clip-path="url(#screenClip)">
+    <rect x="100" y="136" width="312" height="194" fill="url(#screenNavy)"/>
+    <!-- Crisp Diagonal Polish Band -->
+    <polygon points="100,330 296,136 412,136 412,238 308,330" fill="url(#azureGleam)"/>
+    <polygon points="274,136 334,136 142,330 100,330" fill="#4EB0F0" fill-opacity="0.18"/>
+  </g>
+
+  <!-- MacBook Base with Thumb Notch -->
+  <path d="M 56,350 L 216,350 L 222,357 L 290,357 L 296,350 L 456,350 L 456,355 C 456,365 447,372 435,372 L 77,372 C 65,372 56,365 56,355 Z"
+        fill="#0A1E3E"/>
+
+  <!-- Extended Hardware "Glanz" Wordmark -->
+  <g fill="#FFFFFF" transform="translate(256, 233) scale(0.90) translate(-272, -233)">
+    <!-- G -->
+    <path d="M 155,204 L 195,204 C 204,204 209,208 210,217 L 196,217 C 195,215 193,214 190,214 L 157,214 C 150,214 147,217 147,224 L 147,242 C 147,249 150,252 157,252 L 191,252 C 195,252 197,250 197,246 L 197,240 L 175,240 L 175,230 L 211,230 L 211,246 C 211,257 205,262 193,262 L 155,262 C 140,262 133,255 133,242 L 133,224 C 133,211 140,204 155,204 Z"/>
+    <!-- l -->
+    <rect x="221" y="203" width="13" height="59" rx="2"/>
+    <!-- a -->
+    <path d="M 248,219 L 281,219 C 292,219 298,224 298,233 L 298,262 L 285,262 L 285,257 C 281,260 275,262 267,262 L 258,262 C 248,262 243,257 243,249 C 243,240 248,236 259,236 L 285,236 L 285,233 C 285,229 282,228 276,228 L 248,228 Z M 261,244 C 257,244 255,246 255,249 C 255,252 257,253 262,253 L 273,253 C 281,253 285,250 285,245 L 285,244 Z"/>
+    <!-- n -->
+    <path d="M 308,219 L 321,219 L 321,224 C 325,220 331,218 338,218 C 351,218 358,224 358,235 L 358,262 L 345,262 L 345,237 C 345,231 341,228 334,228 C 326,228 321,232 321,239 L 321,262 L 308,262 Z"/>
+    <!-- z -->
+    <path d="M 367,219 L 410,219 L 410,228 L 383,252 L 411,252 L 411,262 L 366,262 L 366,253 L 393,229 L 367,229 Z"/>
+  </g>
+</svg>

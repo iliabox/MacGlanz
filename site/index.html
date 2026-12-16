@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacGlanz — a free, open-source Mac cleaner</title>
+<meta name="description" content="MacGlanz cleans caches, finds duplicates and uninstalls apps with leftovers — Trash-first, undoable, fully open source (GPL-3.0). No accounts, no telemetry.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <strong>MacGlanz</strong>
+    <a href="#download">Download</a>
+    <a href="https://github.com/iliabox/mac-glanz">Source</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>A Mac cleaner that shows its work.</h1>
+    <p>MacGlanz finds what can be cleaned, shows every file with its rule, and moves
+    only what you confirm — to the Trash, with Undo. 100% free and open source
+    (GPL-3.0-only). We collect nothing: no accounts, no analytics, no telemetry.</p>
+    <p id="download"><a class="button" href="https://github.com/iliabox/mac-glanz/releases">Download for macOS 26+ (Apple Silicon)</a></p>
+    <p class="note">Direct download is Developer ID–signed and notarized. A reduced
+    Mac App Store edition (“Glanz for Mac”) is clearly labeled in the app.</p>
+  </section>
+  <section>
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>Smart Scan</strong> — system junk, Trash size, large &amp; old files, unused apps.</li>
+      <li><strong>Review → Clean</strong> — everything goes to the Trash first; History with Undo.</li>
+      <li><strong>Storage map</strong> — see what occupies your disk; duplicates finder (SHA-256).</li>
+      <li><strong>Uninstaller</strong> — removes an app with its leftovers, Trash-first.</li>
+      <li><strong>Health &amp; maintenance</strong> — real readings only; safe whitelisted tasks.</li>
+      <li><strong>Privacy</strong> — browser data to the Trash, read-only permissions audit, recent items.</li>
+      <li><strong>Automation</strong> — scheduled scans, safe auto-clean with a hard cap, audit log with PDF export.</li>
+      <li><strong>AI-agent ready</strong> — a local MCP server (`macglanz-mcp`) with read-only tools and token-confirmed cleaning.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Command line</h2>
+    <pre><code>brew install …   # or download macglanz-cli from Releases
+macglanz scan --json
+macglanz clean --report &lt;id&gt; --yes
+macglanz audit export --pdf --output report.pdf</code></pre>
+  </section>
+</main>
+<footer>
+  <p>MacGlanz is original work, licensed <a href="https://github.com/iliabox/mac-glanz/blob/main/LICENSE">GPL-3.0-only</a>.
+  © 2026 Ilia Bulychov. Not affiliated with Apple; “Mac” is used per Apple’s trademark guidelines.</p>
+</footer>
+</body>
+</html>

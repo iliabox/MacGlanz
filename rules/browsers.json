@@ -1,0 +1,25 @@
+{
+  "rules": [
+    {
+      "id": "safari.cache",
+      "summary": "Safari cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/com.apple.Safari",
+      "pattern": "**"
+    },
+    {
+      "id": "chrome.cache",
+      "summary": "Chrome cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/Google/Chrome",
+      "pattern": "**"
+    },
+    {
+      "id": "firefox.cache",
+      "summary": "Firefox cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/Firefox",
+      "pattern": "**"
+    }
+  ]
+}

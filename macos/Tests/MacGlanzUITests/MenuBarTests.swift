@@ -1,0 +1,92 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import TestingUtilities
+import XCTest
+@testable import MacGlanzUI
+
+/// SPEC-010 with owner decision 4A: a menu bar item inside MacGlanz, off by default, with CPU,
+/// memory, free space, battery and Trash size, Open MacGlanz and Open Trash. It never empties the Trash.
+@MainActor
+final class MenuBarTests: XCTestCase {
+    private static let health = HealthStatus(
+        osVersion: "26.2", disk: DiskCapacity(total: 1_000, available: 400),
+        memory: MemoryStatus(total: 16, used: 8, pressure: .normal),
+        battery: BatteryStatus(chargePercent: 64, isCharging: false, cycleCount: 10, healthPercent: 95)
+    )
+
+    func testOffByDefaultAndSwitchedInSettings() throws {
+        let fixture = JunkFixture()
+        let model = try fixture.makeModel()
+        XCTAssertFalse(model.showsMenuBarItem)
+
+        model.setShowsMenuBarItem(true)
+
+        XCTAssertTrue(model.showsMenuBarItem)
+        XCTAssertTrue(fixture.preferences.showsMenuBarItem)
+    }
+
+    func testTheReadingsComeFromTheSystem() async throws {
+        let fixture = JunkFixture(trashSize: 2_048, health: StubHealth(Self.health), cpuLoad: StubCPULoad(12.5))
+        let model = try fixture.makeModel()
+
+        await model.refreshMenuBar()
+
+        XCTAssertEqual(model.cpuPercent, 12.5)
+        XCTAssertEqual(model.health, Self.health)
+        XCTAssertEqual(model.trashSize, 2_048)
+    }
+
+    func testOpenTrashOnlyOpensIt() throws {
+        let fixture = JunkFixture()
+        let model = try fixture.makeModel()
+        model.openTrash()
+        XCTAssertEqual(fixture.trashOpener.openCount, 1)
+        XCTAssertEqual(fixture.trash.calls.moved, [])
+    }
+
+    func testNetworkThroughputIsReadAndPackedIntoTheAgentStatus() async throws {
+        let fixture = JunkFixture(
+            trashSize: 2_048, health: StubHealth(Self.health),
+            cpuLoad: StubCPULoad(12.5), networkActivity: StubNetworkSampler(rates: [42_000])
+        )
+        let model = try fixture.makeModel()
+
+        await model.refreshMenuBar()
+
+        XCTAssertEqual(model.networkBytesPerSecond, 42_000)
+        let status = model.agentStatus()
+        XCTAssertEqual(status.networkBytesPerSecond, 42_000)
+        XCTAssertEqual(status.cpuPercent, 12.5)
+        XCTAssertEqual(status.ramUsedBytes, 8)
+        XCTAssertEqual(status.freeDiskBytes, 400)
+        XCTAssertEqual(status.batteryPercent, 64)
+        XCTAssertEqual(status.trashBytes, 2_048)
+        XCTAssertTrue(status.appRunning)
+    }
+
+    func testTheAgentStartsAtLoginOnlyWhenTurnedOnAndThroughThePort() throws {
+        let registrar = StubAgentLoginItem()
+        let fixture = JunkFixture(agentLoginItem: registrar)
+        let model = try fixture.makeModel()
+        XCTAssertFalse(model.agentStartsAtLogin)
+        XCTAssertFalse(registrar.isRegistered)
+
+        model.setAgentStartsAtLogin(true)
+
+        XCTAssertTrue(model.agentStartsAtLogin)
+        XCTAssertTrue(fixture.preferences.agentStartsAtLogin)
+        XCTAssertTrue(registrar.isRegistered, "activation goes through the port (SMAppService in production)")
+        XCTAssertTrue(fixture.audit.recorded.contains {
+            $0.type == .settingsChanged && $0.details["setting"] == "agentStartsAtLogin"
+        })
+
+        let failing = StubAgentLoginItem(fail: true)
+        let fixture2 = JunkFixture(agentLoginItem: failing)
+        let model2 = try fixture2.makeModel()
+        model2.setAgentStartsAtLogin(true)
+        XCTAssertNotNil(model2.agentLoginItemError, "a failed registration is shown, not thrown")
+    }
+}

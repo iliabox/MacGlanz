@@ -1,0 +1,123 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+
+/// Finds files with the same content (SPEC-006): group by size, hash only sizes that repeat,
+/// group by hash. In each group the first path alphabetically is the original and is never
+/// offered (REQ-DUP-03). Read only; packages (.app, Photos libraries…) are never opened, so a
+/// file inside one is never offered, and protected, excluded, ignored and trashed paths are skipped.
+public final class DuplicateFinder: Scanning, DuplicateFinding {
+    public static let maxDepth = 32
+    public let name = "duplicates"
+    /// The app's smallest file, so the list is not flooded with tiny copies (owner decision 2A).
+    public static let appMinimumSize: Int64 = 1_048_576
+
+    private let fileSystem: any FileSystemProviding
+    private let hasher: any Hashing
+    private let roots: [URL]
+    private let excluded: [URL]
+    private let ignoreSource: any IgnoreListProviding
+    private let homeDirectory: URL
+    private let minSize: Int64
+    private let clock: any Clock
+
+    /// `minSize` is the default smallest file checked; empty files are never duplicates.
+    public init(
+        fileSystem: any FileSystemProviding, hasher: any Hashing, roots: [URL], excluding: [URL] = [],
+        ignore: any IgnoreListProviding, homeDirectory: URL,
+        minSize: Int64 = 1, clock: any Clock = SystemClock()
+    ) {
+        self.fileSystem = fileSystem
+        self.hasher = hasher
+        self.roots = roots
+        self.excluded = excluding
+        self.ignoreSource = ignore
+        self.homeDirectory = homeDirectory
+        self.minSize = minSize
+        self.clock = clock
+    }
+
+    /// `context.roots` and `context.minSize` replace the configured ones when set.
+    public func findDuplicates(
+        _ context: ScanContext, progress: @escaping @Sendable (Double) -> Void = { _ in }
+    ) async -> DuplicateResult {
+        var walk = Walk(ignore: ignoreSource.current, minSize: max(1, context.minSize > 0 ? context.minSize : minSize))
+        for root in context.roots.isEmpty ? roots : context.roots {
+            collect(root, depth: 0, walk: &walk)
+        }
+        let sameSize = Dictionary(grouping: walk.files, by: \.size).values.filter { $0.count > 1 }.flatMap { $0 }
+        var hashed: [GroupKey: [URL]] = [:]
+        for (offset, file) in sameSize.enumerated() {
+            if Task.isCancelled { break }
+            do {
+                hashed[GroupKey(size: file.size, hash: try hasher.hash(file.path)), default: []].append(file.path)
+            } catch {
+                walk.warnings.append("Could not read \(PathMath.path(of: file.path)): \(String(describing: error))")
+            }
+            progress(Double(offset + 1) / Double(sameSize.count))
+        }
+        progress(1)
+        let groups = hashed.compactMap { key, paths -> DuplicateGroup? in
+            let sorted = paths.sorted { PathMath.path(of: $0) < PathMath.path(of: $1) }
+            guard let original = sorted.first, sorted.count > 1 else { return nil }
+            return DuplicateGroup(hash: key.hash, size: key.size, original: original, copies: Array(sorted.dropFirst()))
+        }
+        .sorted { ($0.reclaimableBytes, $1.hash) > ($1.reclaimableBytes, $0.hash) }
+        return DuplicateResult(groups: groups, warnings: walk.warnings)
+    }
+
+    /// Every copy as an item; the originals are never in the report.
+    public func scan(_ context: ScanContext, progress: @escaping @Sendable (Double) -> Void) async -> ScanReport {
+        let startedAt = clock.now()
+        let result = await findDuplicates(context, progress: progress)
+        let items = result.groups.flatMap { group in
+            group.copies.map { ScanItem(path: $0, size: group.size, category: .duplicates) }
+        }
+        return ScanReport(module: name, items: items, startedAt: startedAt, finishedAt: clock.now(), warnings: result.warnings)
+    }
+
+    private struct GroupKey: Hashable {
+        let size: Int64
+        let hash: String
+    }
+
+    private struct Walk {
+        let ignore: IgnoreList
+        let minSize: Int64
+        var files: [(path: URL, size: Int64)] = []
+        var warnings: [String] = []
+    }
+
+    private func collect(_ path: URL, depth: Int, walk: inout Walk) {
+        guard depth < Self.maxDepth, !Task.isCancelled, canEnter(path, ignore: walk.ignore),
+              let attributes = try? fileSystem.attributes(of: path) else { return }
+        switch attributes.kind {
+        case .file:
+            guard attributes.size >= walk.minSize, !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
+            walk.files.append((path, attributes.size))
+        case .directory where LargeOldFilesScanner.isPackage(path):
+            return
+        case .directory:
+            do {
+                for child in try fileSystem.contentsOfDirectory(at: path) {
+                    collect(child, depth: depth + 1, walk: &walk)
+                }
+            } catch MacGlanzError.notFound {
+                return
+            } catch {
+                walk.warnings.append("Could not read \(PathMath.path(of: path)): \(String(describing: error))")
+            }
+        case .symbolicLink, .other:
+            return
+        }
+    }
+
+    private func canEnter(_ path: URL, ignore: IgnoreList) -> Bool {
+        !excluded.contains { PathMath.isSameOrDescendant(path, of: $0) }
+            && ProtectedPaths.canEnter(path, homeDirectory: homeDirectory)
+            && !ignore.isIgnored(path: path)
+            && !PathMath.isInTrash(path)
+    }
+}

@@ -1,0 +1,191 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+
+/// The languages MacGlanz ships in (CON-04, REQ-UI-12), plus following the system.
+public enum AppLanguage: String, CaseIterable, Identifiable, Sendable, Codable {
+    case system
+    case english = "en"
+    case ukrainian = "uk"
+    case portuguese = "pt-PT"
+    case spanish = "es"
+    case french = "fr"
+    case german = "de"
+    case italian = "it"
+
+    public var id: String { rawValue }
+
+    /// The language code macOS uses; nil follows the system.
+    public var code: String? { self == .system ? nil : rawValue }
+
+    /// The language's name in that language; empty for `.system`, which the UI names.
+    public var nativeName: String {
+        switch self {
+        case .system: ""
+        case .english: "English"
+        case .ukrainian: "Українська"
+        case .portuguese: "Português (Portugal)"
+        case .spanish: "Español"
+        case .french: "Français"
+        case .german: "Deutsch"
+        case .italian: "Italiano"
+        }
+    }
+}
+
+/// The user's settings that change how MacGlanz behaves (docs/04 v0.1).
+public protocol PreferencesStore: Sendable {
+    /// The language picked in Settings; it applies from the next launch.
+    var language: AppLanguage { get }
+    func setLanguage(_ language: AppLanguage)
+    /// When on, Clean only checks and shows what would go to the Trash (REQ-SAF-04).
+    var dryRun: Bool { get }
+    func setDryRun(_ dryRun: Bool)
+    /// The menu bar item (SPEC-010, owner decision 4A): off until the person turns it on.
+    var showsMenuBarItem: Bool { get }
+    func setShowsMenuBarItem(_ shows: Bool)
+    /// The Shredder (SPEC-001 REQ-SAF-06, owner decision 4A): off until turned on in Settings.
+    var allowsShredding: Bool { get }
+    func setAllowsShredding(_ allows: Bool)
+    /// The schedule (SPEC-013).
+    var schedule: ScheduleSettings { get }
+    func setSchedule(_ schedule: ScheduleSettings)
+    /// The separate menu bar agent starts at login only when the person turned it on (REQ-MBA-05).
+    var agentStartsAtLogin: Bool { get }
+    func setAgentStartsAtLogin(_ starts: Bool)
+}
+
+/// Quits and starts MacGlanz again, so a new language takes effect.
+public protocol AppRelaunching: Sendable {
+    @MainActor func relaunch()
+}
+
+/// The part of `UserDefaults` the preferences use, so tests can keep them in memory. Typed
+/// accessors only: each key holds one plist type, so there is no `Any` to cast at the call site.
+public protocol PreferenceValues: Sendable {
+    func stringValue(forKey key: String) -> String?
+    func boolValue(forKey key: String) -> Bool?
+    func dataValue(forKey key: String) -> Data?
+    func stringArrayValue(forKey key: String) -> [String]?
+    func setValue(_ value: String?, forKey key: String)
+    func setValue(_ value: Bool, forKey key: String)
+    func setValue(_ value: Data?, forKey key: String)
+    func setValue(_ value: [String]?, forKey key: String)
+    func removeObject(forKey key: String)
+}
+
+extension UserDefaults: PreferenceValues {
+    public func stringValue(forKey key: String) -> String? { object(forKey: key) as? String }
+    public func boolValue(forKey key: String) -> Bool? { object(forKey: key) as? Bool }
+    public func dataValue(forKey key: String) -> Data? { object(forKey: key) as? Data }
+    public func stringArrayValue(forKey key: String) -> [String]? { object(forKey: key) as? [String] }
+    public func setValue(_ value: String?, forKey key: String) { set(value, forKey: key) }
+    public func setValue(_ value: Bool, forKey key: String) { set(value, forKey: key) }
+    public func setValue(_ value: Data?, forKey key: String) { set(value, forKey: key) }
+    public func setValue(_ value: [String]?, forKey key: String) { set(value, forKey: key) }
+}
+
+/// Preferences in the app's own defaults domain.
+public final class DefaultsPreferencesStore: PreferencesStore {
+    public static let languageKey = "MacGlanzLanguage"
+    public static let dryRunKey = "MacGlanzDryRun"
+    public static let menuBarKey = "MacGlanzMenuBarItem"
+    public static let shredderKey = "MacGlanzShredder"
+    public static let scheduleKey = "MacGlanzSchedule"
+    public static let agentLoginKey = "MacGlanzAgentStartsAtLogin"
+
+    /// The key macOS reads for an app's own language list.
+    static let appleLanguagesKey = "AppleLanguages"
+
+    private let values: any PreferenceValues
+
+    public init(values: any PreferenceValues = UserDefaults.standard) {
+        self.values = values
+    }
+
+    public var language: AppLanguage {
+        values.stringValue(forKey: Self.languageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
+    }
+
+    public var dryRun: Bool { values.boolValue(forKey: Self.dryRunKey) ?? false }
+
+    /// Sets `AppleLanguages` in MacGlanz's own domain only; the system's list is never changed.
+    public func setLanguage(_ language: AppLanguage) {
+        guard let code = language.code else {
+            values.removeObject(forKey: Self.languageKey)
+            values.removeObject(forKey: Self.appleLanguagesKey)
+            return
+        }
+        values.setValue(code, forKey: Self.languageKey)
+        values.setValue([code], forKey: Self.appleLanguagesKey)
+    }
+
+    public var showsMenuBarItem: Bool { values.boolValue(forKey: Self.menuBarKey) ?? false }
+
+    public var allowsShredding: Bool { values.boolValue(forKey: Self.shredderKey) ?? false }
+
+    public func setAllowsShredding(_ allows: Bool) {
+        values.setValue(allows, forKey: Self.shredderKey)
+    }
+
+    public var schedule: ScheduleSettings {
+        guard let data = values.dataValue(forKey: Self.scheduleKey) else { return ScheduleSettings() }
+        return (try? JSONDecoder().decode(ScheduleSettings.self, from: data)) ?? ScheduleSettings()
+    }
+
+    public func setSchedule(_ schedule: ScheduleSettings) {
+        values.setValue(try? JSONEncoder().encode(schedule), forKey: Self.scheduleKey)
+    }
+
+    public func setShowsMenuBarItem(_ shows: Bool) {
+        values.setValue(shows, forKey: Self.menuBarKey)
+    }
+
+    public var agentStartsAtLogin: Bool { values.boolValue(forKey: Self.agentLoginKey) ?? false }
+
+    public func setAgentStartsAtLogin(_ starts: Bool) {
+        values.setValue(starts, forKey: Self.agentLoginKey)
+    }
+
+    public func setDryRun(_ dryRun: Bool) {
+        values.setValue(dryRun, forKey: Self.dryRunKey)
+    }
+}
+
+/// How often a scheduled run happens (SPEC-013, owner decision 2A).
+public enum ScheduleFrequency: String, Codable, Sendable, CaseIterable {
+    case off
+    case daily
+    case weekly
+
+    /// Time between runs; nil when off.
+    public var interval: TimeInterval? {
+        switch self {
+        case .off: nil
+        case .daily: 86_400
+        case .weekly: 7 * 86_400
+        }
+    }
+
+    /// Due once the interval has passed since the last run; runs missed meanwhile count once (decision 1A).
+    public func isDue(lastRun: Date?, now: Date) -> Bool {
+        guard let interval else { return false }
+        guard let lastRun else { return true }
+        return now.timeIntervalSince(lastRun) >= interval
+    }
+}
+
+/// The schedule as stored (SPEC-013 §4): off and without auto-clean until the person changes it.
+public struct ScheduleSettings: Codable, Sendable, Equatable {
+    public var frequency: ScheduleFrequency
+    /// Owner decision 3A: a separate opt-in; only safe rules, within the cap.
+    public var autoClean: Bool
+    public var lastRun: Date?
+
+    public init(frequency: ScheduleFrequency = .off, autoClean: Bool = false, lastRun: Date? = nil) {
+        self.frequency = frequency
+        self.autoClean = autoClean
+        self.lastRun = lastRun
+    }
+}

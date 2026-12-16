@@ -1,0 +1,18 @@
+{
+  "rules": [
+    {
+      "id": "xcode.derived-data",
+      "summary": "Xcode build cache (DerivedData)",
+      "safety": "safe",
+      "rootPath": "~/Library/Developer/Xcode/DerivedData",
+      "pattern": "**"
+    },
+    {
+      "id": "xcode.archives",
+      "summary": "Old Xcode archive files",
+      "safety": "caution",
+      "rootPath": "~/Library/Developer/Xcode/Archives",
+      "pattern": "**"
+    }
+  ]
+}

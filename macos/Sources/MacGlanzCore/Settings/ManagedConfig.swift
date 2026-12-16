@@ -1,0 +1,100 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+
+/// Why a managed config was rejected (REQ-MDM-04): the whole file is rejected, never partial.
+public enum ManagedConfigError: Error, Equatable, Sendable {
+    /// A key outside the schema — a typo must surface, not be ignored.
+    case unknownKey(String)
+    /// The value would loosen safety; managed config may only tighten it (SPEC-020 §7).
+    case loosensSafety(String)
+    /// Any other decode problem, with the key when known.
+    case invalid(String)
+}
+
+/// The pinned schedule of a managed config: frequency and auto-clean; `lastRun` stays the user's.
+public struct ManagedSchedule: Codable, Sendable, Equatable {
+    public var frequency: ScheduleFrequency
+    public var autoClean: Bool
+
+    public init(frequency: ScheduleFrequency, autoClean: Bool) {
+        self.frequency = frequency
+        self.autoClean = autoClean
+    }
+}
+
+/// The admin-pinned configuration (SPEC-020 REQ-MDM-01). Every key is optional: `nil` = not
+/// managed. Precedence: this file > MDM managed preferences > user defaults.
+public struct ManagedConfig: Codable, Sendable, Equatable {
+    public var managed: Bool?
+    public var dryRun: Bool?
+    public var schedule: ManagedSchedule?
+    public var autoCleanCapBytes: Int64?
+    public var ignorePaths: [String]?
+    public var language: AppLanguage?
+    public var menuBarItem: Bool?
+    public var agentStartsAtLogin: Bool?
+    public var shredder: Bool?
+
+    public init(
+        managed: Bool? = nil, dryRun: Bool? = nil, schedule: ManagedSchedule? = nil,
+        autoCleanCapBytes: Int64? = nil, ignorePaths: [String]? = nil, language: AppLanguage? = nil,
+        menuBarItem: Bool? = nil, agentStartsAtLogin: Bool? = nil, shredder: Bool? = nil
+    ) {
+        self.managed = managed
+        self.dryRun = dryRun
+        self.schedule = schedule
+        self.autoCleanCapBytes = autoCleanCapBytes
+        self.ignorePaths = ignorePaths
+        self.language = language
+        self.menuBarItem = menuBarItem
+        self.agentStartsAtLogin = agentStartsAtLogin
+        self.shredder = shredder
+    }
+
+    private enum CodingKeys: String, CodingKey, CaseIterable {
+        case managed, dryRun, schedule, autoCleanCapBytes, ignorePaths, language, menuBarItem, agentStartsAtLogin, shredder
+    }
+
+    /// `/Library/Application Support/<bundle-id>/managed-config.json` (REQ-MDM-01): admin-writable;
+    /// the app never writes it (REQ-MDM-06).
+    public static func defaultFileLocation(bundleID: String = AppConstants.bundleID) -> URL {
+        URL(filePath: "/Library/Application Support/\(bundleID)/managed-config.json", directoryHint: .notDirectory)
+    }
+
+    /// Strict validation (REQ-MDM-04): any unknown key or wrong-typed value rejects the whole
+    /// file, and a value that would loosen safety (e.g. `shredder: true`) is rejected too (§7).
+    public static func validate(json data: Data) throws -> ManagedConfig {
+        let object: [String: JSONValue]
+        do {
+            object = try JSONDecoder().decode([String: JSONValue].self, from: data)
+        } catch {
+            throw ManagedConfigError.invalid(String(describing: error))
+        }
+        let allowed = Set(CodingKeys.allCases.map(\.rawValue))
+        if let key = object.keys.first(where: { !allowed.contains($0) }) {
+            throw ManagedConfigError.unknownKey(key)
+        }
+        let config: ManagedConfig
+        do {
+            config = try JSONDecoder().decode(ManagedConfig.self, from: data)
+        } catch {
+            throw ManagedConfigError.invalid(String(describing: error))
+        }
+        // Managed config can only tighten safety, never loosen it (§7): shredding bypasses
+        // the Trash, so pinning it on is refused.
+        if config.shredder == true {
+            throw ManagedConfigError.loosensSafety("shredder")
+        }
+        return config
+    }
+}
+
+/// Reads + validates the managed config file; invalid → nil + warning, never partial (SPEC-020 §5).
+public protocol ManagedConfigReading: Sendable {
+    /// The validated managed config, or nil when there is none or the file is invalid.
+    func managedConfig() -> ManagedConfig?
+    /// Why the last read produced nil because of a problem (missing files are not warnings).
+    var lastWarning: String? { get }
+}

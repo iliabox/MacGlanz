@@ -1,0 +1,18 @@
+{
+  "rules": [
+    {
+      "id": "diagnostic.reports",
+      "summary": "Crash and diagnostic reports",
+      "safety": "caution",
+      "rootPath": "~/Library/Logs/DiagnosticReports",
+      "pattern": "**"
+    },
+    {
+      "id": "user.logs",
+      "summary": "User application logs",
+      "safety": "safe",
+      "rootPath": "~/Library/Logs",
+      "pattern": "**"
+    }
+  ]
+}

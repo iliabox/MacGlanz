@@ -1,0 +1,94 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import TestingUtilities
+import XCTest
+@testable import MacGlanzUI
+
+/// Settings → "Only show what would be cleaned" (owner decision, SPEC-001 REQ-SAF-04): off by
+/// default; when on, Clean becomes Check, runs every check, moves nothing, records no history
+/// and offers no Undo. It applies to System Junk and Large Files.
+@MainActor
+final class DryRunTests: XCTestCase {
+    private let movie = ScanItem(
+        path: URL(filePath: "/Users/test/Movies/Holiday.mov"), size: 2_000_000_000, category: .largeOldFiles,
+        modifiedAt: Date(timeIntervalSince1970: 1_800_000_000)
+    )
+
+    private func fixture(dryRun: Bool = true) -> JunkFixture {
+        JunkFixture(
+            items: JunkFixture.defaultItems + [movie],
+            preferences: InMemoryPreferencesStore(dryRun: dryRun)
+        )
+    }
+
+    func testOffByDefaultAndRemembered() throws {
+        let fixture = JunkFixture()
+        let model = try fixture.makeModel()
+        XCTAssertFalse(model.isDryRun)
+        XCTAssertEqual(model.cleanActionTitle, model.cleanActionTitle(dryRun: false))
+
+        model.setDryRun(true)
+
+        XCTAssertTrue(model.isDryRun)
+        XCTAssertTrue(fixture.preferences.dryRun)
+        XCTAssertTrue(try JunkFixture(preferences: fixture.preferences).makeModel().isDryRun)
+    }
+
+    func testCleanBecomesCheck() throws {
+        let model = try fixture().makeModel()
+        XCTAssertNotEqual(model.cleanActionTitle(dryRun: true), model.cleanActionTitle(dryRun: false))
+        XCTAssertEqual(model.cleanActionTitle, model.cleanActionTitle(dryRun: true))
+        XCTAssertEqual(model.moveFilesActionTitle, model.cleanActionTitle(dryRun: true))
+    }
+
+    func testCheckingJunkNeedsNoConfirmationAndMovesNothing() async throws {
+        let fixture = fixture()
+        let model = try fixture.makeModel()
+        await model.scan()
+        let found = model.junkItems
+
+        model.requestCleanJunk()
+        XCTAssertNil(model.pendingConfirmation, "a check changes nothing, so it needs no question")
+        await model.cleanSelectedJunk()
+
+        XCTAssertEqual(fixture.trash.calls.moved, [])
+        XCTAssertEqual(try fixture.history.operations(), [])
+        XCTAssertEqual(model.junkItems, found)
+        guard case .finished(let operation) = model.cleanPhase else { return XCTFail("expected a check result") }
+        XCTAssertTrue(operation.dryRun)
+        XCTAssertFalse(operation.isUndoable)
+        XCTAssertGreaterThan(operation.results.filter { $0.skipReason == .dryRun }.count, 0)
+    }
+
+    func testCheckingLargeFilesMovesNothing() async throws {
+        let fixture = fixture()
+        let model = try fixture.makeModel()
+        await model.scan()
+        model.fileSelection = [try XCTUnwrap(model.files.first { $0.name == "Holiday.mov" }).id]
+
+        model.requestMoveFilesToTrash()
+        XCTAssertNil(model.pendingConfirmation)
+        await model.moveSelectedFilesToTrash()
+
+        XCTAssertEqual(fixture.trash.calls.moved, [])
+        XCTAssertEqual(model.files.map(\.name), ["Holiday.mov"])
+        guard case .finished(let operation) = model.cleanPhase else { return XCTFail("expected a check result") }
+        XCTAssertTrue(operation.dryRun)
+    }
+
+    func testTurningItOffCleansForRealAgain() async throws {
+        let fixture = fixture()
+        let model = try fixture.makeModel()
+        await model.scan()
+        model.setDryRun(false)
+
+        model.requestCleanJunk()
+        XCTAssertNotNil(model.pendingConfirmation)
+        await model.cleanSelectedJunk()
+
+        XCTAssertFalse(fixture.trash.calls.moved.isEmpty)
+    }
+}

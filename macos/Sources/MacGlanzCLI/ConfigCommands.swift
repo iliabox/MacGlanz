@@ -1,0 +1,110 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+
+/// `macglanz config show|validate` (SPEC-020 REQ-MDM-04/05): the effective configuration with
+/// the source of every key (managed file / MDM profile / user defaults), and strict validation
+/// of a config file — one invalid key exits 1 and names the key.
+struct ConfigCommand {
+    let services: CLIServices
+
+    func run(_ action: ConfigAction) throws -> ExitCode {
+        switch action {
+        case .show(let json): return try show(json: json)
+        case .validate(let file, let json): return try validate(file: file, json: json)
+        }
+    }
+
+    private func show(json: Bool) throws -> ExitCode {
+        let managed = services.managedConfig?.managedConfig()
+        let preferences = services.preferences
+        var rows: [ConfigRowDTO] = []
+        if let preferences {
+            rows = [
+                ConfigRowDTO(key: "language", value: preferences.language.rawValue, source: source(managed?.language != nil)),
+                ConfigRowDTO(key: "dryRun", value: "\(preferences.dryRun)", source: source(managed?.dryRun != nil)),
+                ConfigRowDTO(
+                    key: "schedule",
+                    value: "\(preferences.schedule.frequency.rawValue), autoClean=\(preferences.schedule.autoClean)",
+                    source: source(managed?.schedule != nil)
+                ),
+                ConfigRowDTO(key: "autoCleanCapBytes", value: managed?.autoCleanCapBytes.map(String.init) ?? "default",
+                             source: source(managed?.autoCleanCapBytes != nil)),
+                ConfigRowDTO(key: "ignorePaths", value: managed?.ignorePaths?.joined(separator: ", ") ?? "[]",
+                             source: source(managed?.ignorePaths != nil)),
+                ConfigRowDTO(key: "menuBarItem", value: "\(preferences.showsMenuBarItem)",
+                             source: source(managed?.menuBarItem != nil)),
+                ConfigRowDTO(key: "agentStartsAtLogin", value: "\(preferences.agentStartsAtLogin)",
+                             source: source(managed?.agentStartsAtLogin != nil)),
+                ConfigRowDTO(key: "shredder", value: "\(preferences.allowsShredding)",
+                             source: source(managed?.shredder != nil))
+            ]
+        }
+        if json {
+            services.console.write(try CLIJSON.encode(rows))
+        } else {
+            let lines = rows.map { "\($0.key) = \($0.value) (\($0.source))" }
+            services.console.write(lines.joined(separator: "\n") + "\n")
+        }
+        return .success
+    }
+
+    private func source(_ isManaged: Bool) -> String {
+        isManaged ? "managed" : "user"
+    }
+
+    /// Checks a config file (default: the managed-config location); exits 1 naming the key.
+    private func validate(file: URL?, json: Bool) throws -> ExitCode {
+        let url = file ?? ManagedConfig.defaultFileLocation()
+        let data: Data
+        do {
+            data = try services.readFile(url)
+        } catch {
+            throw CommandFailure.runtime("Could not read \(url.path): \(String(describing: error))")
+        }
+        do {
+            _ = try ManagedConfig.validate(json: data)
+        } catch {
+            let message = "\(url.path): \(Self.describe(error))"
+            if json {
+                services.console.write(try CLIJSON.encode(ValidationDTO(valid: false, errors: [message])))
+            } else {
+                services.console.log("invalid: \(message)\n")
+            }
+            return .failure
+        }
+        if json {
+            services.console.write(try CLIJSON.encode(ValidationDTO(valid: true, errors: [])))
+        } else {
+            services.console.write("\(url.path) is valid.\n")
+        }
+        return .success
+    }
+
+    private static func describe(_ error: Error) -> String {
+        switch error {
+        case ManagedConfigError.unknownKey(let key):
+            return "unknown key '\(key)'"
+        case ManagedConfigError.loosensSafety(let key):
+            return "'\(key)' would loosen safety; managed config may only tighten it"
+        case ManagedConfigError.invalid(let reason):
+            return reason
+        default:
+            return String(describing: error)
+        }
+    }
+}
+
+/// One line of `macglanz config show --json`: the key, its effective value and its source.
+private struct ConfigRowDTO: Encodable {
+    let key: String
+    let value: String
+    let source: String
+}
+
+private struct ValidationDTO: Encodable {
+    let valid: Bool
+    let errors: [String]
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Aiuto MacGlanz</title>
+<style>
+body { font-family: -apple-system, sans-serif; margin: 24px; max-width: 640px; line-height: 1.5; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 24px; }
+nav a { display: block; margin: 4px 0; }
+code { background: #eee; padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Aiuto MacGlanz</h1>
+<p>MacGlanz mantiene il Mac pulito, veloce e privato. Trova file inutili, mostra la mappa dello spazio, individua i duplicati e rimuove le app con i loro residui. Per impostazione predefinita nulla viene eliminato definitivamente: tutto va nel Cestino e si può ripristinare dallo Storico.</p>
+<p>Scorciatoie: ⌘R scansione intelligente, ⌘, impostazioni, ⌘Q esci.</p>
+<nav>
+<h2>Argomenti</h2>
+<a href="#clean">Scansionare, pulire e annullare</a>
+<a href="#mcp">Assistenti IA (MCP)</a>
+<a href="#safety">Modello di sicurezza</a>
+<a href="#cli">Riga di comando (macglanz)</a>
+</nav>
+<h2 id="clean">Scansionare, pulire e annullare</h2>
+<p>⌘R (o Scansiona) avvia una scansione intelligente. Controlla gli elementi, poi Pulisci sposta i selezionati nel Cestino — nulla viene eliminato. Lo Storico elenca ogni operazione; Annulla le ripristina. Alcune scansioni richiedono accesso completo al disco (Impostazioni di Sistema → Privacy e sicurezza).</p>
+<h2 id="mcp">Assistenti IA (MCP)</h2>
+<p>MacGlanz include un server MCP (macglanz-mcp) così gli assistenti IA (Claude Desktop, Cursor, …) possono lavorare con il Mac in sicurezza. Le azioni di sola lettura (scansioni, stato, storico) non richiedono approvazione. Un'azione distruttiva mostra un codice GLZ-XXXX nel popover della barra dei menu (con notifica): leggi il piano dell'assistente e, solo se lo approvi, inserisci il codice in chat. Dal Terminale: macglanz approve GLZ-XXXX / macglanz cancel GLZ-XXXX. Per attività ricorrenti: macglanz policy allow --rules safe --cap 10GB. Tutto ciò che fa un agente è nello Storico con attivatore «agent».</p>
+<h2 id="safety">Modello di sicurezza</h2>
+<p>I percorsi protetti (/System, /usr, portachiavi, iCloud Drive, Mail, Messaggi, …) non vengono mai toccati. Cartelle escludibili in Impostazioni → Elementi ignorati. Il distruttore è l'unica eliminazione definitiva ed è su base file. Nessuna telemetria né account; la rete serve solo agli aggiornamenti e a ciò che avvii tu.</p>
+<h2 id="cli">Riga di comando (macglanz)</h2>
+<p><code>macglanz scan [--module <name>] [--root <path>] [--json] · macglanz clean --report <file> [--dry-run | --yes] · macglanz history · macglanz undo <id> · macglanz policy allow/list/revoke · macglanz approve/cancel GLZ-XXXX. Riferimento completo: macglanz --help.</code></p>
+</body>
+</html>

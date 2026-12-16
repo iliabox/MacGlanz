@@ -1,0 +1,171 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import MacGlanzCore
+import SwiftUI
+import TestingUtilities
+import XCTest
+@testable import MacGlanzUI
+
+@MainActor
+final class NavigationTests: XCTestCase {
+    private func makeModel() -> AppModel {
+        AppModel(
+            junk: [JunkCategory(id: "caches", title: "Caches", detail: "", size: 1 * .gigabyte, tint: .blue)],
+            files: [],
+            apps: [],
+            storage: [],
+            capacity: 512 * .gigabyte
+        )
+    }
+
+    func testStartsOnSmartScan() {
+        let model = makeModel()
+        XCTAssertEqual(model.selection, .smartScan)
+    }
+
+    func testSelectionCanSwitchToEverySection() {
+        let model = makeModel()
+        for section in AppSection.allCases {
+            model.selection = section
+            XCTAssertEqual(model.selection, section, "Failed to switch to \(section)")
+        }
+    }
+
+    func testSelectionIsObservableSoDetailViewReRenders() {
+        let model = makeModel()
+        var observed: [AppSection] = []
+        // Simulate what DetailView does: read selection, track changes.
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .cleanup
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .storage
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .cloud
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .applications
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .performance
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .privacy
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .history
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .changes
+        observed.append(model.selection ?? .smartScan)
+        model.selection = .settings
+        observed.append(model.selection ?? .smartScan)
+        XCTAssertEqual(observed, AppSection.allCases)
+    }
+
+    func testNilSelectionFallsBackToSmartScan() {
+        let model = makeModel()
+        model.selection = nil
+        // DetailView uses model.selection ?? .smartScan
+        XCTAssertEqual(model.selection ?? .smartScan, .smartScan)
+    }
+
+    func testEverySectionHasADetailViewCase() {
+        // DetailView switches over all AppSection cases; verify none is missing.
+        let allCases = AppSection.allCases
+        XCTAssertEqual(allCases.count, 10)
+        for section in allCases {
+            XCTAssertFalse(section.title.isEmpty)
+            XCTAssertFalse(section.symbol.isEmpty)
+        }
+    }
+
+    func testSidebarGroupsCoverAllSections() {
+        let grouped = AppSection.allCases.map(\.group)
+        for group in SidebarGroup.allCases {
+            XCTAssertTrue(grouped.contains(group), "\(group) has no sections")
+        }
+    }
+
+    func testDiskUsageFallsBackToSampleWhenNoRealReading() {
+        let model = makeModel()
+        // No services → diskInfo is nil → falls back to storage/capacity
+        XCTAssertNil(model.diskInfo)
+        XCTAssertEqual(model.diskCapacity, 512 * .gigabyte)
+    }
+
+    func testDiskUsageUsesRealReadingWhenAvailable() {
+        let model = makeModel()
+        model.diskInfo = DiskCapacity(total: 1000 * .gigabyte, available: 400 * .gigabyte)
+        XCTAssertEqual(model.diskCapacity, 1000 * .gigabyte)
+        XCTAssertEqual(model.freeSpace, 400 * .gigabyte)
+        XCTAssertEqual(model.usedSpace, 600 * .gigabyte)
+    }
+
+    func testStorageCategoriesAreNilBeforeScan() {
+        let model = makeModel()
+        XCTAssertNil(model.storageCategories)
+        // Falls back to preview segments
+        XCTAssertEqual(model.effectiveStorage, model.storage)
+    }
+
+    func testPreviewSegmentsScaleToRealDiskBeforeScan() {
+        let model = AppModel(junk: [], files: [], apps: [], storage: PreviewData.storage, capacity: 512 * .gigabyte)
+        model.diskInfo = DiskCapacity(total: 1000 * .gigabyte, available: 400 * .gigabyte)
+
+        let scaled = model.effectiveStorage
+
+        XCTAssertEqual(scaled.map(\.id), PreviewData.storage.map(\.id), "same categories, scaled")
+        let total = scaled.reduce(0) { $0 + $1.size }
+        XCTAssertTrue(abs(total - 600 * .gigabyte) <= 16, "preview scales to the real used space, got \(total)")
+    }
+
+    func testStorageCategoriesOverridePreviewWhenMeasured() {
+        let model = makeModel()
+        let real = [StorageSegment(id: "system", title: "System", size: 50 * .gigabyte, color: .gray)]
+        model.storageCategories = real
+        XCTAssertEqual(model.effectiveStorage, real)
+    }
+
+    func testCategoryFoldersCoverMajorAreas() {
+        let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+        let folders = AppModel.categoryFolders(home: home)
+        let ids = folders.map(\.id)
+        XCTAssertTrue(ids.contains("system"))
+        XCTAssertTrue(ids.contains("apps"))
+        XCTAssertTrue(ids.contains("photos"))
+        XCTAssertTrue(ids.contains("documents"))
+        XCTAssertTrue(ids.contains("downloads"))
+        XCTAssertTrue(ids.contains("desktop"))
+        // All paths are absolute
+        for folder in folders {
+            XCTAssertTrue(folder.path.path.hasPrefix("/"), "\(folder.id) path is not absolute")
+        }
+    }
+
+    func testSelectSwitchesSection() {
+        let model = makeModel()
+        for section in AppSection.allCases {
+            model.select(section)
+            XCTAssertEqual(model.selection, section, "select(\(section)) did not switch")
+        }
+    }
+
+    func testCommandShortcutsAreUniqueDigitsInDisplayOrder() {
+        let shortcuts = AppSection.allCases.map(\.commandShortcut)
+        XCTAssertEqual(shortcuts, Array("1234567890"))
+        XCTAssertEqual(Set(shortcuts).count, AppSection.allCases.count)
+    }
+
+    func testScanPopulatesStorageCategoriesFromTheIndex() async throws {
+        let fixture = JunkFixture(diskIndex: StubDiskIndex(sizes: [
+            "/System": 20 * .gigabyte,
+            "/Applications": 10 * .gigabyte
+        ]))
+        let model = try fixture.makeModel()
+        XCTAssertNil(model.storageCategories)
+
+        await model.scan()
+
+        let categories = try XCTUnwrap(model.storageCategories, "scan must set storageCategories")
+        XCTAssertEqual(categories.first { $0.id == "system" }?.size, 20 * .gigabyte)
+        XCTAssertEqual(categories.first { $0.id == "apps" }?.size, 10 * .gigabyte)
+        XCTAssertEqual(categories.first { $0.id == "photos" }?.size, 0)
+        XCTAssertEqual(model.effectiveStorage, categories)
+    }
+}

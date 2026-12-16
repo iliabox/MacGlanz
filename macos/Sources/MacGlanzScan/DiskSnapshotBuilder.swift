@@ -1,0 +1,59 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+
+/// Builds a `DiskSnapshot` in one read-only walk of a root folder (SPEC-015 REQ-HST-01): every
+/// file becomes a `PathSize` and only the `maxEntries` largest are kept, so a whole home folder
+/// fits in memory. Symbolic links are never followed; ignored paths and unreadable folders are
+/// skipped.
+public struct DiskSnapshotBuilder: SnapshotCapturing {
+    /// REQ-HST-01: the top N = 100k entries of the disk index go into a snapshot.
+    public static let defaultMaxEntries = 100_000
+    static let maxDepth = 64
+
+    private let fileSystem: any FileSystemProviding
+    private let ignoreSource: any IgnoreListProviding
+    private let maxEntries: Int
+
+    public init(
+        fileSystem: any FileSystemProviding, ignore: any IgnoreListProviding,
+        maxEntries: Int = Self.defaultMaxEntries
+    ) {
+        self.fileSystem = fileSystem
+        self.ignoreSource = ignore
+        self.maxEntries = max(1, maxEntries)
+    }
+
+    public func capture(root: URL, takenAt: Date) async -> DiskSnapshot {
+        var collected: [PathSize] = []
+        walk(path: root, depth: 0, ignore: ignoreSource.current, collected: &collected)
+        let top = collected.sorted { $0.size > $1.size }.prefix(maxEntries)
+        let entries = top.map { $0 }.sorted { $0.path < $1.path }
+        return DiskSnapshot(takenAt: takenAt, entries: entries)
+    }
+
+    private func walk(path: URL, depth: Int, ignore: IgnoreList, collected: inout [PathSize]) {
+        guard !Task.isCancelled, !ignore.isIgnored(path: path) else { return }
+        let attributes: FileAttributes
+        do {
+            attributes = try fileSystem.attributes(of: path)
+        } catch {
+            return
+        }
+        switch attributes.kind {
+        case .file:
+            if attributes.size > 0 {
+                collected.append(PathSize(path: PathMath.path(of: path), size: attributes.size))
+            }
+        case .directory:
+            guard depth < Self.maxDepth, let children = try? fileSystem.contentsOfDirectory(at: path) else { return }
+            for child in children {
+                walk(path: child, depth: depth + 1, ignore: ignore, collected: &collected)
+            }
+        case .symbolicLink, .other:
+            return
+        }
+    }
+}

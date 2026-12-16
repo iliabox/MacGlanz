@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MacGlanz Help</title>
+<style>
+body { font-family: -apple-system, sans-serif; margin: 24px; max-width: 640px; line-height: 1.5; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 24px; }
+nav a { display: block; margin: 4px 0; }
+code { background: #eee; padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>MacGlanz Help</h1>
+<p>MacGlanz keeps your Mac clean, fast and private. It finds junk files, maps your storage, finds duplicate files, and removes apps together with their leftovers. Nothing is erased permanently by default: everything goes to the Trash first, and you can undo from History.</p>
+<p>Shortcuts: ⌘R Smart Scan, ⌘, Settings, ⌘Q quit.</p>
+<nav>
+<h2>Topics</h2>
+<a href="#clean">Scan, clean and undo</a>
+<a href="#mcp">AI assistants (MCP)</a>
+<a href="#safety">Safety model</a>
+<a href="#cli">Command line (macglanz)</a>
+</nav>
+<h2 id="clean">Scan, clean and undo</h2>
+<p>Press ⌘R (or Scan) for a Smart Scan. Review the items, then Clean moves the selected ones to the Trash — nothing is deleted. History lists every clean operation; Undo puts items back. Some scans need Full Disk Access (System Settings → Privacy & Security).</p>
+<h2 id="mcp">AI assistants (MCP)</h2>
+<p>MacGlanz ships an MCP server (macglanz-mcp) so AI assistants (Claude Desktop, Cursor, …) can work with your Mac safely. Read-only actions (scans, health, history) need no approval. A destructive action shows a short code GLZ-XXXX in the MacGlanz menu bar popover (with a notification) — read the agent's plan, and only if you approve, type the code into the chat. The same works from the Terminal: macglanz approve GLZ-XXXX / macglanz cancel GLZ-XXXX. For repeated tasks: macglanz policy allow --rules safe --cap 10GB. Everything an agent does is listed in History with the trigger "agent".</p>
+<h2 id="safety">Safety model</h2>
+<p>Protected paths (/System, /usr, keychains, iCloud Drive, Mail, Messages, …) are never touched. You can exclude folders in Settings → Ignored Items. The Shredder is the only permanent deletion and is opt-in per file. No telemetry, no accounts; the only network traffic is the update check and what you explicitly trigger.</p>
+<h2 id="cli">Command line (macglanz)</h2>
+<p><code>macglanz scan [--module <name>] [--root <path>] [--json] · macglanz clean --report <file> [--dry-run | --yes] · macglanz history · macglanz undo <id> · macglanz policy allow/list/revoke · macglanz approve/cancel GLZ-XXXX. Run macglanz --help for the full reference.</code></p>
+</body>
+</html>

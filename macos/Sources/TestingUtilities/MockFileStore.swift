@@ -1,0 +1,250 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import Synchronization
+
+/// A fake file tree for tests: no real file is ever read or written. Every test creates its
+/// own instance, records the calls it receives and returns programmed contents.
+public final class MockFileStore: FileStore, @unchecked Sendable {
+    public enum Node: Sendable, Equatable {
+        case file(size: Int64, modifiedAt: Date?)
+        case fileData(Data)
+        case directory
+        case unreadableDirectory
+        case symbolicLink
+    }
+
+    /// One recorded overwrite.
+    public struct OverwriteCall: Sendable, Equatable {
+        public let url: URL
+        public let size: Int64
+        public let passes: Int
+
+        public init(url: URL, size: Int64, passes: Int) {
+            self.url = url
+            self.size = size
+            self.passes = passes
+        }
+    }
+
+    private struct State {
+        var nodes: [String: Node] = ["/": .directory]
+        var written: [(url: URL, data: Data)] = []
+        var appended: [(url: URL, data: Data)] = []
+        var removed: [URL] = []
+        var moved: [(from: URL, to: URL)] = []
+        var trashed: [URL] = []
+        var overwritten: [OverwriteCall] = []
+        var failWrites = false
+    }
+
+    private let state = Mutex(State())
+
+    public init() {}
+
+    // MARK: - Recorded calls
+
+    public var written: [(url: URL, data: Data)] { state.withLock { $0.written } }
+    public var appended: [(url: URL, data: Data)] { state.withLock { $0.appended } }
+    public var removed: [URL] { state.withLock { $0.removed } }
+    public var moved: [(from: URL, to: URL)] { state.withLock { $0.moved } }
+    public var trashed: [URL] { state.withLock { $0.trashed } }
+    public var overwritten: [OverwriteCall] { state.withLock { $0.overwritten } }
+
+    /// When on, every write/append throws (an unwritable location).
+    public var failWrites: Bool {
+        get { state.withLock { $0.failWrites } }
+        set { state.withLock { $0.failWrites = newValue } }
+    }
+
+    // MARK: - Tree building (test setup)
+
+    public func addFile(_ path: String, size: Int64, modifiedAt: Date? = nil) {
+        add(path, .file(size: size, modifiedAt: modifiedAt))
+    }
+
+    public func addFileData(_ path: String, _ data: Data) {
+        add(path, .fileData(data))
+    }
+
+    public func addDirectory(_ path: String) {
+        add(path, .directory)
+    }
+
+    public func addUnreadableDirectory(_ path: String) {
+        add(path, .unreadableDirectory)
+    }
+
+    public func addSymbolicLink(_ path: String) {
+        add(path, .symbolicLink)
+    }
+
+    // MARK: - FileSystemProviding
+
+    public func attributes(of url: URL) throws -> FileAttributes {
+        switch state.withLock({ $0.nodes[PathMath.path(of: url)] }) {
+        case let .file(size, modifiedAt): return FileAttributes(kind: .file, size: size, modifiedAt: modifiedAt)
+        case let .fileData(data): return FileAttributes(kind: .file, size: Int64(data.count))
+        case .directory, .unreadableDirectory: return FileAttributes(kind: .directory)
+        case .symbolicLink: return FileAttributes(kind: .symbolicLink)
+        case nil: throw MacGlanzError.notFound(url)
+        }
+    }
+
+    public func data(contentsOf url: URL) throws -> Data {
+        switch state.withLock({ $0.nodes[PathMath.path(of: url)] }) {
+        case let .fileData(data): return data
+        case .file: throw CocoaError(.fileReadUnknown)
+        case .directory, .unreadableDirectory, .symbolicLink: throw CocoaError(.fileReadUnknown)
+        case nil: throw MacGlanzError.notFound(url)
+        }
+    }
+
+    public func contentsOfDirectory(at url: URL) throws -> [URL] {
+        let path = PathMath.path(of: url)
+        switch state.withLock({ $0.nodes[path] }) {
+        case .directory: break
+        case .unreadableDirectory: throw MacGlanzError.permissionDenied(url)
+        case .file, .fileData, .symbolicLink: throw CocoaError(.fileReadUnknown)
+        case nil: throw MacGlanzError.notFound(url)
+        }
+        return state.withLock { state in
+            state.nodes.keys
+                .filter { $0 != "/" && Self.parent(of: $0) == path }
+                .sorted()
+                .map { URL(filePath: $0, directoryHint: .inferFromPath) }
+        }
+    }
+
+    // MARK: - FileStore
+
+    public func exists(_ url: URL) -> Bool {
+        state.withLock { $0.nodes[PathMath.path(of: url)] != nil }
+    }
+
+    public func createDirectory(at url: URL) throws {
+        let path = PathMath.normalized(PathMath.path(of: url))
+        state.withLock { state in
+            var parent = Self.parent(of: path)
+            while state.nodes[parent] == nil {
+                state.nodes[parent] = .directory
+                parent = Self.parent(of: parent)
+            }
+            state.nodes[path] = .directory
+        }
+    }
+
+    public func createFileIfMissing(at url: URL) throws {
+        let path = PathMath.normalized(PathMath.path(of: url))
+        try state.withLock { state in
+            if state.failWrites { throw CocoaError(.fileWriteUnknown) }
+            guard state.nodes[path] == nil else { return }
+            guard case .directory = state.nodes[Self.parent(of: path)] else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            state.nodes[path] = .fileData(Data())
+        }
+    }
+
+    public func write(_ data: Data, to url: URL) throws {
+        let path = PathMath.normalized(PathMath.path(of: url))
+        try state.withLock { state in
+            if state.failWrites { throw CocoaError(.fileWriteUnknown) }
+            var parent = Self.parent(of: path)
+            while state.nodes[parent] == nil {
+                state.nodes[parent] = .directory
+                parent = Self.parent(of: parent)
+            }
+            guard case .directory = state.nodes[Self.parent(of: path)] else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            state.nodes[path] = .fileData(data)
+            state.written.append((url, data))
+        }
+    }
+
+    public func append(_ data: Data, to url: URL) throws {
+        let path = PathMath.normalized(PathMath.path(of: url))
+        try state.withLock { state in
+            if state.failWrites { throw CocoaError(.fileWriteUnknown) }
+            var parent = Self.parent(of: path)
+            while state.nodes[parent] == nil {
+                state.nodes[parent] = .directory
+                parent = Self.parent(of: parent)
+            }
+            if state.nodes[path] == nil {
+                guard case .directory = state.nodes[Self.parent(of: path)] else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                state.nodes[path] = .fileData(Data())
+            }
+            guard case let .fileData(existing) = state.nodes[path] else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            state.nodes[path] = .fileData(existing + data)
+            state.appended.append((url, data))
+        }
+    }
+
+    public func removeItem(at url: URL) throws {
+        let path = PathMath.normalized(PathMath.path(of: url))
+        state.withLock { state in
+            guard state.nodes[path] != nil else { return }
+            state.nodes = state.nodes.filter { !PathMath.isSameOrDescendant($0.key, of: path) }
+            state.removed.append(url)
+        }
+    }
+
+    public func moveItem(at source: URL, to destination: URL) throws {
+        let from = PathMath.normalized(PathMath.path(of: source))
+        let target = PathMath.normalized(PathMath.path(of: destination))
+        try state.withLock { state in
+            guard let node = state.nodes[from] else { throw MacGlanzError.notFound(source) }
+            guard case .directory = state.nodes[Self.parent(of: target)] else { throw CocoaError(.fileWriteUnknown) }
+            state.nodes[from] = nil
+            state.nodes[target] = node
+            state.moved.append((source, destination))
+        }
+    }
+
+    public func trashItem(at path: URL) throws -> URL {
+        let from = PathMath.normalized(PathMath.path(of: path))
+        return try state.withLock { state in
+            guard let node = state.nodes[from] else { throw MacGlanzError.notFound(path) }
+            let trash = "/.Trash/" + URL(filePath: from).lastPathComponent
+            state.nodes[from] = nil
+            state.nodes[trash] = node
+            state.trashed.append(path)
+            return URL(filePath: trash, directoryHint: .inferFromPath)
+        }
+    }
+
+    public func overwriteWithRandomData(at url: URL, size: Int64, passes: Int) throws {
+        let path = PathMath.normalized(PathMath.path(of: url))
+        try state.withLock { state in
+            guard case .fileData = state.nodes[path] else { throw MacGlanzError.notRegularFile(url) }
+            state.overwritten.append(OverwriteCall(url: url, size: size, passes: passes))
+        }
+    }
+
+    // MARK: - Private
+
+    private func add(_ path: String, _ node: Node) {
+        let path = PathMath.normalized(path)
+        state.withLock { state in
+            var parent = Self.parent(of: path)
+            while state.nodes[parent] == nil {
+                state.nodes[parent] = .directory
+                parent = Self.parent(of: parent)
+            }
+            state.nodes[path] = node
+        }
+    }
+
+    private static func parent(of path: String) -> String {
+        guard let slash = path.lastIndex(of: "/"), slash != path.startIndex else { return "/" }
+        return String(path[..<slash])
+    }
+}

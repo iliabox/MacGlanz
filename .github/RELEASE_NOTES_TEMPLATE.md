@@ -1,0 +1,37 @@
+# MacGlanz <version> — release notes
+
+Copy this template into the GitHub Release body. Fill every section; delete none.
+Write for the person who runs a Mac, not for developers. English; the app itself ships
+in 7 languages (en, uk, pt-PT, es, fr, de, it).
+
+## Highlights
+
+- 2–4 bullets: what a user will notice first.
+
+## New
+
+- …
+
+## Improved
+
+- …
+
+## Fixed
+
+- …
+
+## Notes
+
+- Anything unusual about this release: known issues, migration steps, behavior changes.
+- Direct download requires macOS 26 or later on Apple Silicon (Liquid Glass; latest tested: 27.3). The Mac App Store build
+  ("Glanz for Mac") has a reduced feature set, labeled in the app.
+
+## Downloads
+
+- `MacGlanz-<version>.zip` — direct download (Developer ID signed, notarized).
+- `macglanz-cli-<version>.zip` — the `macglanz` command-line tool (includes `macglanz-mcp` usage).
+
+## Verification
+
+- SHA-256 checksums are published alongside the zips in the release assets.
+- Source: this tag, GPL-3.0-only. `NOTICE` lists third-party components.

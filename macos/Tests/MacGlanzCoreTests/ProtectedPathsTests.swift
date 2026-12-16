@@ -1,0 +1,96 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import XCTest
+
+/// REQ-SAF-02: system locations are read-only.
+final class ProtectedPathsTests: XCTestCase {
+    private let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+
+    private func isProtected(_ path: String) -> Bool {
+        ProtectedPaths.isProtected(URL(filePath: path), homeDirectory: home)
+    }
+
+    func testSystemPrefixesAndEverythingBelowThemAreProtected() {
+        for path in ["/System", "/System/Library/Kernels/kernel", "/usr/bin/true", "/bin/ls", "/sbin/mount",
+                     "/private/etc/hosts", "/Library/Apple/System", "/dev/null"] {
+            XCTAssertTrue(isProtected(path), path)
+        }
+    }
+
+    func testEtcAliasAndCaseVariantsAreProtected() {
+        XCTAssertTrue(isProtected("/etc/hosts"))
+        XCTAssertTrue(isProtected("/SYSTEM/Library"))
+        XCTAssertTrue(isProtected("/usr/../usr/lib"))
+    }
+
+    func testPrefixMatchingIsPerComponent() {
+        XCTAssertFalse(isProtected("/usrdata/file"))
+        XCTAssertFalse(isProtected("/Systemic/file"))
+    }
+
+    func testTopLevelAndHomeFoldersAreProtectedOnlyAsAWhole() {
+        for path in ["/", "/Applications", "/Library", "/Users", "/Users/test", "/Users/test/Library", "/Users/test/Documents"] {
+            XCTAssertTrue(isProtected(path), path)
+        }
+        XCTAssertFalse(isProtected("/Library/Caches/com.example.app"))
+        XCTAssertFalse(isProtected("/Users/test/Library/Caches/com.example.app/blob"))
+        XCTAssertFalse(isProtected("/Users/test/Documents/old.zip"))
+    }
+
+    func testFoldersProtectedOnlyAsAWholeCanStillBeLookedInto() {
+        let canEnter = { (path: String) in ProtectedPaths.canEnter(URL(filePath: path), homeDirectory: self.home) }
+        for path in ["/Users/test", "/Users/test/Documents", "/Applications", "/Library/Caches"] {
+            XCTAssertTrue(canEnter(path), path)
+        }
+        for path in ["/System", "/usr/lib", "/private/etc", "/etc", "/Library/Apple/System"] {
+            XCTAssertFalse(canEnter(path), path)
+        }
+    }
+
+    /// Owner decision (2026-12-12): personal data in ~/Library is read-only as a whole subtree.
+    func testPersonalDataInLibraryIsProtectedWithEverythingBelow() {
+        for path in [
+            "/Users/test/Library/Keychains", "/Users/test/Library/Keychains/login.keychain-db",
+            "/Users/test/Library/Mobile Documents/com~apple~CloudDocs/Report.pages",
+            "/Users/test/Library/Mail/V10/MailData", "/Users/test/Library/Messages/chat.db",
+            "/Users/test/Library/Containers/com.apple.Safari", "/Users/test/Library/Containers/com.apple.mail/Data/x",
+            "/Users/test/Library/Containers/COM.APPLE.Notes/Data", "/Users/test/library/keychains/x"
+        ] {
+            XCTAssertTrue(isProtected(path), path)
+        }
+        for path in [
+            "/Users/test/Library/Containers/com.example.app/Data/Library/Caches/x",
+            "/Users/test/Library/Containers/com.applesauce.app", "/Users/test/Library/Mailboxes-old",
+            "/Users/test/Library/Caches/com.apple.Safari/Cache.db"
+        ] {
+            XCTAssertFalse(isProtected(path), path)
+        }
+    }
+
+    func testScannersDoNotLookIntoPersonalDataInLibrary() {
+        let canEnter = { (path: String) in ProtectedPaths.canEnter(URL(filePath: path), homeDirectory: self.home) }
+        XCTAssertFalse(canEnter("/Users/test/Library/Keychains"))
+        XCTAssertFalse(canEnter("/Users/test/Library/Containers/com.apple.Safari/Data"))
+        XCTAssertTrue(canEnter("/Users/test/Library/Containers"))
+        XCTAssertTrue(canEnter("/Users/test/Library/Containers/com.example.app"))
+    }
+
+    /// SPEC-021: tmp areas under /private may be rule roots; other protected-as-a-whole folders may not.
+    func testCanBeRuleRoot() {
+        let canBeRoot = { (path: String) in ProtectedPaths.canBeRuleRoot(URL(filePath: path), homeDirectory: self.home) }
+        XCTAssertTrue(canBeRoot("/private/tmp"))
+        XCTAssertTrue(canBeRoot("/tmp")) // alias of /private/tmp
+        XCTAssertTrue(canBeRoot("/private/var/tmp"))
+        XCTAssertTrue(canBeRoot("/private/var/folders"))
+        XCTAssertFalse(canBeRoot("/System"))
+        XCTAssertFalse(canBeRoot("/System/Library/Caches"))
+        XCTAssertFalse(canBeRoot("/Applications"))
+        XCTAssertFalse(canBeRoot("/private"))
+        XCTAssertTrue(canBeRoot("/private/var"))
+        XCTAssertFalse(canBeRoot("/Users/test"))
+        XCTAssertFalse(canBeRoot("/Users/test/Documents"))
+    }
+}

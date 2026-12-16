@@ -1,0 +1,71 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import AppKit
+import MacGlanzCore
+import SwiftUI
+
+/// The custom About panel (SPEC-012, owner decision): app icon, version and author instead of the
+/// stock panel. Opened from the app menu's About item, retargeted in `AppDelegate`.
+public struct AboutView: View {
+    private let metadata: AppMetadata
+
+    public init(metadata: AppMetadata = .ofRunningApp()) {
+        self.metadata = metadata
+    }
+
+    public var body: some View {
+        VStack(spacing: 10) {
+            appIcon
+                .padding(.bottom, 6)
+            Text(metadata.name)
+                .font(.title.bold())
+            versionText
+                .font(.callout)
+            if let edition = BuildFlavor.editionLine {
+                Text(edition)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Link(loc("Source code on GitHub"), destination: metadata.repositoryURL)
+                .font(.callout)
+            if let supportURL = metadata.supportURL {
+                Link(loc("Support the project on Buy Me a Coffee"), destination: supportURL)
+                    .font(.callout)
+            }
+            Text(metadata.copyrightLine)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top, 8)
+            Text(String(format: loc("Licensed under %@"), metadata.licenseLine))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(32)
+        .frame(width: 340)
+    }
+
+    private var appIcon: some View {
+        Group {
+            if let icon = AppIcon.image() {
+                Image(nsImage: icon)
+                    .resizable()
+            } else {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 64, weight: .semibold))
+                    .foregroundStyle(.tint)
+            }
+        }
+        .frame(width: 96, height: 96)
+    }
+
+    private var versionText: some View {
+        Group {
+            if let build = metadata.build, build != metadata.version {
+                Text(String(format: loc("Version %@ (Build %@)"), metadata.version, build))
+            } else {
+                Text(String(format: loc("Version %@"), metadata.version))
+            }
+        }
+    }
+}

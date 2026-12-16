@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+
+/// What a scanner needs to know about one path. Symbolic links are never followed.
+public struct FileAttributes: Sendable, Equatable {
+    public enum Kind: Sendable, Equatable {
+        case file
+        case directory
+        case symbolicLink
+        case other
+    }
+
+    public let kind: Kind
+    /// Bytes taken on disk for a regular file, 0 for anything else.
+    public let size: Int64
+    /// Last change of the content, when known.
+    public let modifiedAt: Date?
+
+    public init(kind: Kind, size: Int64 = 0, modifiedAt: Date? = nil) {
+        self.kind = kind
+        self.size = size
+        self.modifiedAt = modifiedAt
+    }
+}
+
+/// Read-only file-system access, so scanners can be tested without touching real files.
+/// Implementations throw `MacGlanzError.notFound` / `.permissionDenied` for those cases.
+public protocol FileSystemProviding: Sendable {
+    func attributes(of url: URL) throws -> FileAttributes
+    func contentsOfDirectory(at url: URL) throws -> [URL]
+    func data(contentsOf url: URL) throws -> Data
+}

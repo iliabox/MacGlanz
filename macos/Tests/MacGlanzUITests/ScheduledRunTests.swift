@@ -1,0 +1,134 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import TestingUtilities
+import XCTest
+@testable import MacGlanzUI
+
+/// SPEC-013 through the UI model with owner decisions 1A–5A: a due run scans as "schedule";
+/// it waits on battery or Low Power Mode; auto-clean is opt-in and takes only safe items, within
+/// the dry-run switch; one silent notification only when something was found. Fakes only.
+@MainActor
+final class ScheduledRunTests: XCTestCase {
+    private static let now = Date(timeIntervalSince1970: 2_000_000_000)
+    private static let twoDaysAgo = now - 2 * 86_400
+    private static let unruled = ScanItem(path: URL(filePath: "/Users/test/Library/Caches/other/x"), size: 7, category: .systemJunk)
+
+    private func fixture(
+        _ schedule: ScheduleSettings, onBattery: Bool = false, dryRun: Bool = false, items: [ScanItem] = JunkFixture.defaultItems
+    ) -> JunkFixture {
+        let preferences = InMemoryPreferencesStore(dryRun: dryRun)
+        preferences.setSchedule(schedule)
+        return JunkFixture(items: items, now: Self.now, preferences: preferences, power: StubPowerState(onBattery: onBattery))
+    }
+
+    func testOffDoesNothing() async throws {
+        let fixture = fixture(ScheduleSettings())
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+
+        XCTAssertEqual(fixture.audit.recorded, [])
+        XCTAssertEqual(fixture.notifier.sent, [])
+    }
+
+    func testADueRunScansNotifiesOnceAndRemembersTheTime() async throws {
+        let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.twoDaysAgo))
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+        await model.runScheduledTaskIfDue()
+
+        let scans = fixture.audit.recorded.filter { $0.type == .scanStarted }
+        XCTAssertEqual(scans.map(\.actor), [.schedule], "the second call is not due any more")
+        XCTAssertEqual(fixture.preferences.schedule.lastRun, Self.now)
+        XCTAssertEqual(fixture.notifier.sent.count, 1)
+        XCTAssertEqual(fixture.trash.calls.moved, [], "without auto-clean a run only scans")
+        XCTAssertEqual(fixture.audit.recorded.last?.type, .scheduleRun)
+    }
+
+    func testAMissedRunCatchesUpOnceAndIsLoggedAsCatchUp() async throws {
+        // Two days since the last run with a daily schedule: the run due yesterday was missed
+        // while the Mac was asleep, so this one is a catch-up (§6, decision 1A).
+        let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.twoDaysAgo))
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+        await model.runScheduledTaskIfDue()
+
+        let runs = fixture.audit.recorded.filter { $0.type == .scheduleRun }
+        XCTAssertEqual(runs.map { $0.details["result"] }, ["catch-up"], "logged as catch-up")
+        XCTAssertEqual(runs.count, 1, "a missed run happens once at the next start")
+        XCTAssertTrue(model.lastScheduledRunWasCatchUp)
+    }
+
+    func testARunPickedUpOnTimeIsNotACatchUp() async throws {
+        // Due one minute ago: the in-app timer picked it up on time, nothing was missed.
+        let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.now - 86_400 - 60))
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+
+        let runs = fixture.audit.recorded.filter { $0.type == .scheduleRun }
+        XCTAssertEqual(runs.map { $0.details["result"] }, ["done"])
+        XCTAssertFalse(model.lastScheduledRunWasCatchUp)
+    }
+
+    func testOnBatteryTheRunWaits() async throws {
+        let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.twoDaysAgo), onBattery: true)
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+        await model.runScheduledTaskIfDue()
+
+        XCTAssertFalse(fixture.audit.recorded.contains { $0.type == .scanStarted })
+        let postponed = fixture.audit.recorded.filter { $0.type == .scheduleRun }
+        XCTAssertEqual(postponed.map { $0.details["result"] }, ["postponed"], "logged once")
+        XCTAssertEqual(fixture.preferences.schedule.lastRun, Self.twoDaysAgo)
+    }
+
+    func testAutoCleanTakesOnlySafeItems() async throws {
+        let items = JunkFixture.defaultItems + [Self.unruled]
+        let fixture = fixture(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo), items: items)
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+
+        XCTAssertEqual(Set(fixture.trash.calls.moved), Set(JunkFixture.defaultItems.map(\.path)))
+        XCTAssertTrue(fixture.audit.recorded.filter { $0.type == .itemMovedToTrash }.allSatisfy { $0.actor == .schedule })
+        XCTAssertEqual(fixture.notifier.sent.count, 1)
+    }
+
+    func testAutoCleanObeysTheDryRunSwitch() async throws {
+        let fixture = fixture(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo), dryRun: true)
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+
+        XCTAssertEqual(fixture.trash.calls.moved, [])
+    }
+
+    func testNothingFoundMeansNoNotification() async throws {
+        let fixture = fixture(ScheduleSettings(frequency: .weekly, lastRun: nil), items: [])
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+
+        XCTAssertEqual(fixture.notifier.sent, [])
+        XCTAssertEqual(fixture.preferences.schedule.lastRun, Self.now)
+    }
+
+    func testChangingTheScheduleIsStoredAndLogged() async throws {
+        let fixture = fixture(ScheduleSettings())
+        let model = try fixture.makeModel()
+
+        model.setScheduleFrequency(.weekly)
+        model.setAutoClean(true)
+
+        XCTAssertEqual(fixture.preferences.schedule, ScheduleSettings(frequency: .weekly, autoClean: true))
+        XCTAssertEqual(model.schedule, fixture.preferences.schedule)
+        XCTAssertEqual(fixture.audit.recorded.map { $0.details["setting"] }, ["schedule", "autoClean"])
+    }
+}

@@ -1,0 +1,92 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+
+/// One photo found by the similar-photos finder (SPEC-017 §4).
+public struct SimilarPhoto: Sendable, Equatable, Codable {
+    public let path: String
+    public let size: Int64
+    public let width: Int
+    public let height: Int
+    /// The perceptual hash (dHash by default, pHash when opted in — owner decision).
+    public let hash: String
+    /// True for iCloud-only placeholders: listed as "not downloaded", never fetched (REQ-PHO-07).
+    public let iCloudPlaceholder: Bool
+    /// The `.mov` companion of a Live Photo (REQ-PHO-06): kept together with its image; nil otherwise.
+    public let livePhotoCompanion: String?
+
+    public init(
+        path: String, size: Int64, width: Int, height: Int, hash: String,
+        iCloudPlaceholder: Bool, livePhotoCompanion: String? = nil
+    ) {
+        self.path = path
+        self.size = size
+        self.width = width
+        self.height = height
+        self.hash = hash
+        self.iCloudPlaceholder = iCloudPlaceholder
+        self.livePhotoCompanion = livePhotoCompanion
+    }
+}
+
+/// One group of near-identical photos; the person picks the kept copy, never the app (REQ-PHO-03).
+public struct SimilarPhotoGroup: Sendable, Equatable, Codable, Identifiable {
+    public let hash: String
+    public let photos: [SimilarPhoto]
+
+    public init(hash: String, photos: [SimilarPhoto]) {
+        self.hash = hash
+        self.photos = photos
+    }
+
+    public var id: String { hash }
+}
+
+/// The finder's result (SPEC-017 §5).
+public struct SimilarPhotoResult: Sendable, Equatable, Codable {
+    /// Groups with at least two photos.
+    public let groups: [SimilarPhotoGroup]
+    /// iCloud placeholders: listed as "not downloaded", never compared (REQ-PHO-07).
+    public let placeholders: [SimilarPhoto]
+    public let warnings: [String]
+
+    public init(groups: [SimilarPhotoGroup] = [], placeholders: [SimilarPhoto] = [], warnings: [String] = []) {
+        self.groups = groups
+        self.placeholders = placeholders
+        self.warnings = warnings
+    }
+}
+
+/// Finds near-identical photos under the given roots (SPEC-017 §5). Read-only; never uploads.
+public protocol SimilarPhotoFinding: Sendable {
+    func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult
+}
+
+/// The perceptual hash algorithm (owner decision 2026-12-15): dHash by default, pHash as a
+/// stricter opt-in.
+public enum PhotoHashAlgorithm: String, Sendable, Codable, CaseIterable {
+    case dhash
+    case phash
+}
+
+/// A decoded image: RGBA bytes (4 per pixel), width and height.
+public struct PixelBuffer: Sendable, Equatable {
+    public let pixels: [UInt8]
+    public let width: Int
+    public let height: Int
+
+    public init(pixels: [UInt8], width: Int, height: Int) {
+        self.pixels = pixels
+        self.width = width
+        self.height = height
+    }
+}
+
+/// Decodes an image file into a pixel buffer, so the hash functions stay pure. Returns nil for
+/// unsupported formats and corrupt files — those are skipped with a warning, never guessed
+/// (REQ-PHO-05).
+public protocol ImagePixelReading: Sendable {
+    /// The decoded RGBA buffer; nil when the file cannot be decoded.
+    func pixels(of url: URL) -> PixelBuffer?
+}

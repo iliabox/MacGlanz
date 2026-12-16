@@ -1,0 +1,72 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import XCTest
+
+/// SPEC-013 REQ-AUT-04 and §7: an automatic clean may take only items found by `safe` rules, up
+/// to a cap per run; `caution` and `neverAuto` items and items without a rule are only reported.
+/// Pure selection; nothing is moved here.
+final class AutoCleanPolicyTests: XCTestCase {
+    private static let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+    private static let gigabyte: Int64 = 1_073_741_824
+
+    private func rules() throws -> RuleSet {
+        RuleSet(rules: [
+            try PathRule(id: "xcode.derived-data", summary: "Xcode build products", safety: .safe,
+                         rootPath: "~/Library/Developer/Xcode/DerivedData", pattern: "**", homeDirectory: Self.home),
+            try PathRule(id: "logs.user", summary: "Old logs", safety: .caution,
+                         rootPath: "~/Library/Logs", pattern: "**", homeDirectory: Self.home),
+            try PathRule(id: "mail.downloads", summary: "Mail downloads", safety: .neverAuto,
+                         rootPath: "~/Library/Containers/com.example.mail/Downloads", pattern: "**", homeDirectory: Self.home)
+        ])
+    }
+
+    private func item(_ path: String, _ gigabytes: Int64, rule: String?) -> ScanItem {
+        ScanItem(path: URL(filePath: path), size: gigabytes * Self.gigabyte, category: .systemJunk, ruleID: rule)
+    }
+
+    func testOnlySafeRulesAreCleanedAutomatically() throws {
+        let safe = item("/Users/test/Library/Developer/Xcode/DerivedData/A", 5, rule: "xcode.derived-data")
+        let caution = item("/Users/test/Library/Logs/big.log", 8, rule: "logs.user")
+        let never = item("/Users/test/Library/Containers/com.example.mail/Downloads/x", 1, rule: "mail.downloads")
+        let unknown = item("/Users/test/Library/Caches/x", 1, rule: nil)
+
+        let selection = AutoCleanPolicy(capBytes: 10 * Self.gigabyte).select([safe, caution, never, unknown], rules: try rules())
+
+        XCTAssertEqual(selection.toClean, [safe])
+        XCTAssertEqual(Set(selection.reportedOnly), [caution, never, unknown])
+        XCTAssertFalse(selection.reachedCap)
+    }
+
+    func testTheCapStopsTheRun() throws {
+        let first = item("/Users/test/Library/Developer/Xcode/DerivedData/A", 6, rule: "xcode.derived-data")
+        let second = item("/Users/test/Library/Developer/Xcode/DerivedData/B", 6, rule: "xcode.derived-data")
+
+        let selection = AutoCleanPolicy(capBytes: 10 * Self.gigabyte).select([first, second], rules: try rules())
+
+        XCTAssertEqual(selection.toClean, [first])
+        XCTAssertEqual(selection.reportedOnly, [second])
+        XCTAssertTrue(selection.reachedCap)
+    }
+
+    /// SPEC-021 §7: tmp rule ids are never auto-cleaned, even if a rule file marks them safe.
+    func testTmpRulesAreNeverCleanedAutomatically() throws {
+        var rules = try rules()
+        rules = RuleSet(rules: rules.all + [try PathRule(
+            id: "tmp.private-tmp", summary: "Temporary files", safety: .safe,
+            rootPath: "/private/tmp", pattern: "**", homeDirectory: Self.home
+        )])
+        let tmp = item("/tmp/lock", 5, rule: "tmp.private-tmp")
+
+        let selection = AutoCleanPolicy().select([tmp], rules: rules)
+
+        XCTAssertTrue(selection.toClean.isEmpty)
+        XCTAssertEqual(selection.reportedOnly, [tmp])
+    }
+
+    func testTheDefaultCapIsTenGigabytes() {
+        XCTAssertEqual(AutoCleanPolicy.defaultCapBytes, 10 * Self.gigabyte)
+    }
+}

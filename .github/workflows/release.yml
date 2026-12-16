@@ -1,0 +1,145 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build-binary:
+    runs-on: macos-26
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validate rules JSON
+        run: |
+          for f in rules/*.json; do
+            python3 -m json.tool "$f" > /dev/null || { echo "invalid JSON: $f"; exit 1; }
+          done
+
+      - name: License headers (CON-08)
+        run: scripts/check-license-headers.sh
+
+      - name: Localization (7 languages, REQ-UI-12)
+        run: python3 scripts/check-localization.py
+
+      - name: Build release binary
+        working-directory: macos
+        run: |
+          set -o pipefail
+          swift build -c release --product MacGlanz 2>&1 | tee release-build.log
+          if grep -nE '(^|[^a-z])warning:' release-build.log; then echo "::error::warnings in build output"; exit 1; fi
+
+      - name: Run tests (TDD gate)
+        working-directory: macos
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee release-test.log
+          if grep -nE '(^|[^a-z])warning:' release-test.log; then echo "::error::warnings in test output"; exit 1; fi
+
+      - name: Build CLI release binary
+        working-directory: macos
+        run: swift build -c release --product macglanz
+
+      - name: Package app bundle
+        working-directory: macos
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          APP_NAME="MacGlanz"
+          BUNDLE_DIR="${APP_NAME}.app"
+          CONTENTS="${BUNDLE_DIR}/Contents"
+          MACOS_DIR="${CONTENTS}/MacOS"
+          RESOURCES_DIR="${CONTENTS}/Resources"
+
+          mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}"
+
+          # Copy the release binary
+          cp .build/release/MacGlanz "${MACOS_DIR}/${APP_NAME}"
+
+          # Generate a minimal Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleName string ${APP_NAME}" "${CONTENTS}/Info.plist" 2>/dev/null || touch "${CONTENTS}/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string ${APP_NAME}" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string dev.aistra.macglanz" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${VERSION}" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string ${VERSION}" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :CFBundlePackageType string APPL" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :CFBundleExecutable string ${APP_NAME}" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :CFBundleInfoDictionaryVersion string 6.0" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 26.0" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :LSUIElement bool false" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :CFBundleHelpBookFolder string MacGlanz.help" "${CONTENTS}/Info.plist" 2>/dev/null
+          /usr/libexec/PlistBuddy -c "Add :CFBundleHelpBookName string MacGlanz Help" "${CONTENTS}/Info.plist" 2>/dev/null
+
+          # Copy bundled rules and the help book as resources
+          cp -R ../rules "${RESOURCES_DIR}/rules" 2>/dev/null || true
+          cp -R Help/MacGlanz.help "${RESOURCES_DIR}/MacGlanz.help"
+
+          # SwiftPM resource bundles must sit in Resources (app crashes without them)
+          for bundle in .build/release/MacGlanz_*.bundle; do
+              cp -R "${bundle}" "${RESOURCES_DIR}/"
+          done
+
+          # Help Viewer search indexes (best effort)
+          if command -v hiutil >/dev/null; then
+              for lproj in "${RESOURCES_DIR}/MacGlanz.help/Contents/Resources/"*.lproj; do
+                  (cd "${lproj}" && hiutil -Caf search.helpindex . && hiutil -Caf search.cshelpindex .) 2>/dev/null || true
+              done
+          fi
+
+      - name: Sign with Developer ID (hardened runtime)
+        working-directory: macos
+        env:
+          DEVELOPER_ID: ${{ secrets.DEVELOPER_ID }}
+        run: |
+          codesign --force --deep --options runtime --sign "${DEVELOPER_ID}" MacGlanz.app
+          codesign -dv --verbose=4 MacGlanz.app 2>&1 | grep -E "Authority|TeamIdentifier|flags"
+
+      - name: Notarize and staple
+        working-directory: macos
+        env:
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER }}
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          printf '%s' "${APP_STORE_CONNECT_KEY}" > AuthKey.p8
+          chmod 600 AuthKey.p8
+          zip -r "../MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
+          xcrun notarytool submit "../MacGlanz-${VERSION}.zip" \
+            --key AuthKey.p8 --key-id "${APP_STORE_CONNECT_KEY_ID}" --issuer "${APP_STORE_CONNECT_ISSUER}" --wait
+          xcrun stapler staple MacGlanz.app
+          xcrun stapler validate MacGlanz.app
+          rm -f "../MacGlanz-${VERSION}.zip"
+          zip -r "../MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
+          echo "Created notarized MacGlanz-${VERSION}.zip"
+
+      - name: Package CLI binary
+        working-directory: macos
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          mkdir -p cli-dist
+          cp .build/release/macglanz "cli-dist/macglanz"
+          zip -r "../macglanz-cli-${VERSION}.zip" cli-dist
+          echo "Created macglanz-cli-${VERSION}.zip"
+
+      - name: SHA-256 checksums
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/}"
+          shasum -a 256 "macos/MacGlanz-${VERSION}.zip" "macos/macglanz-cli-${VERSION}.zip" > "checksums-${VERSION}.txt"
+          cat "checksums-${VERSION}.txt"
+
+      - name: Upload app to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            macos/MacGlanz-*.zip
+            checksums-*.txt
+
+      - name: Upload CLI to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            macos/macglanz-cli-*.zip

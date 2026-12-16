@@ -1,0 +1,12 @@
+.DS_Store
+ macos/.build
+.build/
+build/
+DerivedData/
+.swiftpm/
+Package.resolved
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+.idea/
+macos/build.log
+macos/test.log

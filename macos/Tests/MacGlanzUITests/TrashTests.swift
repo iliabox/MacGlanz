@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import TestingUtilities
+import XCTest
+@testable import MacGlanzUI
+
+/// SPEC-004 REQ-JNK-05 (owner decision): MacGlanz never empties the Trash. It shows the Trash
+/// size and opens the Trash in Finder, where macOS empties it.
+@MainActor
+final class TrashTests: XCTestCase {
+    func testScanShowsTheTrashSize() async throws {
+        let fixture = JunkFixture(trashSize: 7_000)
+        let model = try fixture.makeModel()
+        XCTAssertNil(model.trashSize, "unknown before the first scan")
+
+        await model.scan()
+
+        XCTAssertEqual(model.trashSize, 7_000)
+    }
+
+    func testCleaningUpdatesTheTrashSize() async throws {
+        let fixture = JunkFixture(trashSize: 0)
+        let model = try fixture.makeModel()
+        await model.scan()
+        fixture.trashInspector.size = 4_000
+
+        await model.cleanSelectedJunk()
+
+        XCTAssertEqual(model.trashSize, 4_000)
+    }
+
+    func testAnUnreadableTrashShowsNoSize() async throws {
+        let model = try JunkFixture(trashSize: nil).makeModel()
+
+        await model.scan()
+
+        XCTAssertNil(model.trashSize)
+    }
+
+    func testOpenTrashOnlyOpensItInFinder() throws {
+        let fixture = JunkFixture()
+        let model = try fixture.makeModel()
+
+        model.openTrash()
+
+        XCTAssertEqual(fixture.trashOpener.openCount, 1)
+        XCTAssertTrue(fixture.trash.calls.moved.isEmpty && fixture.trash.calls.restored.isEmpty, "nothing is moved or restored")
+    }
+}
