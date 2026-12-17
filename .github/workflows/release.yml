@@ -100,6 +100,12 @@ jobs:
         run: |
           mkdir -p cli-dist
           cp .build/cli/release/macglanz cli-dist/macglanz
+          # The rules live in a SwiftPM resource bundle that must sit next to the binary
+          for bundle in .build/cli/release/MacGlanz_*.bundle; do
+              cp -R "${bundle}" cli-dist/
+          done
+          # Smoke test: needs the bundled rules, moves nothing
+          ./cli-dist/macglanz rules list > /dev/null
           if cmp -s cli-dist/macglanz MacGlanz.app/Contents/MacOS/MacGlanz; then
             echo "::error::the app bundle contains the CLI binary"
             exit 1
