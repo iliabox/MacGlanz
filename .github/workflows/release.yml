@@ -4,6 +4,7 @@ on:
   release:
     types: [published]
 
+# Actions are pinned to a commit: a tag can be moved to other code, a commit cannot.
 jobs:
   build-and-notarize:
     # GitHub-hosted, Xcode 27. The Xcode 26 images would not compile the String Catalog.
@@ -12,7 +13,7 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # There is no `xcode-latest` runner label, and the image default can lag behind the newest
       # Xcode it has. Names with a suffix (beta, RC) do not match.
@@ -209,7 +210,7 @@ jobs:
           echo "Created notarized MacGlanz-${VERSION}.zip and macglanz-cli-${VERSION}.zip"
 
       - name: Upload notarized zips as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: notarized-zips
           path: |
@@ -228,7 +229,7 @@ jobs:
 
     steps:
       - name: Download notarized zips
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: notarized-zips
           path: macos
@@ -240,14 +241,14 @@ jobs:
           cat "checksums-${VERSION}.txt"
 
       - name: Upload app to release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: |
             macos/MacGlanz-*.zip
             checksums-*.txt
 
       - name: Upload CLI to release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: |
             macos/macglanz-cli-*.zip
