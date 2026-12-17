@@ -1,16 +1,24 @@
 name: Greetings
 
-on: [pull_request_target, issues]
+# Issues only. A comment on a pull request from a fork needs `pull_request_target`, which GitHub
+# blocks on public repositories by default, and a greeting is no reason to allow it.
+on:
+  issues:
+    types: [opened]
 
 jobs:
   greeting:
     runs-on: ubuntu-latest
     permissions:
       issues: write
-      pull-requests: write
+      pull-requests: read
     steps:
-    - uses: actions/first-interaction@v1
-      with:
-        repo-token: ${{ secrets.GITHUB_TOKEN }}
-        issue-message: "Message that will be displayed on users' first issue"
-        pr-message: "Message that will be displayed on users' first pull request"
+      - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
+        with:
+          issue_message: |
+            Thank you for your first issue in MacGlanz!
+
+            If it is about a bug, please add your macOS version, your MacGlanz version and the steps that lead to it. Remove private file names from screenshots and logs.
+            Please do not describe security problems here: report them [privately](https://github.com/iliabox/MacGlanz/security/advisories/new).
+          # Never posted, but the action fails without it.
+          pr_message: Thank you for your first pull request in MacGlanz!

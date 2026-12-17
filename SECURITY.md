@@ -1,21 +1,17 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Security fixes go into the latest [release](https://github.com/iliabox/MacGlanz/releases).
+Please update before you report a problem.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+Please do not open a public issue. Report it privately:
 
-Use this section to tell people how to report a vulnerability.
+- on GitHub: [Report a vulnerability](https://github.com/iliabox/MacGlanz/security/advisories/new), or
+- by email: glanz@aistra.dev
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Please include the MacGlanz and macOS versions, the steps to reproduce the problem and what an
+attacker could do with it. Reports about files that MacGlanz removes although it should keep them
+are welcome here too.
