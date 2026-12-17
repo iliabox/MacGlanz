@@ -129,18 +129,39 @@ jobs:
           APP_STORE_CONNECT_ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER }}
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
-          printf '%s' "${APP_STORE_CONNECT_KEY}" > AuthKey.p8
-          chmod 600 AuthKey.p8
+          trap 'rm -f AuthKey.p8' EXIT
+          (umask 077; printf '%s' "${APP_STORE_CONNECT_KEY}" > AuthKey.p8)
+
+          # Submits one zip and fails unless Apple accepts it; a rejection prints Apple's log.
+          notarize() {
+            local result id status
+            local auth=(--key AuthKey.p8 --key-id "${APP_STORE_CONNECT_KEY_ID}" --issuer "${APP_STORE_CONNECT_ISSUER}")
+            result=$(xcrun notarytool submit "$1" "${auth[@]}" --wait --output-format json) || true
+            echo "$1: ${result}"
+            status=$(jq -r '.status // empty' <<<"${result}") || true
+            if [ "${status}" != "Accepted" ]; then
+              id=$(jq -r '.id // empty' <<<"${result}") || true
+              if [ -n "${id}" ]; then xcrun notarytool log "${id}" "${auth[@]}" || true; fi
+              echo "::error::notarization of $1 failed (${status:-no status})"
+              exit 1
+            fi
+          }
+
           zip -r "MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
           zip -r "macglanz-cli-${VERSION}.zip" cli-dist >/dev/null
-          xcrun notarytool submit "MacGlanz-${VERSION}.zip" \
-            --key AuthKey.p8 --key-id "${APP_STORE_CONNECT_KEY_ID}" --issuer "${APP_STORE_CONNECT_ISSUER}" --wait
-          xcrun notarytool submit "macglanz-cli-${VERSION}.zip" \
-            --key AuthKey.p8 --key-id "${APP_STORE_CONNECT_KEY_ID}" --issuer "${APP_STORE_CONNECT_ISSUER}" --wait
+          notarize "MacGlanz-${VERSION}.zip"
+          notarize "macglanz-cli-${VERSION}.zip"
+
           xcrun stapler staple MacGlanz.app
-          xcrun stapler staple cli-dist/macglanz
           xcrun stapler validate MacGlanz.app
-          xcrun stapler validate cli-dist/macglanz
+          # A bare binary cannot hold a stapled ticket (stapler error 73): Gatekeeper looks the
+          # CLI's ticket up online. Check here that Apple has it.
+          for attempt in 1 2 3 4 5; do
+            if codesign --verify --verbose -R="notarized" --check-notarization cli-dist/macglanz; then break; fi
+            if [ "${attempt}" = 5 ]; then echo "::error::the CLI is not notarized"; exit 1; fi
+            sleep 15
+          done
+
           rm -f "MacGlanz-${VERSION}.zip" "macglanz-cli-${VERSION}.zip"
           zip -r "MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
           zip -r "macglanz-cli-${VERSION}.zip" cli-dist >/dev/null
