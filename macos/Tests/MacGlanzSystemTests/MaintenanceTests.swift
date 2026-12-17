@@ -41,9 +41,15 @@ final class MaintenanceTests: XCTestCase {
         XCTAssertEqual(AllowedCommand.listLocalSnapshots.executable, "/usr/bin/tmutil")
         XCTAssertEqual(AllowedCommand.listLocalSnapshots.arguments, ["listlocalsnapshots", "/"])
         // SPEC-021: the read-only lsof pass for in-use detection (one per scan, REQ-TMP-03).
-        XCTAssertEqual(AllowedCommand.listOpenFiles.executable, "/usr/bin/lsof")
-        XCTAssertEqual(AllowedCommand.listOpenFiles.arguments, ["-F", "pn"])
+        XCTAssertEqual(AllowedCommand.listOpenFiles.executable, "/usr/sbin/lsof")
+        XCTAssertEqual(AllowedCommand.listOpenFiles.arguments, ["-nPw", "-F", "pn"])
         XCTAssertEqual(AllowedCommand.allCases.count, 3, "nothing else can ever be run")
+    }
+
+    func testEveryAllowedCommandExistsOnThisMac() {
+        for command in AllowedCommand.allCases {
+            XCTAssertTrue(FileManager.default.isExecutableFile(atPath: command.executable), command.executable)
+        }
     }
 
     func testVerifyingTheDiskRunsDiskutil() async throws {

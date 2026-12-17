@@ -15,7 +15,7 @@ public enum AllowedCommand: CaseIterable, Sendable, Equatable {
         switch self {
         case .verifyStartupDisk: "/usr/sbin/diskutil"
         case .listLocalSnapshots: "/usr/bin/tmutil"
-        case .listOpenFiles: "/usr/bin/lsof"
+        case .listOpenFiles: "/usr/sbin/lsof"
         }
     }
 
@@ -23,7 +23,8 @@ public enum AllowedCommand: CaseIterable, Sendable, Equatable {
         switch self {
         case .verifyStartupDisk: ["verifyVolume", "/"]
         case .listLocalSnapshots: ["listlocalsnapshots", "/"]
-        case .listOpenFiles: ["-F", "pn"]
+        // -nP: no DNS lookup for every open connection (it took 16 s instead of 0.2); -w: no warnings.
+        case .listOpenFiles: ["-nPw", "-F", "pn"]
         }
     }
 }

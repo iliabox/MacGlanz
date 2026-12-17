@@ -45,9 +45,45 @@ final class OpenFileCheckerTests: XCTestCase {
         let paths = try await LsofOpenFileChecker(runner: runner).inUsePaths()
 
         XCTAssertEqual(runner.commands, [.listOpenFiles], "exactly one lsof pass, never per-file")
-        XCTAssertEqual(AllowedCommand.listOpenFiles.executable, "/usr/bin/lsof")
-        XCTAssertEqual(AllowedCommand.listOpenFiles.arguments, ["-F", "pn"])
         XCTAssertEqual(paths.count, 2)
+    }
+
+    func testEscapedNamesAreDecoded() {
+        let output = #"""
+            n/tmp/\xd0\xb7\xd0\xb2\xd1\x96\xd1\x82.txt
+            n/tmp/звіт 2.txt
+            n/tmp/back\\slash \\x41.txt
+            n/tmp/two\nlines
+            n/tmp/odd\q \xzz
+            n/tmp/cut\
+            n/tmp/not-utf8\xff
+            """#
+        XCTAssertEqual(LsofOpenFileChecker.paths(fromLsofOutput: output), [
+            "/tmp/звіт.txt", "/tmp/звіт 2.txt", #"/tmp/back\slash \x41.txt"#, "/tmp/two\nlines",
+            #"/tmp/odd\q \xzz"#, #"/tmp/cut\"#, #"/tmp/not-utf8\xff"#
+        ])
+    }
+
+    func testAnEmptyListIsAFailedCheckNotNothingOpen() async {
+        let runner = FakeRunner(.success(ProcessOutput(exitCode: 0, output: "")))
+
+        await XCTAssertThrowsAsyncError(try await LsofOpenFileChecker(runner: runner).inUsePaths()) { error in
+            XCTAssertEqual(error as? OpenFileError, .lsofFailed(exitCode: 0, output: ""))
+        }
+    }
+
+    /// The real lsof on this Mac: the fakes above cannot notice a wrong path or wrong arguments.
+    func testTheRealLsofFindsAFileThisProcessHasOpen() async throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "відкритий \(UUID().uuidString).txt")
+        try Data("open".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+
+        let paths = try await LsofOpenFileChecker(runner: FoundationProcessRunner()).inUsePaths()
+
+        let name = file.lastPathComponent
+        XCTAssertTrue(paths.contains { $0.hasSuffix("/" + name) }, "\(paths.count) open files, none is ours")
     }
 
     func testANonZeroExitThrowsSoTheScanCanFallBack() async {
