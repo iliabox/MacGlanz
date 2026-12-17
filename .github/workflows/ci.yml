@@ -9,7 +9,8 @@ on:
 permissions:
   contents: read
 
-# Pinned TDD gate: line coverage must stay at or above this percentage on every run.
+# Pinned TDD gate: line coverage of the internal code (see scripts/check-coverage.sh) must stay at
+# or above this percentage. It sits just below the real value (95.6%): raise it, never lower it.
 env:
   COVERAGE_THRESHOLD: "95"
 
@@ -69,40 +70,9 @@ jobs:
           swift test --enable-code-coverage 2>&1 | tee test.log
           if grep -nE '(^|[^a-z])warning:' test.log; then echo "::error::warnings in test output"; exit 1; fi
 
-      - name: Coverage summary (logged to CI output)
-        if: hashFiles('macos/Package.swift') != ''
-        working-directory: macos
-        run: |
-          PROFDATA=$(find .build -name "*.profdata" | head -1)
-          echo "profdata: $PROFDATA"
-          BINS=$(find -L .build/debug -name "*.xctest" -exec find -L {} -type f -perm +111 \; 2>/dev/null | tr '\n' ' ')
-          echo "test binaries: $BINS"
-          xcrun llvm-cov report $BINS -instr-profile="$PROFDATA"
-
-      - name: Export coverage as LCOV
-        if: hashFiles('macos/Package.swift') != ''
-        working-directory: macos
-        run: |
-          PROFDATA=$(find .build -name "*.profdata" | head -1)
-          BINS=$(find -L .build/debug -name "*.xctest" -exec find -L {} -type f -perm +111 \; 2>/dev/null | tr '\n' ' ')
-          mkdir -p coverage-report
-          xcrun llvm-cov export $BINS \
-            -instr-profile="$PROFDATA" \
-            -format=lcov \
-            > coverage-report/coverage.lcov
-
       - name: Enforce coverage threshold
         if: hashFiles('macos/Package.swift') != ''
-        working-directory: macos
-        run: |
-          PROFDATA=$(find .build -name "*.profdata" | head -1)
-          BINS=$(find -L .build/debug -name "*.xctest" -exec find -L {} -type f -perm +111 \; 2>/dev/null | tr '\n' ' ')
-          TOTAL=$(xcrun llvm-cov report $BINS -instr-profile="$PROFDATA" | grep '^TOTAL' | awk '{print $(NF-3)}' | tr -d '%')
-          echo "Line coverage: ${TOTAL}% (threshold: ${COVERAGE_THRESHOLD}%)"
-          if awk "BEGIN{exit !(${TOTAL} < ${COVERAGE_THRESHOLD})}"; then
-            echo "::error::Line coverage ${TOTAL}% is below threshold ${COVERAGE_THRESHOLD}%"
-            exit 1
-          fi
+        run: scripts/check-coverage.sh "${COVERAGE_THRESHOLD}"
 
       - name: Upload coverage report
         if: hashFiles('macos/Package.swift') != ''
