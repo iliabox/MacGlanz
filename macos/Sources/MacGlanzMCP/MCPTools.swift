@@ -332,7 +332,7 @@ public final class ToolRouter: Sendable {
     private func int64(_ arguments: [String: JSONValue], _ key: String) throws -> Int64? {
         guard let value = arguments[key] else { return nil }
         guard let number = value.intValue else {
-            throw MCPError("INVALID_PARAMS", "'\(key)' must be a number.", code: JSONRPC.invalidParams)
+            throw MCPError("INVALID_PARAMS", "'\(key)' must be a number that fits in 64 bits.", code: JSONRPC.invalidParams)
         }
         return number
     }

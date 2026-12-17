@@ -66,6 +66,13 @@ final class MCPScanTests: XCTestCase {
         XCTAssertEqual(withoutRoots, ["/Users/test/home"])
     }
 
+    /// A huge number from an agent used to crash the server.
+    func testANumberThatDoesNotFitIsAnError() async {
+        let harness = MCPTestHarness(items: [], byRoot: byRoot)
+        let reply = await harness.callTool("scan", ["modules": ["rooted"], "minSize": .double(1e30)])
+        XCTAssertEqual(reply["error"]?.objectValue?["code"]?.intValue, Int64(JSONRPC.invalidParams))
+    }
+
     func testARootThatIsNotAFullPathIsAnError() async {
         let harness = MCPTestHarness(items: [], byRoot: byRoot)
         for root in ["Work", "", "~other/Work", "/Users/test/../admin"] {

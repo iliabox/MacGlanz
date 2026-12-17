@@ -45,10 +45,12 @@ public enum JSONValue: Equatable, Sendable, Codable {
 
     public var isNull: Bool { if case .null = self { true } else { false } }
     public var boolValue: Bool? { if case .bool(let value) = self { value } else { nil } }
+    /// A whole number; a double loses its fraction, and one that does not fit in `Int64` gives nil
+    /// (a plain `Int64(_:)` would crash on it, and the value comes from outside).
     public var intValue: Int64? {
         switch self {
         case .int(let value): value
-        case .double(let value): Int64(value)
+        case .double(let value): Int64(exactly: value.rounded(.towardZero))
         default: nil
         }
     }

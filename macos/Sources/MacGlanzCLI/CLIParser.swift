@@ -281,8 +281,8 @@ public enum CLIParser {
         ]
         for (suffix, multiplier) in multipliers {
             if trimmed.hasSuffix(suffix), let number = Double(trimmed.dropLast(suffix.count)) {
-                let value = Int64(number * Double(multiplier))
-                guard value >= 0 else { break }
+                // `exactly:` gives nil for a size that does not fit, NaN and infinity.
+                guard let value = Int64(exactly: (number * Double(multiplier)).rounded(.towardZero)), value >= 0 else { break }
                 return value
             }
         }

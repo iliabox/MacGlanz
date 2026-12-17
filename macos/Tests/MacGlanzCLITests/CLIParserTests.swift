@@ -162,6 +162,16 @@ final class CLIParserTests: XCTestCase {
         XCTAssertEqual(usageError("schedule", "set", "--every", "1d", "--bogus"), "Unknown option '--bogus' for 'schedule'.")
     }
 
+    /// Sizes that do not fit in Int64 used to crash the tool.
+    func testASizeThatDoesNotFitIsAUsageError() {
+        for size in ["1e30GB", "nanGB", "infGB", "-1GB", "99999999999999999999"] {
+            XCTAssertEqual(
+                usageError("policy", "allow", "--rules", "safe", "--cap", size),
+                "'\(size)' is not a size: use bytes or a number with K, M or G, e.g. 10GB."
+            )
+        }
+    }
+
     func testExitCodes() {
         XCTAssertEqual(ExitCode.success.rawValue, 0)
         XCTAssertEqual(ExitCode.failure.rawValue, 1)

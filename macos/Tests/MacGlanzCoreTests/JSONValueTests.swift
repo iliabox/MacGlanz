@@ -26,6 +26,9 @@ final class JSONValueTests: XCTestCase {
         XCTAssertNil(JSONValue.int(1).boolValue)
         XCTAssertEqual(JSONValue.int(42).intValue, 42)
         XCTAssertEqual(JSONValue.double(2.9).intValue, 2, "a double accessor truncates")
+        for huge in [1e30, -1e30, .infinity, .nan] {
+            XCTAssertNil(JSONValue.double(huge).intValue, "\(huge) does not fit: nil, not a crash")
+        }
         XCTAssertNil(JSONValue.string("42").intValue)
         XCTAssertEqual(JSONValue.int(2).doubleValue, 2.0)
         XCTAssertEqual(JSONValue.double(2.5).doubleValue, 2.5)
