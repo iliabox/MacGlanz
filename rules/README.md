@@ -47,7 +47,8 @@ practical how-to and the authoritative schema reference.
 Never add a rule whose root is a protected path (`/System`,
 `/usr`, `/bin`, `/sbin`, `/private/etc`, `/Library/Apple`, `/dev`, `~/Library/Keychains`,
 `~/Library/Mobile Documents`, `~/Library/Mail`, `~/Library/Messages`,
-`~/Library/Containers/com.apple.*`). Protected paths are read-only for all write operations
+`~/Library/Calendars`, `~/Library/Application Support/AddressBook`, `~/.ssh`, `~/.gnupg`, or an
+Apple container in `~/Library/Containers` or `~/Library/Group Containers`). Protected paths are read-only for all write operations
 (REQ-SAF-02) and are skipped at clean time regardless of rules.
 
 ## How to add a rule

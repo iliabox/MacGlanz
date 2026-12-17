@@ -19,12 +19,23 @@ public enum ProtectedPaths {
     /// The user's own top-level folders, protected as a whole for the same reason.
     static let homeFolders = ["", "Library", "Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures"]
 
-    /// Personal data in ~/Library, read-only with everything below (owner decision, 2026-12-12).
-    /// Their sizes can still be read (Space Map); nothing in them is ever moved.
-    static let homeSubtrees = ["Library/Keychains", "Library/Mobile Documents", "Library/Mail", "Library/Messages"]
+    /// Folders in ~/Library that hold the data of every app: an app's own folder inside may go, the
+    /// whole folder never. A rule may start from them, as the bundled rule for `~/Library/Logs` does.
+    static let sharedLibraryFolders = [
+        "Application Support", "Caches", "Containers", "Group Containers", "Preferences", "Saved Application State",
+        "LaunchAgents", "Logs", "Developer"
+    ]
 
-    /// Apple apps' sandbox containers: every `~/Library/Containers/com.apple.*` with everything below.
-    static let appleContainerPrefix = "com.apple."
+    /// Personal data in the home folder, read-only with everything below (owner decision, 2026-12-12).
+    /// Their sizes can still be read (Space Map); nothing in them is ever moved.
+    static let homeSubtrees = [
+        "Library/Keychains", "Library/Mobile Documents", "Library/Mail", "Library/Messages",
+        "Library/Calendars", "Library/Application Support/AddressBook", ".ssh", ".gnupg"
+    ]
+
+    /// Apple apps' sandbox containers are read-only with everything below: `com.apple.*`, and shared
+    /// ones such as `group.com.apple.notes`, where Notes keeps its notes.
+    static let appleContainerID = "com.apple."
 
     public static func isProtected(
         _ url: URL,
@@ -33,7 +44,8 @@ public enum ProtectedPaths {
         let candidates = variants(of: url)
         guard !candidates.isEmpty else { return true }
         let home = PathMath.path(of: homeDirectory).lowercased()
-        let exact = Set(exactPaths.map { $0.lowercased() } + homeFolders.map { PathMath.normalized(home + "/" + $0.lowercased()) })
+        let exact = Set(exactPaths.map { $0.lowercased() } + homeFolders.map { PathMath.normalized(home + "/" + $0.lowercased()) }
+            + sharedLibraryFolders.map { home + "/library/" + $0.lowercased() })
         return candidates.contains { candidate in
             exact.contains(candidate) || isInProtectedTree(candidate, home: home)
         }
@@ -42,7 +54,7 @@ public enum ProtectedPaths {
     /// True when a cleaning rule may be rooted here (SPEC-021): the folder can be entered (not
     /// below a protected prefix) and it is not the home folder or one of its top-level folders.
     /// A system folder protected only as a whole is allowed only under `/private/` (the tmp
-    /// areas); `/Applications`, `~`, `/System` stay rejected. The root itself is never a scan
+    /// areas) and for the shared ~/Library folders; `/Applications`, `~`, `/System` stay rejected. The root itself is never a scan
     /// item and the Cleaner re-checks every path (SPEC-001).
     public static func canBeRuleRoot(_ url: URL, homeDirectory: URL) -> Bool {
         guard canEnter(url, homeDirectory: homeDirectory) else { return false }
@@ -51,7 +63,8 @@ public enum ProtectedPaths {
         let candidates = variants(of: url)
         if candidates.contains(where: homeExact.contains) { return false }
         if isProtected(url, homeDirectory: homeDirectory) {
-            return candidates.contains { $0.hasPrefix("/private/") }
+            let shared = Set(sharedLibraryFolders.map { home + "/library/" + $0.lowercased() })
+            return candidates.contains { $0.hasPrefix("/private/") || shared.contains($0) }
         }
         return true
     }
@@ -73,10 +86,12 @@ public enum ProtectedPaths {
         if homeSubtrees.contains(where: { PathMath.isSameOrDescendant(candidate, of: home + "/" + $0.lowercased()) }) {
             return true
         }
-        let containers = home + "/library/containers/"
-        guard candidate.hasPrefix(containers) else { return false }
-        let container = candidate.dropFirst(containers.count).prefix { $0 != "/" }
-        return container.hasPrefix(appleContainerPrefix)
+        return ["containers", "group containers"].contains { folder in
+            let containers = home + "/library/" + folder + "/"
+            guard candidate.hasPrefix(containers) else { return false }
+            let container = candidate.dropFirst(containers.count).prefix { $0 != "/" }
+            return container.hasPrefix(appleContainerID) || container.contains("." + appleContainerID)
+        }
     }
 
     /// Lowercased spellings of the same location: as given, with symbolic links resolved,

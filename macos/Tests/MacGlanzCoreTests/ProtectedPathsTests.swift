@@ -57,17 +57,36 @@ final class ProtectedPathsTests: XCTestCase {
             "/Users/test/Library/Mobile Documents/com~apple~CloudDocs/Report.pages",
             "/Users/test/Library/Mail/V10/MailData", "/Users/test/Library/Messages/chat.db",
             "/Users/test/Library/Containers/com.apple.Safari", "/Users/test/Library/Containers/com.apple.mail/Data/x",
-            "/Users/test/Library/Containers/COM.APPLE.Notes/Data", "/Users/test/library/keychains/x"
+            "/Users/test/Library/Containers/COM.APPLE.Notes/Data", "/Users/test/library/keychains/x",
+            "/Users/test/Library/Group Containers/group.com.apple.notes/NoteStore.sqlite",
+            "/Users/test/Library/Group Containers/243LU875E5.groups.com.apple.podcasts",
+            "/Users/test/Library/Calendars/x.calendar", "/Users/test/Library/Application Support/AddressBook/Sources",
+            "/Users/test/.ssh", "/Users/test/.ssh/id_ed25519", "/Users/test/.gnupg/private-keys-v1.d"
         ] {
             XCTAssertTrue(isProtected(path), path)
         }
         for path in [
             "/Users/test/Library/Containers/com.example.app/Data/Library/Caches/x",
             "/Users/test/Library/Containers/com.applesauce.app", "/Users/test/Library/Mailboxes-old",
+            "/Users/test/Library/Group Containers/group.com.example.app", "/Users/test/.ssh-old",
             "/Users/test/Library/Caches/com.apple.Safari/Cache.db"
         ] {
             XCTAssertFalse(isProtected(path), path)
         }
+    }
+
+    /// One app's folder may go; the folder with every app's data never.
+    func testSharedLibraryFoldersAreProtectedOnlyAsAWhole() {
+        for folder in ["Application Support", "Caches", "Containers", "Group Containers", "Preferences",
+                       "Saved Application State", "LaunchAgents", "Logs", "Developer"] {
+            let path = "/Users/test/Library/" + folder
+            let url = URL(filePath: path)
+            XCTAssertTrue(isProtected(path), path)
+            XCTAssertFalse(isProtected(path + "/com.example.app"), path)
+            XCTAssertTrue(ProtectedPaths.canEnter(url, homeDirectory: home), path)
+            XCTAssertTrue(ProtectedPaths.canBeRuleRoot(url, homeDirectory: home), path)
+        }
+        XCTAssertFalse(ProtectedPaths.canBeRuleRoot(URL(filePath: "/Users/test/.ssh"), homeDirectory: home))
     }
 
     func testScannersDoNotLookIntoPersonalDataInLibrary() {

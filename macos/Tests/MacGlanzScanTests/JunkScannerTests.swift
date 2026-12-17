@@ -101,6 +101,20 @@ final class JunkScannerTests: XCTestCase {
         XCTAssertEqual(report.totalBytes, 24, "every byte is counted once")
     }
 
+    func testAFolderWithEveryAppsDataIsNeverReportedWhole() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Developer/Xcode/data", size: 10)
+        fileSystem.addFile("/Users/test/Library/Developer/CoreSimulator/data", size: 20)
+
+        let report = await scan(fileSystem, [try rule("developer.all", root: "~/Library/Developer")])
+
+        XCTAssertEqual(
+            Set(report.items.map { PathMath.path(of: $0.path) }),
+            ["/Users/test/Library/Developer/Xcode", "/Users/test/Library/Developer/CoreSimulator"]
+        )
+        XCTAssertTrue(report.warnings.isEmpty)
+    }
+
     func testMissingRootsAndEmptyFilesYieldNothingAndUnreadableFoldersWarn() async throws {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Library/Caches/empty/zero", size: 0)

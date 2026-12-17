@@ -46,7 +46,7 @@ public final class JunkScanner: Scanning {
         let total = Double(max(rules.all.count, 1))
         for (offset, rule) in rules.all.enumerated() {
             if Task.isCancelled { break }
-            if ignore.ruleIDs.contains(rule.id) || isProtectedOrIgnored(rule.root) {
+            if ignore.ruleIDs.contains(rule.id) || !canEnter(rule.root) {
                 found.warnings.append("Skipped rule \(rule.id): its folder is protected or ignored")
             } else {
                 walk(rule.root, rule: rule, depth: 0, into: &found)
@@ -80,7 +80,7 @@ public final class JunkScanner: Scanning {
     }
 
     private func visit(_ path: URL, rule: PathRule, depth: Int, into found: inout Findings) {
-        guard !isProtectedOrIgnored(path), let attributes = try? fileSystem.attributes(of: path) else { return }
+        guard canEnter(path), let attributes = try? fileSystem.attributes(of: path) else { return }
         switch attributes.kind {
         case .file:
             if rules.rule(for: path)?.id == rule.id {
@@ -107,22 +107,24 @@ public final class JunkScanner: Scanning {
         }
     }
 
-    /// A folder is reported whole only when no earlier rule's root overlaps it and no
+    /// A folder is reported whole only when it is not protected as a whole, no earlier rule's root overlaps it and no
     /// ignored path lies inside it; otherwise its files are checked one by one.
     private func canReportWhole(_ directory: URL, for rule: PathRule) -> Bool {
         let earlier = rules.all.prefix { $0.id != rule.id }
-        return !earlier.contains { PathMath.overlaps($0.root, directory) }
+        return !ProtectedPaths.isProtected(directory, homeDirectory: homeDirectory)
+            && !earlier.contains { PathMath.overlaps($0.root, directory) }
             && !ignore.containsIgnoredPath(within: directory)
     }
 
     private func report(_ path: URL, size: Int64, rule: PathRule, into found: inout Findings) {
-        guard size > 0, size >= found.minSize else { return }
+        guard size > 0, size >= found.minSize, !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
         let item = ScanItem(path: path, size: size, category: .systemJunk, ruleID: rule.id)
         guard !ignore.isIgnored(item) else { return }
         found.items.append(item)
     }
 
-    private func isProtectedOrIgnored(_ path: URL) -> Bool {
-        ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) || ignore.isIgnored(path: path)
+    /// Folders protected only as a whole, like `~/Library/Caches`, are looked into; `report` never lists them.
+    private func canEnter(_ path: URL) -> Bool {
+        ProtectedPaths.canEnter(path, homeDirectory: homeDirectory) && !ignore.isIgnored(path: path)
     }
 }
