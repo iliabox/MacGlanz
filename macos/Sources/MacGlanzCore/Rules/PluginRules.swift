@@ -3,7 +3,7 @@
 
 import Foundation
 
-/// One loaded plugin rule file, shown in Settings → Rules and `macglanz rules list`
+/// One loaded plugin rule file, shown in Settings → Rules and `macglanz-cli rules list`
 /// (SPEC-019 REQ-RUL-11/14).
 public struct PluginInfo: Codable, Sendable, Equatable {
     /// The `plugin.name` metadata, or the file name without extension when the file has none.

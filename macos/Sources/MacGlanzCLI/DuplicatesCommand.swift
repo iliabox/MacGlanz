@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz duplicates` (SPEC-011 REQ-CLI-01): the app's duplicate finder (SPEC-006), read only.
+/// `macglanz-cli duplicates` (SPEC-011 REQ-CLI-01): the app's duplicate finder (SPEC-006), read only.
 struct DuplicatesCommand {
     let services: CLIServices
 

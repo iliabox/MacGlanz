@@ -16,7 +16,9 @@ let package = Package(
     products: [
         .executable(name: "MacGlanz", targets: ["MacGlanzApp"]),
         .executable(name: "MacGlanzAgent", targets: ["MacGlanzAgent"]),
-        .executable(name: "macglanz", targets: ["MacGlanzCLITool"]),
+        // Not `macglanz`: on a case-insensitive disk (the macOS default) that is the same file as the
+        // app's `MacGlanz`, and the build fails.
+        .executable(name: "macglanz-cli", targets: ["MacGlanzCLITool"]),
         .executable(name: "macglanz-mcp", targets: ["MacGlanzMCPTool"]),
         .library(name: "MacGlanzCore", targets: ["MacGlanzCore"]),
         .library(name: "MacGlanzScan", targets: ["MacGlanzScan"]),
@@ -70,13 +72,13 @@ let package = Package(
             resources: [.copy("Resources")],
             swiftSettings: strictSettings
         ),
-        // The `macglanz` command layer (SPEC-011): parsing and commands over Core protocols only.
+        // The `macglanz-cli` command layer (SPEC-011): parsing and commands over Core protocols only.
         .target(
             name: "MacGlanzCLI",
             dependencies: ["MacGlanzCore"],
             swiftSettings: strictSettings
         ),
-        // The `macglanz` executable: the CLI's composition root, nothing else.
+        // The `macglanz-cli` executable: the CLI's composition root, nothing else.
         .executableTarget(
             name: "MacGlanzCLITool",
             dependencies: ["MacGlanzCLI", "MacGlanzCore", "MacGlanzScan", "MacGlanzClean", "MacGlanzSystem"],

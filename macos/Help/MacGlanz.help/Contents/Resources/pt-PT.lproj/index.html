@@ -19,15 +19,15 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 <a href="#clean">Procurar, limpar e anular</a>
 <a href="#mcp">Assistentes de IA (MCP)</a>
 <a href="#safety">Modelo de segurança</a>
-<a href="#cli">Linha de comandos (macglanz)</a>
+<a href="#cli">Linha de comandos (macglanz-cli)</a>
 </nav>
 <h2 id="clean">Procurar, limpar e anular</h2>
 <p>⌘R (ou Procurar) inicia uma procura inteligente. Reveja os itens e Limpar move os selecionados para o Lixo — nada é eliminado. O Histórico lista cada operação; Anular repõe os itens. Algumas procuras precisam de acesso total ao disco (Definições do Sistema → Privacidade e segurança).</p>
 <h2 id="mcp">Assistentes de IA (MCP)</h2>
-<p>O MacGlanz inclui um servidor MCP (macglanz-mcp) para assistentes de IA (Claude Desktop, Cursor, …) trabalharem com o seu Mac em segurança. Ações só de leitura (procuras, estado, histórico) não precisam de aprovação. Uma ação destrutiva mostra um código GLZ-XXXX no popover do item da barra de menus (com notificação): leia o plano do assistente e, só se o aprovar, escreva o código no chat. Pelo Terminal: macglanz approve GLZ-XXXX / macglanz cancel GLZ-XXXX. Para tarefas recorrentes: macglanz policy allow --rules safe --cap 10GB. Tudo o que um agente faz consta no Histórico com o gatilho «agent».</p>
+<p>O MacGlanz inclui um servidor MCP (macglanz-mcp) para assistentes de IA (Claude Desktop, Cursor, …) trabalharem com o seu Mac em segurança. Ações só de leitura (procuras, estado, histórico) não precisam de aprovação. Uma ação destrutiva mostra um código GLZ-XXXX no popover do item da barra de menus (com notificação): leia o plano do assistente e, só se o aprovar, escreva o código no chat. Pelo Terminal: macglanz-cli approve GLZ-XXXX / macglanz-cli cancel GLZ-XXXX. Para tarefas recorrentes: macglanz-cli policy allow --rules safe --cap 10GB. Tudo o que um agente faz consta no Histórico com o gatilho «agent».</p>
 <h2 id="safety">Modelo de segurança</h2>
 <p>Caminhos protegidos (/System, /usr, porta-chaves, iCloud Drive, Mail, Mensagens, …) nunca são tocados. Pastas excluíveis em Definições → Itens ignorados. O destruidor é a única eliminação permanente e é por ficheiro. Sem telemetria nem contas; a rede serve apenas a atualizações e ao que você iniciar.</p>
-<h2 id="cli">Linha de comandos (macglanz)</h2>
-<p><code>macglanz scan [--module <name>] [--root <path>] [--json] · macglanz clean --report <file> [--dry-run | --yes] · macglanz history · macglanz undo <id> · macglanz policy allow/list/revoke · macglanz approve/cancel GLZ-XXXX. Referência completa: macglanz --help.</code></p>
+<h2 id="cli">Linha de comandos (macglanz-cli)</h2>
+<p><code>macglanz-cli scan [--module <name>] [--root <path>] [--json] · macglanz-cli clean --report <file> [--dry-run | --yes] · macglanz-cli history · macglanz-cli undo <id> · macglanz-cli policy allow/list/revoke · macglanz-cli approve/cancel GLZ-XXXX. Referência completa: macglanz-cli --help.</code></p>
 </body>
 </html>

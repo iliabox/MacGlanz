@@ -9,7 +9,7 @@ import Synchronization
 import TestingUtilities
 import XCTest
 
-/// SPEC-014 REQ-AUD-05: `macglanz audit export` writes the log as JSON (stdout or --output) or
+/// SPEC-014 REQ-AUD-05: `macglanz-cli audit export` writes the log as JSON (stdout or --output) or
 /// renders it as PDF through the injected port (--pdf needs --output). Fakes only.
 final class CLIAuditTests: XCTestCase {
     private static let cwd = URL(filePath: "/work", directoryHint: .isDirectory)

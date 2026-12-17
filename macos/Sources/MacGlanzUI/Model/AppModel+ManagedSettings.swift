@@ -13,7 +13,7 @@ extension AppModel {
         return preferences.isManaged(setting)
     }
 
-    /// The settings the managed config pins, for `macglanz config show` parity in the UI.
+    /// The settings the managed config pins, for `macglanz-cli config show` parity in the UI.
     public var managedSettings: [ManagedSetting] {
         guard let preferences = services?.preferences as? ManagedPreferencesStore else { return [] }
         return preferences.lockedSettings

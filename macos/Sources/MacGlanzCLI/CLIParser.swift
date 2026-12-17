@@ -160,7 +160,7 @@ public enum CLIParser {
 
     private static func undo(_ rest: inout Arguments) throws(UsageError) -> CLICommand {
         guard let text = rest.nextPositional() else {
-            throw UsageError("'undo' needs an operation id (see 'macglanz history').")
+            throw UsageError("'undo' needs an operation id (see 'macglanz-cli history').")
         }
         let json = try rest.flags(allowed: ["--json"]).contains("--json")
         guard let id = UUID(uuidString: text) else { throw UsageError("'\(text)' is not an operation id.") }
@@ -185,7 +185,7 @@ public enum CLIParser {
             return .list
         case "revoke":
             guard let id = rest.nextPositional() else {
-                throw UsageError("'policy revoke' needs a policy id (see 'macglanz policy list').")
+                throw UsageError("'policy revoke' needs a policy id (see 'macglanz-cli policy list').")
             }
             _ = try rest.flags(allowed: [])
             return .revoke(id: id)

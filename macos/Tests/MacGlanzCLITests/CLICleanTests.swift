@@ -6,7 +6,7 @@ import MacGlanzCLI
 import MacGlanzCore
 import XCTest
 
-/// SPEC-011 REQ-CLI-03/07/08: `macglanz clean --report`, Trash-first and confirmed (SPEC-001).
+/// SPEC-011 REQ-CLI-03/07/08: `macglanz-cli clean --report`, Trash-first and confirmed (SPEC-001).
 final class CLICleanTests: XCTestCase {
     private let reportURL = URL(filePath: "/work/r.json")
     private let first = CLIJSONFixture.item("/Users/test/Library/Caches/a", size: 300)
@@ -45,7 +45,7 @@ final class CLICleanTests: XCTestCase {
         XCTAssertEqual(harness.trash.calls.moved, [first.path, second.path])
         let operation = try XCTUnwrap(try harness.history.operations().first)
         XCTAssertTrue(harness.console.output.contains("Moved 2 items"), harness.console.output)
-        XCTAssertTrue(harness.console.output.contains("macglanz undo \(operation.id.uuidString)"), harness.console.output)
+        XCTAssertTrue(harness.console.output.contains("macglanz-cli undo \(operation.id.uuidString)"), harness.console.output)
     }
 
     func testWithoutYesAScriptGetsAUsageErrorAndNothingMoves() async throws {

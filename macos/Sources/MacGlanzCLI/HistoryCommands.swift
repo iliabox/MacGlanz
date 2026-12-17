@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz history` (SPEC-011 REQ-CLI-05): the same history as the app, newest first.
+/// `macglanz-cli history` (SPEC-011 REQ-CLI-05): the same history as the app, newest first.
 struct HistoryCommand {
     let services: CLIServices
 
@@ -34,7 +34,7 @@ struct HistoryCommand {
     }
 }
 
-/// `macglanz undo <op-id>` (SPEC-011 REQ-CLI-05, SPEC-001 REQ-SAF-05): puts items back from the Trash.
+/// `macglanz-cli undo <op-id>` (SPEC-011 REQ-CLI-05, SPEC-001 REQ-SAF-05): puts items back from the Trash.
 struct UndoCommand {
     let services: CLIServices
 

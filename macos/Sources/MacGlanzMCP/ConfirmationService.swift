@@ -86,7 +86,7 @@ public final class ConfirmationService: Sendable {
     }
 
     /// Verifies token + action hash + human code and consumes the token (single-use).
-    /// A cancelled code (the user pressed Cancel in the UI or ran `macglanz cancel`) fails too.
+    /// A cancelled code (the user pressed Cancel in the UI or ran `macglanz-cli cancel`) fails too.
     public func verifyAndConsume(token: String, actionHash: String, humanCode: String, cancelled: Bool) -> Bool {
         state.withLock { state in
             guard let pending = state.pending[token],
@@ -101,7 +101,7 @@ public final class ConfirmationService: Sendable {
         }
     }
 
-    /// Drops the pending action with this human code (Cancel in the UI / `macglanz cancel <code>`).
+    /// Drops the pending action with this human code (Cancel in the UI / `macglanz-cli cancel <code>`).
     public func cancel(code: String) {
         state.withLock { state in
             if let token = state.pending.first(where: { $0.value.code == code })?.key {

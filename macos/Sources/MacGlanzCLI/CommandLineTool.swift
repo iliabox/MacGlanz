@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// Where `macglanz` writes and asks (SPEC-011 REQ-CLI-07/08): data on stdout, everything else on stderr.
+/// Where `macglanz-cli` writes and asks (SPEC-011 REQ-CLI-07/08): data on stdout, everything else on stderr.
 public protocol Console: Sendable {
     /// Writes data to stdout.
     func write(_ text: String)
@@ -14,7 +14,7 @@ public protocol Console: Sendable {
     func ask(_ question: String) -> String?
 }
 
-/// What the commands work with; the `macglanz` executable builds the real ones.
+/// What the commands work with; the `macglanz-cli` executable builds the real ones.
 public struct CLIServices: Sendable {
     public let modules: any ScanModuleProviding
     public let cleaner: any Cleaning
@@ -88,7 +88,7 @@ public struct CLIServices: Sendable {
         preferences: (any PreferencesStore)? = nil,
         managedConfig: (any ManagedConfigReading)? = nil,
         launchdJobs: (any LaunchdJobManaging)? = nil,
-        programPath: String = "/usr/local/bin/macglanz",
+        programPath: String = "/usr/local/bin/macglanz-cli",
         homeDirectory: URL = URL(filePath: "/"),
         currentDirectory: URL = URL(filePath: "/")
     ) {
@@ -142,7 +142,7 @@ enum CommandFailure: Error {
     case runtime(String)
 }
 
-/// Runs one `macglanz` command line (SPEC-011).
+/// Runs one `macglanz-cli` command line (SPEC-011).
 public struct CommandLineTool: Sendable {
     private let services: CLIServices
 
@@ -158,10 +158,10 @@ public struct CommandLineTool: Sendable {
         } catch CommandFailure.usage(let message) {
             return usage(message)
         } catch CommandFailure.runtime(let message) {
-            services.console.log("macglanz: \(message)\n")
+            services.console.log("macglanz-cli: \(message)\n")
             return .failure
         } catch {
-            services.console.log("macglanz: \(String(describing: error))\n")
+            services.console.log("macglanz-cli: \(String(describing: error))\n")
             return .failure
         }
     }
@@ -198,7 +198,7 @@ public struct CommandLineTool: Sendable {
     }
 
     private func usage(_ message: String) -> ExitCode {
-        services.console.log("macglanz: \(message)\nRun 'macglanz --help' for usage.\n")
+        services.console.log("macglanz-cli: \(message)\nRun 'macglanz-cli --help' for usage.\n")
         return .usage
     }
 }
@@ -210,47 +210,47 @@ enum Usage {
 
     private static func cleaning(modules: [String]) -> String {
         """
-        Usage: macglanz <command> [options]
+        Usage: macglanz-cli <command> [options]
 
         Cleaning:
-          macglanz scan [--module <name>] [--root <path>] [--min-size <bytes>] [--json]
+          macglanz-cli scan [--module <name>] [--root <path>] [--min-size <bytes>] [--json]
               Finds what can be cleaned. Modules: \(modules.joined(separator: ", ")).
               The default runs every module. --root replaces the home folder.
-          macglanz clean --report <file|id> [--dry-run | --yes] [--json]
+          macglanz-cli clean --report <file|id> [--dry-run | --yes] [--json]
               Moves the items of a report from 'scan --json' or a stored report id to the Trash.
               --dry-run only checks them; --yes skips the question, for scripts.
-          macglanz duplicates [--root <path>] [--min-size <bytes>] [--json]
+          macglanz-cli duplicates [--root <path>] [--min-size <bytes>] [--json]
               Finds files with identical content; the first copy is kept, the rest are offered.
-          macglanz uninstall <bundle-id> [--yes] [--json]
+          macglanz-cli uninstall <bundle-id> [--yes] [--json]
               Lists the app's leftovers, then with --yes moves the app and them to the Trash.
-          macglanz rules list [--json]
+          macglanz-cli rules list [--json]
               Lists the cleaning rules (bundled + plugin) with their source.
-          macglanz rules validate [--json]
+          macglanz-cli rules validate [--json]
               Checks every rule file, bundled and plugin (rules.d); exits 1 and prints
               the errors when one is invalid.
-          macglanz health [--json]
+          macglanz-cli health [--json]
               Prints disk, memory and battery readings.
-          macglanz history [--json]
+          macglanz-cli history [--json]
               Lists clean operations, newest first, with the actor (user, schedule, agent).
-          macglanz undo <operation-id> [--json]
+          macglanz-cli undo <operation-id> [--json]
               Puts back what an operation moved to the Trash.
-          macglanz audit export [--json|--pdf] [--output <path>]
+          macglanz-cli audit export [--json|--pdf] [--output <path>]
               Exports the audit log with app version and rules fingerprint (SPEC-014 REQ-AUD-05).
               JSON goes to stdout unless --output is given; --pdf needs --output <path>.
-          macglanz config show [--json]
+          macglanz-cli config show [--json]
               Prints the effective configuration; every key says whether it comes from the
               managed config (managed-config.json / MDM) or from user defaults (SPEC-020).
-          macglanz config validate [--file <path>] [--json]
+          macglanz-cli config validate [--file <path>] [--json]
               Strictly validates a config file (default: the managed-config location);
               exits 1 and names the key when one key is invalid (SPEC-020 REQ-MDM-04).
-          macglanz schedule set --every <30m|12h|1d|7d> [--launchd] [--json]
+          macglanz-cli schedule set --every <30m|12h|1d|7d> [--launchd] [--json]
               Stores the scan schedule; --launchd also installs a per-user launchd job
-              (SPEC-013 REQ-AUT-02) that runs 'macglanz scan' on the interval.
-          macglanz schedule remove [--json]
+              (SPEC-013 REQ-AUT-02) that runs 'macglanz-cli scan' on the interval.
+          macglanz-cli schedule remove [--json]
               Turns the schedule off and unloads + deletes the launchd job.
-          macglanz schedule status [--json]
+          macglanz-cli schedule status [--json]
               Shows the stored schedule and whether the launchd job is installed and loaded.
-          macglanz scan also stores each report and logs its id on stderr,
+          macglanz-cli scan also stores each report and logs its id on stderr,
               so 'clean --report <id>' can reference it; add --strict to scan to
               turn warnings (e.g. missing Full Disk Access) into exit 1.
 
@@ -259,16 +259,16 @@ enum Usage {
 
     private static let agent = """
         AI assistants (MCP, SPEC-016):
-          macglanz policy allow --rules safe --cap <size> [--label <text>]
+          macglanz-cli policy allow --rules safe --cap <size> [--label <text>]
               Pre-authorizes bounded automatic cleaning for an agent (e.g. --cap 10GB).
               Stored locally, revocable, audited; the engine's safety rules still apply.
-          macglanz policy list
+          macglanz-cli policy list
               Lists agent policies (active/revoked, rules, cap).
-          macglanz policy revoke <policy-id>
+          macglanz-cli policy revoke <policy-id>
               Revokes a policy; it approves nothing from then on.
-          macglanz approve <GLZ-XXXX>
+          macglanz-cli approve <GLZ-XXXX>
               Approves a pending agent action (the code shown in the MacGlanz menu bar).
-          macglanz cancel <GLZ-XXXX>
+          macglanz-cli cancel <GLZ-XXXX>
               Cancels a pending agent action and drops its plan.
           The agent itself runs through the separate 'macglanz-mcp' binary (stdio MCP server);
           connect it in your assistant's MCP settings. Read-only tools need no approval;

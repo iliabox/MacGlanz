@@ -6,7 +6,7 @@ import MacGlanzCLI
 import MacGlanzCore
 import XCTest
 
-/// SPEC-011 REQ-CLI-05: `macglanz history` and `macglanz undo <op-id>` (SPEC-001 REQ-SAF-05).
+/// SPEC-011 REQ-CLI-05: `macglanz-cli history` and `macglanz-cli undo <op-id>` (SPEC-001 REQ-SAF-05).
 final class CLIHistoryTests: XCTestCase {
     private let item = CLIJSONFixture.item("/Users/test/Library/Caches/a", size: 300)
 

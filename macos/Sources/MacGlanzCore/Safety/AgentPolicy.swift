@@ -8,7 +8,7 @@ import Foundation
 /// within `capBytes`, may be moved; the Cleaner still enforces SPEC-001 on top.
 public struct AgentPolicy: Identifiable, Codable, Sendable, Equatable {
     public let id: UUID
-    /// What the policy is for, shown by `macglanz policy list`.
+    /// What the policy is for, shown by `macglanz-cli policy list`.
     public let label: String
     public let capBytes: Int64
     public let createdAt: Date

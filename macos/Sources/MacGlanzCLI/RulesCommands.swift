@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz rules list` / `rules validate` (SPEC-011 REQ-CLI-06, SPEC-019 REQ-RUL-14):
+/// `macglanz-cli rules list` / `rules validate` (SPEC-011 REQ-CLI-06, SPEC-019 REQ-RUL-14):
 /// the bundled rule files plus the plugin directories.
 struct RulesCommand {
     let services: CLIServices
@@ -105,7 +105,7 @@ struct RulesCommand {
     }
 }
 
-/// One row of `macglanz rules list --json` (SPEC-019 REQ-RUL-14): the rule plus where it came from.
+/// One row of `macglanz-cli rules list --json` (SPEC-019 REQ-RUL-14): the rule plus where it came from.
 private struct RuleDTO: Encodable {
     let id: String
     let summary: String

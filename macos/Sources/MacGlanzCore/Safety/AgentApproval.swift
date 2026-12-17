@@ -5,7 +5,7 @@ import Foundation
 
 /// A destructive action an AI agent asked to run, waiting for the human (SPEC-016 §5).
 /// The MCP server publishes it; the MacGlanz UI (menu bar popover) and the CLI
-/// (`macglanz approve` / `macglanz cancel`) read it and answer with an `AgentDecision`.
+/// (`macglanz-cli approve` / `macglanz-cli cancel`) read it and answer with an `AgentDecision`.
 /// The short `code` (`GLZ-XXXX`) is shown only on the user's own screen, never in the
 /// agent channel — that is the anti-prompt-injection control.
 public struct PendingAgentRequest: Codable, Sendable, Equatable {

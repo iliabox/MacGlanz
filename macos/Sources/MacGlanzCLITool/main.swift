@@ -86,7 +86,7 @@ func makeCatalog(
     )
 }
 
-/// The `macglanz` composition root (SPEC-011): the app's services, its history and ignore list.
+/// The `macglanz-cli` composition root (SPEC-011): the app's services, its history and ignore list.
 func makeTool() -> CommandLineTool {
     let fileSystem = FileManagerFileSystem()
     let store = FileManagerFileStore()
@@ -95,7 +95,7 @@ func makeTool() -> CommandLineTool {
     let managedReader = FileManagedConfigReader(store: store)
     let managed = managedReader.managedConfig()
     if let warning = managedReader.lastWarning {
-        FileHandle.standardError.write(Data("macglanz: warning: \(warning)\n".utf8))
+        FileHandle.standardError.write(Data("macglanz-cli: warning: \(warning)\n".utf8))
     }
     let ignoreStore = FileIgnoreListStore(fileURL: FileIgnoreListStore.defaultLocation(), store: store)
     let ignore = UnionIgnoreListStore(store: ignoreStore, extraPaths: managed?.ignorePaths ?? [])
@@ -143,7 +143,7 @@ func makeTool() -> CommandLineTool {
         managedConfig: managedReader,
         // The MAS build cannot use launchd (sandbox): no job manager is wired there.
         launchdJobs: launchdJobs(store: store, home: home),
-        programPath: CommandLine.arguments.first ?? "/usr/local/bin/macglanz",
+        programPath: CommandLine.arguments.first ?? "/usr/local/bin/macglanz-cli",
         homeDirectory: home,
         currentDirectory: URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory)
     ))

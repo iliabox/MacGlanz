@@ -106,7 +106,7 @@ final class CLIParserTests: XCTestCase {
         XCTAssertEqual(usageError("scan", "--min-size", "-5"), "'--min-size' must be a whole number of bytes, not '-5'.")
         XCTAssertEqual(usageError("clean"), "'clean' needs --report <file|id>.")
         XCTAssertEqual(usageError("clean", "--report", "r.json", "--dry-run", "--yes"), "Use either --dry-run or --yes, not both.")
-        XCTAssertEqual(usageError("undo"), "'undo' needs an operation id (see 'macglanz history').")
+        XCTAssertEqual(usageError("undo"), "'undo' needs an operation id (see 'macglanz-cli history').")
         XCTAssertEqual(usageError("undo", "nope"), "'nope' is not an operation id.")
         XCTAssertEqual(usageError("undo", "a", "b"), "Unexpected argument 'b'.")
     }

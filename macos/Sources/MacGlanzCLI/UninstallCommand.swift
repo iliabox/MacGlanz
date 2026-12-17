@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz uninstall <bundle-id>` (SPEC-011 REQ-CLI-04, SPEC-007): lists the app's leftovers,
+/// `macglanz-cli uninstall <bundle-id>` (SPEC-011 REQ-CLI-04, SPEC-007): lists the app's leftovers,
 /// then with `--yes` (or a "y" at the question) moves the app and its leftovers to the Trash
 /// through the same Cleaner as `clean`, so every SPEC-001 check applies.
 struct UninstallCommand {
@@ -58,6 +58,6 @@ struct UninstallCommand {
             }
         }.joined()
         return rows + "Moved \(CLIText.count(operation.movedResults.count, "item")) "
-            + "(\(CLIText.size(operation.freedBytes))) to the Trash. Undo: macglanz undo \(operation.id.uuidString)\n"
+            + "(\(CLIText.size(operation.freedBytes))) to the Trash. Undo: macglanz-cli undo \(operation.id.uuidString)\n"
     }
 }

@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz scan` (SPEC-011 REQ-CLI-02): read only, a `ScanReport` on stdout.
+/// `macglanz-cli scan` (SPEC-011 REQ-CLI-02): read only, a `ScanReport` on stdout.
 struct ScanCommand {
     let services: CLIServices
 

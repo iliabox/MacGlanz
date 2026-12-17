@@ -7,7 +7,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-016 REQ-MCP-13/§5: `macglanz policy …`, `approve` and `cancel` — parsing and behavior over stubs.
+/// SPEC-016 REQ-MCP-13/§5: `macglanz-cli policy …`, `approve` and `cancel` — parsing and behavior over stubs.
 final class CLIPolicyTests: XCTestCase {
     private let cwd = URL(filePath: "/work", directoryHint: .isDirectory)
 
@@ -55,9 +55,9 @@ final class CLIPolicyTests: XCTestCase {
         let harness = CLIHarness()
         let code = await harness.run("--help")
         XCTAssertEqual(code, .success)
-        for text in ["macglanz scan", "macglanz clean", "macglanz history", "macglanz undo",
-                     "macglanz policy allow", "macglanz policy list", "macglanz policy revoke",
-                     "macglanz approve", "macglanz cancel", "macglanz-mcp"] {
+        for text in ["macglanz-cli scan", "macglanz-cli clean", "macglanz-cli history", "macglanz-cli undo",
+                     "macglanz-cli policy allow", "macglanz-cli policy list", "macglanz-cli policy revoke",
+                     "macglanz-cli approve", "macglanz-cli cancel", "macglanz-mcp"] {
             XCTAssertTrue(harness.console.output.contains(text), "help should mention \(text)")
         }
     }

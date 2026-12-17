@@ -1,6 +1,6 @@
 # MacGlanz — macOS app
 
-The Swift package with the app, the menu bar agent, the `macglanz` CLI, the `macglanz-mcp`
+The Swift package with the app, the menu bar agent, the `macglanz-cli` CLI, the `macglanz-mcp`
 server, and all supporting libraries.
 
 Requirements: macOS 26 or later (Liquid Glass design; tested up to 27.3), Apple Silicon,
@@ -9,7 +9,7 @@ Xcode 26+ (Swift 6.2).
 ```bash
 cd macos
 swift run MacGlanz          # build and launch the app
-swift run macglanz          # the CLI (try: swift run macglanz -- --help)
+swift run macglanz-cli      # the CLI (try: swift run macglanz-cli -- --help)
 swift run macglanz-mcp      # the MCP server for AI agents, stdio transport
 swift test                  # unit tests
 swiftlint lint --strict --config ../.swiftlint.yml
@@ -26,8 +26,8 @@ Sources/MacGlanzClean/ Cleaner (Trash-first), Trash service and restore, history
 Sources/MacGlanzSystem/ system integrations: launchctl, processes, health, maintenance, updates, network
 Sources/MacGlanzApp/   @main App: composition root (window, Settings scene, commands)
 Sources/MacGlanzAgent/ menu bar agent (MacGlanzAgent)
-Sources/MacGlanzCLI/   the macglanz command-line interface
-Sources/MacGlanzCLITool/ executable entry point `macglanz`
+Sources/MacGlanzCLI/   the macglanz-cli command-line interface
+Sources/MacGlanzCLITool/ executable entry point `macglanz-cli`
 Sources/MacGlanzMCP/   MCP server: JSON-RPC tools over stdio, human confirmations, policies
 Sources/MacGlanzMCPTool/ executable entry point `macglanz-mcp`
 Sources/MacGlanzUI/    screens and components

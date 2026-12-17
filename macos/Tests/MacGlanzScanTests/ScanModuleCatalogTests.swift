@@ -8,7 +8,7 @@ import MacGlanzSystem
 import TestingUtilities
 import XCTest
 
-/// SPEC-011 REQ-CLI-02 and SPEC-003: one place builds every scan module, for the app and `macglanz`.
+/// SPEC-011 REQ-CLI-02 and SPEC-003: one place builds every scan module, for the app and `macglanz-cli`.
 final class ScanModuleCatalogTests: XCTestCase {
     private let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
     private let now = Date(timeIntervalSince1970: 1_800_000_000)

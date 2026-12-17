@@ -8,7 +8,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-013 REQ-AUT-02: `macglanz schedule set --every 1d --launchd` installs a per-user launchd
+/// SPEC-013 REQ-AUT-02: `macglanz-cli schedule set --every 1d --launchd` installs a per-user launchd
 /// job through the injected port, `remove` unloads and forgets it, `status` reports both.
 /// Fakes only — no real launchd, no real preferences.
 final class CLIScheduleTests: XCTestCase {
@@ -36,7 +36,7 @@ final class CLIScheduleTests: XCTestCase {
                 clock: MockClock(Date(timeIntervalSince1970: 1_800_000_000)),
                 preferences: preferences,
                 launchdJobs: withLaunchd ? launchd : nil,
-                programPath: "/usr/local/bin/macglanz",
+                programPath: "/usr/local/bin/macglanz-cli",
                 homeDirectory: CLIScheduleTests.home, currentDirectory: CLIScheduleTests.cwd
             ))
         }
@@ -55,7 +55,7 @@ final class CLIScheduleTests: XCTestCase {
         XCTAssertEqual(harness.preferences.schedule.frequency, .daily)
         let job = harness.launchd.installed.first
         XCTAssertEqual(job?.label, "dev.aistra.macglanz.scan")
-        XCTAssertEqual(job?.programArguments, ["/usr/local/bin/macglanz", "scan"])
+        XCTAssertEqual(job?.programArguments, ["/usr/local/bin/macglanz-cli", "scan"])
         XCTAssertEqual(job?.startInterval, 86_400)
         XCTAssertTrue(harness.console.output.contains("plist installed"))
         XCTAssertTrue(harness.audit.recorded.contains { $0.type == .settingsChanged && $0.details["setting"] == "schedule" })

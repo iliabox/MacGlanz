@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz policy …` (SPEC-016 REQ-MCP-13): pre-authorized, local, revocable agent policies.
+/// `macglanz-cli policy …` (SPEC-016 REQ-MCP-13): pre-authorized, local, revocable agent policies.
 /// `policy allow` stores one in Application Support; the MCP server's `clean` then accepts its id
 /// instead of a human code, still bounded by safe rules and the cap. Every change is audited.
 struct PolicyCommand {
@@ -26,20 +26,20 @@ struct PolicyCommand {
             ))
             services.console.write(
                 "Policy \(policy.id.uuidString) allowed: rules=\(rules), cap=\(CLIText.size(capBytes)). "
-                    + "Revoke with: macglanz policy revoke \(policy.id.uuidString)\n"
+                    + "Revoke with: macglanz-cli policy revoke \(policy.id.uuidString)\n"
             )
             return .success
         case .list:
             let policies = try services.policies.policies().sorted { $0.createdAt > $1.createdAt }
             if policies.isEmpty {
-                services.console.log("No agent policies yet. Create one: macglanz policy allow --rules safe --cap 10GB\n")
+                services.console.log("No agent policies yet. Create one: macglanz-cli policy allow --rules safe --cap 10GB\n")
             } else {
                 services.console.write(policies.map { line(for: $0) + "\n" }.joined())
             }
             return .success
         case .revoke(let id):
             guard let uuid = UUID(uuidString: id) else {
-                throw CommandFailure.usage("'\(id)' is not a policy id (see 'macglanz policy list').")
+                throw CommandFailure.usage("'\(id)' is not a policy id (see 'macglanz-cli policy list').")
             }
             let existing = try services.policies.policies()
             guard existing.contains(where: { $0.id == uuid && $0.isActive }) else {
@@ -65,7 +65,7 @@ struct PolicyCommand {
     }
 }
 
-/// `macglanz approve GLZ-XXXX` / `macglanz cancel GLZ-XXXX` (SPEC-016 §5): the human's answer from
+/// `macglanz-cli approve GLZ-XXXX` / `macglanz-cli cancel GLZ-XXXX` (SPEC-016 §5): the human's answer from
 /// the Terminal instead of the app's menu bar popover. Cancel also makes the server refuse the code.
 struct ApprovalCommand {
     let services: CLIServices

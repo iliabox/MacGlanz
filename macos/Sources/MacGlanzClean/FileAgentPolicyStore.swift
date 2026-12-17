@@ -6,7 +6,7 @@ import MacGlanzCore
 import Synchronization
 
 /// Agent policies as a JSON file in Application Support (SPEC-016 REQ-MCP-13): created by
-/// `macglanz policy allow`, listed by `policy list`, revoked by `policy revoke`. A damaged file
+/// `macglanz-cli policy allow`, listed by `policy list`, revoked by `policy revoke`. A damaged file
 /// is never overwritten: changes are refused until the user fixes or removes it.
 public final class FileAgentPolicyStore: AgentPolicyStoring {
     private struct State {

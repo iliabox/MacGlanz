@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz config show|validate` (SPEC-020 REQ-MDM-04/05): the effective configuration with
+/// `macglanz-cli config show|validate` (SPEC-020 REQ-MDM-04/05): the effective configuration with
 /// the source of every key (managed file / MDM profile / user defaults), and strict validation
 /// of a config file — one invalid key exits 1 and names the key.
 struct ConfigCommand {
@@ -97,7 +97,7 @@ struct ConfigCommand {
     }
 }
 
-/// One line of `macglanz config show --json`: the key, its effective value and its source.
+/// One line of `macglanz-cli config show --json`: the key, its effective value and its source.
 private struct ConfigRowDTO: Encodable {
     let key: String
     let value: String

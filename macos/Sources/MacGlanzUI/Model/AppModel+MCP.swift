@@ -6,7 +6,7 @@ import MacGlanzCore
 
 /// AI agents (SPEC-016): the MCP server publishes destructive actions it wants to run on a local file
 /// channel; this watcher picks them up, shows the code in the menu bar popover and posts one quiet
-/// notification, and the human approves or cancels there (or via `macglanz approve` / `cancel`).
+/// notification, and the human approves or cancels there (or via `macglanz-cli approve` / `cancel`).
 extension AppModel {
     /// How often the watcher looks for a pending agent request.
     static let agentApprovalCheckInterval: Duration = .seconds(2)

@@ -8,7 +8,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-019 REQ-RUL-14: `macglanz rules list` shows the source (bundled / plugin path) and
+/// SPEC-019 REQ-RUL-14: `macglanz-cli rules list` shows the source (bundled / plugin path) and
 /// `rules validate` also checks the plugin files.
 final class CLIRulePluginTests: XCTestCase {
     private static let cwd = URL(filePath: "/work", directoryHint: .isDirectory)

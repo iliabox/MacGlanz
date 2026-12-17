@@ -121,7 +121,7 @@ public protocol DiskIndexing: Sendable {
     func size(of path: URL) -> Int64
 }
 
-/// Builds the scan modules by name, for the app and the `macglanz` command (SPEC-011 REQ-CLI-02).
+/// Builds the scan modules by name, for the app and the `macglanz-cli` command (SPEC-011 REQ-CLI-02).
 public protocol ScanModuleProviding: Sendable {
     var moduleNames: [String] { get }
     /// A scanner for `module`, nil for an unknown name. `root` replaces the folders it starts

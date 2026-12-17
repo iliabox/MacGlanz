@@ -8,7 +8,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-020: `macglanz config show|validate` and the managed lock on `schedule set`.
+/// SPEC-020: `macglanz-cli config show|validate` and the managed lock on `schedule set`.
 final class CLIConfigTests: XCTestCase {
     private static let cwd = URL(filePath: "/work", directoryHint: .isDirectory)
     private static let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)

@@ -8,7 +8,7 @@ import MacGlanzCore
 import Synchronization
 import TestingUtilities
 
-/// Records what `macglanz` writes and answers its questions from a script.
+/// Records what `macglanz-cli` writes and answers its questions from a script.
 final class SpyConsole: Console {
     private struct State {
         var output: [String] = []

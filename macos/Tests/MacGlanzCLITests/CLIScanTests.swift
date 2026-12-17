@@ -6,14 +6,14 @@ import MacGlanzCLI
 import MacGlanzCore
 import XCTest
 
-/// SPEC-011 REQ-CLI-01/02/07/08: help, usage errors and `macglanz scan`.
+/// SPEC-011 REQ-CLI-01/02/07/08: help, usage errors and `macglanz-cli scan`.
 final class CLIScanTests: XCTestCase {
     func testHelpPrintsUsageToStdout() async {
         let harness = CLIHarness()
         let code = await harness.run("--help")
         XCTAssertEqual(code, .success)
-        XCTAssertTrue(harness.console.output.contains("macglanz scan"))
-        XCTAssertTrue(harness.console.output.contains("macglanz clean"))
+        XCTAssertTrue(harness.console.output.contains("macglanz-cli scan"))
+        XCTAssertTrue(harness.console.output.contains("macglanz-cli clean"))
         XCTAssertEqual(harness.console.errors, "")
     }
 
@@ -23,7 +23,7 @@ final class CLIScanTests: XCTestCase {
         XCTAssertEqual(code, .usage)
         XCTAssertEqual(harness.console.output, "")
         XCTAssertTrue(harness.console.errors.contains("Unknown command 'frobnicate'."))
-        XCTAssertTrue(harness.console.errors.contains("macglanz --help"))
+        XCTAssertTrue(harness.console.errors.contains("macglanz-cli --help"))
     }
 
     func testScanJSONIsAScanReportOnStdout() async throws {
@@ -72,7 +72,7 @@ final class CLIScanTests: XCTestCase {
         let harness = CLIHarness()
         let code = await harness.run("scan", "--module", "broken")
         XCTAssertEqual(code, .failure)
-        XCTAssertTrue(harness.console.errors.hasPrefix("macglanz: "), harness.console.errors)
+        XCTAssertTrue(harness.console.errors.hasPrefix("macglanz-cli: "), harness.console.errors)
         XCTAssertEqual(harness.console.output, "")
     }
 }

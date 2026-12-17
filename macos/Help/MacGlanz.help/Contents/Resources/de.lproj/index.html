@@ -19,15 +19,15 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 <a href="#clean">Scannen, aufräumen und rückgängig machen</a>
 <a href="#mcp">KI-Assistenten (MCP)</a>
 <a href="#safety">Sicherheitsmodell</a>
-<a href="#cli">Befehlszeile (macglanz)</a>
+<a href="#cli">Befehlszeile (macglanz-cli)</a>
 </nav>
 <h2 id="clean">Scannen, aufräumen und rückgängig machen</h2>
 <p>⌘R (oder Scan) startet einen Smart Scan. Prüfen Sie die Einträge, dann verschiebt Clean die ausgewählten in den Papierkorb — es wird nichts gelöscht. Die Historie listet jede Aufräumaktion; Rückgängig macht sie ungeschehen. Manche Scans brauchen Vollzugriff auf den Datenträger (Systemeinstellungen → Datenschutz & Sicherheit).</p>
 <h2 id="mcp">KI-Assistenten (MCP)</h2>
-<p>MacGlanz liefert einen MCP-Server (macglanz-mcp), damit KI-Assistenten (Claude Desktop, Cursor, …) sicher mit Ihrem Mac arbeiten können. Lesezugriffe (Scans, Status, Historie) brauchen keine Genehmigung. Bei einer zerstörerischen Aktion zeigt MacGlanz einen kurzen Code GLZ-XXXX im Menüleisten-Popover (mit Mitteilung) — lesen Sie den Plan des Assistenten und geben Sie den Code nur im Chat ein, wenn Sie zustimmen. Alternativ im Terminal: macglanz approve GLZ-XXXX / macglanz cancel GLZ-XXXX. Für wiederkehrende Aufgaben: macglanz policy allow --rules safe --cap 10GB. Alles, was ein Assistent tut, steht in der Historie mit Auslöser „agent".</p>
+<p>MacGlanz liefert einen MCP-Server (macglanz-mcp), damit KI-Assistenten (Claude Desktop, Cursor, …) sicher mit Ihrem Mac arbeiten können. Lesezugriffe (Scans, Status, Historie) brauchen keine Genehmigung. Bei einer zerstörerischen Aktion zeigt MacGlanz einen kurzen Code GLZ-XXXX im Menüleisten-Popover (mit Mitteilung) — lesen Sie den Plan des Assistenten und geben Sie den Code nur im Chat ein, wenn Sie zustimmen. Alternativ im Terminal: macglanz-cli approve GLZ-XXXX / macglanz-cli cancel GLZ-XXXX. Für wiederkehrende Aufgaben: macglanz-cli policy allow --rules safe --cap 10GB. Alles, was ein Assistent tut, steht in der Historie mit Auslöser „agent".</p>
 <h2 id="safety">Sicherheitsmodell</h2>
 <p>Geschützte Pfade (/System, /usr, Schlüsselbunde, iCloud Drive, Mail, Nachrichten, …) werden nie angefasst. Ordner können unter Einstellungen → Ignorierte Objekte ausgeschlossen werden. Der Shredder ist die einzige endgültige Löschung und ist pro Datei opt-in. Keine Telemetrie, keine Konten; Netzwerk nur für Update-Prüfung und was Sie selbst auslösen.</p>
-<h2 id="cli">Befehlszeile (macglanz)</h2>
-<p><code>macglanz scan [--module <name>] [--root <path>] [--json] · macglanz clean --report <file> [--dry-run | --yes] · macglanz history · macglanz undo <id> · macglanz policy allow/list/revoke · macglanz approve/cancel GLZ-XXXX. Vollreferenz: macglanz --help.</code></p>
+<h2 id="cli">Befehlszeile (macglanz-cli)</h2>
+<p><code>macglanz-cli scan [--module <name>] [--root <path>] [--json] · macglanz-cli clean --report <file> [--dry-run | --yes] · macglanz-cli history · macglanz-cli undo <id> · macglanz-cli policy allow/list/revoke · macglanz-cli approve/cancel GLZ-XXXX. Vollreferenz: macglanz-cli --help.</code></p>
 </body>
 </html>

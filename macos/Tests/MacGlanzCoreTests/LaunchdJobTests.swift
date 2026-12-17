@@ -12,14 +12,14 @@ final class LaunchdJobTests: XCTestCase {
     private let agents = URL(filePath: "/Users/test/Library/LaunchAgents", directoryHint: .isDirectory)
 
     private func job() -> LaunchdJob {
-        LaunchdJob(label: "dev.aistra.macglanz.scan", programArguments: ["/usr/local/bin/macglanz", "scan"], startInterval: 86_400)
+        LaunchdJob(label: "dev.aistra.macglanz.scan", programArguments: ["/usr/local/bin/macglanz-cli", "scan"], startInterval: 86_400)
     }
 
     func testThePlistHasTheLabelProgramAndInterval() throws {
         let xml = job().plistXML()
 
         XCTAssertTrue(xml.contains("<key>Label</key><string>dev.aistra.macglanz.scan</string>"))
-        XCTAssertTrue(xml.contains("<string>/usr/local/bin/macglanz</string>"))
+        XCTAssertTrue(xml.contains("<string>/usr/local/bin/macglanz-cli</string>"))
         XCTAssertTrue(xml.contains("<string>scan</string>"))
         XCTAssertTrue(xml.contains("<key>StartInterval</key><integer>86400</integer>"))
         XCTAssertTrue(xml.hasPrefix("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"))

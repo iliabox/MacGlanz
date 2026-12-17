@@ -107,7 +107,7 @@ final class CLINewCommandsTests: XCTestCase {
             harness.trash.calls.moved.map { $0.path },
             ["/Users/test/Applications/Example.app", "/Users/test/Library/Caches/com.example.App"]
         )
-        XCTAssertTrue(harness.console.output.contains("Undo: macglanz undo"), harness.console.output)
+        XCTAssertTrue(harness.console.output.contains("Undo: macglanz-cli undo"), harness.console.output)
     }
 
     func testUninstallWithoutYesAndNoTerminalIsAUsageError() async {

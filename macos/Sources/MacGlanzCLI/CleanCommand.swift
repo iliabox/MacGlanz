@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz clean --report` (SPEC-011 REQ-CLI-03): the GUI's Cleaner, so every SPEC-001 check
+/// `macglanz-cli clean --report` (SPEC-011 REQ-CLI-03): the GUI's Cleaner, so every SPEC-001 check
 /// applies. Nothing moves without `--yes` or a "y" typed at the question; `--dry-run` never moves.
 struct CleanCommand {
     let services: CLIServices
@@ -75,7 +75,7 @@ struct CleanCommand {
             return rows + "Would move \(CLIText.count(would.count, "item")) (\(CLIText.size(bytes))) to the Trash.\n"
         }
         let moved = "Moved \(CLIText.count(operation.movedResults.count, "item")) (\(CLIText.size(operation.freedBytes))) to the Trash."
-        let undo = operation.isUndoable ? " Undo: macglanz undo \(operation.id.uuidString)" : ""
+        let undo = operation.isUndoable ? " Undo: macglanz-cli undo \(operation.id.uuidString)" : ""
         return rows + moved + undo + "\n"
     }
 

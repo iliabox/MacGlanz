@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz audit export [--json|--pdf] [--output <path>]` (SPEC-014 REQ-AUD-05): the audit log plus
+/// `macglanz-cli audit export [--json|--pdf] [--output <path>]` (SPEC-014 REQ-AUD-05): the audit log plus
 /// app version and rules fingerprint, as JSON (default, stdout) or PDF (needs --output).
 struct AuditCommand {
     let services: CLIServices
@@ -83,7 +83,7 @@ struct AuditCommand {
     }
 }
 
-/// The JSON shape of `macglanz audit export --json`.
+/// The JSON shape of `macglanz-cli audit export --json`.
 private struct AuditReportJSON: Encodable {
     let app: String
     let appVersion: String

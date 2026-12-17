@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz health` (SPEC-011 REQ-CLI-01, SPEC-008): real readings, read only.
+/// `macglanz-cli health` (SPEC-011 REQ-CLI-01, SPEC-008): real readings, read only.
 struct HealthCommand {
     let services: CLIServices
 

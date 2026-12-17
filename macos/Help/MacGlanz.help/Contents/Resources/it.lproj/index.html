@@ -19,15 +19,15 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 <a href="#clean">Scansionare, pulire e annullare</a>
 <a href="#mcp">Assistenti IA (MCP)</a>
 <a href="#safety">Modello di sicurezza</a>
-<a href="#cli">Riga di comando (macglanz)</a>
+<a href="#cli">Riga di comando (macglanz-cli)</a>
 </nav>
 <h2 id="clean">Scansionare, pulire e annullare</h2>
 <p>⌘R (o Scansiona) avvia una scansione intelligente. Controlla gli elementi, poi Pulisci sposta i selezionati nel Cestino — nulla viene eliminato. Lo Storico elenca ogni operazione; Annulla le ripristina. Alcune scansioni richiedono accesso completo al disco (Impostazioni di Sistema → Privacy e sicurezza).</p>
 <h2 id="mcp">Assistenti IA (MCP)</h2>
-<p>MacGlanz include un server MCP (macglanz-mcp) così gli assistenti IA (Claude Desktop, Cursor, …) possono lavorare con il Mac in sicurezza. Le azioni di sola lettura (scansioni, stato, storico) non richiedono approvazione. Un'azione distruttiva mostra un codice GLZ-XXXX nel popover della barra dei menu (con notifica): leggi il piano dell'assistente e, solo se lo approvi, inserisci il codice in chat. Dal Terminale: macglanz approve GLZ-XXXX / macglanz cancel GLZ-XXXX. Per attività ricorrenti: macglanz policy allow --rules safe --cap 10GB. Tutto ciò che fa un agente è nello Storico con attivatore «agent».</p>
+<p>MacGlanz include un server MCP (macglanz-mcp) così gli assistenti IA (Claude Desktop, Cursor, …) possono lavorare con il Mac in sicurezza. Le azioni di sola lettura (scansioni, stato, storico) non richiedono approvazione. Un'azione distruttiva mostra un codice GLZ-XXXX nel popover della barra dei menu (con notifica): leggi il piano dell'assistente e, solo se lo approvi, inserisci il codice in chat. Dal Terminale: macglanz-cli approve GLZ-XXXX / macglanz-cli cancel GLZ-XXXX. Per attività ricorrenti: macglanz-cli policy allow --rules safe --cap 10GB. Tutto ciò che fa un agente è nello Storico con attivatore «agent».</p>
 <h2 id="safety">Modello di sicurezza</h2>
 <p>I percorsi protetti (/System, /usr, portachiavi, iCloud Drive, Mail, Messaggi, …) non vengono mai toccati. Cartelle escludibili in Impostazioni → Elementi ignorati. Il distruttore è l'unica eliminazione definitiva ed è su base file. Nessuna telemetria né account; la rete serve solo agli aggiornamenti e a ciò che avvii tu.</p>
-<h2 id="cli">Riga di comando (macglanz)</h2>
-<p><code>macglanz scan [--module <name>] [--root <path>] [--json] · macglanz clean --report <file> [--dry-run | --yes] · macglanz history · macglanz undo <id> · macglanz policy allow/list/revoke · macglanz approve/cancel GLZ-XXXX. Riferimento completo: macglanz --help.</code></p>
+<h2 id="cli">Riga di comando (macglanz-cli)</h2>
+<p><code>macglanz-cli scan [--module <name>] [--root <path>] [--json] · macglanz-cli clean --report <file> [--dry-run | --yes] · macglanz-cli history · macglanz-cli undo <id> · macglanz-cli policy allow/list/revoke · macglanz-cli approve/cancel GLZ-XXXX. Riferimento completo: macglanz-cli --help.</code></p>
 </body>
 </html>

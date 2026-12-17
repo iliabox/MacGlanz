@@ -4,8 +4,8 @@
 import Foundation
 import MacGlanzCore
 
-/// `macglanz schedule …` (SPEC-013 REQ-AUT-01/02): `set --every 1d` stores the schedule and, with
-/// `--launchd`, installs a per-user launchd job that runs `macglanz scan`; `remove` unloads it and
+/// `macglanz-cli schedule …` (SPEC-013 REQ-AUT-01/02): `set --every 1d` stores the schedule and, with
+/// `--launchd`, installs a per-user launchd job that runs `macglanz-cli scan`; `remove` unloads it and
 /// deletes the plist; `status` reports both. Activation goes through the injected port.
 struct ScheduleCommand {
     /// The launchd label of the scheduled scan.

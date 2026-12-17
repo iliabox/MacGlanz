@@ -45,7 +45,7 @@ public struct ScanOptions: Equatable, Sendable {
 }
 
 public struct CleanOptions: Equatable, Sendable {
-    /// A `ScanReport` JSON file, as `macglanz scan --json` writes it, or a stored report id.
+    /// A `ScanReport` JSON file, as `macglanz-cli scan --json` writes it, or a stored report id.
     public let report: String
     public let dryRun: Bool
     /// Replaces the confirmation question, for scripts.
@@ -60,7 +60,7 @@ public struct CleanOptions: Equatable, Sendable {
     }
 }
 
-/// `macglanz duplicates` (SPEC-011 REQ-CLI-01): the same finder as the app (SPEC-006).
+/// `macglanz-cli duplicates` (SPEC-011 REQ-CLI-01): the same finder as the app (SPEC-006).
 public struct DuplicatesOptions: Equatable, Sendable {
     public let root: URL?
     public let minSize: Int64
@@ -73,7 +73,7 @@ public struct DuplicatesOptions: Equatable, Sendable {
     }
 }
 
-/// `macglanz uninstall <bundle-id>` (SPEC-011 REQ-CLI-04).
+/// `macglanz-cli uninstall <bundle-id>` (SPEC-011 REQ-CLI-04).
 public struct UninstallOptions: Equatable, Sendable {
     public let bundleID: String
     public let yes: Bool
@@ -86,13 +86,13 @@ public struct UninstallOptions: Equatable, Sendable {
     }
 }
 
-/// `macglanz rules list|validate` (SPEC-011 REQ-CLI-06).
+/// `macglanz-cli rules list|validate` (SPEC-011 REQ-CLI-06).
 public enum RulesAction: Equatable, Sendable {
     case list(json: Bool)
     case validate(json: Bool)
 }
 
-/// What the user asked `macglanz` to do (SPEC-011 REQ-CLI-01, SPEC-016 §5).
+/// What the user asked `macglanz-cli` to do (SPEC-011 REQ-CLI-01, SPEC-016 §5).
 public enum CLICommand: Equatable, Sendable {
     case help
     case scan(ScanOptions)
@@ -104,19 +104,19 @@ public enum CLICommand: Equatable, Sendable {
     case history(json: Bool)
     case undo(operationID: UUID, json: Bool)
     case policy(PolicyAction)
-    /// Approves a pending agent action (SPEC-016): `macglanz approve GLZ-XXXX`.
+    /// Approves a pending agent action (SPEC-016): `macglanz-cli approve GLZ-XXXX`.
     case approve(code: String)
-    /// Cancels a pending agent action (SPEC-016): `macglanz cancel GLZ-XXXX`.
+    /// Cancels a pending agent action (SPEC-016): `macglanz-cli cancel GLZ-XXXX`.
     case cancel(code: String)
-    /// `macglanz audit export [--json|--pdf] [--output <path>]` (SPEC-014 REQ-AUD-05).
+    /// `macglanz-cli audit export [--json|--pdf] [--output <path>]` (SPEC-014 REQ-AUD-05).
     case audit(AuditAction)
-    /// `macglanz schedule set|remove|status` (SPEC-013 REQ-AUT-01/02).
+    /// `macglanz-cli schedule set|remove|status` (SPEC-013 REQ-AUT-01/02).
     case schedule(ScheduleAction)
-    /// `macglanz config show|validate` (SPEC-020 REQ-MDM-05).
+    /// `macglanz-cli config show|validate` (SPEC-020 REQ-MDM-05).
     case config(ConfigAction)
 }
 
-/// `macglanz config …` — the effective configuration and its sources (SPEC-020).
+/// `macglanz-cli config …` — the effective configuration and its sources (SPEC-020).
 public enum ConfigAction: Equatable, Sendable {
     /// `config show [--json]`
     case show(json: Bool)
@@ -124,7 +124,7 @@ public enum ConfigAction: Equatable, Sendable {
     case validate(file: URL?, json: Bool)
 }
 
-/// `macglanz schedule …` — the scan schedule and its per-user launchd job (SPEC-013 REQ-AUT-02).
+/// `macglanz-cli schedule …` — the scan schedule and its per-user launchd job (SPEC-013 REQ-AUT-02).
 public enum ScheduleAction: Equatable, Sendable {
     /// `schedule set --every <interval> [--launchd] [--json]`
     case set(everySeconds: Int, launchd: Bool, json: Bool)
@@ -134,7 +134,7 @@ public enum ScheduleAction: Equatable, Sendable {
     case status(json: Bool)
 }
 
-/// `macglanz audit …` — the audit log (SPEC-014).
+/// `macglanz-cli audit …` — the audit log (SPEC-014).
 public enum AuditAction: Equatable, Sendable {
     /// `audit export [--json|--pdf] [--output <path>]`; JSON to stdout unless --output is given.
     case export(format: AuditExportFormat, output: URL?)
@@ -145,7 +145,7 @@ public enum AuditExportFormat: Equatable, Sendable {
     case pdf
 }
 
-/// `macglanz policy …` — the pre-authorized local policies for AI agents (REQ-MCP-13).
+/// `macglanz-cli policy …` — the pre-authorized local policies for AI agents (REQ-MCP-13).
 public enum PolicyAction: Equatable, Sendable {
     /// `policy allow --rules safe --cap <bytes> [--label <text>]`
     case allow(rules: String, capBytes: Int64, label: String)

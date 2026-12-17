@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// Every scan module, built the same way for the app and for `macglanz` (SPEC-011 §5: no duplicated logic).
+/// Every scan module, built the same way for the app and for `macglanz-cli` (SPEC-011 §5: no duplicated logic).
 public struct ScanModuleCatalog: ScanModuleProviding {
     public static let junk = "junk"
     public static let largeOldFiles = "large-old-files"

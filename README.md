@@ -31,8 +31,8 @@ in an append-only audit log with undo.
   maintenance tasks, and a list of heavy processes.
 - **Privacy** — clears browser data and audits TCC permissions.
 - **Menu bar agent** — a lightweight menu bar extra for quick scans and stats.
-- **`macglanz` CLI** — `scan`, `clean --dry-run`, `history`, `undo`, and more over the same
-  modules as the app (`swift run macglanz -- --help`).
+- **`macglanz-cli` CLI** — `scan`, `clean --dry-run`, `history`, `undo`, and more over the same
+  modules as the app (`swift run macglanz-cli -- --help`).
 - **`macglanz-mcp`** — an MCP server so AI agents can plan a dry-run scan and, only with a
   human-confirmed token, clean — Trash-first and fully audit-logged.
 
@@ -46,8 +46,8 @@ tested up to 27.3) — and Xcode 26+ (Swift 6.2) to build. For system-wide junk 
 
 ```bash
 cd macos
-swift run MacGlanz        # build and launch the app
-swift run macglanz         # the CLI (try: swift run macglanz -- --help)
+swift run MacGlanz         # build and launch the app
+swift run macglanz-cli     # the CLI (try: swift run macglanz-cli -- --help)
 swift run macglanz-mcp     # the MCP server for AI agents (stdio transport)
 swift build                # build everything
 swift test                 # run the test suite

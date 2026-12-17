@@ -155,7 +155,7 @@ public final class ToolRouter: Sendable {
     // MARK: Destructive tools (REQ-MCP-04/05/06/07/13)
 
     /// Always a dry-run (REQ-MCP-05): scans, binds a token to the exact item list and publishes the
-    /// human code on the user's screen (MacGlanz menu bar / `macglanz approve`). Never moves anything.
+    /// human code on the user's screen (MacGlanz menu bar / `macglanz-cli approve`). Never moves anything.
     private func planClean(_ arguments: [String: JSONValue]) async throws -> String {
         let modules = try stringArray(arguments, "modules") ?? services.modules.moduleNames
         let roots = try stringArray(arguments, "roots")?.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? []
