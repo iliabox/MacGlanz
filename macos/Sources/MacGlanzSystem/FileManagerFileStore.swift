@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import Darwin
 import Foundation
 import MacGlanzCore
 
@@ -9,7 +10,12 @@ import MacGlanzCore
 public struct FileManagerFileStore: FileStore {
     private let fileSystem = FileManagerFileSystem()
 
-    public init() {}
+    private let lockTimeout: TimeInterval
+
+    /// `lockTimeout`: how long to wait for another process that is writing.
+    public init(lockTimeout: TimeInterval = 2) {
+        self.lockTimeout = lockTimeout
+    }
 
     public func attributes(of url: URL) throws -> FileAttributes {
         try fileSystem.attributes(of: url)
@@ -49,6 +55,27 @@ public struct FileManagerFileStore: FileStore {
         defer { try? handle.close() }
         try handle.seekToEnd()
         try handle.write(contentsOf: data)
+    }
+
+    /// Locks the folder itself, so no lock file is left behind. macOS releases the lock when the
+    /// process ends, even after a crash.
+    public func withExclusiveAccess<Value>(to url: URL, _ body: () throws -> Value) throws -> Value {
+        let folder = url.deletingLastPathComponent()
+        try createDirectory(at: folder)
+        let descriptor = open(folder.path(percentEncoded: false), O_RDONLY | O_CLOEXEC)
+        guard descriptor >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        defer { close(descriptor) }
+        let deadline = ContinuousClock.now + .seconds(lockTimeout)
+        while flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
+            let code = errno
+            // Some network volumes have no locks: writing without one beats not writing at all.
+            if code == ENOTSUP { break }
+            guard code == EWOULDBLOCK || code == EINTR, ContinuousClock.now < deadline else {
+                throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+            }
+            usleep(2_000)
+        }
+        return try body()
     }
 
     public func removeItem(at url: URL) throws {

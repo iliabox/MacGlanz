@@ -129,6 +129,7 @@ private final class FailingMoveStore: FileStore {
     func overwriteWithRandomData(at url: URL, size: Int64, passes: Int) throws {
         try base.overwriteWithRandomData(at: url, size: size, passes: passes)
     }
+    func withExclusiveAccess<Value>(to url: URL, _ body: () throws -> Value) throws -> Value { try body() }
 
     func addFileData(_ path: String, _ data: Data) { base.addFileData(path, data) }
 }

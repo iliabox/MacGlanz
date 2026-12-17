@@ -229,6 +229,11 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         }
     }
 
+    /// One process only: nobody else can hold the lock.
+    public func withExclusiveAccess<Value>(to url: URL, _ body: () throws -> Value) throws -> Value {
+        try body()
+    }
+
     // MARK: - Private
 
     private func add(_ path: String, _ node: Node) {

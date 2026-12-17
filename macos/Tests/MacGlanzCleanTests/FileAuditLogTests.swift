@@ -49,6 +49,18 @@ final class FileAuditLogTests: XCTestCase {
         XCTAssertEqual(try lines(store).count, 2)
     }
 
+    func testTwoRunningProcessesKeepOneChain() throws {
+        let store = MockFileStore()
+        let app = FileAuditLog(fileURL: file, store: store)
+        let server = FileAuditLog(fileURL: file, store: store)
+        app.append(event(.scanStarted))
+        server.append(event(.scanStarted))
+        app.append(event(.scanFinished))
+        server.append(event(.scanFinished))
+
+        XCTAssertEqual(app.verify(), .valid(lines: 4))
+    }
+
     func testTheChainValidatesAndFindsAnEditedLine() throws {
         let store = MockFileStore()
         let log = FileAuditLog(fileURL: file, store: store)

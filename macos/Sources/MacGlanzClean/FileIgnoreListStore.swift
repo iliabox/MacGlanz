@@ -80,14 +80,16 @@ public final class FileIgnoreListStore: IgnoreListStore {
 
     private func change(_ transform: (IgnoreList) -> IgnoreList) throws {
         try state.withLock { state in
-            refresh(&state, force: true)
-            if let loadError = state.loadError {
-                throw CocoaError(.fileReadCorruptFile, userInfo: [NSLocalizedDescriptionKey: loadError])
+            try store.withExclusiveAccess(to: fileURL) {
+                refresh(&state, force: true)
+                if let loadError = state.loadError {
+                    throw CocoaError(.fileReadCorruptFile, userInfo: [NSLocalizedDescriptionKey: loadError])
+                }
+                let changed = transform(state.list)
+                try save(changed)
+                state.list = changed
+                state.stamp = stamp()
             }
-            let changed = transform(state.list)
-            try save(changed)
-            state.list = changed
-            state.stamp = stamp()
         }
     }
 

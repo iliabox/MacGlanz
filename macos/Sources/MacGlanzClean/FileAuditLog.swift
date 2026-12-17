@@ -23,10 +23,13 @@ struct AuditLine: Codable {
 /// The audit log (SPEC-014 REQ-AUD-01/03/07): `audit.jsonl` in Application Support, one JSON
 /// object per line, only ever appended to. Each line holds `prevHash`, the SHA-256 of the line
 /// before it, so an edited line is found. Writing never throws: if the file cannot be written the
-/// events wait in memory and go out with the next append. Local only (CON-06).
+/// events wait in memory and go out with the next append. The app, the CLI and the MCP server write
+/// the same file, one at a time. Local only (CON-06).
 public final class FileAuditLog: AuditLogStore {
     private struct State {
-        var lastHash: String?
+        /// The hash of the last line and what the file looked like then: reading the whole log for
+        /// every event would be slow, but another process may have added lines since.
+        var last: (hash: String, file: FileAttributes)?
         var pending: [AuditEvent] = []
     }
 
@@ -53,18 +56,20 @@ public final class FileAuditLog: AuditLogStore {
         state.withLock { state in
             state.pending.append(event)
             do {
-                var previous = try state.lastHash ?? lastLineHash()
-                var text = ""
-                for waiting in state.pending {
-                    let line = try Self.encode(waiting, previous: previous)
-                    text += line + "\n"
-                    previous = Self.hash(line)
+                try store.withExclusiveAccess(to: fileURL) {
+                    var previous = try lastLineHash(cached: state.last)
+                    var text = ""
+                    for waiting in state.pending {
+                        let line = try Self.encode(waiting, previous: previous)
+                        text += line + "\n"
+                        previous = Self.hash(line)
+                    }
+                    try store.append(Data(text.utf8), to: fileURL)
+                    state.pending = []
+                    state.last = currentFile().map { (previous, $0) }
                 }
-                try store.append(Data(text.utf8), to: fileURL)
-                state.lastHash = previous
-                state.pending = []
             } catch {
-                state.lastHash = nil
+                state.last = nil
             }
         }
     }
@@ -76,21 +81,22 @@ public final class FileAuditLog: AuditLogStore {
     /// the rest stay byte-identical, and a `log_rotated` event records how many went.
     public func removeEvents(olderThan age: TimeInterval, now: Date) {
         let cutoff = now.addingTimeInterval(-age)
+        guard store.exists(fileURL) else { return }
         state.withLock { state in
-            guard let lines = try? Self.lines(of: fileURL, store: store) else { return }
-            let kept = Array(lines.drop { line in (try? Self.decode(line).time).map { $0 < cutoff } ?? false })
-            let removed = lines.count - kept.count
-            guard removed > 0 else { return }
-            let rotated = AuditEvent(time: now, type: .logRotated, actor: .user, details: ["removedLines": "\(removed)"])
-            guard let last = try? Self.encode(rotated, previous: kept.last.map(Self.hash) ?? "") else { return }
-            let text = (kept + [last]).joined(separator: "\n") + "\n"
-            do {
-                try store.write(Data(text.utf8), to: fileURL)
-                state.lastHash = Self.hash(last)
-            } catch {
-                state.lastHash = nil
-            }
+            state.last = nil
+            try? store.withExclusiveAccess(to: fileURL) { try rotate(cutoff: cutoff, now: now) }
         }
+    }
+
+    private func rotate(cutoff: Date, now: Date) throws {
+        let lines = try Self.lines(of: fileURL, store: store)
+        let kept = Array(lines.drop { line in (try? Self.decode(line).time).map { $0 < cutoff } ?? false })
+        let removed = lines.count - kept.count
+        guard removed > 0 else { return }
+        let rotated = AuditEvent(time: now, type: .logRotated, actor: .user, details: ["removedLines": "\(removed)"])
+        let last = try Self.encode(rotated, previous: kept.last.map(Self.hash) ?? "")
+        let text = (kept + [last]).joined(separator: "\n") + "\n"
+        try store.write(Data(text.utf8), to: fileURL)
     }
 
     /// Every event in the file, oldest first.
@@ -141,7 +147,13 @@ public final class FileAuditLog: AuditLogStore {
         return text.split(separator: "\n").map(String.init)
     }
 
-    private func lastLineHash() throws -> String {
-        try Self.lines(of: fileURL, store: store).last.map(Self.hash) ?? ""
+    private func currentFile() -> FileAttributes? {
+        // A new URL each time: a URL keeps the file attributes it has read once.
+        try? store.attributes(of: URL(filePath: fileURL.path(percentEncoded: false), directoryHint: .notDirectory))
+    }
+
+    private func lastLineHash(cached: (hash: String, file: FileAttributes)?) throws -> String {
+        if let cached, cached.file == currentFile() { return cached.hash }
+        return try Self.lines(of: fileURL, store: store).last.map(Self.hash) ?? ""
     }
 }

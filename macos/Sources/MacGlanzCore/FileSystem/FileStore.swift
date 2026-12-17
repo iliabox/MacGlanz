@@ -22,4 +22,9 @@ public protocol FileStore: FileSystemProviding {
     func trashItem(at path: URL) throws -> URL
     /// Overwrites a regular file with random bytes, `passes` times (REQ-SAF-06).
     func overwriteWithRandomData(at url: URL, size: Int64, passes: Int) throws
+    /// Runs `body` while no other MacGlanz process changes the stores in the folder of `url`
+    /// (created when missing). The app, the CLI and the MCP server share these files, so reading a
+    /// file and writing it back must happen in here. Throws when another process does not let go.
+    /// Never nest two calls for the same folder: the inner one would wait for the outer one.
+    func withExclusiveAccess<Value>(to url: URL, _ body: () throws -> Value) throws -> Value
 }

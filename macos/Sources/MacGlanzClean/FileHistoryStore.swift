@@ -29,11 +29,7 @@ public final class FileHistoryStore: HistoryStore {
     }
 
     public func record(_ operation: CleanOperation) throws {
-        try lock.withLock { _ in
-            var operations = try load()
-            operations.append(operation)
-            try save(operations)
-        }
+        try change { $0.append(operation) }
     }
 
     public func operations() throws -> [CleanOperation] {
@@ -45,11 +41,21 @@ public final class FileHistoryStore: HistoryStore {
     }
 
     public func markUndone(id: UUID, at date: Date) throws {
-        try lock.withLock { _ in
-            var operations = try load()
+        try change { operations in
             guard let index = operations.firstIndex(where: { $0.id == id }) else { return }
             operations[index] = operations[index].markedUndone(at: date)
-            try save(operations)
+        }
+    }
+
+    /// Another process may record an operation at the same moment: both must stay.
+    private func change(_ transform: (inout [CleanOperation]) -> Void) throws {
+        try lock.withLock { _ in
+            try store.withExclusiveAccess(to: fileURL) {
+                let before = try load()
+                var operations = before
+                transform(&operations)
+                if operations != before { try save(operations) }
+            }
         }
     }
 
