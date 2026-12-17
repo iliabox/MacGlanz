@@ -60,9 +60,11 @@ jobs:
           swift test 2>&1 | tee release-test.log
           if grep -nE '(^|[^a-z])warning:' release-test.log; then echo "::error::warnings in test output"; exit 1; fi
 
-      - name: Build CLI release binary
+      - name: Build the CLI and MCP server release binaries
         working-directory: macos
-        run: swift build -c release --product macglanz-cli
+        run: |
+          swift build -c release --product macglanz-cli
+          swift build -c release --product macglanz-mcp
 
       - name: Package app bundle
         working-directory: macos
@@ -127,15 +129,18 @@ jobs:
               done
           fi
 
-      - name: Package CLI binary
+      - name: Package the CLI and the MCP server
         working-directory: macos
         run: |
           mkdir -p cli-dist
           cp .build/release/macglanz-cli cli-dist/macglanz-cli
-          # The rules live in a SwiftPM resource bundle that must sit next to the binary
+          cp .build/release/macglanz-mcp cli-dist/macglanz-mcp
+          # The rules live in a SwiftPM resource bundle that must sit next to the binaries
           cp -R .build/release/MacGlanz_MacGlanzScan.bundle cli-dist/
-          # Smoke test: needs the bundled rules, moves nothing
+          # Smoke tests: both need the bundled rules and move nothing
           ./cli-dist/macglanz-cli rules list > /dev/null
+          echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"rules","arguments":{}}}' \
+            | ./cli-dist/macglanz-mcp | jq -e '.result and (.result.isError != true)' > /dev/null
           if cmp -s cli-dist/macglanz-cli MacGlanz.app/Contents/MacOS/MacGlanz; then
             echo "::error::the app bundle contains the CLI binary"
             exit 1
@@ -176,8 +181,10 @@ jobs:
           codesign --force --deep --options runtime --sign "${DEVELOPER_ID}" MacGlanz.app
           codesign --verify --deep --strict --verbose=2 MacGlanz.app
           codesign --force --options runtime --sign "${DEVELOPER_ID}" --identifier dev.aistra.macglanz.cli cli-dist/macglanz-cli
+          codesign --force --options runtime --sign "${DEVELOPER_ID}" --identifier dev.aistra.macglanz.mcp cli-dist/macglanz-mcp
           codesign -dv --verbose=4 MacGlanz.app 2>&1 | grep -E "Authority|TeamIdentifier|flags"
           codesign -dv --verbose=4 cli-dist/macglanz-cli 2>&1 | grep -E "Authority|TeamIdentifier|flags"
+          codesign -dv --verbose=4 cli-dist/macglanz-mcp 2>&1 | grep -E "Authority|TeamIdentifier|flags"
 
       - name: Notarize and staple
         working-directory: macos
@@ -213,11 +220,13 @@ jobs:
           xcrun stapler staple MacGlanz.app
           xcrun stapler validate MacGlanz.app
           # A bare binary cannot hold a stapled ticket (stapler error 73): Gatekeeper looks the
-          # CLI's ticket up online. Check here that Apple has it.
-          for attempt in 1 2 3 4 5; do
-            if codesign --verify --verbose -R="notarized" --check-notarization cli-dist/macglanz-cli; then break; fi
-            if [ "${attempt}" = 5 ]; then echo "::error::the CLI is not notarized"; exit 1; fi
-            sleep 15
+          # ticket up online. Check here that Apple has it for both binaries.
+          for binary in macglanz-cli macglanz-mcp; do
+            for attempt in 1 2 3 4 5; do
+              if codesign --verify --verbose -R="notarized" --check-notarization "cli-dist/${binary}"; then break; fi
+              if [ "${attempt}" = 5 ]; then echo "::error::${binary} is not notarized"; exit 1; fi
+              sleep 15
+            done
           done
 
           rm -f "MacGlanz-${VERSION}.zip" "macglanz-cli-${VERSION}.zip"

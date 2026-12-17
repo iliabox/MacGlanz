@@ -29,7 +29,7 @@ in 7 languages (en, uk, pt-PT, es, fr, de, it).
 ## Downloads
 
 - `MacGlanz-<version>.zip` — direct download (Developer ID signed, notarized).
-- `macglanz-cli-<version>.zip` — the `macglanz-cli` command-line tool (includes `macglanz-mcp` usage).
+- `macglanz-cli-<version>.zip` — the `macglanz-cli` command-line tool and `macglanz-mcp`, the server for AI agents.
 
 ## Verification
 
