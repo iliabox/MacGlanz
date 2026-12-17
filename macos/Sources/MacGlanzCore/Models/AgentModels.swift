@@ -30,14 +30,6 @@ public struct AgentStatus: Codable, Sendable, Equatable {
     }
 }
 
-/// The versioned agent contract (SPEC-010 REQ-MBA-04). The XPC host in the main app implements it;
-/// the separate agent target calls it. The agent never reads scan results or user files.
-public protocol AgentService: Sendable {
-    func status() async -> AgentStatus
-    /// Brings the main app's report forward.
-    func openReport()
-}
-
 /// Cumulative network bytes since boot (REQ-MBA-02). Read only.
 public protocol NetworkActivityReading: Sendable {
     /// `(received, sent)` bytes across all interfaces, or nil when unreadable.
@@ -58,11 +50,13 @@ public protocol AgentLoginItemControlling: Sendable {
 }
 
 /// The XPC boundary (SPEC-010 §4): the agent calls these on the main app's listener. Status crosses
-/// as JSON bytes so the wire type stays `Codable`, not `NSObject`-bridged.
-@objc public protocol AgentXPCRemote: NSObjectProtocol {
-    /// The current status, JSON-encoded. Synchronous so no reply closure crosses threads.
-    func statusData() -> Data
-    func openReport()
+/// as JSON bytes so the wire type stays `Codable`, not `NSObject`-bridged. Every method answers through
+/// a reply block: XPC has no return values, a method with one throws as soon as it is called.
+@objc public protocol AgentXPCRemote {
+    /// The current status, JSON-encoded.
+    func fetchStatus(reply: @escaping @Sendable (Data) -> Void)
+    /// Brings the main app's window forward; the reply tells the agent that the app got the request.
+    func openReport(reply: @escaping @Sendable () -> Void)
 }
 
 /// Where consumers get the agent's XPC mach service name from (SPEC-010 REQ-MBA-04).

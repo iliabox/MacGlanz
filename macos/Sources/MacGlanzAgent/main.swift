@@ -16,11 +16,16 @@ import SwiftUI
 @main
 struct MacGlanzAgentApp: App {
     @NSApplicationDelegateAdaptor(AgentDelegate.self) private var agentDelegate
-    @State private var client = AgentXPCClient(serviceNameProvider: AppAgentServiceNameProvider())
+    @State private var model: AgentModel
+
+    init() {
+        let serviceName = AppAgentServiceNameProvider().serviceName
+        _model = State(initialValue: AgentModel(client: AgentXPCClient { NSXPCConnection(machServiceName: serviceName) }))
+    }
 
     var body: some Scene {
         MenuBarExtra(isInserted: .constant(true)) {
-            AgentPopover(client: client)
+            AgentPopover(model: model)
         } label: {
             // The bundled monochrome glyph renders as a template image: tinted by the menu bar.
             if let icon = MenuBarIcon.image() {
@@ -51,13 +56,13 @@ final class AgentDelegate: NSObject, NSApplicationDelegate {
 
 /// The agent's popover: the status fields and the quick actions (REQ-MBA-02/03/06).
 struct AgentPopover: View {
-    @Bindable var client: AgentXPCClient
+    let model: AgentModel
     private static let refreshInterval = Duration.seconds(5)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: "MacGlanz").font(.headline)
-            if let status = client.status {
+            if let status = model.status {
                 row("Processor", "cpu", status.cpuPercent.map { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) })
                 row("Memory", "memorychip", "\(status.ramUsedBytes.byteString) used")
                 row("Startup Disk", "internaldrive", "\(status.freeDiskBytes.byteString) available")
@@ -65,7 +70,7 @@ struct AgentPopover: View {
                     row("Battery", "battery.75", (Double(battery) / 100).formatted(.percent))
                 }
                 row("Network", "network", status.networkBytesPerSecond.map { "\($0.byteString)/s" })
-                row("Trash", "trash", status.trashBytes.byteString)
+                row("Trash", "trash", model.isFromApp ? status.trashBytes.byteString : nil)
                 if !status.appRunning {
                     Text(verbatim: "MacGlanz is not running").font(.caption).foregroundStyle(.secondary)
                 }
@@ -73,16 +78,15 @@ struct AgentPopover: View {
                 ProgressView("Reading…")
             }
             Divider()
-            Button("Open MacGlanz") { client.openReport() }
+            Button("Open MacGlanz") { Task { await model.openApp() } }
             Button("Quit Agent") { NSApp.terminate(nil) }
         }
         .buttonStyle(.borderless)
         .padding(14)
         .frame(width: 260)
         .task {
-            client.start()
             while !Task.isCancelled {
-                client.refresh()
+                await model.refresh()
                 try? await Task.sleep(for: Self.refreshInterval)
             }
         }
@@ -99,54 +103,40 @@ struct AgentPopover: View {
     }
 }
 
-/// Talks to the main app over XPC (contract `MacGlanzAgent.v1`); falls back to reading the light
-/// metrics itself when the main app is not running (REQ-MBA-04). Reconnects on the next tick
-/// when the connection drops — never crashes.
+/// What the popover shows: the main app's status over XPC (contract `MacGlanzAgent.v1`), or the light
+/// metrics the agent reads itself when the app does not answer (REQ-MBA-04).
+@MainActor
 @Observable
-final class AgentXPCClient: @unchecked Sendable {
-    /// Mutated only on the main actor; the XPC reply closure is @Sendable.
-    var status: AgentStatus?
+final class AgentModel {
+    private(set) var status: AgentStatus?
+    /// False when the figures are the agent's own, which have no Trash size.
+    private(set) var isFromApp = false
 
-    private let serviceNameProvider: any AgentServiceNameProviding
-    private let localMetrics = LocalAgentMetrics()
-    private var connection: NSXPCConnection?
+    @ObservationIgnored private let client: AgentXPCClient
+    @ObservationIgnored private let localMetrics = LocalAgentMetrics()
 
-    init(serviceNameProvider: any AgentServiceNameProviding) {
-        self.serviceNameProvider = serviceNameProvider
+    init(client: AgentXPCClient) {
+        self.client = client
     }
 
-    func start() { refresh() }
+    func refresh() async {
+        let fromApp = await client.status()
+        isFromApp = fromApp != nil
+        status = fromApp ?? localMetrics.status(appRunning: Self.isAppRunning)
+    }
 
-    func refresh() {
-        guard let remote = remote(), let decoded = try? JSONDecoder().decode(AgentStatus.self, from: remote.statusData()),
-              decoded.appRunning
-        else {
-            // The main app is not running (or did not answer): read the light metrics ourselves.
-            status = localMetrics.status()
+    /// Shows the app's window; launches the app when it does not answer.
+    func openApp() async {
+        guard await !client.openReport() else { return }
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: AppConstants.bundleID) else {
+            NSSound.beep()
             return
         }
-        status = decoded
+        _ = try? await NSWorkspace.shared.openApplication(at: app, configuration: .init())
     }
 
-    func openReport() {
-        if let remote = remote() {
-            remote.openReport()
-        } else {
-            // The main app is not running: launch it (its window opens on its own).
-            NSWorkspace.shared.openApplication(
-                at: Bundle.main.bundleURL, configuration: .init(), completionHandler: nil
-            )
-        }
-    }
-
-    private func remote() -> AgentXPCRemote? {
-        if let connection { return connection.remoteObjectProxy as? AgentXPCRemote }
-        let newConnection = NSXPCConnection(machServiceName: serviceNameProvider.serviceName)
-        newConnection.remoteObjectInterface = NSXPCInterface(with: AgentXPCRemote.self)
-        newConnection.invalidationHandler = { [weak self] in self?.connection = nil }
-        newConnection.resume()
-        connection = newConnection
-        return newConnection.remoteObjectProxy as? AgentXPCRemote
+    private static var isAppRunning: Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: AppConstants.bundleID).isEmpty
     }
 }
 
@@ -157,7 +147,7 @@ struct LocalAgentMetrics {
     private let cpu = CPULoad(sampler: HostCPUTicks())
     private let network = NetworkThroughput(reading: SystemNetworkBytes(), clock: SystemClock())
 
-    func status() -> AgentStatus {
+    func status(appRunning: Bool) -> AgentStatus {
         let healthStatus = health.status()
         return AgentStatus(
             cpuPercent: cpu.cpuPercent(),
@@ -166,7 +156,7 @@ struct LocalAgentMetrics {
             batteryPercent: healthStatus.battery?.chargePercent,
             trashBytes: 0,
             networkBytesPerSecond: network.bytesPerSecond(),
-            appRunning: false
+            appRunning: appRunning
         )
     }
 }

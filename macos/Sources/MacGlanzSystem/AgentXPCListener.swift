@@ -1,0 +1,51 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+
+/// The main app's side of the agent channel (SPEC-010 REQ-MBA-04, contract `MacGlanzAgent.v1`).
+/// The agent gets the status as JSON bytes and can ask for the report window; it never gets scan
+/// results or files. `NSXPCListener` does not retain its delegate, so the owner must keep this object.
+public final class AgentXPCListener: NSObject, NSXPCListenerDelegate, AgentXPCRemote, Sendable {
+    private nonisolated(unsafe) let listener: NSXPCListener
+    private let currentStatus: @Sendable () async -> AgentStatus
+    private let showReport: @Sendable () async -> Void
+
+    public init(
+        listener: NSXPCListener, status: @escaping @Sendable () async -> AgentStatus,
+        showReport: @escaping @Sendable () async -> Void
+    ) {
+        self.listener = listener
+        currentStatus = status
+        self.showReport = showReport
+        super.init()
+        listener.delegate = self
+        listener.resume()
+    }
+
+    deinit {
+        listener.invalidate()
+    }
+
+    public func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
+        connection.exportedInterface = NSXPCInterface(with: AgentXPCRemote.self)
+        connection.exportedObject = self
+        connection.resume()
+        return true
+    }
+
+    public func fetchStatus(reply: @escaping @Sendable (Data) -> Void) {
+        Task { [currentStatus] in
+            // Data that does not decode reads as "no answer" on the agent's side.
+            reply((try? JSONEncoder().encode(await currentStatus())) ?? Data())
+        }
+    }
+
+    public func openReport(reply: @escaping @Sendable () -> Void) {
+        Task { [showReport] in
+            await showReport()
+            reply()
+        }
+    }
+}

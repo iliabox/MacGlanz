@@ -293,10 +293,25 @@ enum CompositionRoot {
         )
     }
 
-    /// SPEC-010 REQ-MBA-04: hosts the agent's XPC listener (reachable with the signed build's
-    /// entitlements; until then the agent reads the light metrics itself).
+    /// Kept for the app's lifetime: without an owner the listener stops at once.
+    private static var agentListener: AgentXPCListener?
+
+    /// SPEC-010 REQ-MBA-04: hosts the agent's XPC listener (reachable only when launchd knows the
+    /// mach service; until then the agent reads the light metrics itself).
     private static func startAgentHost(_ model: AppModel) {
-        _ = AgentXPCHost(model: model, serviceNameProvider: AppAgentServiceNameProvider())
+        agentListener = AgentXPCListener(
+            listener: NSXPCListener(machServiceName: AppAgentServiceNameProvider().serviceName),
+            status: {
+                await model.refreshMenuBar()
+                return await model.agentStatus()
+            },
+            showReport: {
+                await MainActor.run {
+                    // No window left (closed, menu bar item on): reopening the app makes a new one.
+                    if !MenuBarActions.showMainWindow() { NSWorkspace.shared.open(Bundle.main.bundleURL) }
+                }
+            }
+        )
     }
 
     /// The duplicate finder over the home folder, excluding ~/Library (SPEC-006).

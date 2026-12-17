@@ -1,0 +1,97 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import MacGlanzSystem
+import Synchronization
+import XCTest
+
+/// SPEC-010 REQ-MBA-04 over real XPC: an anonymous listener in this process stands in for the mach
+/// service, so every message crosses `NSXPCConnection` as it does between the app and the agent.
+final class AgentXPCTests: XCTestCase {
+    private static let status = AgentStatus(
+        cpuPercent: 12.5, ramUsedBytes: 8_000, freeDiskBytes: 9_000, batteryPercent: nil,
+        trashBytes: 3_000, networkBytesPerSecond: 42, appRunning: true
+    )
+
+    /// An `NSXPCListenerEndpoint` is made to be handed to other threads and processes.
+    private struct Endpoint: @unchecked Sendable {
+        let value: NSXPCListenerEndpoint
+    }
+
+    private func client(of listener: NSXPCListener, timeout: Duration = .seconds(10)) -> AgentXPCClient {
+        let endpoint = Endpoint(value: listener.endpoint)
+        return AgentXPCClient(timeout: timeout) { NSXPCConnection(listenerEndpoint: endpoint.value) }
+    }
+
+    func testTheStatusCrossesTheConnectionEveryTime() async {
+        let listener = NSXPCListener.anonymous()
+        let host = AgentXPCListener(listener: listener, status: { Self.status }, showReport: {})
+        let client = client(of: listener)
+
+        let first = await client.status()
+        let second = await client.status()
+
+        XCTAssertEqual(first, Self.status)
+        XCTAssertEqual(second, Self.status)
+        withExtendedLifetime(host) {}
+    }
+
+    func testOpenReportReachesTheApp() async {
+        let shown = Mutex(0)
+        let listener = NSXPCListener.anonymous()
+        let host = AgentXPCListener(listener: listener, status: { Self.status }, showReport: { shown.withLock { $0 += 1 } })
+
+        let reached = await client(of: listener).openReport()
+
+        XCTAssertTrue(reached)
+        XCTAssertEqual(shown.withLock { $0 }, 1)
+        withExtendedLifetime(host) {}
+    }
+
+    func testWithoutTheAppNothingIsReachableAndNothingCrashes() async {
+        let client = AgentXPCClient { NSXPCConnection(machServiceName: "dev.aistra.macglanz.tests.\(UUID().uuidString)") }
+
+        let status = await client.status()
+        let reached = await client.openReport()
+
+        XCTAssertNil(status)
+        XCTAssertFalse(reached, "the agent then launches the app")
+    }
+
+    func testAnAppThatQuitIsNotReachable() async {
+        let listener = NSXPCListener.anonymous()
+        var host: AgentXPCListener? = AgentXPCListener(listener: listener, status: { Self.status }, showReport: {})
+        let client = client(of: listener)
+        let before = await client.status()
+        XCTAssertNotNil(before)
+        XCTAssertNotNil(host)
+
+        weak let released = host
+        host = nil
+        // The first connection keeps its exported object until XPC has torn it down.
+        for _ in 0..<500 where released != nil { try? await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNil(released, "nothing may keep a listener alive once its owner is gone")
+
+        let after = await client.status()
+        XCTAssertNil(after)
+    }
+
+    func testAnAppThatDoesNotAnswerInTimeIsNotReachable() async {
+        let listener = NSXPCListener.anonymous()
+        let host = AgentXPCListener(
+            listener: listener,
+            status: {
+                try? await Task.sleep(for: .seconds(30))
+                return Self.status
+            },
+            showReport: {}
+        )
+
+        let status = await client(of: listener, timeout: .milliseconds(100)).status()
+
+        XCTAssertNil(status)
+        withExtendedLifetime(host) {}
+    }
+}
