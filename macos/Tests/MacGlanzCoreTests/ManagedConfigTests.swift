@@ -99,6 +99,26 @@ final class ManagedConfigTests: XCTestCase {
         XCTAssertTrue(base.showsMenuBarItem)
     }
 
+    func testWithoutAManagedConfigEveryWriteReachesTheUsersSettings() {
+        let base = InMemoryPreferencesStore(language: .english, dryRun: false)
+        let store = ManagedPreferencesStore(base: base)
+        let schedule = ScheduleSettings(frequency: .weekly, autoClean: true)
+
+        store.setDryRun(true)
+        store.setLanguage(.french)
+        store.setAllowsShredding(true)
+        store.setAgentStartsAtLogin(true)
+        store.setSchedule(schedule)
+
+        XCTAssertNil(store.managedConfig)
+        XCTAssertEqual(store.lockedSettings, [])
+        XCTAssertTrue(base.dryRun, "losing this write would turn a safe check into a real clean")
+        XCTAssertEqual(base.language, .french)
+        XCTAssertTrue(base.allowsShredding)
+        XCTAssertTrue(base.agentStartsAtLogin)
+        XCTAssertEqual(base.schedule, schedule)
+    }
+
     func testFullyPinnedConfigLocksEverythingAndAllWritesAreNoOps() {
         let base = InMemoryPreferencesStore(language: .english, dryRun: false)
         base.setShowsMenuBarItem(true)

@@ -48,6 +48,7 @@ struct JunkFixture {
     let agentLoginItem: StubAgentLoginItem
     let power: StubPowerState
     let notifier = SpyNotifier()
+    let approvals = StubApprovalBridge()
     let cloudAnalyzer: (any CloudStorageAnalyzing)?
     let cloudEvictor: (any CloudEvicting)?
     let similarPhotoFinder: (any SimilarPhotoFinding)?
@@ -162,7 +163,7 @@ struct JunkFixture {
             updateChecker: updates, appOpener: appOpener, browserData: browserData,
             permissions: permissions, shredder: shredder, audit: audit,
             power: power, notifier: notifier, clock: MockClock(now),
-            diskIndex: diskIndex, approvals: StubApprovalBridge(), recentItems: recentItems,
+            diskIndex: diskIndex, approvals: approvals, recentItems: recentItems,
             snapshotStore: snapshotStore, snapshotCapturer: snapshotCapturer,
             appVersion: "9.9-test", auditRenderer: auditRenderer,
             networkActivity: networkActivity, agentLoginItem: agentLoginItem,

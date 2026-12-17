@@ -70,6 +70,38 @@ final class SimilarPhotosUITests: XCTestCase {
         XCTAssertTrue(fixture.audit.recorded.contains { $0.type == .itemMovedToTrash })
     }
 
+    func testNothingMovesUntilThePersonConfirms() async throws {
+        let (model, fixture) = try makeModel()
+        await model.findSimilarPhotos()
+        model.requestMoveSimilarPhotosToTrash()
+        XCTAssertNil(model.pendingConfirmation, "nothing is marked, so there is nothing to ask")
+
+        let copy = try XCTUnwrap(model.similarPhotoGroups.first?.photos.last)
+        model.toggleSimilarPhotoMark(copy)
+        model.requestMoveSimilarPhotosToTrash()
+
+        let question = try XCTUnwrap(model.pendingConfirmation)
+        XCTAssertEqual(question.kind, .moveSimilarPhotosToTrash)
+        XCTAssertEqual(fixture.trash.calls.moved, [], "asking moves nothing")
+
+        model.confirm(question)
+        for _ in 0..<10_000 where fixture.trash.calls.moved.isEmpty { await Task.yield() }
+        XCTAssertEqual(fixture.trash.calls.moved.map(\.path), ["/Users/test/Pictures/IMG_2.heic"])
+    }
+
+    func testUnmarkingACopyKeepsIt() async throws {
+        let (model, _) = try makeModel()
+        await model.findSimilarPhotos()
+        let copy = try XCTUnwrap(model.similarPhotoGroups.first?.photos.last)
+        model.toggleSimilarPhotoMark(copy)
+        XCTAssertEqual(model.similarPhotosToMoveCount, 1)
+
+        model.toggleSimilarPhotoMark(copy)
+
+        XCTAssertFalse(model.isSimilarPhotoMarked(copy))
+        XCTAssertEqual(model.similarPhotosToMoveCount, 0)
+    }
+
     func testPlaceholderPhotosAreNeverMarkable() async throws {
         let placeholder = SimilarPhoto(path: "/Users/test/Pictures/IMG_9.heic", size: 4096, width: 0, height: 0,
                                        hash: "", iCloudPlaceholder: true)
