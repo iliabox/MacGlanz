@@ -7,21 +7,16 @@ import Synchronization
 
 /// Agent policies as a JSON file in Application Support (SPEC-016 REQ-MCP-13): created by
 /// `macglanz-cli policy allow`, listed by `policy list`, revoked by `policy revoke`. A damaged file
-/// is never overwritten: changes are refused until the user fixes or removes it.
+/// is never overwritten: changes are refused until the user fixes or removes it. The file is read
+/// every time: the CLI revokes a policy while the MCP server runs, and that must count at once.
 public final class FileAgentPolicyStore: AgentPolicyStoring {
-    private struct State {
-        var list: [AgentPolicy] = []
-        var loadError: String?
-    }
-
     private let fileURL: URL
     private let store: any FileStore
-    private let state: Mutex<State>
+    private let lock = Mutex(())
 
     public init(fileURL: URL, store: any FileStore) {
         self.fileURL = fileURL
         self.store = store
-        state = Mutex(Self.load(fileURL, store: store))
     }
 
     /// `~/Library/Application Support/<bundle id>/agent-policies.json`.
@@ -32,12 +27,7 @@ public final class FileAgentPolicyStore: AgentPolicyStoring {
     }
 
     public func policies() throws -> [AgentPolicy] {
-        try state.withLock { state in
-            if let loadError = state.loadError {
-                throw CocoaError(.fileReadCorruptFile, userInfo: [NSLocalizedDescriptionKey: loadError])
-            }
-            return state.list
-        }
+        try lock.withLock { _ in try load() }
     }
 
     public func add(_ policy: AgentPolicy) throws {
@@ -58,24 +48,21 @@ public final class FileAgentPolicyStore: AgentPolicyStoring {
     }
 
     private func change(_ transform: ([AgentPolicy]) -> [AgentPolicy]) throws {
-        try state.withLock { state in
-            if let loadError = state.loadError {
-                throw CocoaError(.fileReadCorruptFile, userInfo: [NSLocalizedDescriptionKey: loadError])
-            }
-            let changed = transform(state.list)
-            try save(changed)
-            state.list = changed
+        try lock.withLock { _ in
+            try store.withExclusiveAccess(to: fileURL) { try save(transform(load())) }
         }
     }
 
-    private static func load(_ fileURL: URL, store: any FileStore) -> State {
-        guard store.exists(fileURL) else { return State() }
+    private func load() throws -> [AgentPolicy] {
+        guard store.exists(fileURL) else { return [] }
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            return State(list: try decoder.decode([AgentPolicy].self, from: try store.data(contentsOf: fileURL)))
+            return try decoder.decode([AgentPolicy].self, from: try store.data(contentsOf: fileURL))
         } catch {
-            return State(loadError: "The agent policies at \(fileURL.path(percentEncoded: false)) cannot be read: \(error)")
+            throw CocoaError(.fileReadCorruptFile, userInfo: [
+                NSLocalizedDescriptionKey: "The agent policies at \(fileURL.path(percentEncoded: false)) cannot be read: \(error)"
+            ])
         }
     }
 

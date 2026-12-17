@@ -41,6 +41,22 @@ final class FileAgentPolicyStoreTests: XCTestCase {
         XCTAssertNil(try reloaded.activePolicy(id: policy.id), "a revoked policy approves nothing")
     }
 
+    func testARunningServerSeesARevokedPolicyAtOnce() throws {
+        let store = MockFileStore()
+        let server = FileAgentPolicyStore(fileURL: file, store: store)
+        let cli = FileAgentPolicyStore(fileURL: file, store: store)
+        let policy = policy("agent")
+        try cli.add(policy)
+        XCTAssertEqual(try server.activePolicy(id: policy.id), policy)
+
+        try cli.revoke(id: policy.id, at: Self.time)
+        XCTAssertNil(try server.activePolicy(id: policy.id))
+
+        try server.add(self.policy("second"))
+        XCTAssertNil(try cli.activePolicy(id: policy.id), "a change by the other process does not bring it back")
+        XCTAssertEqual(try cli.policies().count, 2)
+    }
+
     func testRevokingAnUnknownIDChangesNothing() throws {
         let store = MockFileStore()
         let policy = policy("kept")
