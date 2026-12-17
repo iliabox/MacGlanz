@@ -38,6 +38,19 @@ final class FileAgentApprovalBridgeTests: XCTestCase {
         XCTAssertEqual(try decoder.decode(PendingAgentRequest.self, from: store.data(contentsOf: pending)), request)
     }
 
+    func testARequestFromAnOlderServerHasNoPlaces() throws {
+        let store = MockFileStore()
+        store.addFileData("/store/mcp-pending.json", Data("""
+        {"code": "GLZ-AAAA", "action": "clean", "summary": "Move 2 items?", "itemCount": 2, "totalBytes": 3000,
+         "requestedAt": "2026-12-01T10:00:00Z"}
+        """.utf8))
+
+        let request = try XCTUnwrap(bridge(store).pending())
+
+        XCTAssertEqual(request.code, "GLZ-AAAA")
+        XCTAssertNil(request.locations)
+    }
+
     func testPendingIsNilWhenNothingWasPublished() throws {
         let store = MockFileStore()
         XCTAssertNil(try bridge(store).pending())

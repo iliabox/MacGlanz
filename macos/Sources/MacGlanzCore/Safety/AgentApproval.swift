@@ -20,19 +20,22 @@ public struct PendingAgentRequest: Codable, Sendable, Equatable {
     public let summary: String
     public let itemCount: Int
     public let totalBytes: Int64
+    /// Where the items are; nil in a request from an older server.
+    public let locations: [AgentRequestLocation]?
     /// For `undo`: the history operation id.
     public let operationID: String?
     public let requestedAt: Date
 
     public init(
         code: String, action: Action, summary: String, itemCount: Int, totalBytes: Int64,
-        operationID: String? = nil, requestedAt: Date = Date()
+        locations: [AgentRequestLocation]? = nil, operationID: String? = nil, requestedAt: Date = Date()
     ) {
         self.code = code
         self.action = action
         self.summary = summary
         self.itemCount = itemCount
         self.totalBytes = totalBytes
+        self.locations = locations
         self.operationID = operationID
         self.requestedAt = requestedAt
     }

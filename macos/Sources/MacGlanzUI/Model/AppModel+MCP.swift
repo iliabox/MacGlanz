@@ -46,6 +46,14 @@ extension AppModel {
         pendingAgentRequest = request
     }
 
+    /// What the agent wants, in the app's language; the request's own summary is English.
+    public static func question(for request: PendingAgentRequest) -> String {
+        switch request.action {
+        case .clean: loc("Move \(request.itemCount) items to the Trash?")
+        case .undo: loc("Put \(request.itemCount) items back from the Trash?")
+        }
+    }
+
     /// The human approved: the agent may now run exactly this plan, once.
     public func approveAgentRequest(_ request: PendingAgentRequest) {
         answer(request, approved: true)

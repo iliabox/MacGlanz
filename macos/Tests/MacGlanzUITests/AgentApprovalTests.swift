@@ -120,6 +120,13 @@ final class AgentApprovalTests: XCTestCase {
         XCTAssertNil(model.agentDecisionError)
     }
 
+    func testTheQuestionTellsCleanAndUndoApart() {
+        let undo = PendingAgentRequest(code: "GLZ-AAAA", action: .undo, summary: "", itemCount: 2, totalBytes: 1)
+
+        XCTAssertTrue(AppModel.question(for: request()).contains("2"))
+        XCTAssertNotEqual(AppModel.question(for: request()), AppModel.question(for: undo))
+    }
+
     func testTheWatcherPicksUpARequestAndStartsOnce() async throws {
         let fixture = JunkFixture(now: Self.now)
         let model = try fixture.makeModel()

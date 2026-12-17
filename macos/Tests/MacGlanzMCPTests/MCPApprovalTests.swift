@@ -90,6 +90,17 @@ final class MCPApprovalTests: XCTestCase {
         XCTAssertTrue(harness.trash.calls.moved.isEmpty)
     }
 
+    func testTheRequestNamesThePlacesForCleanAndUndo() async throws {
+        let harness = harness()
+        _ = try await plan(harness)
+        let clean = try XCTUnwrap(harness.approvals.pending()?.locations)
+        XCTAssertEqual(clean.map(\.path), ["~/Library/Caches/test/a"])
+
+        let operation = try harness.recordUndoableOperation()
+        _ = await harness.callTool("undo", ["operationID": .string(operation.uuidString)], id: 2)
+        XCTAssertEqual(try harness.approvals.pending()?.locations?.map(\.itemCount), [1])
+    }
+
     func testUndoFollowsTheAnswerInTheApp() async throws {
         for approved in [true, false] {
             let harness = harness()

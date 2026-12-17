@@ -65,9 +65,12 @@ public struct MenuBarContent: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(loc("AI assistant request"), systemImage: "sparkles")
                 .font(.callout.bold())
-            Text(request.summary)
+            Text(AppModel.question(for: request) + " " + request.totalBytes.byteString)
                 .font(.callout)
                 .foregroundStyle(.secondary)
+            if let locations = request.locations, !locations.isEmpty {
+                AgentRequestLocations(locations: locations)
+            }
             Text(request.code)
                 .font(.system(size: 22, weight: .bold, design: .monospaced))
                 .foregroundStyle(.primary)

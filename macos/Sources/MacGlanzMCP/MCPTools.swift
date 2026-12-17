@@ -170,7 +170,11 @@ public final class ToolRouter: Sendable {
         try? services.approvals.publish(PendingAgentRequest(
             code: code, action: .clean,
             summary: "Move \(report.items.count) item(s) (\(report.totalBytes) bytes) to the Trash?",
-            itemCount: report.items.count, totalBytes: report.totalBytes, requestedAt: services.clock.now()
+            itemCount: report.items.count, totalBytes: report.totalBytes,
+            locations: AgentRequestLocation.places(
+                of: report.items.map { ($0.path, $0.size) }, homeDirectory: services.homeDirectory
+            ),
+            requestedAt: services.clock.now()
         ))
         let payload: [String: JSONValue] = [
             "items": .array(report.items.map { item -> JSONValue in
@@ -262,6 +266,9 @@ public final class ToolRouter: Sendable {
                 code: code, action: .undo,
                 summary: "Put back what operation \(operationIDText) moved to the Trash?",
                 itemCount: operation.movedResults.count, totalBytes: operation.freedBytes,
+                locations: AgentRequestLocation.places(
+                    of: operation.movedResults.map { ($0.originalPath, $0.size) }, homeDirectory: services.homeDirectory
+                ),
                 operationID: operationIDText, requestedAt: services.clock.now()
             ))
             let payload: [String: JSONValue] = [
