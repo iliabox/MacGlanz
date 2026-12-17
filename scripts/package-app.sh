@@ -32,6 +32,10 @@ for arg in "$@"; do
     esac
 done
 
+# Info.plist takes only numbers; the zip keeps the version as given.
+BUNDLE_VERSION="0.0.0"
+if [ "${VERSION}" != "local" ]; then BUNDLE_VERSION="$(bash ../scripts/bundle-version.sh "${VERSION}")"; fi
+
 APP_NAME="MacGlanz"
 BUNDLE_ID="dev.aistra.macglanz"
 EXTRA_SWIFTC_FLAGS=()
@@ -57,8 +61,8 @@ add() { /usr/libexec/PlistBuddy -c "Add :$1 $2 $3" "${PLIST}"; }
 add CFBundleName string "${APP_NAME}"
 add CFBundleDisplayName string "${APP_NAME}"
 add CFBundleIdentifier string "${BUNDLE_ID}"
-add CFBundleVersion string "${VERSION}"
-add CFBundleShortVersionString string "${VERSION}"
+add CFBundleVersion string "${BUNDLE_VERSION}"
+add CFBundleShortVersionString string "${BUNDLE_VERSION}"
 add CFBundlePackageType string APPL
 add CFBundleExecutable string "${APP_NAME}"
 add CFBundleInfoDictionaryVersion string 6.0
@@ -92,7 +96,7 @@ done
 # The menu bar agent. Not in the Mac App Store flavor: there it would need a sandbox of its own.
 if [ "${MAS}" = "0" ]; then
     swift build -c release --product MacGlanzAgent
-    ../scripts/package-agent.sh "${BUNDLE_DIR}" "${VERSION}"
+    ../scripts/package-agent.sh "${BUNDLE_DIR}" "${BUNDLE_VERSION}"
 fi
 
 # Signing: Developer ID with hardened runtime when DEVELOPER_ID is set,

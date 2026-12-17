@@ -26,7 +26,12 @@ jobs:
 
       - name: Extract version
         id: meta
-        run: echo "version=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          # Stops here, before the long build, when the tag is not a version
+          BUNDLE_VERSION="$(bash scripts/bundle-version.sh "${TAG}")"
+          echo "version=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "bundle_version=${BUNDLE_VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Validate rules JSON
         run: |
@@ -61,8 +66,10 @@ jobs:
 
       - name: Package app bundle
         working-directory: macos
+        env:
+          # Without the "v" of the tag: Info.plist takes only numbers
+          VERSION: ${{ steps.meta.outputs.bundle_version }}
         run: |
-          VERSION="${GITHUB_REF#refs/tags/}"
           APP_NAME="MacGlanz"
           BUNDLE_DIR="${APP_NAME}.app"
           CONTENTS="${BUNDLE_DIR}/Contents"
