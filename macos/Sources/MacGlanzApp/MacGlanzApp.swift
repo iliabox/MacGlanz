@@ -296,7 +296,7 @@ enum CompositionRoot {
     /// SPEC-010 REQ-MBA-04: hosts the agent's XPC listener (reachable with the signed build's
     /// entitlements; until then the agent reads the light metrics itself).
     private static func startAgentHost(_ model: AppModel) {
-        _ = AgentXPCHost(model: model)
+        _ = AgentXPCHost(model: model, serviceNameProvider: AppAgentServiceNameProvider())
     }
 
     /// The duplicate finder over the home folder, excluding ~/Library (SPEC-006).

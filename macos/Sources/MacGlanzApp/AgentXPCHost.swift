@@ -9,14 +9,14 @@ import MacGlanzUI
 /// The agent gets the status as JSON bytes and can ask for the report window; it never gets scan
 /// results or files. The mach service needs the signed build's entitlements to be reachable.
 final class AgentXPCHost: NSObject, NSXPCListenerDelegate, AgentXPCRemote, @unchecked Sendable {
-    static let serviceName = "dev.aistra.macglanz.agent"
-
+    private let serviceNameProvider: any AgentServiceNameProviding
     private let listener: NSXPCListener
     private let model: AppModel
 
-    init(model: AppModel) {
+    init(model: AppModel, serviceNameProvider: any AgentServiceNameProviding) {
         self.model = model
-        listener = NSXPCListener(machServiceName: Self.serviceName)
+        self.serviceNameProvider = serviceNameProvider
+        listener = NSXPCListener(machServiceName: serviceNameProvider.serviceName)
         super.init()
         listener.delegate = self
         listener.resume()

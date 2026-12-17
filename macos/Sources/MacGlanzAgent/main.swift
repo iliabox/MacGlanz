@@ -16,7 +16,7 @@ import SwiftUI
 @main
 struct MacGlanzAgentApp: App {
     @NSApplicationDelegateAdaptor(AgentDelegate.self) private var agentDelegate
-    @State private var client = AgentXPCClient()
+    @State private var client = AgentXPCClient(serviceNameProvider: AppAgentServiceNameProvider())
 
     var body: some Scene {
         MenuBarExtra(isInserted: .constant(true)) {
@@ -107,8 +107,13 @@ final class AgentXPCClient: @unchecked Sendable {
     /// Mutated only on the main actor; the XPC reply closure is @Sendable.
     var status: AgentStatus?
 
+    private let serviceNameProvider: any AgentServiceNameProviding
     private let localMetrics = LocalAgentMetrics()
     private var connection: NSXPCConnection?
+
+    init(serviceNameProvider: any AgentServiceNameProviding) {
+        self.serviceNameProvider = serviceNameProvider
+    }
 
     func start() { refresh() }
 
@@ -136,7 +141,7 @@ final class AgentXPCClient: @unchecked Sendable {
 
     private func remote() -> AgentXPCRemote? {
         if let connection { return connection.remoteObjectProxy as? AgentXPCRemote }
-        let newConnection = NSXPCConnection(machServiceName: "dev.aistra.macglanz.agent")
+        let newConnection = NSXPCConnection(machServiceName: serviceNameProvider.serviceName)
         newConnection.remoteObjectInterface = NSXPCInterface(with: AgentXPCRemote.self)
         newConnection.invalidationHandler = { [weak self] in self?.connection = nil }
         newConnection.resume()

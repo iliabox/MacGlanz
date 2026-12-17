@@ -64,3 +64,21 @@ public protocol AgentLoginItemControlling: Sendable {
     func statusData() -> Data
     func openReport()
 }
+
+/// Where consumers get the agent's XPC mach service name from (SPEC-010 REQ-MBA-04).
+/// The name is a deployment constant shared by the listener (main app) and the
+/// client (agent); DI lets tests inject a fake.
+public protocol AgentServiceNameProviding: Sendable {
+    var serviceName: String { get }
+}
+
+/// The default provider: the service name is the bundle id plus ".agent"
+/// (`AppConstants.bundleID + ".agent"`), so a fork with its own bundle id
+/// gets its own service name automatically.
+public struct AppAgentServiceNameProvider: AgentServiceNameProviding, Sendable {
+    public let serviceName: String
+
+    public init(serviceName: String = AppConstants.bundleID + ".agent") {
+        self.serviceName = serviceName
+    }
+}
