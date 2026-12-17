@@ -45,6 +45,7 @@ jobs:
         run: |
           set -o pipefail
           swift build -c release --product MacGlanz 2>&1 | tee release-build.log
+          swift build -c release --product MacGlanzAgent 2>&1 | tee -a release-build.log
           if grep -nE '(^|[^a-z])warning:' release-build.log; then echo "::error::warnings in build output"; exit 1; fi
 
       - name: Run tests (TDD gate)
@@ -93,8 +94,8 @@ jobs:
           cp -R Help/MacGlanz.help "${RESOURCES_DIR}/MacGlanz.help"
 
           # SwiftPM resource bundles must sit in Resources (app crashes without them)
-          for bundle in .build/release/MacGlanz_*.bundle; do
-              cp -R "${bundle}" "${RESOURCES_DIR}/"
+          for module in MacGlanzScan MacGlanzUI; do
+              cp -R ".build/release/MacGlanz_${module}.bundle" "${RESOURCES_DIR}/"
           done
           if [ ! -f "${RESOURCES_DIR}/MacGlanz_MacGlanzUI.bundle/Contents/Resources/uk.lproj/Localizable.strings" ]; then
             echo "::error::the String Catalog was not compiled (wrong Xcode?)"
@@ -105,6 +106,8 @@ jobs:
             echo "::error::the app looks for its resources outside the bundle"
             exit 1
           fi
+
+          ../scripts/package-agent.sh "${BUNDLE_DIR}" "${VERSION}"
 
           # Help Viewer search indexes (best effort)
           if command -v hiutil >/dev/null; then
@@ -158,7 +161,9 @@ jobs:
         env:
           DEVELOPER_ID: ${{ secrets.DEVELOPER_ID }}
         run: |
+          # --deep signs the menu bar agent inside as well
           codesign --force --deep --options runtime --sign "${DEVELOPER_ID}" MacGlanz.app
+          codesign --verify --deep --strict --verbose=2 MacGlanz.app
           codesign --force --options runtime --sign "${DEVELOPER_ID}" --identifier dev.aistra.macglanz.cli cli-dist/macglanz-cli
           codesign -dv --verbose=4 MacGlanz.app 2>&1 | grep -E "Authority|TeamIdentifier|flags"
           codesign -dv --verbose=4 cli-dist/macglanz-cli 2>&1 | grep -E "Authority|TeamIdentifier|flags"

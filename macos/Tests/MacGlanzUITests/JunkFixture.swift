@@ -20,6 +20,7 @@ struct JunkFixture {
     let filePresenter = SpyFilePresenter()
     let ignoreStore: InMemoryIgnoreListStore
     let preferences: InMemoryPreferencesStore
+    let managed: ManagedConfig?
     let relauncher = SpyRelauncher()
     let spaceMapBuilder: StubSpaceMapBuilder
     let volumes: StubVolumes
@@ -76,7 +77,7 @@ struct JunkFixture {
         trashSize: Int64? = 0, scanner: (any Scanning)? = nil, diskIndex: any DiskIndexing = StubDiskIndex(),
         now: Date = Date(timeIntervalSince1970: 1_800_000_000),
         ignoreStore: InMemoryIgnoreListStore = InMemoryIgnoreListStore(),
-        preferences: InMemoryPreferencesStore = InMemoryPreferencesStore(),
+        preferences: InMemoryPreferencesStore = InMemoryPreferencesStore(), managed: ManagedConfig? = nil,
         spaceMapBuilder: StubSpaceMapBuilder = StubSpaceMapBuilder([]), volumes: StubVolumes = StubVolumes(),
         duplicateFinder: StubDuplicateFinder = StubDuplicateFinder(DuplicateResult(groups: [], warnings: [])),
         appIndex: StubAppIndex = StubAppIndex([]), leftoverLocator: StubLeftoverLocator = StubLeftoverLocator([:]),
@@ -116,6 +117,7 @@ struct JunkFixture {
         self.volumes = volumes
         self.ignoreStore = ignoreStore
         self.preferences = preferences
+        self.managed = managed
         self.items = items
         self.now = now
         self.scanner = scanner
@@ -153,7 +155,8 @@ struct JunkFixture {
         let services = AppServices(
             smartScanner: scanner ?? StubScanner(items: items), cleaner: cleaner, junkRules: try rules(),
             history: history, trashInspector: trashInspector, trashOpener: trashOpener, homeDirectory: Self.home,
-            filePresenter: filePresenter, ignoreStore: ignoreStore, preferences: preferences,
+            filePresenter: filePresenter, ignoreStore: ignoreStore,
+            preferences: ManagedPreferencesStore(base: preferences, managed: managed),
             relauncher: relauncher, spaceMapBuilder: spaceMapBuilder, volumes: volumes,
             duplicateFinder: duplicateFinder, appIndex: appIndex, leftoverLocator: leftoverLocator,
             runningApps: runningApps, orphanFinder: orphanFinder,

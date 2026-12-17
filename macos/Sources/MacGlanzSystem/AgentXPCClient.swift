@@ -11,10 +11,10 @@ import Synchronization
 public struct AgentXPCClient: Sendable {
     public static let defaultTimeout: Duration = .seconds(3)
 
-    private let makeConnection: @Sendable () -> NSXPCConnection
+    private let makeConnection: @Sendable () -> NSXPCConnection?
     private let timeout: Duration
 
-    public init(timeout: Duration = Self.defaultTimeout, makeConnection: @escaping @Sendable () -> NSXPCConnection) {
+    public init(timeout: Duration = Self.defaultTimeout, makeConnection: @escaping @Sendable () -> NSXPCConnection?) {
         self.timeout = timeout
         self.makeConnection = makeConnection
     }
@@ -36,7 +36,7 @@ public struct AgentXPCClient: Sendable {
     }
 
     private func call<Value: Sendable>(_ send: (any AgentXPCRemote, Answer<Value>) -> Void) async -> Value? {
-        let connection = makeConnection()
+        guard let connection = makeConnection() else { return nil }
         connection.remoteObjectInterface = NSXPCInterface(with: AgentXPCRemote.self)
         connection.resume()
         defer { connection.invalidate() }

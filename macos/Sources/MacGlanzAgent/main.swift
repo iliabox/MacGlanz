@@ -6,21 +6,22 @@ import Foundation
 import MacGlanzCore
 import MacGlanzSystem
 import Observation
-import ServiceManagement
 import SwiftUI
 
 /// The separate menu bar agent (SPEC-010 REQ-MBA-01): an `LSUIElement` app with a template
 /// (monochrome) status icon. It gets its metrics from the main app over XPC (REQ-MBA-04), or
-/// reads the light metrics itself when the main app is not running. It starts at login only when
-/// the user enabled that in MacGlanz's Settings (REQ-MBA-05, `SMAppService`, never by itself).
+/// reads the light metrics itself when the main app is not running. launchd starts
+/// it, and only when the user enabled that in MacGlanz's Settings (REQ-MBA-05).
 @main
 struct MacGlanzAgentApp: App {
     @NSApplicationDelegateAdaptor(AgentDelegate.self) private var agentDelegate
     @State private var model: AgentModel
 
     init() {
-        let serviceName = AppAgentServiceNameProvider().serviceName
-        _model = State(initialValue: AgentModel(client: AgentXPCClient { NSXPCConnection(machServiceName: serviceName) }))
+        let checkIns = AgentCheckInListener(
+            listener: NSXPCListener(machServiceName: AppAgentServiceNameProvider().serviceName)
+        )
+        _model = State(initialValue: AgentModel(client: AgentXPCClient { checkIns.connectionToApp() }))
     }
 
     var body: some Scene {
@@ -44,13 +45,10 @@ struct MacGlanzAgentApp: App {
 final class AgentDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        // REQ-MBA-05: apply the user's choice from the shared preferences; never register silently.
-        let startsAtLogin = UserDefaults.standard.bool(forKey: DefaultsPreferencesStore.agentLoginKey)
-        if startsAtLogin {
-            try? SMAppService.mainApp.register()
-        } else {
-            try? SMAppService.mainApp.unregister()
-        }
+        // The service listens since `MacGlanzAgentApp.init`: a running MacGlanz can check in now.
+        DistributedNotificationCenter.default().postNotificationName(
+            .macGlanzAgentStarted, object: nil, userInfo: nil, deliverImmediately: true
+        )
     }
 }
 
@@ -128,11 +126,17 @@ final class AgentModel {
     /// Shows the app's window; launches the app when it does not answer.
     func openApp() async {
         guard await !client.openReport() else { return }
-        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: AppConstants.bundleID) else {
+        guard let app = Self.enclosingApp ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: AppConstants.bundleID) else {
             NSSound.beep()
             return
         }
         _ = try? await NSWorkspace.shared.openApplication(at: app, configuration: .init())
+    }
+
+    /// `MacGlanz.app` around this agent (`Contents/Library/LoginItems/MacGlanzAgent.app`).
+    private static var enclosingApp: URL? {
+        let app = (0..<4).reduce(Bundle.main.bundleURL) { url, _ in url.deletingLastPathComponent() }
+        return app.pathExtension == "app" ? app : nil
     }
 
     private static var isAppRunning: Bool {

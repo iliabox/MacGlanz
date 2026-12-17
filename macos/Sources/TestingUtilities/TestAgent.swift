@@ -44,20 +44,20 @@ public final class StubNetworkSampler: NetworkActivitySampling, @unchecked Senda
 public final class StubAgentLoginItem: AgentLoginItemControlling, @unchecked Sendable {
     private struct State {
         var registered: Bool
-        var fail: Bool
+        var error: (any Error)?
     }
 
     private let state: Mutex<State>
 
-    public init(registered: Bool = false, fail: Bool = false) {
-        state = Mutex(State(registered: registered, fail: fail))
+    public init(registered: Bool = false, error: (any Error)? = nil) {
+        state = Mutex(State(registered: registered, error: error))
     }
 
     public var isRegistered: Bool { state.withLock { $0.registered } }
 
     public func setRegistered(_ registered: Bool) throws {
         try state.withLock { state in
-            if state.fail { throw CocoaError(.fileWriteUnknown) }
+            if let error = state.error { throw error }
             state.registered = registered
         }
     }

@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Allow MacGlanz in System Settings → General → Login Items." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube MacGlanz in den Systemeinstellungen → Allgemein → Anmeldeobjekte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite MacGlanz en Ajustes del Sistema → General → Ítems de inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez MacGlanz dans Réglages Système → Général → Ouverture."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti MacGlanz in Impostazioni di Sistema → Generali → Elementi login."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o MacGlanz em Definições do Sistema → Geral → Itens de início de sessão."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте MacGlanz у Системних параметрах → Загальні → Елементи входу."
+          }
+        }
+      }
+    },
     "“%@” could not be shredded: %@" : {
       "localizations" : {
         "de" : {

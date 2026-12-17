@@ -217,10 +217,14 @@ enum CompositionRoot {
         )
     }
 
+    /// Kept for the app's lifetime: without an owner the agent's channel closes at once.
+    private static var agentLink: AgentLink?
+
     static func makeModel() -> AppModel {
         let infra = makeInfra()
         let model = AppModel(services: makeServices(infra))
-        startAgentHost(model)
+        agentLink = AgentLink(model: model)
+        model.applyManagedAgentSetting()
         return model
     }
 
@@ -268,8 +272,7 @@ enum CompositionRoot {
             permissions: PermissionAuditor.standard(names: WorkspaceRunningApps()),
             shredder: Shredder(store: store, homeDirectory: home),
             audit: audit,
-            power: SystemPowerState(),
-            notifier: QuietNotifier(),
+            power: SystemPowerState(), notifier: QuietNotifier(),
             diskIndex: index,
             approvals: FileAgentApprovalBridge.default(store: store),
             recentItems: RecentItemsClearer(),
@@ -277,9 +280,9 @@ enum CompositionRoot {
             snapshotCapturer: DiskSnapshotBuilder(fileSystem: fileSystem, ignore: ignore),
             appVersion: AppMetadata.ofRunningApp().version,
             auditRenderer: PDFKitAuditReportRenderer(),
-            // SPEC-010 REQ-MBA-02/05: network throughput for the agent; the login item itself is
-            // applied by the agent from the shared preference (SMAppService in MacGlanzAgent).
+            // SPEC-010 REQ-MBA-02/05: network throughput for the agent, and its start at login.
             networkActivity: NetworkThroughput(reading: SystemNetworkBytes(), clock: SystemClock()),
+            agentLoginItem: SMAppServiceRegistrar(),
             // SPEC-019: the loaded plugin rule files, listed in Settings → Rules.
             rulePlugins: infra.rulePlugins,
             // SPEC-018: read-only cloud-storage analysis + OS eviction per selected item.
@@ -290,27 +293,6 @@ enum CompositionRoot {
                 fileSystem: fileSystem, pixels: ImageIOPixelReader(), flags: URLResourceFileFlags(),
                 ignore: ignore, homeDirectory: home
             )
-        )
-    }
-
-    /// Kept for the app's lifetime: without an owner the listener stops at once.
-    private static var agentListener: AgentXPCListener?
-
-    /// SPEC-010 REQ-MBA-04: hosts the agent's XPC listener (reachable only when launchd knows the
-    /// mach service; until then the agent reads the light metrics itself).
-    private static func startAgentHost(_ model: AppModel) {
-        agentListener = AgentXPCListener(
-            listener: NSXPCListener(machServiceName: AppAgentServiceNameProvider().serviceName),
-            status: {
-                await model.refreshMenuBar()
-                return await model.agentStatus()
-            },
-            showReport: {
-                await MainActor.run {
-                    // No window left (closed, menu bar item on): reopening the app makes a new one.
-                    if !MenuBarActions.showMainWindow() { NSWorkspace.shared.open(Bundle.main.bundleURL) }
-                }
-            }
         )
     }
 

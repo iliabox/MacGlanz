@@ -17,14 +17,38 @@ extension AppModel {
     /// The separate agent's start-at-login switch (REQ-MBA-05): stored, and activation goes
     /// through the injected port (SMAppService in production). Logged like every setting.
     public func setAgentStartsAtLogin(_ starts: Bool) {
-        services?.preferences.setAgentStartsAtLogin(starts)
-        agentStartsAtLogin = starts
+        guard !isSettingManaged(.agentStartsAtLogin) else { return }
+        let applied = registerAgent(starts)
+        services?.preferences.setAgentStartsAtLogin(applied)
+        agentStartsAtLogin = applied
+        logEvent(.settingsChanged, ["setting": "agentStartsAtLogin", "value": "\(applied)"])
+    }
+
+    /// False when this build has no agent inside (`swift run`, the Mac App Store edition).
+    public var canStartAgentAtLogin: Bool { services?.agentLoginItem != nil }
+
+    /// A managed config decides in place of the person (SPEC-020); without one nothing happens here.
+    public func applyManagedAgentSetting() {
+        guard isSettingManaged(.agentStartsAtLogin), let item = services?.agentLoginItem,
+              item.isRegistered != agentStartsAtLogin
+        else { return }
+        _ = registerAgent(agentStartsAtLogin)
+    }
+
+    /// Returns what really applies now, so the switch never shows a registration that failed.
+    private func registerAgent(_ starts: Bool) -> Bool {
+        agentLoginItemError = nil
+        guard let item = services?.agentLoginItem else { return starts }
         do {
-            try services?.agentLoginItem?.setRegistered(starts)
+            try item.setRegistered(starts)
+            return starts
+        } catch AgentLoginItemError.needsApproval {
+            agentLoginItemError = loc("Allow MacGlanz in System Settings → General → Login Items.")
+            return starts
         } catch {
-            agentLoginItemError = String(describing: error)
+            agentLoginItemError = error.localizedDescription
+            return item.isRegistered
         }
-        logEvent(.settingsChanged, ["setting": "agentStartsAtLogin", "value": "\(starts)"])
     }
 
     /// Reads processor load, network throughput, health and the Trash size off the main thread.

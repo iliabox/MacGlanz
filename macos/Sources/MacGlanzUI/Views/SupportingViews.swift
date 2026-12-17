@@ -92,12 +92,14 @@ public struct SettingsView: View {
                 }
                 .disabled(model.isSettingManaged(.menuBarItem))
                 managedNote(.menuBarItem)
-                Toggle(isOn: Binding(get: { model.agentStartsAtLogin }, set: { model.setAgentStartsAtLogin($0) })) {
-                    Text(loc("Start the menu bar agent at login"))
-                    Text(loc("Only when you turn it on; MacGlanz never registers itself silently (REQ-MBA-05)."))
+                if model.canStartAgentAtLogin {
+                    Toggle(isOn: Binding(get: { model.agentStartsAtLogin }, set: { model.setAgentStartsAtLogin($0) })) {
+                        Text(loc("Start the menu bar agent at login"))
+                        Text(loc("Only when you turn it on; MacGlanz never registers itself silently (REQ-MBA-05)."))
+                    }
+                    .disabled(model.isSettingManaged(.agentStartsAtLogin))
+                    managedNote(.agentStartsAtLogin)
                 }
-                .disabled(model.isSettingManaged(.agentStartsAtLogin))
-                managedNote(.agentStartsAtLogin)
                 if let error = model.agentLoginItemError {
                     Text(error).foregroundStyle(.red).font(.caption)
                 }

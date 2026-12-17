@@ -78,6 +78,31 @@ final class AgentXPCTests: XCTestCase {
         XCTAssertNil(after)
     }
 
+    func testTheAgentReachesTheAppOnlyAfterItCheckedIn() async {
+        let service = NSXPCListener.anonymous()
+        let agent = AgentCheckInListener(listener: service)
+        let client = AgentXPCClient(timeout: .seconds(10)) { agent.connectionToApp() }
+        let app = AgentXPCListener(listener: .anonymous(), status: { Self.status }, showReport: {})
+
+        let before = await client.status()
+        let reachedBefore = await client.openReport()
+        let checkedIn = await app.checkIn(over: NSXPCConnection(listenerEndpoint: service.endpoint))
+        let after = await client.status()
+
+        XCTAssertNil(before)
+        XCTAssertFalse(reachedBefore)
+        XCTAssertTrue(checkedIn)
+        XCTAssertEqual(after, Self.status)
+        withExtendedLifetime(app) {}
+    }
+
+    func testCheckingInWithoutAnAgentFails() async {
+        let app = AgentXPCListener(listener: .anonymous(), status: { Self.status }, showReport: {})
+        let connection = NSXPCConnection(machServiceName: "dev.aistra.macglanz.tests.\(UUID().uuidString)")
+        let checkedIn = await app.checkIn(over: connection)
+        XCTAssertFalse(checkedIn)
+    }
+
     func testAnAppThatDoesNotAnswerInTimeIsNotReachable() async {
         let listener = NSXPCListener.anonymous()
         let host = AgentXPCListener(

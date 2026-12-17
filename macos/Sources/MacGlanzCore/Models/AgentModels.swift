@@ -46,7 +46,13 @@ public protocol NetworkActivitySampling: Sendable {
 /// uses `SMAppService`; activation stays behind this port.
 public protocol AgentLoginItemControlling: Sendable {
     var isRegistered: Bool { get }
+    /// Throws `AgentLoginItemError.needsApproval` when macOS waits for the person's permission.
     func setRegistered(_ registered: Bool) throws
+}
+
+public enum AgentLoginItemError: Error, Equatable, Sendable {
+    /// Registered, but switched off in System Settings → General → Login Items.
+    case needsApproval
 }
 
 /// The XPC boundary (SPEC-010 §4): the agent calls these on the main app's listener. Status crosses
@@ -59,9 +65,14 @@ public protocol AgentLoginItemControlling: Sendable {
     func openReport(reply: @escaping @Sendable () -> Void)
 }
 
-/// Where consumers get the agent's XPC mach service name from (SPEC-010 REQ-MBA-04).
-/// The name is a deployment constant shared by the listener (main app) and the
-/// client (agent); DI lets tests inject a fake.
+/// What the agent's mach service accepts: the running app says how to reach it.
+@objc public protocol AgentCheckIn {
+    func appIsRunning(at endpoint: NSXPCListenerEndpoint, reply: @escaping @Sendable () -> Void)
+}
+
+/// Where consumers get the agent's XPC mach service name from (SPEC-010 REQ-MBA-04). It is also the
+/// agent's bundle id and its launchd label. The name is a deployment constant shared by the
+/// listener (agent) and the main app; DI lets tests inject a fake.
 public protocol AgentServiceNameProviding: Sendable {
     var serviceName: String { get }
 }
@@ -75,4 +86,9 @@ public struct AppAgentServiceNameProvider: AgentServiceNameProviding, Sendable {
     public init(serviceName: String = AppConstants.bundleID + ".agent") {
         self.serviceName = serviceName
     }
+}
+
+extension Notification.Name {
+    /// Posted between processes by the agent once it listens, so a running app checks in. Carries nothing.
+    public static let macGlanzAgentStarted = Notification.Name(AppConstants.bundleID + ".agent.started")
 }

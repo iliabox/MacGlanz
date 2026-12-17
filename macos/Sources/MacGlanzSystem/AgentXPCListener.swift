@@ -28,6 +28,19 @@ public final class AgentXPCListener: NSObject, NSXPCListenerDelegate, AgentXPCRe
         listener.invalidate()
     }
 
+    /// Tells the agent on the other end of `connection` how to reach this listener; false when no
+    /// agent answers.
+    public func checkIn(over connection: NSXPCConnection) async -> Bool {
+        connection.remoteObjectInterface = NSXPCInterface(with: AgentCheckIn.self)
+        connection.resume()
+        defer { connection.invalidate() }
+        return await withCheckedContinuation { continuation in
+            let proxy = connection.remoteObjectProxyWithErrorHandler { _ in continuation.resume(returning: false) }
+            guard let agent = proxy as? any AgentCheckIn else { return continuation.resume(returning: false) }
+            agent.appIsRunning(at: listener.endpoint) { continuation.resume(returning: true) }
+        }
+    }
+
     public func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
         connection.exportedInterface = NSXPCInterface(with: AgentXPCRemote.self)
         connection.exportedObject = self

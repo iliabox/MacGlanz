@@ -85,15 +85,22 @@ if command -v hiutil >/dev/null; then
 fi
 # SwiftPM resource bundles (rules copy, String Catalog) must sit next to the binary's
 # bundle accessor — without them the app crashes at launch ("unable to find bundle").
-for bundle in .build/release/MacGlanz_*.bundle; do
-    cp -R "${bundle}" "${CONTENTS}/Resources/"
+for module in MacGlanzScan MacGlanzUI; do
+    cp -R ".build/release/MacGlanz_${module}.bundle" "${CONTENTS}/Resources/"
 done
+
+# The menu bar agent. Not in the Mac App Store flavor: there it would need a sandbox of its own.
+if [ "${MAS}" = "0" ]; then
+    swift build -c release --product MacGlanzAgent
+    ../scripts/package-agent.sh "${BUNDLE_DIR}" "${VERSION}"
+fi
 
 # Signing: Developer ID with hardened runtime when DEVELOPER_ID is set,
 # otherwise an ad-hoc signature (local testing only — Help Viewer refuses unsigned books).
 if command -v codesign >/dev/null; then
     if [ -n "${DEVELOPER_ID:-}" ]; then
         echo "Signing with Developer ID (hardened runtime)…"
+        # --deep signs the agent inside as well
         codesign --force --deep --options runtime --sign "${DEVELOPER_ID}" "${BUNDLE_DIR}"
     else
         echo "DEVELOPER_ID not set — ad-hoc signature (local only)."
