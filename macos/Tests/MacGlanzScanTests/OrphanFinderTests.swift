@@ -25,7 +25,7 @@ final class OrphanFinderTests: XCTestCase {
         fileSystem.addFile("/Users/test/Library/Preferences/com.gone.Editor.plist", size: 5)
         fileSystem.addFile("/Users/test/Library/Saved Application State/com.gone.Editor.savedState/w", size: 7)
         fileSystem.addFile("/Users/test/Library/Containers/com.gone.Editor/Data/x", size: 50)
-        fileSystem.addFile("/Users/test/Library/LaunchAgents/com.gone.Editor.updater.plist", size: 1)
+        addAgent("com.gone.Editor.updater", program: "/Applications/Editor.app/Contents/MacOS/updater", to: fileSystem)
         fileSystem.addFile("/Users/test/Library/Caches/com.here.App/c", size: 9)
 
         let orphans = find(fileSystem, installed: ["com.here.App"])
@@ -38,6 +38,39 @@ final class OrphanFinderTests: XCTestCase {
             "/Users/test/Library/Saved Application State/com.gone.Editor.savedState"
         ])
         XCTAssertEqual(editor.size, 162)
+    }
+
+    private func addAgent(_ label: String, program: String?, to fileSystem: MockFileStore) {
+        let plist = LaunchAgentPlist(label: label, programArguments: program.map { [$0, "--run"] })
+        let data = (try? PropertyListEncoder().encode(plist)) ?? Data()
+        fileSystem.addFileData("/Users/test/Library/LaunchAgents/\(label).plist", data)
+    }
+
+    /// Homebrew services and other command-line tools are not apps, yet their agents are in use.
+    func testAnAgentWhoseProgramExistsIsNotAnOrphan() {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/opt/homebrew/opt/redis/bin/redis-server", size: 1)
+        addAgent("homebrew.mxcl.redis", program: "/opt/homebrew/opt/redis/bin/redis-server", to: fileSystem)
+        fileSystem.addFile("/Users/test/Library/Caches/Homebrew.mxcl.Redis/c", size: 1)
+        fileSystem.addFile("/Users/test/Library/Preferences/homebrew.mxcl.redis.extra.plist", size: 1)
+
+        XCTAssertEqual(find(fileSystem, installed: []), [], "the agent and everything under its id is in use")
+    }
+
+    func testAnAgentThatStartsNothingIsAnOrphan() {
+        let fileSystem = MockFileStore()
+        addAgent("homebrew.mxcl.gone", program: "/opt/homebrew/opt/gone/bin/gone", to: fileSystem)
+        addAgent("com.gone.Empty", program: nil, to: fileSystem)
+
+        XCTAssertEqual(find(fileSystem, installed: []).map(\.bundleID).sorted(), ["com.gone.Empty", "homebrew.mxcl.gone"])
+    }
+
+    func testAnAgentThatCannotBeCheckedIsNotReported() {
+        let fileSystem = MockFileStore()
+        addAgent("com.some.Tool", program: "tool", to: fileSystem)
+        fileSystem.addFileData("/Users/test/Library/LaunchAgents/com.some.Broken.plist", Data("broken".utf8))
+
+        XCTAssertEqual(find(fileSystem, installed: []), [])
     }
 
     func testPartsOfInstalledAppsAreNotOrphans() {
