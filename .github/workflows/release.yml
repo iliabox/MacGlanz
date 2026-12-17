@@ -266,8 +266,10 @@ jobs:
       - name: SHA-256 checksums
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
-          shasum -a 256 "macos/MacGlanz-${VERSION}.zip" "macos/macglanz-cli-${VERSION}.zip" > "checksums-${VERSION}.txt"
-          cat "checksums-${VERSION}.txt"
+          # Bare file names, so that "shasum -c" works next to the downloaded zips.
+          cd macos
+          shasum -a 256 "MacGlanz-${VERSION}.zip" "macglanz-cli-${VERSION}.zip" > "../checksums-${VERSION}.txt"
+          cat "../checksums-${VERSION}.txt"
 
       - name: Upload app to release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
