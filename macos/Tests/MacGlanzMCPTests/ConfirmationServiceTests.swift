@@ -8,7 +8,7 @@ import TestingUtilities
 import XCTest
 
 /// SPEC-016 §5: confirmation tokens are single-use, bound to the exact plan hash, expire with the
-/// clock, and a cancelled human code fails too. Mock clock only, never a real one.
+/// clock, and a few wrong codes drop the request. Mock clock only, never a real one.
 final class ConfirmationServiceTests: XCTestCase {
     private static let time = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -33,21 +33,44 @@ final class ConfirmationServiceTests: XCTestCase {
         let pending = service.pending(for: issued.token)
         let code = pending?.code ?? ""
 
-        XCTAssertTrue(service.verifyAndConsume(token: issued.token, actionHash: "plan-hash", humanCode: code, cancelled: false))
-        XCTAssertFalse(service.verifyAndConsume(token: issued.token, actionHash: "plan-hash", humanCode: code, cancelled: false),
+        XCTAssertEqual(service.check(humanCode: code, token: issued.token, actionHash: "plan-hash"), .accepted)
+        XCTAssertEqual(service.check(humanCode: code, token: issued.token, actionHash: "plan-hash"), .unknown,
                        "single-use: the second call fails")
+        XCTAssertFalse(service.consume(token: issued.token, actionHash: "plan-hash"))
     }
 
-    func testAWrongHashCodeOrCancellationFails() {
+    func testAWrongHashOrCodeFailsAndKeepsTheRequest() {
         let service = ConfirmationService(clock: MockClock(Self.time))
         let issued = service.issue(kind: .clean, actionHash: "right", items: [])
         let code = service.pending(for: issued.token)?.code ?? ""
 
-        XCTAssertFalse(service.verifyAndConsume(token: issued.token, actionHash: "wrong", humanCode: code, cancelled: false))
-        XCTAssertFalse(service.verifyAndConsume(token: issued.token, actionHash: "right", humanCode: "GLZ-ZZZZ", cancelled: false))
-        XCTAssertFalse(service.verifyAndConsume(token: issued.token, actionHash: "right", humanCode: code, cancelled: true),
-                       "the human pressed Cancel in the UI")
-        XCTAssertNotNil(service.pending(for: issued.token), "a failed verify does not consume the token")
+        XCTAssertEqual(service.check(humanCode: code, token: issued.token, actionHash: "wrong"), .unknown)
+        XCTAssertFalse(service.consume(token: issued.token, actionHash: "wrong"))
+        XCTAssertEqual(service.check(humanCode: "wrong", token: issued.token, actionHash: "right"), .wrongCode(attemptsLeft: 4))
+        XCTAssertNotNil(service.pending(for: issued.token), "one typing mistake does not cost the request")
+    }
+
+    func testTooManyWrongCodesDropOnlyThatRequest() {
+        let service = ConfirmationService(clock: MockClock(Self.time))
+        let guessed = service.issue(kind: .clean, actionHash: "one")
+        let other = service.issue(kind: .clean, actionHash: "two")
+        let code = service.pending(for: guessed.token)?.code ?? ""
+
+        let answers = (0..<ConfirmationService.maxCodeAttempts).map { _ in
+            service.check(humanCode: "wrong", token: guessed.token, actionHash: "one")
+        }
+
+        XCTAssertEqual(answers, [4, 3, 2, 1].map { .wrongCode(attemptsLeft: $0) } + [.lockedOut])
+        XCTAssertEqual(service.check(humanCode: code, token: guessed.token, actionHash: "one"), .unknown, "the right code is too late")
+        XCTAssertEqual(service.check(humanCode: "wrong", token: other.token, actionHash: "two"), .wrongCode(attemptsLeft: 4))
+    }
+
+    func testACodeTypedInLowercaseOrWithSpacesCounts() {
+        let service = ConfirmationService(clock: MockClock(Self.time))
+        let issued = service.issue(kind: .clean, actionHash: "h")
+        let code = service.pending(for: issued.token)?.code ?? ""
+
+        XCTAssertEqual(service.check(humanCode: " \(code.lowercased())\n", token: issued.token, actionHash: "h"), .accepted)
     }
 
     func testTokensAndPendingsExpireWithTheClock() {
@@ -60,7 +83,8 @@ final class ConfirmationServiceTests: XCTestCase {
         clock.advance(by: 601) // past the 10-minute TTL
 
         XCTAssertNil(service.pending(for: issued.token))
-        XCTAssertFalse(service.verifyAndConsume(token: issued.token, actionHash: "undo:1", humanCode: code, cancelled: false))
+        XCTAssertEqual(service.check(humanCode: code, token: issued.token, actionHash: "undo:1"), .unknown)
+        XCTAssertFalse(service.consume(token: issued.token, actionHash: "undo:1"))
     }
 
     func testCancelDropsThePendingActionBehindTheHumanCode() {

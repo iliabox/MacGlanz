@@ -39,9 +39,28 @@ public final class ConfirmationService: Sendable {
     /// 32 unambiguous characters: no 0/O/1/I/L, so a code read off a screen cannot be misread.
     private static let codeAlphabet = Array("ABCDEFGHJKMNPQRSTUVWXYZ23456789")
 
+    /// What came of a code the agent passed.
+    public enum CodeCheck: Sendable, Equatable {
+        /// The code is right; the token is used up.
+        case accepted
+        case wrongCode(attemptsLeft: Int)
+        /// Too many wrong codes: the pending action is dropped, its token and code no longer work.
+        case lockedOut
+        /// No such pending action: unknown, used, expired, or made for another plan.
+        case unknown
+    }
+
+    /// Wrong codes allowed per request: enough for typing mistakes, far too few for guessing.
+    public static let maxCodeAttempts = 5
+
     private struct State {
         var pending: [String: Pending] = [:]
-        var usedNonces: Set<String> = []
+        var wrongCodes: [String: Int] = [:]
+
+        mutating func drop(_ token: String) {
+            pending[token] = nil
+            wrongCodes[token] = nil
+        }
     }
 
     private let secret: SymmetricKey
@@ -74,7 +93,7 @@ public final class ConfirmationService: Sendable {
         )
         state.withLock { state in
             // Expired pendings are dropped, so a long-running server does not accumulate them.
-            state.pending = state.pending.filter { $0.value.expiresAt > clock.now() }
+            for (token, old) in state.pending where old.expiresAt <= issuedAt { state.drop(token) }
             state.pending[token] = pending
         }
         return Issued(token: token, expiresAt: expiresAt)
@@ -87,18 +106,35 @@ public final class ConfirmationService: Sendable {
         return pending
     }
 
-    /// Verifies token + action hash + human code and consumes the token (single-use).
-    /// A cancelled code (the user pressed Cancel in the UI or ran `macglanz-cli cancel`) fails too.
-    public func verifyAndConsume(token: String, actionHash: String, humanCode: String, cancelled: Bool) -> Bool {
+    /// Checks the human code. The right one uses the token up (single-use); too many wrong ones drop
+    /// the pending action. Case and spaces around a code typed by hand do not matter.
+    public func check(humanCode: String, token: String, actionHash: String) -> CodeCheck {
+        let typed = humanCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return state.withLock { state in
+            guard let pending = state.pending[token], pending.actionHash == actionHash, pending.expiresAt > clock.now() else {
+                return .unknown
+            }
+            if pending.code == typed {
+                state.drop(token)
+                return .accepted
+            }
+            let wrongCodes = state.wrongCodes[token, default: 0] + 1
+            guard wrongCodes < Self.maxCodeAttempts else {
+                state.drop(token)
+                return .lockedOut
+            }
+            state.wrongCodes[token] = wrongCodes
+            return .wrongCode(attemptsLeft: Self.maxCodeAttempts - wrongCodes)
+        }
+    }
+
+    /// Uses the token up without a code (a pre-authorized policy); false when someone already did.
+    public func consume(token: String, actionHash: String) -> Bool {
         state.withLock { state in
-            guard let pending = state.pending[token],
-                  pending.actionHash == actionHash,
-                  pending.code == humanCode,
-                  pending.expiresAt > clock.now(),
-                  !cancelled,
-                  state.usedNonces.insert(Self.nonce(of: token)).inserted
-            else { return false }
-            state.pending[token] = nil
+            guard let pending = state.pending[token], pending.actionHash == actionHash, pending.expiresAt > clock.now() else {
+                return false
+            }
+            state.drop(token)
             return true
         }
     }
@@ -107,7 +143,7 @@ public final class ConfirmationService: Sendable {
     public func cancel(code: String) {
         state.withLock { state in
             if let token = state.pending.first(where: { $0.value.code == code })?.key {
-                state.pending[token] = nil
+                state.drop(token)
             }
         }
     }
@@ -125,10 +161,6 @@ public final class ConfirmationService: Sendable {
         let payload = Data("\(actionHash)|\(expiresAt.timeIntervalSince1970)|\(nonce)".utf8)
         let mac = HMAC<SHA256>.authenticationCode(for: payload, using: secret)
         return "\(nonce).\(mac.map { String(format: "%02x", $0) }.joined())"
-    }
-
-    private static func nonce(of token: String) -> String {
-        String(token.prefix(while: { $0 != "." }))
     }
 
     private static func makeCode() -> String {

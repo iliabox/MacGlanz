@@ -19,21 +19,37 @@ extension ToolRouter {
             throw MCPError("CONFIRMATION_REQUIRED", "The human cancelled this in MacGlanz. Ask them before you plan it again.")
         }
         if let id = policyID.flatMap({ UUID(uuidString: $0) }), let policy = try? services.policies.activePolicy(id: id) {
+            guard confirmations.consume(token: pending.token, actionHash: actionHash) else { throw Self.usedToken }
             withdraw(pending)
             return policy
         }
-        guard decision?.approved == true, let humanCode, confirmations.verifyAndConsume(
-            token: pending.token, actionHash: actionHash, humanCode: humanCode, cancelled: false
-        ) else {
+        guard decision?.approved == true, let humanCode else {
             throw MCPError("CONFIRMATION_REQUIRED",
                            "Ask the human to press Approve in MacGlanz and to type the code it then shows in the chat; "
                                + "pass that code as humanCode (or use a policyId).")
         }
-        withdraw(pending)
-        return nil
+        switch confirmations.check(humanCode: humanCode, token: pending.token, actionHash: actionHash) {
+        case .accepted:
+            withdraw(pending)
+            return nil
+        case .wrongCode(let attemptsLeft):
+            throw MCPError("CONFIRMATION_REQUIRED",
+                           "That is not the code MacGlanz shows. Ask the human to check it; never guess. Attempts left: \(attemptsLeft).")
+        case .lockedOut:
+            withdraw(pending)
+            throw MCPError("CONFIRMATION_REQUIRED",
+                           "Too many wrong codes: MacGlanz dropped this request and changed nothing. "
+                               + "Tell the human, and ask for a new approval only if they still want it.")
+        case .unknown:
+            throw Self.usedToken
+        }
     }
 
-    /// Takes an authorized request off the human's screen; a newer request stays.
+    private static var usedToken: MCPError {
+        MCPError("CONFIRMATION_REQUIRED", "Unknown or expired confirmToken; it works only once. Ask for a new approval.")
+    }
+
+    /// Takes a finished request off the human's screen; a newer request stays.
     private func withdraw(_ pending: ConfirmationService.Pending) {
         if (try? services.approvals.pending())?.code == pending.code { try? services.approvals.publish(nil) }
     }

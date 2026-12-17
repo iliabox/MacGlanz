@@ -3,6 +3,7 @@
 
 import Foundation
 import MacGlanzCore
+import MacGlanzMCP
 import TestingUtilities
 import XCTest
 
@@ -90,6 +91,38 @@ final class MCPApprovalTests: XCTestCase {
 
         _ = await clean(harness, token: token, code: code)
 
+        XCTAssertEqual(harness.trash.calls.moved.count, 1)
+    }
+
+    func testGuessingTheCodeDropsTheRequest() async throws {
+        let harness = harness()
+        let (token, code) = try await plan(harness)
+        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
+
+        for attempt in 1...ConfirmationService.maxCodeAttempts {
+            XCTAssertNotNil(try harness.approvals.pending(), "attempt \(attempt) still has a request")
+            let reply = await clean(harness, token: token, code: "GLZ-0000", id: attempt)
+            let isLast = attempt == ConfirmationService.maxCodeAttempts
+            XCTAssertTrue(message(reply).contains(isLast ? "Too many wrong codes" : "not the code"), message(reply))
+        }
+
+        XCTAssertNil(try harness.approvals.pending(), "the code leaves the screen: it no longer works")
+        let late = await clean(harness, token: token, code: code)
+        XCTAssertTrue(message(late).contains("CONFIRMATION_REQUIRED"))
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+    }
+
+    func testAPolicyUsesTheTokenUp() async throws {
+        let harness = harness()
+        let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
+        try harness.policies.add(policy)
+        let (token, _) = try await plan(harness)
+        let arguments: [String: JSONValue] = ["confirmToken": .string(token), "policyId": .string(policy.id.uuidString)]
+
+        _ = await harness.callTool("clean", arguments, id: 2)
+        let again = await harness.callTool("clean", arguments, id: 3)
+
+        XCTAssertTrue(message(again).contains("CONFIRMATION_REQUIRED"))
         XCTAssertEqual(harness.trash.calls.moved.count, 1)
     }
 
