@@ -60,7 +60,7 @@ extension AppModel {
             networkBytesPerSecond = await Task.detached { network.bytesPerSecond() }.value ?? networkBytesPerSecond
         }
         await refreshHealth()
-        refreshTrashSize()
+        await refreshTrashSize()
         await refreshDiskUsage()
     }
 

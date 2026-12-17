@@ -102,7 +102,8 @@ func makeTool() -> CommandLineTool {
     let history = FileHistoryStore(fileURL: FileHistoryStore.defaultLocation(), store: store)
     let audit = FileAuditLog(fileURL: FileAuditLog.defaultLocation(), store: store)
     let home = FileManager.default.homeDirectoryForCurrentUser
-    let index = CachingDiskIndex(fileSystem: fileSystem, store: store, cacheURL: CachingDiskIndex.defaultCacheLocation())
+    let index = DiskIndex(fileSystem: fileSystem)
+    DiskIndex.removeObsoleteCache(store: store)
     let cleaner = Cleaner(
         trash: FileManagerTrashService(store: store, homeDirectory: home), history: history, fileSystem: fileSystem,
         ignore: ignore, homeDirectory: home, audit: audit

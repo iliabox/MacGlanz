@@ -171,7 +171,7 @@ enum CompositionRoot {
         let fileSystem: FileManagerFileSystem
         let store: FileManagerFileStore
         let home: URL
-        let index: CachingDiskIndex
+        let index: DiskIndex
         let ignore: UnionIgnoreListStore
         let managed: ManagedConfig?
         let rules: RuleSet
@@ -187,7 +187,8 @@ enum CompositionRoot {
         let fileSystem = FileManagerFileSystem()
         let store = FileManagerFileStore()
         let home = FileManager.default.homeDirectoryForCurrentUser
-        let index = CachingDiskIndex(fileSystem: fileSystem, store: store, cacheURL: CachingDiskIndex.defaultCacheLocation())
+        let index = DiskIndex(fileSystem: fileSystem)
+        DiskIndex.removeObsoleteCache(store: store)
         // SPEC-020: managed config (never written by the app) overlays user defaults; its
         // ignorePaths are read-only additions to the ignore list.
         let managedReader = FileManagedConfigReader(store: store)

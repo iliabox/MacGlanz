@@ -19,6 +19,32 @@ final class DiskIndexTests: XCTestCase {
         XCTAssertEqual(index.size(of: URL(filePath: "/missing")), 0)
     }
 
+    func testAFileThatGrowsDeepInsideIsCountedTheNextTime() {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/data/sub/deep/log", size: 10)
+        let index = DiskIndex(fileSystem: fileSystem)
+        XCTAssertEqual(index.size(of: URL(filePath: "/data")), 10)
+
+        fileSystem.addFile("/data/sub/deep/log", size: 500)
+
+        XCTAssertEqual(index.size(of: URL(filePath: "/data")), 500)
+    }
+
+    func testTheObsoleteCacheIsRemovedAndNothingElse() {
+        let location = DiskIndex.obsoleteCacheLocation(bundleID: "com.example.test")
+        XCTAssertEqual(location.pathComponents.suffix(2), ["com.example.test", "disk-index-cache.json"])
+        let store = MockFileStore()
+        let history = location.deletingLastPathComponent().appending(component: "history.json")
+        store.addFileData(PathMath.path(of: location), Data("{}".utf8))
+        store.addFileData(PathMath.path(of: history), Data("[]".utf8))
+
+        DiskIndex.removeObsoleteCache(store: store, at: location)
+        DiskIndex.removeObsoleteCache(store: store, at: location)
+
+        XCTAssertFalse(store.exists(location))
+        XCTAssertTrue(store.exists(history))
+    }
+
     func testDoesNotWalkIntoOtherVolumeFolders() {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/System/file", size: 5)

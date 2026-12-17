@@ -5,8 +5,8 @@ import Foundation
 import MacGlanzCore
 
 /// On-disk size of a file or a whole folder. Symbolic links count as zero and are never
-/// followed, so link loops cannot recurse. Caching and incremental updates come with
-/// SPEC-003 (REQ-SCN-05).
+/// followed, so link loops cannot recurse. Nothing is cached: a folder's modification date does
+/// not change when a file deeper inside grows, so a remembered size cannot be trusted.
 public struct DiskIndex: DiskIndexing {
     static let maxDepth = 64
     /// On the startup disk these hold other volumes and the APFS data volume, which is already
@@ -16,6 +16,19 @@ public struct DiskIndex: DiskIndexing {
 
     public init(fileSystem: any FileSystemProviding) {
         self.fileSystem = fileSystem
+    }
+
+    /// `~/Library/Application Support/<bundle id>/disk-index-cache.json`: the size cache of earlier
+    /// versions. It could reach hundreds of megabytes and nothing reads it any more.
+    public static func obsoleteCacheLocation(bundleID: String = AppConstants.bundleID) -> URL {
+        URL.applicationSupportDirectory
+            .appending(component: bundleID, directoryHint: .isDirectory)
+            .appending(component: "disk-index-cache.json", directoryHint: .notDirectory)
+    }
+
+    public static func removeObsoleteCache(store: any FileStore, at location: URL = obsoleteCacheLocation()) {
+        guard store.exists(location) else { return }
+        try? store.removeItem(at: location)
     }
 
     public func size(of path: URL) -> Int64 {

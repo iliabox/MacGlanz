@@ -14,7 +14,8 @@ func makeServices() -> MCPServices {
     let fileSystem = FileManagerFileSystem()
     let store = FileManagerFileStore()
     let home = FileManager.default.homeDirectoryForCurrentUser
-    let index = CachingDiskIndex(fileSystem: fileSystem, store: store, cacheURL: CachingDiskIndex.defaultCacheLocation())
+    let index = DiskIndex(fileSystem: fileSystem)
+    DiskIndex.removeObsoleteCache(store: store)
     let ignore = FileIgnoreListStore(fileURL: FileIgnoreListStore.defaultLocation(), store: store)
     let history = FileHistoryStore(fileURL: FileHistoryStore.defaultLocation(), store: store)
     let audit = FileAuditLog(fileURL: FileAuditLog.defaultLocation(), store: store)

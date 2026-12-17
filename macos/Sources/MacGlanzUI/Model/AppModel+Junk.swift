@@ -40,6 +40,7 @@ extension AppModel {
             return
         }
         apply(report)
+        await refreshTrashSize()
         logEvent(.scanFinished, actor: actor, [
             "items": "\(report.items.count)", "bytes": "\(report.items.reduce(0) { $0 + $1.size })",
             "warnings": "\(report.warnings.count)"
@@ -89,6 +90,7 @@ extension AppModel {
             case let .finished(operation, warnings):
                 scanWarnings += warnings
                 finishCleaning(operation)
+                await refreshTrashSize()
             }
         }
     }
@@ -129,7 +131,6 @@ extension AppModel {
         fileSelection = []
         refreshFiles()
         scanWarnings = report.warnings
-        refreshTrashSize()
         recomputeJunkSizes()
         scanPhase = .finished(reclaimable: totalJunkSize)
     }
@@ -153,7 +154,6 @@ extension AppModel {
         scanPhase = .finished(reclaimable: totalJunkSize)
         cleanPhase = .finished(operation)
         loadHistory()
-        refreshTrashSize()
         Task { await refreshDiskUsage() }
     }
 

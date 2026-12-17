@@ -9,16 +9,17 @@ import MacGlanzCore
 /// Trash holds and opens it in Finder. It never empties the Trash; macOS does.
 extension AppModel {
     /// Measures the Trash again, after a scan and after a clean (undo ends with a scan).
-    public func refreshTrashSize() {
-        guard let services else { return }
-        trashSize = services.trashInspector.trashSize()
+    /// Off the main thread: a Trash with many files takes a while, and the menu bar asks every few seconds.
+    public func refreshTrashSize() async {
+        guard let inspector = services?.trashInspector else { return }
+        trashSize = await Task.detached { inspector.trashSize() }.value
     }
 
     /// Re-checks the Trash and bumps `trashRevision`, so Undo buttons re-evaluate after the
     /// Trash was emptied in Finder while MacGlanz was running.
     public func recheckTrash() {
         trashRevision += 1
-        refreshTrashSize()
+        Task { await refreshTrashSize() }
     }
 
     /// Watches app activation: coming back from Finder (where the Trash is emptied and files on

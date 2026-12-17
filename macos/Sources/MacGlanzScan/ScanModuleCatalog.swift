@@ -17,15 +17,13 @@ public struct ScanModuleCatalog: ScanModuleProviding {
     private let clock: any Clock
     private let workerLimit: Int
     private let loadRules: @Sendable (URL) throws -> RuleSet
-    /// Shared by every module, so repeat scans reuse one incremental index (REQ-SCN-05).
     private let diskIndex: any DiskIndexing
     /// SPEC-021: the one lsof pass behind in-use detection; nil in previews means none.
     private let openFiles: any OpenFileChecking
 
     /// `loadRules` reads the junk rules for a home folder; the default is the bundled rules
     /// merged with the plugin directories (SPEC-019), so plugin rules run in scans too.
-    /// `diskIndex` defaults to a plain `DiskIndex`; pass a `CachingDiskIndex` to make repeat
-    /// scans incremental.
+    /// `diskIndex` defaults to `DiskIndex`.
     public init(
         fileSystem: any FileSystemProviding,
         ignore: any IgnoreListProviding,
