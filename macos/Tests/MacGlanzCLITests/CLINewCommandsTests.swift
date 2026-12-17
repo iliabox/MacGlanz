@@ -67,7 +67,8 @@ final class CLINewCommandsTests: XCTestCase {
                 modules: Modules(), cleaner: cleaner, history: history, console: console,
                 readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
                 audit: NoAuditLog(), policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
-                duplicateFinder: finder, appIndex: apps, leftoverLocator: leftovers, health: health,
+                duplicateFinder: finder, appIndex: apps, leftoverLocator: leftovers,
+                runningApps: SpyRunningApps(), health: health,
                 reportStore: reports,
                 loadRules: {
                     try RuleSet(rules: [PathRule(

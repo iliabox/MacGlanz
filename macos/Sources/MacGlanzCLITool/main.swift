@@ -129,6 +129,7 @@ func makeTool() -> CommandLineTool {
                     home.appending(component: "Applications", directoryHint: .isDirectory)]
         ),
         leftoverLocator: LeftoverLocator(fileSystem: fileSystem, diskIndex: index, homeDirectory: home),
+        runningApps: WorkspaceRunningApps(),
         health: HealthChecker(readings: SystemReadings()),
         reportStore: reports,
         loadRules: rules.loadRules,

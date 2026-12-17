@@ -54,7 +54,7 @@ final class CLIFailureTests: XCTestCase {
             readFile: { _ in throw CocoaError(.fileReadNoSuchFile) }, audit: audit,
             policies: stores ?? StubAgentPolicyStore(), approvals: stores ?? StubApprovalBridge(),
             appIndex: StubAppIndex([AppInfo(bundleID: "com.example.App", name: "Example", path: URL(filePath: app), size: 5_000)]),
-            leftoverLocator: StubLeftoverLocator([:]), health: health.map { StubHealth($0) },
+            leftoverLocator: StubLeftoverLocator([:]), runningApps: SpyRunningApps(), health: health.map { StubHealth($0) },
             reportStore: stores, homeDirectory: CLIHarness.home, currentDirectory: CLIHarness.cwd
         ))
         let code = await tool.run(arguments, currentDirectory: CLIHarness.cwd, homeDirectory: CLIHarness.home)

@@ -19,7 +19,7 @@ NOT_APP_CODE='/Tests/|/TestingUtilities/|/\.build/|^\.build/'
 # also holds logic does not belong here: move the logic out or test it.
 ADAPTERS='FileManagerFileStore|FileManagerFileSystem|FoundationProcessRunner|HTTPSFeedFetcher'
 ADAPTERS="${ADAPTERS}|ImageIOPixelReader|LaunchctlController|ProcSampler|SystemPowerState"
-ADAPTERS="${ADAPTERS}|SystemReadings|URLResourceFileFlags"
+ADAPTERS="${ADAPTERS}|SystemReadings|URLResourceFileFlags|WorkspaceRunningApps"
 NOT_INTERNAL="${NOT_APP_CODE}|/MacGlanzUI/Views/|/MacGlanzSystem/(${ADAPTERS})\.swift$"
 
 PROFDATA="$(swift test --show-codecov-path)"

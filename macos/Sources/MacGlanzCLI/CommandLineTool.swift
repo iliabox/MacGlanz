@@ -32,6 +32,8 @@ public struct CLIServices: Sendable {
     /// Installed apps (SPEC-007) and their leftovers, for `uninstall`.
     public let appIndex: (any AppIndexing)?
     public let leftoverLocator: (any LeftoverLocating)?
+    /// Which apps are running: `uninstall` refuses them, and refuses everything when this is not wired.
+    public let runningApps: (any RunningAppControlling)?
     /// The health check (SPEC-008) for `health`.
     public let health: (any HealthChecking)?
     /// Stored scan reports, so `clean --report <id>` works (SPEC-011 §10).
@@ -75,6 +77,7 @@ public struct CLIServices: Sendable {
         duplicateFinder: (any DuplicateFinding)? = nil,
         appIndex: (any AppIndexing)? = nil,
         leftoverLocator: (any LeftoverLocating)? = nil,
+        runningApps: (any RunningAppControlling)? = nil,
         health: (any HealthChecking)? = nil,
         reportStore: (any ReportStore)? = nil,
         loadRules: (@Sendable () throws -> RuleSet)? = nil,
@@ -104,6 +107,7 @@ public struct CLIServices: Sendable {
         self.duplicateFinder = duplicateFinder
         self.appIndex = appIndex
         self.leftoverLocator = leftoverLocator
+        self.runningApps = runningApps
         self.health = health
         self.reportStore = reportStore
         self.loadRules = loadRules
@@ -222,6 +226,7 @@ enum Usage {
               Finds files with identical content; the first copy is kept, the rest are offered.
           macglanz-cli uninstall <bundle-id> [--yes] [--json]
               Lists the app's leftovers, then with --yes moves the app and them to the Trash.
+              Apple apps are never removed; a running app must be quit first.
           macglanz-cli rules list [--json]
               Lists the cleaning rules (bundled + plugin) with their source.
           macglanz-cli rules validate [--json]
