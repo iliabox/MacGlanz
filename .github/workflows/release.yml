@@ -30,6 +30,10 @@ jobs:
           TAG="${GITHUB_REF#refs/tags/}"
           # Stops here, before the long build, when the tag is not a version
           BUNDLE_VERSION="$(bash scripts/bundle-version.sh "${TAG}")"
+          if ! grep -qF "static let version = \"${BUNDLE_VERSION}\"" macos/Sources/MacGlanzCore/Models/AppConstants.swift; then
+            echo "::error::the tag ${TAG} differs from the version in AppConstants.swift"
+            exit 1
+          fi
           echo "version=${TAG}" >> "$GITHUB_OUTPUT"
           echo "bundle_version=${BUNDLE_VERSION}" >> "$GITHUB_OUTPUT"
 

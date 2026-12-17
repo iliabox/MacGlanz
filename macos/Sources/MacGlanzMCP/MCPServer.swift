@@ -9,7 +9,7 @@ import MacGlanzCore
 public struct MCPServer: Sendable {
     public static let protocolVersion = "2025-06-18"
     public static let serverName = "macglanz-mcp"
-    public static let serverVersion = "1.0.0"
+    public static let serverVersion = AppConstants.version
 
     private let router: ToolRouter
     private let services: MCPServices

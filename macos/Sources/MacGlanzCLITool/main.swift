@@ -139,7 +139,7 @@ func makeTool() -> CommandLineTool {
         auditLog: audit,
         reportRenderer: PDFKitAuditReportRenderer(),
         writeFile: { try $0.write(to: $1) },
-        appVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "1.0",
+        appVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? AppConstants.version,
         preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore.shared(), managed: managed),
         managedConfig: managedReader,
         // The MAS build cannot use launchd (sandbox): no job manager is wired there.
