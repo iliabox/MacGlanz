@@ -29,6 +29,10 @@ public struct FileManagerFileStore: FileStore {
         try fileSystem.data(contentsOf: url)
     }
 
+    public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        try fileSystem.readChunks(of: url, size: size, body)
+    }
+
     public func exists(_ url: URL) -> Bool {
         FileManager.default.fileExists(atPath: url.path(percentEncoded: false))
     }

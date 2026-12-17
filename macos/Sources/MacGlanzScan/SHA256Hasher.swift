@@ -16,14 +16,8 @@ public struct SHA256Hasher: Hashing {
     }
 
     public func hash(_ url: URL) throws -> String {
-        let data = try fileSystem.data(contentsOf: url)
         var digest = SHA256()
-        var offset = 0
-        while offset < data.count {
-            let end = min(offset + Self.chunkSize, data.count)
-            digest.update(data: data.subdata(in: offset..<end))
-            offset = end
-        }
+        try fileSystem.readChunks(of: url, size: Self.chunkSize) { digest.update(data: $0) }
         return digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }

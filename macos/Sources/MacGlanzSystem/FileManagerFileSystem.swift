@@ -48,6 +48,22 @@ public struct FileManagerFileSystem: FileSystemProviding {
         }
     }
 
+    /// Holds one chunk in memory at a time, whatever the size of the file.
+    public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        do {
+            let file = try FileHandle(forReadingFrom: url)
+            defer { try? file.close() }
+            // The pool frees each chunk before the next one is read.
+            while try autoreleasepool(invoking: {
+                guard let chunk = try file.read(upToCount: size), !chunk.isEmpty else { return false }
+                try body(chunk)
+                return true
+            }) {}
+        } catch {
+            throw Self.mapped(error, url: url)
+        }
+    }
+
     static func mapped(_ error: any Error, url: URL) -> any Error {
         guard let cocoa = error as? CocoaError else { return error }
         switch cocoa.code {

@@ -31,4 +31,16 @@ public protocol FileSystemProviding: Sendable {
     func attributes(of url: URL) throws -> FileAttributes
     func contentsOfDirectory(at url: URL) throws -> [URL]
     func data(contentsOf url: URL) throws -> Data
+    /// Gives the content to `body` in order, at most `size` bytes at a time; nothing for an empty file.
+    func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws
+}
+
+extension FileSystemProviding {
+    /// For small content and tests: reads everything first. The real file system replaces it.
+    public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        let data = try data(contentsOf: url)
+        for start in stride(from: 0, to: data.count, by: size) {
+            try body(data.subdata(in: start..<min(start + size, data.count)))
+        }
+    }
 }
