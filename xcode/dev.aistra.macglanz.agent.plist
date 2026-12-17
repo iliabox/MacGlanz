@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The launchd job of the menu bar agent, in Contents/Library/LaunchAgents of the app.
+     No KeepAlive: after Quit Agent it stays closed until the next login. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.aistra.macglanz.agent</string>
+	<key>BundleProgram</key>
+	<string>Contents/Library/LoginItems/MacGlanzAgent.app/Contents/MacOS/MacGlanzAgent</string>
+	<key>MachServices</key>
+	<dict>
+		<key>dev.aistra.macglanz.agent</key>
+		<true/>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+</dict>
+</plist>

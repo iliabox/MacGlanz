@@ -1,0 +1,132 @@
+# Xcode project for building, signing and uploading by hand. Generate it with `xcodegen`
+# (brew install xcodegen), then open MacGlanz.xcodeproj; the project itself is not committed.
+#
+#   MacGlanz            the version for direct download, with the menu bar agent
+#   MacGlanz App Store  sandboxed, without the agent
+#
+# The code stays in the Swift package in macos/: the targets here compile only the app's and the
+# agent's entry points and link the package's libraries.
+name: MacGlanz
+
+options:
+  bundleIdPrefix: dev.aistra
+  deploymentTarget:
+    macOS: "26.0"
+  minimumXcodeGenVersion: 2.46.0
+
+packages:
+  MacGlanzPackage:
+    path: macos
+
+settings:
+  base:
+    # The only place with the version. App Store Connect takes each build number once.
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    DEVELOPMENT_TEAM: BCAJWCHRY9
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+    ARCHS: arm64
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+
+targetTemplates:
+  App:
+    type: application
+    platform: macOS
+    sources:
+      - path: macos/Sources/MacGlanzApp
+      - path: macos/AppIcon.icns
+        buildPhase: resources
+      - path: macos/Help/MacGlanz.help
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: MacGlanzPackage
+        products: [MacGlanzCore, MacGlanzScan, MacGlanzClean, MacGlanzSystem, MacGlanzUI]
+    settings:
+      base:
+        INFOPLIST_FILE: xcode/App-Info.plist
+        PRODUCT_MODULE_NAME: MacGlanzApp
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    postBuildScripts:
+      - name: Index the help book
+        basedOnDependencyAnalysis: false
+        script: |
+          # Without the indexes the book opens, but its search finds nothing.
+          set -e
+          for language in "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/MacGlanz.help/Contents/Resources/"*.lproj; do
+            cd "${language}"
+            hiutil -Caf search.helpindex .
+            hiutil -Caf search.cshelpindex .
+          done
+
+targets:
+  MacGlanz:
+    templates: [App]
+    sources:
+      - path: xcode/dev.aistra.macglanz.agent.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchAgents
+    dependencies:
+      - target: MacGlanzAgent
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/LoginItems
+    settings:
+      base:
+        PRODUCT_NAME: MacGlanz
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aistra.macglanz
+        MACGLANZ_EDITION: direct
+
+  MacGlanzAgent:
+    type: application
+    platform: macOS
+    sources:
+      - path: macos/Sources/MacGlanzAgent
+    dependencies:
+      - package: MacGlanzPackage
+        products: [MacGlanzCore, MacGlanzSystem]
+    settings:
+      base:
+        INFOPLIST_FILE: xcode/Agent-Info.plist
+        PRODUCT_NAME: MacGlanzAgent
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aistra.macglanz.agent
+        # Part of MacGlanz.app, not an archive product of its own.
+        SKIP_INSTALL: YES
+
+  MacGlanz App Store:
+    templates: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.aistra.macglanz.mas
+        CODE_SIGN_ENTITLEMENTS: xcode/AppStore.entitlements
+        MACGLANZ_EDITION: app-store
+      configs:
+        # The store installs the app under this name.
+        Release:
+          PRODUCT_NAME: MacGlanz
+        Debug:
+          PRODUCT_NAME: MacGlanz MAS
+
+schemes:
+  # Not just "MacGlanz": the package brings a scheme with that name.
+  MacGlanz Direct:
+    build:
+      targets:
+        MacGlanz: all
+    test:
+      targets:
+        - package: MacGlanzPackage/MacGlanzCoreTests
+        - package: MacGlanzPackage/MacGlanzScanTests
+        - package: MacGlanzPackage/MacGlanzCleanTests
+        - package: MacGlanzPackage/MacGlanzSystemTests
+        - package: MacGlanzPackage/MacGlanzCLITests
+        - package: MacGlanzPackage/MacGlanzUITests
+        - package: MacGlanzPackage/MacGlanzMCPTests
+  MacGlanz App Store:
+    build:
+      targets:
+        MacGlanz App Store: all

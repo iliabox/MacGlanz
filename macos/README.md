@@ -16,6 +16,22 @@ swiftlint lint --strict --config ../.swiftlint.yml
 open Package.swift          # work on it in Xcode (SwiftUI previews, debugging)
 ```
 
+## Xcode project
+
+For building, signing and uploading by hand there is `project.yml` in the repository root
+([XcodeGen](https://github.com/yonaskolb/XcodeGen)); the generated project is not committed.
+
+```bash
+brew install xcodegen
+xcodegen && open MacGlanz.xcodeproj    # in the repository root
+```
+
+- Scheme **MacGlanz Direct**: the version for direct download, with the menu bar agent.
+- Scheme **MacGlanz App Store**: sandboxed, without the agent.
+
+Product → Archive, then Distribute App. The version and build number are in `project.yml`
+(`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`); run `xcodegen` again after changing it.
+
 ## Layout
 
 ```

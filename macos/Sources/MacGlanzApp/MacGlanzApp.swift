@@ -224,7 +224,8 @@ enum CompositionRoot {
     static func makeModel() -> AppModel {
         let infra = makeInfra()
         let model = AppModel(services: makeServices(infra))
-        agentLink = AgentLink(model: model)
+        // The App Store build has no agent.
+        if !BuildFlavor.isMAS { agentLink = AgentLink(model: model) }
         model.applyManagedAgentSetting()
         return model
     }
@@ -283,7 +284,7 @@ enum CompositionRoot {
             auditRenderer: PDFKitAuditReportRenderer(),
             // SPEC-010 REQ-MBA-02/05: network throughput for the agent, and its start at login.
             networkActivity: NetworkThroughput(reading: SystemNetworkBytes(), clock: SystemClock()),
-            agentLoginItem: SMAppServiceRegistrar(),
+            agentLoginItem: BuildFlavor.isMAS ? nil : SMAppServiceRegistrar(),
             // SPEC-019: the loaded plugin rule files, listed in Settings → Rules.
             rulePlugins: infra.rulePlugins,
             // SPEC-018: read-only cloud-storage analysis + OS eviction per selected item.

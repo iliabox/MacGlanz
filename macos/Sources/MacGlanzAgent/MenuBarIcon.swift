@@ -8,7 +8,13 @@ import AppKit
 /// menu bar tints it (dark in light mode, light in dark mode).
 enum MenuBarIcon {
     static func image() -> NSImage? {
-        guard let url = Bundle.module.url(forResource: "MenuBarIcon", withExtension: "png"),
+        // Xcode (project.yml) builds the agent as an app, with the image in its own resources.
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
+        let bundle = Bundle.main
+        #endif
+        guard let url = bundle.url(forResource: "MenuBarIcon", withExtension: "png"),
               let image = NSImage(contentsOf: url)
         else { return nil }
         image.isTemplate = true

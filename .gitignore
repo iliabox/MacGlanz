@@ -10,3 +10,5 @@ Package.resolved
 .idea/
 macos/build.log
 macos/test.log
+# Generated from project.yml by xcodegen
+/MacGlanz.xcodeproj/

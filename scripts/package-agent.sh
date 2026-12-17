@@ -42,21 +42,5 @@ cat > "${APP}/${AGENT}/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# No KeepAlive: after Quit Agent it stays closed until the next login.
-cat > "${JOB}" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key><string>${ID}</string>
-    <key>BundleProgram</key><string>${AGENT}/Contents/MacOS/MacGlanzAgent</string>
-    <key>MachServices</key>
-    <dict>
-        <key>${ID}</key><true/>
-    </dict>
-    <key>RunAtLoad</key><true/>
-    <key>LimitLoadToSessionType</key><string>Aqua</string>
-</dict>
-</plist>
-PLIST
+cp "$(dirname "$0")/../xcode/${ID}.plist" "${JOB}"
 plutil -lint -s "${APP}/${AGENT}/Contents/Info.plist" "${JOB}"
