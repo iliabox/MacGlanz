@@ -85,9 +85,12 @@ public final class UnionIgnoreListStore: IgnoreListStore, Sendable {
     private let store: any IgnoreListStore
     private let extraPaths: [String]
 
-    public init(store: any IgnoreListStore, extraPaths: [String]) {
+    /// `extraPaths` are written by an admin for every Mac, so `~` means this person's home.
+    public init(store: any IgnoreListStore, extraPaths: [String], homeDirectory: URL) {
         self.store = store
-        self.extraPaths = extraPaths
+        self.extraPaths = extraPaths.map {
+            PathMath.normalized(PathMath.expandingTilde($0, homeDirectory: homeDirectory))
+        }
     }
 
     public var current: IgnoreList {

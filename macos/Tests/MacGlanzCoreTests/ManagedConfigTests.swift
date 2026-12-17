@@ -9,6 +9,7 @@ import XCTest
 /// SPEC-020: strict managed-config validation and the preferences decorator's precedence
 /// managed file > MDM profile > user defaults.
 final class ManagedConfigTests: XCTestCase {
+    private let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
     private let specJSON = """
     { "managed": true, "dryRun": true,
       "schedule": { "frequency": "daily", "autoClean": false },
@@ -187,7 +188,7 @@ final class ManagedConfigTests: XCTestCase {
     func testUnionIgnoreListStoreMergesManagedPaths() throws {
         let stub = StubIgnoreStore()
         try stub.add(path: URL(filePath: "/Users/test/user-ignored"))
-        let union = UnionIgnoreListStore(store: stub, extraPaths: ["/Library/Application Support/com.example"])
+        let union = UnionIgnoreListStore(store: stub, extraPaths: ["/Library/Application Support/com.example"], homeDirectory: home)
         XCTAssertTrue(union.current.isIgnored(path: URL(filePath: "/Users/test/user-ignored")))
         XCTAssertTrue(union.current.isIgnored(path: URL(filePath: "/Library/Application Support/com.example/x")))
         XCTAssertFalse(union.current.isIgnored(path: URL(filePath: "/Users/test/other")))
@@ -196,6 +197,16 @@ final class ManagedConfigTests: XCTestCase {
         // User actions still forward.
         try union.add(path: URL(filePath: "/Users/test/another"))
         XCTAssertTrue(stub.current.isIgnored(path: URL(filePath: "/Users/test/another")))
+    }
+
+    func testManagedPathsWithATildeOrATrailingSlashMeanThisPersonsHome() {
+        let union = UnionIgnoreListStore(
+            store: StubIgnoreStore(), extraPaths: ["~/Library/Caches/com.example.SafeToSkip", "~/Work/"], homeDirectory: home
+        )
+        XCTAssertTrue(union.current.isIgnored(path: URL(filePath: "/Users/test/Library/Caches/com.example.SafeToSkip/blob")))
+        XCTAssertTrue(union.current.isIgnored(path: URL(filePath: "/Users/test/Work/plan.txt")))
+        XCTAssertTrue(union.current.containsIgnoredPath(within: URL(filePath: "/Users/test/Library/Caches")))
+        XCTAssertFalse(union.current.isIgnored(path: URL(filePath: "/Users/other/Work/plan.txt")))
     }
 
     /// A fresh in-memory ignore store per test.

@@ -16,7 +16,13 @@ func makeServices() -> MCPServices {
     let home = FileManager.default.homeDirectoryForCurrentUser
     let index = DiskIndex(fileSystem: fileSystem)
     DiskIndex.removeObsoleteCache(store: store)
-    let ignore = FileIgnoreListStore(fileURL: FileIgnoreListStore.defaultLocation(), store: store)
+    // SPEC-020: an agent must not touch what the admin excluded. stdout belongs to the protocol.
+    let managedReader = FileManagedConfigReader(store: store)
+    let managed = managedReader.managedConfig()
+    if let warning = managedReader.lastWarning {
+        FileHandle.standardError.write(Data("macglanz-mcp: warning: \(warning)\n".utf8))
+    }
+    let ignore = FileIgnoreListStore.withManagedPaths(managed, store: store, homeDirectory: home)
     let history = FileHistoryStore(fileURL: FileHistoryStore.defaultLocation(), store: store)
     let audit = FileAuditLog(fileURL: FileAuditLog.defaultLocation(), store: store)
     let cleaner = Cleaner(

@@ -97,11 +97,10 @@ func makeTool() -> CommandLineTool {
     if let warning = managedReader.lastWarning {
         FileHandle.standardError.write(Data("macglanz-cli: warning: \(warning)\n".utf8))
     }
-    let ignoreStore = FileIgnoreListStore(fileURL: FileIgnoreListStore.defaultLocation(), store: store)
-    let ignore = UnionIgnoreListStore(store: ignoreStore, extraPaths: managed?.ignorePaths ?? [])
+    let home = FileManager.default.homeDirectoryForCurrentUser
+    let ignore = FileIgnoreListStore.withManagedPaths(managed, store: store, homeDirectory: home)
     let history = FileHistoryStore(fileURL: FileHistoryStore.defaultLocation(), store: store)
     let audit = FileAuditLog(fileURL: FileAuditLog.defaultLocation(), store: store)
-    let home = FileManager.default.homeDirectoryForCurrentUser
     let index = DiskIndex(fileSystem: fileSystem)
     DiskIndex.removeObsoleteCache(store: store)
     let cleaner = Cleaner(

@@ -193,8 +193,7 @@ enum CompositionRoot {
         // ignorePaths are read-only additions to the ignore list.
         let managedReader = FileManagedConfigReader(store: store)
         let managed = managedReader.managedConfig()
-        let ignoreStore = FileIgnoreListStore(fileURL: FileIgnoreListStore.defaultLocation(), store: store)
-        let ignore = UnionIgnoreListStore(store: ignoreStore, extraPaths: managed?.ignorePaths ?? [])
+        let ignore = FileIgnoreListStore.withManagedPaths(managed, store: store, homeDirectory: home)
         let audit = FileAuditLog(fileURL: FileAuditLog.defaultLocation(), store: store)
         audit.removeEvents(olderThan: FileAuditLog.retention, now: SystemClock().now())
         // Bundled rules merged with the plugin rules.d directories (SPEC-019); loaded once,

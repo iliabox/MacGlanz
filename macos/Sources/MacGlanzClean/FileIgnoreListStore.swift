@@ -31,6 +31,17 @@ public final class FileIgnoreListStore: IgnoreListStore {
             .appending(component: "ignore.json", directoryHint: .notDirectory)
     }
 
+    /// The ignore list the app, the CLI and the MCP server all use: the person's own file plus the
+    /// admin's `ignorePaths` (SPEC-020 REQ-MDM-01).
+    public static func withManagedPaths(
+        _ managed: ManagedConfig?, fileURL: URL = defaultLocation(), store: any FileStore, homeDirectory: URL
+    ) -> UnionIgnoreListStore {
+        UnionIgnoreListStore(
+            store: FileIgnoreListStore(fileURL: fileURL, store: store),
+            extraPaths: managed?.ignorePaths ?? [], homeDirectory: homeDirectory
+        )
+    }
+
     public var current: IgnoreList { state.withLock { $0.list } }
 
     public func add(path: URL) throws {

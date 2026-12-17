@@ -36,6 +36,21 @@ final class FileIgnoreListStoreTests: XCTestCase {
         XCTAssertTrue(FileIgnoreListStore(fileURL: fileURL, store: store).current.paths.isEmpty)
     }
 
+    func testTheAdminsPathsJoinThePersonsOwnAndAreNeverSaved() throws {
+        let store = MockFileStore()
+        let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+        let managed = ManagedConfig(ignorePaths: ["~/Library/Caches/com.example"])
+        let ignore = FileIgnoreListStore.withManagedPaths(managed, fileURL: fileURL, store: store, homeDirectory: home)
+
+        try ignore.add(path: keep)
+
+        XCTAssertTrue(ignore.current.isIgnored(path: keep))
+        XCTAssertTrue(ignore.current.isIgnored(path: URL(filePath: "/Users/test/Library/Caches/com.example/blob")))
+        XCTAssertEqual(FileIgnoreListStore(fileURL: fileURL, store: store).current.paths, ["/Users/test/Movies/keep.mov"])
+        let unmanaged = FileIgnoreListStore.withManagedPaths(nil, fileURL: fileURL, store: store, homeDirectory: home)
+        XCTAssertEqual(unmanaged.current.paths, ["/Users/test/Movies/keep.mov"])
+    }
+
     /// A damaged file is never overwritten: the user's list may still be recovered from it.
     func testADamagedFileIsNeverOverwritten() throws {
         let store = MockFileStore()
