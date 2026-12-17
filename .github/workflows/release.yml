@@ -96,6 +96,10 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleHelpBookFolder string MacGlanz.help" "${CONTENTS}/Info.plist" 2>/dev/null
           /usr/libexec/PlistBuddy -c "Add :CFBundleHelpBookName string MacGlanz Help" "${CONTENTS}/Info.plist" 2>/dev/null
 
+          # The icon in the Dock and Finder
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "${CONTENTS}/Info.plist"
+          cp AppIcon.icns "${RESOURCES_DIR}/AppIcon.icns"
+
           # Copy bundled rules and the help book as resources
           cp -R ../rules "${RESOURCES_DIR}/rules" 2>/dev/null || true
           cp -R Help/MacGlanz.help "${RESOURCES_DIR}/MacGlanz.help"
