@@ -42,22 +42,33 @@ extension AppModel {
             )
         }
         if newCode == nil { lastNotifiedAgentCode = nil }
+        if pendingAgentRequest?.code != newCode { agentDecisionError = nil }
         pendingAgentRequest = request
     }
 
-    /// The human approved: record the decision (the agent still needs the code it was given in chat).
+    /// The human approved: the agent may now run exactly this plan, once.
     public func approveAgentRequest(_ request: PendingAgentRequest) {
-        guard let services else { return }
-        try? services.approvals.decide(AgentDecision(code: request.code, approved: true))
-        logEvent(.agentDecision, ["code": request.code, "decision": "approved", "action": request.action.rawValue])
-        pendingAgentRequest = nil
+        answer(request, approved: true)
     }
 
     /// The human cancelled: the server drops the pending plan and refuses its token.
     public func cancelAgentRequest(_ request: PendingAgentRequest) {
+        answer(request, approved: false)
+    }
+
+    /// An answer that was not saved never reaches the agent, so the request stays on the screen.
+    private func answer(_ request: PendingAgentRequest, approved: Bool) {
         guard let services else { return }
-        try? services.approvals.decide(AgentDecision(code: request.code, approved: false))
-        logEvent(.agentDecision, ["code": request.code, "decision": "cancelled", "action": request.action.rawValue])
+        do {
+            try services.approvals.decide(AgentDecision(code: request.code, approved: approved, decidedAt: services.clock.now()))
+        } catch {
+            agentDecisionError = loc("Your answer could not be saved. Try again.")
+            return
+        }
+        agentDecisionError = nil
+        logEvent(.agentDecision, [
+            "code": request.code, "decision": approved ? "approved" : "cancelled", "action": request.action.rawValue
+        ])
         pendingAgentRequest = nil
     }
 }

@@ -184,8 +184,8 @@ public final class ToolRouter: Sendable {
             "totalBytes": .int(report.totalBytes),
             "confirmToken": .string(issued.token),
             "expiresAt": .string(ISO8601DateFormatter().string(from: issued.expiresAt)),
-            "note": .string("A short code (GLZ-XXXX) is shown in the MacGlanz app; the human types it in the chat "
-                + "and the agent passes it as humanCode.")
+            "note": .string("The human answers in the MacGlanz app: after they approve there, call clean with the confirmToken. "
+                + "Or they type the code shown there (GLZ-XXXX) in the chat and you pass it as humanCode.")
         ]
         return (try? MCPJSON.encode(JSONValue.object(payload))) ?? "{}"
     }
@@ -201,21 +201,16 @@ public final class ToolRouter: Sendable {
             throw MCPError("CONFIRMATION_REQUIRED", "That confirmToken is not for a clean plan.")
         }
         let planHash = ConfirmationService.planHash(of: items)
-        let cancelled = services.approvals.decision(for: pending.code)?.approved == false
+        let policy = try authorize(
+            pending, actionHash: planHash, humanCode: string(arguments, "humanCode"), policyID: string(arguments, "policyId")
+        )
         let authorized: [ScanItem]
-        let policyID = try string(arguments, "policyId")
-        let policy = policyID.flatMap { UUID(uuidString: $0) }.flatMap { try? services.policies.activePolicy(id: $0) }
         if let policy {
             // Trust tier 3 (REQ-MCP-13): safe rules only, within the policy cap (and maxBytes).
             let cap = min(policy.capBytes, try int64(arguments, "maxBytes") ?? policy.capBytes)
             let selection = AutoCleanPolicy(capBytes: cap).select(items, rules: try services.rules())
             authorized = selection.toClean
         } else {
-            guard let humanCode = try string(arguments, "humanCode"),
-                  confirmations.verifyAndConsume(token: token, actionHash: planHash, humanCode: humanCode, cancelled: cancelled)
-            else {
-                throw MCPError("CONFIRMATION_REQUIRED", "A valid humanCode from the MacGlanz app is required (or a policyId).")
-            }
             authorized = items
         }
         guard authorized.count <= services.maxItemsPerClean else {
@@ -272,24 +267,17 @@ public final class ToolRouter: Sendable {
             let payload: [String: JSONValue] = [
                 "confirmToken": .string(issued.token),
                 "needsApproval": true,
-                "note": .string("A short code (GLZ-XXXX) is shown in the MacGlanz app; call undo again with confirmToken + humanCode.")
+                "note": .string("The human answers in the MacGlanz app: after they approve there, call undo again with the confirmToken, "
+                    + "or with the code they type in the chat (GLZ-XXXX) as humanCode.")
             ]
             return (try? MCPJSON.encode(JSONValue.object(payload))) ?? "{}"
         }
         guard let pending = confirmations.pending(for: token), pending.kind == .undo else {
             throw MCPError("CONFIRMATION_REQUIRED", "Unknown or expired confirmToken; call undo without one to get a new approval.")
         }
-        let cancelled = services.approvals.decision(for: pending.code)?.approved == false
-        let policyID = try string(arguments, "policyId")
-        let policy = policyID.flatMap { UUID(uuidString: $0) }.flatMap { try? services.policies.activePolicy(id: $0) }
-        let authorizedByPolicy = policy != nil
-        if !authorizedByPolicy {
-            guard let humanCode = try string(arguments, "humanCode"),
-                  confirmations.verifyAndConsume(token: token, actionHash: actionHash, humanCode: humanCode, cancelled: cancelled)
-            else {
-                throw MCPError("CONFIRMATION_REQUIRED", "A valid humanCode from the MacGlanz app is required (or a policyId).")
-            }
-        }
+        _ = try authorize(
+            pending, actionHash: actionHash, humanCode: string(arguments, "humanCode"), policyID: string(arguments, "policyId")
+        )
         let results = await services.cleaner.undo(operation)
         services.audit.append(AuditEvent(
             time: services.clock.now(), type: .undo, actor: .mcp,

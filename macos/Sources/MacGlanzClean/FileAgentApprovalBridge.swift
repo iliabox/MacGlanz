@@ -3,7 +3,6 @@
 
 import Foundation
 import MacGlanzCore
-import Synchronization
 
 /// The local file channel between the `macglanz-mcp` process and the MacGlanz app / CLI
 /// (SPEC-016 §5): one pending-request file and one decision file in Application Support.
@@ -12,20 +11,11 @@ public final class FileAgentApprovalBridge: AgentApprovalBridging {
     private let pendingURL: URL
     private let decisionsURL: URL
     private let store: any FileStore
-    private let state: Mutex<[String: AgentDecision]>
 
     public init(pendingURL: URL, decisionsURL: URL, store: any FileStore) {
         self.pendingURL = pendingURL
         self.decisionsURL = decisionsURL
         self.store = store
-        var loaded: [String: AgentDecision] = [:]
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        if let data = try? store.data(contentsOf: decisionsURL),
-           let list = try? decoder.decode([AgentDecision].self, from: data) {
-            for decision in list { loaded[decision.code] = decision }
-        }
-        state = Mutex(loaded)
     }
 
     /// `~/Library/Application Support/<bundle id>/mcp-pending.json` and `mcp-decisions.json`.
@@ -63,21 +53,15 @@ public final class FileAgentApprovalBridge: AgentApprovalBridging {
     }
 
     public func decide(_ decision: AgentDecision) throws {
-        var decisions: [AgentDecision] = []
-        state.withLock { state in
-            state[decision.code] = decision
-            // The file only needs the recent answers; old codes expire with their tokens anyway.
-            decisions = Array(Array(state.values)
-                .sorted { $0.decidedAt > $1.decidedAt }
-                .prefix(100))
-            state.removeAll()
-            for entry in decisions { state[entry.code] = entry }
-        }
+        // The file only needs the recent answers; old codes expire with their tokens anyway.
+        let decisions = ([decision] + savedDecisions().filter { $0.code != decision.code })
+            .sorted { $0.decidedAt > $1.decidedAt }
+            .prefix(100)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try store.createDirectory(at: decisionsURL.deletingLastPathComponent())
-        try store.write(encoder.encode(decisions), to: decisionsURL)
+        try store.write(encoder.encode(Array(decisions)), to: decisionsURL)
         // The request is answered; it no longer waits in the UI.
         if (try? pending())?.code == decision.code {
             try? publish(nil)
@@ -85,6 +69,14 @@ public final class FileAgentApprovalBridge: AgentApprovalBridging {
     }
 
     public func decision(for code: String) -> AgentDecision? {
-        state.withLock { $0[code] }
+        savedDecisions().first { $0.code == code }
+    }
+
+    /// Read from the file every time: the app or the CLI answers while the MCP server is running.
+    private func savedDecisions() -> [AgentDecision] {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let data = try? store.data(contentsOf: decisionsURL) else { return [] }
+        return (try? decoder.decode([AgentDecision].self, from: data)) ?? []
     }
 }

@@ -169,6 +169,8 @@ public final class AppModel {
     @ObservationIgnored var scheduleTask: Task<Void, Never>?
     /// An AI agent's destructive action waiting for the human (SPEC-016 §5), shown in the menu bar.
     public internal(set) var pendingAgentRequest: PendingAgentRequest?
+    /// Why the last Approve or Cancel did not reach the agent.
+    public internal(set) var agentDecisionError: String?
     @ObservationIgnored var agentApprovalTask: Task<Void, Never>?
     @ObservationIgnored var lastNotifiedAgentCode: String?
     public let storage: [StorageSegment]

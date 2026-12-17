@@ -89,6 +89,32 @@ final class FileAgentApprovalBridgeTests: XCTestCase {
         XCTAssertEqual(list, [decision])
     }
 
+    func testARunningServerSeesAnAnswerFromAnotherProcess() throws {
+        let store = MockFileStore()
+        let server = bridge(store)
+        XCTAssertNil(server.decision(for: "GLZ-AAAA"))
+
+        try bridge(store).decide(AgentDecision(code: "GLZ-AAAA", approved: true, decidedAt: Self.time))
+        XCTAssertEqual(server.decision(for: "GLZ-AAAA")?.approved, true)
+
+        try bridge(store).decide(AgentDecision(code: "GLZ-AAAA", approved: false, decidedAt: Self.time))
+        XCTAssertEqual(server.decision(for: "GLZ-AAAA")?.approved, false)
+    }
+
+    func testTheAppAndTheCLIKeepEachOthersAnswers() throws {
+        let store = MockFileStore()
+        let app = bridge(store)
+        let commandLine = bridge(store)
+
+        try app.decide(AgentDecision(code: "GLZ-AAAA", approved: false, decidedAt: Self.time))
+        try commandLine.decide(AgentDecision(code: "GLZ-BBBB", approved: true, decidedAt: Self.time))
+        try app.decide(AgentDecision(code: "GLZ-CCCC", approved: true, decidedAt: Self.time))
+
+        XCTAssertEqual(app.decision(for: "GLZ-AAAA")?.approved, false)
+        XCTAssertEqual(app.decision(for: "GLZ-BBBB")?.approved, true)
+        XCTAssertEqual(commandLine.decision(for: "GLZ-CCCC")?.approved, true)
+    }
+
     func testDecideClearsThePendingRequestItAnswers() throws {
         let store = MockFileStore()
         let bridge = bridge(store)

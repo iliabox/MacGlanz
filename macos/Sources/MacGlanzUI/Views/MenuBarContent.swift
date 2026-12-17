@@ -72,6 +72,9 @@ public struct MenuBarContent: View {
                 .font(.system(size: 22, weight: .bold, design: .monospaced))
                 .foregroundStyle(.primary)
                 .accessibilityLabel(loc("Approval code"))
+            Text(loc("Approve here, or type this code in the chat."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 Button(loc("Approve"), role: .destructive) {
                     model.approveAgentRequest(request)
@@ -81,6 +84,11 @@ public struct MenuBarContent: View {
                 }
             }
             .buttonStyle(.bordered)
+            if let error = model.agentDecisionError {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
         }
     }
 

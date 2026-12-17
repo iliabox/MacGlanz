@@ -1,0 +1,107 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Foundation
+import MacGlanzCore
+import TestingUtilities
+import XCTest
+
+/// SPEC-016 §5: what the human answers in MacGlanz (or with `macglanz-cli`) decides, for that
+/// plan only and once.
+final class MCPApprovalTests: XCTestCase {
+    private static let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func harness(clock: any Clock = MockClock(now)) -> MCPTestHarness {
+        MCPTestHarness(items: [MCPTestHarness.item("/Users/test/Library/Caches/test/a")], clock: clock)
+    }
+
+    /// Plans a clean; returns its token and the code on the user's screen.
+    private func plan(_ harness: MCPTestHarness) async throws -> (token: String, code: String) {
+        let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
+        return (try XCTUnwrap(plan?["confirmToken"]?.stringValue), try XCTUnwrap(harness.approvals.pending()?.code))
+    }
+
+    private func message(_ reply: [String: JSONValue]) -> String {
+        reply["error"]?.objectValue?["message"]?.stringValue ?? ""
+    }
+
+    func testApproveInTheAppIsEnoughAndWorksOnce() async throws {
+        let harness = harness()
+        let (token, code) = try await plan(harness)
+
+        let early = await harness.callTool("clean", ["confirmToken": .string(token)], id: 2)
+        XCTAssertTrue(message(early).contains("CONFIRMATION_REQUIRED"))
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty, "nothing moves before the human answers")
+
+        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
+        _ = await harness.callTool("clean", ["confirmToken": .string(token)], id: 3)
+        XCTAssertEqual(harness.trash.calls.moved.count, 1)
+
+        let again = await harness.callTool("clean", ["confirmToken": .string(token)], id: 4)
+        XCTAssertTrue(message(again).contains("CONFIRMATION_REQUIRED"))
+        XCTAssertEqual(harness.trash.calls.moved.count, 1)
+    }
+
+    func testApprovingOnePlanDoesNotApproveAnother() async throws {
+        let harness = harness()
+        let first = try await plan(harness)
+        let second = try await plan(harness)
+        try harness.approvals.decide(AgentDecision(code: first.code, approved: true, decidedAt: Self.now))
+
+        let reply = await harness.callTool("clean", ["confirmToken": .string(second.token)], id: 3)
+
+        XCTAssertTrue(message(reply).contains("CONFIRMATION_REQUIRED"))
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+    }
+
+    func testAnOldAnswerWithTheSameCodeIsIgnored() async throws {
+        let harness = harness()
+        let (token, code) = try await plan(harness)
+        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now - 60))
+
+        let reply = await harness.callTool("clean", ["confirmToken": .string(token)], id: 2)
+
+        XCTAssertTrue(message(reply).contains("CONFIRMATION_REQUIRED"))
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+    }
+
+    func testAnAnswerSavedInWholeSecondsStillCounts() async throws {
+        let harness = harness(clock: MockClock(Self.now + 0.9))
+        let (token, code) = try await plan(harness)
+        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
+
+        _ = await harness.callTool("clean", ["confirmToken": .string(token)], id: 2)
+
+        XCTAssertEqual(harness.trash.calls.moved.count, 1)
+    }
+
+    func testCancelBeatsAPolicyAndDropsThePlan() async throws {
+        let harness = harness()
+        let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
+        try harness.policies.add(policy)
+        let (token, code) = try await plan(harness)
+        try harness.approvals.decide(AgentDecision(code: code, approved: false, decidedAt: Self.now))
+        let arguments: [String: JSONValue] = ["confirmToken": .string(token), "policyId": .string(policy.id.uuidString)]
+
+        let reply = await harness.callTool("clean", arguments, id: 2)
+        XCTAssertTrue(message(reply).contains("The human cancelled this"))
+        let retry = await harness.callTool("clean", arguments, id: 3)
+        XCTAssertTrue(message(retry).contains("Unknown or expired"))
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+    }
+
+    func testUndoFollowsTheAnswerInTheApp() async throws {
+        for approved in [true, false] {
+            let harness = harness()
+            let operation = JSONValue.string(try harness.recordUndoableOperation().uuidString)
+            let ask = harness.toolJSON(await harness.callTool("undo", ["operationID": operation]))
+            let token = try XCTUnwrap(ask?["confirmToken"])
+            let code = try XCTUnwrap(harness.approvals.pending()?.code)
+            try harness.approvals.decide(AgentDecision(code: code, approved: approved, decidedAt: Self.now))
+
+            _ = await harness.callTool("undo", ["operationID": operation, "confirmToken": token], id: 2)
+
+            XCTAssertEqual(harness.trash.calls.restored.count, approved ? 1 : 0)
+        }
+    }
+}

@@ -44,6 +44,7 @@ public final class StubApprovalBridge: AgentApprovalBridging {
         var pending: PendingAgentRequest?
         var decisions: [String: AgentDecision] = [:]
         var published: [PendingAgentRequest?] = []
+        var decideError: (any Error)?
     }
 
     private let state: Mutex<State>
@@ -53,6 +54,11 @@ public final class StubApprovalBridge: AgentApprovalBridging {
     }
 
     public var published: [PendingAgentRequest?] { state.withLock { $0.published } }
+
+    /// Makes `decide` fail, like a full disk; nil makes it work again.
+    public func failDecisions(with error: (any Error)?) {
+        state.withLock { $0.decideError = error }
+    }
 
     public func publish(_ request: PendingAgentRequest?) throws {
         state.withLock { state in
@@ -66,7 +72,8 @@ public final class StubApprovalBridge: AgentApprovalBridging {
     }
 
     public func decide(_ decision: AgentDecision) throws {
-        state.withLock { state in
+        try state.withLock { state in
+            if let error = state.decideError { throw error }
             state.decisions[decision.code] = decision
             if state.pending?.code == decision.code { state.pending = nil }
         }

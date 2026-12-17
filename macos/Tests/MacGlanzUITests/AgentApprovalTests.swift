@@ -86,6 +86,40 @@ final class AgentApprovalTests: XCTestCase {
         XCTAssertEqual(decisions(in: fixture), [["code": "GLZ-AAAA", "decision": "cancelled", "action": "clean"]])
     }
 
+    func testAnAnswerThatWasNotSavedKeepsTheRequestAndSaysSo() async throws {
+        for approve in [true, false] {
+            let (fixture, model) = try await modelShowingARequest()
+            fixture.approvals.failDecisions(with: CocoaError(.fileWriteOutOfSpace))
+
+            if approve { model.approveAgentRequest(request()) } else { model.cancelAgentRequest(request()) }
+
+            XCTAssertEqual(model.pendingAgentRequest, request(), "the agent got no answer, so the request still waits")
+            XCTAssertNotNil(model.agentDecisionError)
+            XCTAssertEqual(decisions(in: fixture), [], "an answer nobody received is not audited")
+
+            await model.refreshAgentApproval()
+            XCTAssertNotNil(model.agentDecisionError, "the watcher does not wipe the message after 2 seconds")
+
+            fixture.approvals.failDecisions(with: nil)
+            if approve { model.approveAgentRequest(request()) } else { model.cancelAgentRequest(request()) }
+            XCTAssertNil(model.agentDecisionError)
+            XCTAssertNil(model.pendingAgentRequest)
+            XCTAssertEqual(decisions(in: fixture).count, 1)
+        }
+    }
+
+    func testTheSaveErrorGoesAwayWithItsRequest() async throws {
+        let (fixture, model) = try await modelShowingARequest()
+        fixture.approvals.failDecisions(with: CocoaError(.fileWriteOutOfSpace))
+        model.approveAgentRequest(request())
+
+        try fixture.approvals.publish(request("GLZ-BBBB"))
+        await model.refreshAgentApproval()
+
+        XCTAssertEqual(model.pendingAgentRequest?.code, "GLZ-BBBB")
+        XCTAssertNil(model.agentDecisionError)
+    }
+
     func testTheWatcherPicksUpARequestAndStartsOnce() async throws {
         let fixture = JunkFixture(now: Self.now)
         let model = try fixture.makeModel()

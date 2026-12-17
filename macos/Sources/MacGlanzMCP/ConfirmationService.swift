@@ -28,6 +28,7 @@ public final class ConfirmationService: Sendable {
         public let actionHash: String
         public let code: String
         public let token: String
+        public let issuedAt: Date
         public let expiresAt: Date
         /// For `clean`: the exact planned items, so the plan cannot be swapped before `clean`.
         public let items: [ScanItem]?
@@ -63,12 +64,13 @@ public final class ConfirmationService: Sendable {
     /// (SHA-256 of the sorted item list, or the operation id for undo).
     public func issue(kind: PendingKind, actionHash: String, items: [ScanItem]? = nil, operationID: UUID? = nil) -> Issued {
         let nonce = UUID().uuidString
-        let expiresAt = clock.now().addingTimeInterval(ttlSeconds)
+        let issuedAt = clock.now()
+        let expiresAt = issuedAt.addingTimeInterval(ttlSeconds)
         let token = Self.makeToken(secret: secret, actionHash: actionHash, expiresAt: expiresAt, nonce: nonce)
         let code = Self.makeCode()
         let pending = Pending(
             kind: kind, actionHash: actionHash, code: code, token: token,
-            expiresAt: expiresAt, items: items, operationID: operationID
+            issuedAt: issuedAt, expiresAt: expiresAt, items: items, operationID: operationID
         )
         state.withLock { state in
             // Expired pendings are dropped, so a long-running server does not accumulate them.
