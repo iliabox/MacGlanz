@@ -104,6 +104,19 @@ public final class DefaultsPreferencesStore: PreferencesStore {
         self.values = values
     }
 
+    /// The defaults domain of the app.
+    public static let appDomain = "dev.aistra.macglanz"
+
+    /// The app's settings for a separate program such as `macglanz-cli`, whose own domain is another one.
+    public static func shared(ownBundleID: String? = Bundle.main.bundleIdentifier) -> DefaultsPreferencesStore {
+        DefaultsPreferencesStore(values: suiteName(ownBundleID: ownBundleID).flatMap(UserDefaults.init(suiteName:)) ?? .standard)
+    }
+
+    /// nil inside the app itself: macOS does not open a program's own domain by name.
+    public static func suiteName(ownBundleID: String?) -> String? {
+        ownBundleID == appDomain ? nil : appDomain
+    }
+
     public var language: AppLanguage {
         values.stringValue(forKey: Self.languageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
     }

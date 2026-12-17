@@ -9,6 +9,13 @@ import XCTest
 /// Settings (docs/04 v0.1): the language picked in MacGlanz and the dry-run switch, stored as
 /// app preferences. Tests use an in-memory key-value store, never the real defaults.
 final class PreferencesStoreTests: XCTestCase {
+    /// `macglanz-cli schedule set` used to change settings the app never reads.
+    func testAnotherProgramUsesTheAppsDomain() {
+        XCTAssertEqual(DefaultsPreferencesStore.suiteName(ownBundleID: nil), "dev.aistra.macglanz")
+        XCTAssertEqual(DefaultsPreferencesStore.suiteName(ownBundleID: "dev.aistra.macglanz.cli"), "dev.aistra.macglanz")
+        XCTAssertNil(DefaultsPreferencesStore.suiteName(ownBundleID: "dev.aistra.macglanz"), "the app's own domain is the standard one")
+    }
+
     func testTheLanguageListIsSystemThenTheSevenLanguages() {
         XCTAssertEqual(AppLanguage.allCases.map(\.code), [nil, "en", "uk", "pt-PT", "es", "fr", "de", "it"])
         XCTAssertEqual(

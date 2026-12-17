@@ -139,11 +139,13 @@ func makeTool() -> CommandLineTool {
         reportRenderer: PDFKitAuditReportRenderer(),
         writeFile: { try $0.write(to: $1) },
         appVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "1.0",
-        preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore(), managed: managed),
+        preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore.shared(), managed: managed),
         managedConfig: managedReader,
         // The MAS build cannot use launchd (sandbox): no job manager is wired there.
         launchdJobs: launchdJobs(store: store, home: home),
-        programPath: CommandLine.arguments.first ?? "/usr/local/bin/macglanz-cli",
+        // The full path: launchd knows neither the shell's PATH nor its current folder. A symbolic link
+        // stays one, so a job keeps working after an update replaces what it points to.
+        programPath: (Bundle.main.executableURL?.standardizedFileURL.path(percentEncoded: false)) ?? "/usr/local/bin/macglanz-cli",
         homeDirectory: home,
         currentDirectory: URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory)
     ))
