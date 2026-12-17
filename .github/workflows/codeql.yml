@@ -93,6 +93,7 @@ jobs:
       if: matrix.build-mode == 'manual'
       shell: bash
       run: |
+        cd macos
         if [ -f "Package.swift" ]; then
           swift build
         elif ls *.xcworkspace 1> /dev/null 2>&1; then
@@ -104,7 +105,7 @@ jobs:
           SCHEME=$(xcodebuild -list -project "$PROJECT" | awk '/Schemes:/{getline; print $1; exit}')
           xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
         else
-          echo "Error: No Package.swift, .xcworkspace, or .xcodeproj found in root directory."
+          echo "Error: No Package.swift, .xcworkspace, or .xcodeproj found in macos directory."
           exit 1
         fi
 
