@@ -128,14 +128,16 @@ final class FileAgentApprovalBridgeTests: XCTestCase {
         XCTAssertEqual(commandLine.decision(for: "GLZ-CCCC")?.approved, true)
     }
 
-    func testDecideClearsThePendingRequestItAnswers() throws {
+    func testCancelClearsThePendingRequestAndApproveKeepsIt() throws {
         let store = MockFileStore()
         let bridge = bridge(store)
         try bridge.publish(request("GLZ-AAAA"))
 
-        try bridge.decide(AgentDecision(code: "GLZ-AAAA", approved: false, decidedAt: Self.time))
+        try bridge.decide(AgentDecision(code: "GLZ-AAAA", approved: true, decidedAt: Self.time))
+        XCTAssertEqual(try bridge.pending()?.code, "GLZ-AAAA", "its code stays on the screen until it is used")
 
-        XCTAssertNil(try bridge.pending(), "the answered request no longer waits in the UI")
+        try bridge.decide(AgentDecision(code: "GLZ-AAAA", approved: false, decidedAt: Self.time))
+        XCTAssertNil(try bridge.pending(), "a cancelled request no longer waits in the UI")
     }
 
     func testDecideKeepsOnlyTheHundredMostRecentDecisions() throws {

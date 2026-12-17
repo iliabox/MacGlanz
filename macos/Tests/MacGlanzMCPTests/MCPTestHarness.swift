@@ -109,6 +109,11 @@ final class MCPTestHarness: @unchecked Sendable {
         server = MCPServer(services: services, confirmations: confirmations)
     }
 
+    /// The human presses Approve in MacGlanz for `code`.
+    func approve(_ code: String) {
+        XCTAssertNoThrow(try approvals.decide(AgentDecision(code: code, approved: true)))
+    }
+
     /// Sends one JSON-RPC line and returns the reply object (fails the test on a transport error).
     func call(_ line: String) async -> [String: JSONValue] {
         transport.push(line)

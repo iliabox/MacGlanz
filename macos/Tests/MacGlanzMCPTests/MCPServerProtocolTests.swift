@@ -363,6 +363,7 @@ final class MCPServerProtocolTests: XCTestCase {
         let tokenOne = planOne?["confirmToken"]?.stringValue ?? ""
         let tokenTwo = planTwo?["confirmToken"]?.stringValue ?? ""
 
+        [codeOne, codeTwo].forEach(busyHarness.approve)
         let first = Task { () -> Bool in
             let reply = await busyHarness.callTool("clean", ["confirmToken": .string(tokenOne), "humanCode": .string(codeOne)], id: 3)
             return reply["error"] != nil
@@ -372,6 +373,7 @@ final class MCPServerProtocolTests: XCTestCase {
         let second = await busyHarness.callTool("clean", ["confirmToken": .string(tokenTwo), "humanCode": .string(codeTwo)], id: 4)
 
         XCTAssertTrue((second["error"]?.objectValue?["message"]?.stringValue ?? "").contains("BUSY"))
+        XCTAssertNil(try busyHarness.approvals.pending(), "a used code leaves the screen even when the clean could not start")
         blocking.finish()
         _ = await first.value
     }

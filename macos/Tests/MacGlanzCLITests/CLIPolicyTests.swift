@@ -7,7 +7,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-016 REQ-MCP-13/§5: `macglanz-cli policy …`, `approve` and `cancel` — parsing and behavior over stubs.
+/// SPEC-016 REQ-MCP-13/§5: `macglanz-cli policy …` and `cancel` — parsing and behavior over stubs.
 final class CLIPolicyTests: XCTestCase {
     private let cwd = URL(filePath: "/work", directoryHint: .isDirectory)
 
@@ -43,11 +43,11 @@ final class CLIPolicyTests: XCTestCase {
         XCTAssertNotNil(usageError("policy", "revoke"))
     }
 
-    func testApproveAndCancelParseTheCode() throws {
-        XCTAssertEqual(try parse("approve", "GLZ-ABCD"), .approve(code: "GLZ-ABCD"))
+    func testCancelParsesTheCode() throws {
         XCTAssertEqual(try parse("cancel", "GLZ-2345"), .cancel(code: "GLZ-2345"))
-        XCTAssertNotNil(usageError("approve"))
-        XCTAssertNotNil(usageError("approve", "GLZ-0000")) // 0 is not in the unambiguous alphabet
+        XCTAssertNotNil(usageError("cancel"))
+        XCTAssertNotNil(usageError("approve", "GLZ-ABCD"), "a plan is approved only in the app, where it is on the screen")
+        XCTAssertNotNil(usageError("cancel", "GLZ-0000")) // 0 is not in the unambiguous alphabet
         XCTAssertNotNil(usageError("cancel", "hello"))
     }
 
@@ -57,7 +57,7 @@ final class CLIPolicyTests: XCTestCase {
         XCTAssertEqual(code, .success)
         for text in ["macglanz-cli scan", "macglanz-cli clean", "macglanz-cli history", "macglanz-cli undo",
                      "macglanz-cli policy allow", "macglanz-cli policy list", "macglanz-cli policy revoke",
-                     "macglanz-cli approve", "macglanz-cli cancel", "macglanz-mcp"] {
+                     "macglanz-cli cancel", "macglanz-mcp"] {
             XCTAssertTrue(harness.console.output.contains(text), "help should mention \(text)")
         }
     }
@@ -85,7 +85,7 @@ final class CLIPolicyTests: XCTestCase {
         XCTAssertEqual(try store.activePolicy(id: stored.id), nil)
     }
 
-    func testApproveAndCancelRecordTheDecision() async {
+    func testCancelRecordsTheDecision() async {
         let harness = CLIHarness()
         let bridge = StubApprovalBridge()
         let tool = CommandLineTool(services: CLIServices(
@@ -93,9 +93,6 @@ final class CLIPolicyTests: XCTestCase {
             console: harness.console, readFile: { _ in Data() },
             policies: StubAgentPolicyStore(), approvals: bridge
         ))
-        let approve = await tool.run(["approve", "GLZ-ABCD"], currentDirectory: cwd, homeDirectory: CLIHarness.home)
-        XCTAssertEqual(approve, .success)
-        XCTAssertEqual(bridge.decision(for: "GLZ-ABCD")?.approved, true)
         let cancel = await tool.run(["cancel", "GLZ-ABCD"], currentDirectory: cwd, homeDirectory: CLIHarness.home)
         XCTAssertEqual(cancel, .success)
         XCTAssertEqual(bridge.decision(for: "GLZ-ABCD")?.approved, false)

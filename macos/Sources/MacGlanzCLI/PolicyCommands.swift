@@ -65,23 +65,22 @@ struct PolicyCommand {
     }
 }
 
-/// `macglanz-cli approve GLZ-XXXX` / `macglanz-cli cancel GLZ-XXXX` (SPEC-016 §5): the human's answer from
-/// the Terminal instead of the app's menu bar popover. Cancel also makes the server refuse the code.
-struct ApprovalCommand {
+/// `macglanz-cli cancel GLZ-XXXX` (SPEC-016 §5): drops an agent's plan from the Terminal. There is no
+/// `approve`: the human approves in the app, where the plan is on the screen.
+struct CancelCommand {
     let services: CLIServices
 
-    func run(code: String, approve: Bool) throws -> ExitCode {
-        let decision = AgentDecision(code: code, approved: approve)
+    func run(code: String) throws -> ExitCode {
         do {
-            try services.approvals.decide(decision)
+            try services.approvals.decide(AgentDecision(code: code, approved: false, decidedAt: services.clock.now()))
         } catch {
             throw CommandFailure.runtime("Could not record the decision: \(String(describing: error))")
         }
         services.audit.append(AuditEvent(
             time: services.clock.now(), type: .agentDecision, actor: .user,
-            details: ["code": code, "decision": approve ? "approved" : "cancelled"]
+            details: ["code": code, "decision": "cancelled"]
         ))
-        services.console.write(approve ? "Approved \(code).\n" : "Cancelled \(code); the agent's plan is dropped.\n")
+        services.console.write("Cancelled \(code); the agent's plan is dropped.\n")
         return .success
     }
 }

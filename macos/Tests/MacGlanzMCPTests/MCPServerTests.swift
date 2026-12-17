@@ -52,6 +52,7 @@ final class MCPServerTests: XCTestCase {
         XCTAssertTrue(request.code.hasPrefix("GLZ-"))
         XCTAssertNil(plan?["humanCode"])
 
+        harness.approve(request.code)
         let cleanResult = await harness.callTool("clean", ["confirmToken": .string(token ?? ""), "humanCode": .string(request.code)])
         let operation = try XCTUnwrap(harness.toolJSON(cleanResult))
         XCTAssertEqual(operation["results"]?.arrayValue?.count, 2)
@@ -84,6 +85,7 @@ final class MCPServerTests: XCTestCase {
         let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
         let token = plan?["confirmToken"]?.stringValue ?? ""
         let request = try XCTUnwrap(harness.approvals.pending())
+        try harness.approvals.decide(AgentDecision(code: request.code, approved: true, decidedAt: clock.now()))
         clock.advance(by: 11 * 60) // past the 10-minute TTL
         let reply = await harness.callTool("clean", ["confirmToken": .string(token), "humanCode": .string(request.code)], id: 2)
         XCTAssertTrue((reply["error"]?.objectValue?["message"]?.stringValue ?? "").contains("CONFIRMATION_REQUIRED"))
@@ -95,6 +97,7 @@ final class MCPServerTests: XCTestCase {
         let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
         let token = plan?["confirmToken"]?.stringValue ?? ""
         let request = try XCTUnwrap(harness.approvals.pending())
+        harness.approve(request.code)
         let cleanResult = harness.toolJSON(await harness.callTool("clean", [
             "confirmToken": .string(token), "humanCode": .string(request.code)
         ]))
@@ -157,6 +160,7 @@ final class MCPServerTests: XCTestCase {
         let request = try XCTUnwrap(harness.approvals.pending())
         XCTAssertEqual(request.action, .undo)
 
+        harness.approve(request.code)
         let undone = await harness.callTool("undo", [
             "operationID": .string(operationID), "confirmToken": .string(undoToken), "humanCode": .string(request.code)
         ], id: 2)

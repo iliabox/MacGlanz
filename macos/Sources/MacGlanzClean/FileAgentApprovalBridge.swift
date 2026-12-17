@@ -62,8 +62,7 @@ public final class FileAgentApprovalBridge: AgentApprovalBridging {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try store.createDirectory(at: decisionsURL.deletingLastPathComponent())
         try store.write(encoder.encode(Array(decisions)), to: decisionsURL)
-        // The request is answered; it no longer waits in the UI.
-        if (try? pending())?.code == decision.code {
+        if !decision.approved, (try? pending())?.code == decision.code {
             try? publish(nil)
         }
     }

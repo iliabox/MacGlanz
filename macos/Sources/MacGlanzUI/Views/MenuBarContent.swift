@@ -59,8 +59,8 @@ public struct MenuBarContent: View {
         }
     }
 
-    /// The code an AI agent needs the human to read off this screen (SPEC-016 §5) — it never
-    /// travels through the agent channel.
+    /// The plan first; the code the agent needs appears only after Approve (SPEC-016 §5). The human
+    /// reads it off this screen: it never travels through the agent channel.
     private func agentRequestCard(_ request: PendingAgentRequest) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(loc("AI assistant request"), systemImage: "sparkles")
@@ -71,16 +71,16 @@ public struct MenuBarContent: View {
             if let locations = request.locations, !locations.isEmpty {
                 AgentRequestLocations(locations: locations)
             }
-            Text(request.code)
-                .font(.system(size: 22, weight: .bold, design: .monospaced))
-                .foregroundStyle(.primary)
-                .accessibilityLabel(loc("Approval code"))
-            Text(loc("Approve here, or type this code in the chat."))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if model.isAgentRequestApproved {
+                approvedSteps(request)
+            } else {
+                hint(loc("Nothing has changed yet. Check the request. If you agree, press Approve and MacGlanz will show you a code."))
+            }
             HStack(spacing: 8) {
-                Button(loc("Approve"), role: .destructive) {
-                    model.approveAgentRequest(request)
+                if !model.isAgentRequestApproved {
+                    Button(loc("Approve"), role: .destructive) {
+                        model.approveAgentRequest(request)
+                    }
                 }
                 Button(loc("Cancel")) {
                     model.cancelAgentRequest(request)
@@ -93,6 +93,28 @@ public struct MenuBarContent: View {
                     .foregroundStyle(.red)
             }
         }
+    }
+
+    /// What to do with the code, and what happens if the human does nothing.
+    @ViewBuilder
+    private func approvedSteps(_ request: PendingAgentRequest) -> some View {
+        Label(loc("Approved. One step left:"), systemImage: "checkmark.circle.fill")
+            .font(.callout.bold())
+        Text(loc("Type this code in the chat with your AI assistant:"))
+            .font(.callout)
+            .fixedSize(horizontal: false, vertical: true)
+        Text(request.code)
+            .font(.system(size: 22, weight: .bold, design: .monospaced))
+            .textSelection(.enabled)
+            .accessibilityLabel(loc("Approval code") + " " + request.code)
+        hint(loc("Nothing happens until you do. The code works once, only for this request, until \(AppModel.expiryTime(of: request))."))
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var processor: String? {

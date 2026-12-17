@@ -75,12 +75,10 @@ final class CLIFailureTests: XCTestCase {
     // MARK: - Agent commands
 
     func testADecisionThatCouldNotBeSavedIsAFailureAndIsNotAudited() async {
-        for command in ["approve", "cancel"] {
-            let result = await run(command, "GLZ-ABCD", stores: FailingStores())
-            XCTAssertEqual(result.code, .failure)
-            XCTAssertEqual(result.console.output, "", "must not claim the decision was recorded")
-            XCTAssertEqual(result.audit.recorded, [])
-        }
+        let result = await run("cancel", "GLZ-ABCD", stores: FailingStores())
+        XCTAssertEqual(result.code, .failure)
+        XCTAssertEqual(result.console.output, "", "must not claim the decision was recorded")
+        XCTAssertEqual(result.audit.recorded, [])
     }
 
     func testAPolicyThatCouldNotBeSavedOrRevokedIsAFailureAndIsNotAudited() async {

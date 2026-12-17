@@ -5,8 +5,8 @@ import Foundation
 import MacGlanzCore
 
 /// AI agents (SPEC-016): the MCP server publishes destructive actions it wants to run on a local file
-/// channel; this watcher picks them up, shows the code in the menu bar popover and posts one quiet
-/// notification, and the human approves or cancels there (or via `macglanz-cli approve` / `cancel`).
+/// channel; this watcher picks them up, shows them in the menu bar popover and posts one quiet
+/// notification, and the human cancels there or approves, and only then sees the code to type in the chat.
 extension AppModel {
     /// How often the watcher looks for a pending agent request.
     static let agentApprovalCheckInterval: Duration = .seconds(2)
@@ -38,12 +38,16 @@ extension AppModel {
             lastNotifiedAgentCode = newCode
             services.notifier.notify(
                 title: loc("An AI assistant wants to clean"),
-                body: loc("Open the MacGlanz menu bar item to review the code and approve or cancel.")
+                body: loc("Open the MacGlanz menu bar item to review the request and approve or cancel.")
             )
         }
         if newCode == nil { lastNotifiedAgentCode = nil }
         if pendingAgentRequest?.code != newCode { agentDecisionError = nil }
         pendingAgentRequest = request
+        isAgentRequestApproved = request.map { request in
+            guard let decision = services.approvals.decision(for: request.code) else { return false }
+            return decision.approved && decision.answersRequest(from: request.requestedAt)
+        } ?? false
     }
 
     /// What the agent wants, in the app's language; the request's own summary is English.
@@ -54,7 +58,12 @@ extension AppModel {
         }
     }
 
-    /// The human approved: the agent may now run exactly this plan, once.
+    /// When the request and its code stop working, as a time of day.
+    static func expiryTime(of request: PendingAgentRequest) -> String {
+        (request.requestedAt + agentRequestMaxAge).formatted(date: .omitted, time: .shortened)
+    }
+
+    /// The human approved: the code appears, and with it the agent may run exactly this plan, once.
     public func approveAgentRequest(_ request: PendingAgentRequest) {
         answer(request, approved: true)
     }
@@ -77,6 +86,7 @@ extension AppModel {
         logEvent(.agentDecision, [
             "code": request.code, "decision": approved ? "approved" : "cancelled", "action": request.action.rawValue
         ])
-        pendingAgentRequest = nil
+        isAgentRequestApproved = approved
+        if !approved { pendingAgentRequest = nil }
     }
 }

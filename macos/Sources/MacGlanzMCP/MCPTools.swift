@@ -155,7 +155,7 @@ public final class ToolRouter: Sendable {
     // MARK: Destructive tools (REQ-MCP-04/05/06/07/13)
 
     /// Always a dry-run (REQ-MCP-05): scans, binds a token to the exact item list and publishes the
-    /// human code on the user's screen (MacGlanz menu bar / `macglanz-cli approve`). Never moves anything.
+    /// human code on the user's screen (MacGlanz menu bar, after Approve). Never moves anything.
     private func planClean(_ arguments: [String: JSONValue]) async throws -> String {
         let modules = try stringArray(arguments, "modules") ?? services.modules.moduleNames
         let roots = try stringArray(arguments, "roots")?.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? []
@@ -188,8 +188,8 @@ public final class ToolRouter: Sendable {
             "totalBytes": .int(report.totalBytes),
             "confirmToken": .string(issued.token),
             "expiresAt": .string(ISO8601DateFormatter().string(from: issued.expiresAt)),
-            "note": .string("The human answers in the MacGlanz app: after they approve there, call clean with the confirmToken. "
-                + "Or they type the code shown there (GLZ-XXXX) in the chat and you pass it as humanCode.")
+            "note": .string("The human presses Approve in the MacGlanz app and types the code it then shows (GLZ-XXXX) "
+                + "in the chat; call clean with the confirmToken and that code as humanCode.")
         ]
         return (try? MCPJSON.encode(JSONValue.object(payload))) ?? "{}"
     }
@@ -221,7 +221,6 @@ public final class ToolRouter: Sendable {
             throw MCPError("TOO_MANY_ITEMS", "The clean would move \(authorized.count) items; narrow the plan.")
         }
         let operation = try await runClean(authorized)
-        try? services.approvals.publish(nil)
         return try MCPJSON.encode(operation)
     }
 
@@ -274,8 +273,8 @@ public final class ToolRouter: Sendable {
             let payload: [String: JSONValue] = [
                 "confirmToken": .string(issued.token),
                 "needsApproval": true,
-                "note": .string("The human answers in the MacGlanz app: after they approve there, call undo again with the confirmToken, "
-                    + "or with the code they type in the chat (GLZ-XXXX) as humanCode.")
+                "note": .string("The human presses Approve in the MacGlanz app and types the code it then shows (GLZ-XXXX) "
+                    + "in the chat; call undo again with the confirmToken and that code as humanCode.")
             ]
             return (try? MCPJSON.encode(JSONValue.object(payload))) ?? "{}"
         }
@@ -290,7 +289,6 @@ public final class ToolRouter: Sendable {
             time: services.clock.now(), type: .undo, actor: .mcp,
             details: ["tool": "undo", "operation": operationID.uuidString, "restored": "\(results.filter { $0.restoredURL != nil }.count)"]
         ))
-        try? services.approvals.publish(nil)
         return try MCPJSON.encode(results)
     }
 

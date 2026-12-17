@@ -65,13 +65,58 @@ final class AgentApprovalTests: XCTestCase {
         XCTAssertEqual(fixture.notifier.sent.count, 2)
     }
 
+    func testTheCodeIsShownOnlyAfterApproveAndUntilTheServerIsDone() async throws {
+        let (fixture, model) = try await modelShowingARequest()
+        XCTAssertFalse(model.isAgentRequestApproved, "no code before Approve")
+
+        model.approveAgentRequest(request())
+        XCTAssertTrue(model.isAgentRequestApproved)
+        await model.refreshAgentApproval()
+        XCTAssertTrue(model.isAgentRequestApproved, "the watcher keeps the code on the screen")
+        XCTAssertEqual(model.pendingAgentRequest, request())
+        XCTAssertEqual(fixture.notifier.sent.count, 1)
+
+        try fixture.approvals.publish(request("GLZ-BBBB"))
+        await model.refreshAgentApproval()
+        XCTAssertFalse(model.isAgentRequestApproved, "the next request starts from the beginning")
+
+        try fixture.approvals.publish(nil)
+        await model.refreshAgentApproval()
+        XCTAssertNil(model.pendingAgentRequest)
+        XCTAssertFalse(model.isAgentRequestApproved)
+    }
+
+    func testAnOldApprovalWithTheSameCodeDoesNotShowTheCode() async throws {
+        let (fixture, model) = try await modelShowingARequest()
+        try fixture.approvals.decide(AgentDecision(code: "GLZ-AAAA", approved: true, decidedAt: Self.now - 60))
+
+        await model.refreshAgentApproval()
+
+        XCTAssertFalse(model.isAgentRequestApproved)
+    }
+
+    func testAnApprovedRequestCanStillBeCancelled() async throws {
+        let (fixture, model) = try await modelShowingARequest()
+        model.approveAgentRequest(request())
+
+        model.cancelAgentRequest(request())
+
+        XCTAssertEqual(fixture.approvals.decision(for: "GLZ-AAAA")?.approved, false)
+        XCTAssertNil(model.pendingAgentRequest)
+        XCTAssertFalse(model.isAgentRequestApproved)
+    }
+
+    func testTheCardNamesTheTimeTheCodeStopsWorking() {
+        let expected = (Self.now + 600).formatted(date: .omitted, time: .shortened)
+        XCTAssertEqual(AppModel.expiryTime(of: request()), expected)
+    }
+
     func testApproveRecordsAndAuditsTheDecision() async throws {
         let (fixture, model) = try await modelShowingARequest()
 
         model.approveAgentRequest(request())
 
         XCTAssertEqual(fixture.approvals.decision(for: "GLZ-AAAA")?.approved, true)
-        XCTAssertNil(model.pendingAgentRequest)
         XCTAssertEqual(decisions(in: fixture), [["code": "GLZ-AAAA", "decision": "approved", "action": "clean"]])
         XCTAssertEqual(fixture.trash.calls.moved, [], "approving moves nothing by itself")
     }
@@ -95,6 +140,7 @@ final class AgentApprovalTests: XCTestCase {
 
             XCTAssertEqual(model.pendingAgentRequest, request(), "the agent got no answer, so the request still waits")
             XCTAssertNotNil(model.agentDecisionError)
+            XCTAssertFalse(model.isAgentRequestApproved, "no code without a saved approval")
             XCTAssertEqual(decisions(in: fixture), [], "an answer nobody received is not audited")
 
             await model.refreshAgentApproval()
@@ -103,7 +149,8 @@ final class AgentApprovalTests: XCTestCase {
             fixture.approvals.failDecisions(with: nil)
             if approve { model.approveAgentRequest(request()) } else { model.cancelAgentRequest(request()) }
             XCTAssertNil(model.agentDecisionError)
-            XCTAssertNil(model.pendingAgentRequest)
+            XCTAssertEqual(model.isAgentRequestApproved, approve)
+            XCTAssertEqual(model.pendingAgentRequest == nil, !approve)
             XCTAssertEqual(decisions(in: fixture).count, 1)
         }
     }

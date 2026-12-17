@@ -180,7 +180,7 @@ public struct CommandLineTool: Sendable {
         case .health(let json): return try HealthCommand(services: services).run(json: json)
         case .history(let json): return try HistoryCommand(services: services).run(json: json)
         case .undo(let id, let json): return try await UndoCommand(services: services).run(id, json: json)
-        case .policy, .approve, .cancel, .audit, .schedule:
+        case .policy, .cancel, .audit, .schedule:
             return try await executeAgent(command)
         }
     }
@@ -189,8 +189,7 @@ public struct CommandLineTool: Sendable {
     private func executeAgent(_ command: CLICommand) async throws -> ExitCode {
         switch command {
         case .policy(let action): return try PolicyCommand(services: services).run(action)
-        case .approve(let code): return try ApprovalCommand(services: services).run(code: code, approve: true)
-        case .cancel(let code): return try ApprovalCommand(services: services).run(code: code, approve: false)
+        case .cancel(let code): return try CancelCommand(services: services).run(code: code)
         case .audit(let action): return try AuditCommand(services: services).run(action)
         case .schedule(let action): return try ScheduleCommand(services: services).run(action)
         default: return .success
@@ -266,13 +265,11 @@ enum Usage {
               Lists agent policies (active/revoked, rules, cap).
           macglanz-cli policy revoke <policy-id>
               Revokes a policy; it approves nothing from then on.
-          macglanz-cli approve <GLZ-XXXX>
-              Approves a pending agent action (the code shown in the MacGlanz menu bar).
           macglanz-cli cancel <GLZ-XXXX>
               Cancels a pending agent action and drops its plan.
           The agent itself runs through the separate 'macglanz-mcp' binary (stdio MCP server);
           connect it in your assistant's MCP settings. Read-only tools need no approval;
-          cleaning always needs the code above or a policy.
+          cleaning needs your approval in the MacGlanz menu bar and its code, or a policy.
 
         """
 

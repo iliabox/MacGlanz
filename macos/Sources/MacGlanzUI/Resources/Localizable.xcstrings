@@ -11003,46 +11003,6 @@
         }
       }
     },
-    "Open the MacGlanz menu bar item to review the code and approve or cancel." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffne das MacGlanz-Menüleisten-Element, um den Code zu prüfen und zu genehmigen oder abzubrechen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre el elemento de la barra de menús de MacGlanz para revisar el código y aprobarlo o cancelarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrez l’élément de la barre de menus MacGlanz pour vérifier le code et l’approuver ou l’annuler."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri la voce della barra dei menu di MacGlanz per rivedere il codice e approvarlo o annullarlo."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abra o item da barra de menus do MacGlanz para rever o código e aprovar ou cancelar."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкрийте пункт MacGlanz у рядку меню, щоб переглянути код і схвалити або скасувати."
-          }
-        }
-      }
-    },
     "Open Trash" : {
       "localizations" : {
         "de" : {
@@ -17886,46 +17846,6 @@
         }
       }
     },
-    "Approve here, or type this code in the chat." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genehmige es hier oder gib diesen Code im Chat ein."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprueba aquí o escribe este código en el chat."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approuvez ici ou saisissez ce code dans le chat."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Approva qui o digita questo codice nella chat."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aprova aqui ou escreve este código no chat."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Схваліть тут або введіть цей код у чаті."
-          }
-        }
-      }
-    },
     "Put %lld items back from the Trash?" : {
       "localizations" : {
         "de" : {
@@ -17962,6 +17882,206 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повернути з Кошика (%lld шт.)?"
+          }
+        }
+      }
+    },
+    "Open the MacGlanz menu bar item to review the request and approve or cancel." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne MacGlanz in der Menüleiste, um die Anfrage zu prüfen und zu genehmigen oder abzubrechen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre MacGlanz en la barra de menús para revisar la solicitud y aprobarla o cancelarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez MacGlanz dans la barre des menus pour vérifier la demande et l’approuver ou l’annuler."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri MacGlanz nella barra dei menu per controllare la richiesta e approvarla o annullarla."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o MacGlanz na barra de menus para veres o pedido e o aprovares ou cancelares."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте MacGlanz у рядку меню, щоб переглянути запит і схвалити або скасувати його."
+          }
+        }
+      }
+    },
+    "Nothing has changed yet. Check the request. If you agree, press Approve and MacGlanz will show you a code." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch wurde nichts geändert. Prüfe die Anfrage. Wenn du einverstanden bist, klicke auf „Genehmigen“, und MacGlanz zeigt dir einen Code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se ha cambiado nada. Revisa la solicitud. Si estás de acuerdo, pulsa «Aprobar» y MacGlanz te mostrará un código."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a encore changé. Vérifiez la demande. Si vous êtes d’accord, cliquez sur « Approuver » et MacGlanz vous montrera un code."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è ancora cambiato nulla. Controlla la richiesta. Se sei d’accordo, premi «Approva» e MacGlanz ti mostrerà un codice."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda nada mudou. Verifica o pedido. Se concordares, prime «Aprovar» e o MacGlanz mostra-te um código."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки що нічого не змінено. Перевірте запит. Якщо згодні, натисніть «Схвалити», і MacGlanz покаже вам код."
+          }
+        }
+      }
+    },
+    "Approved. One step left:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genehmigt. Noch ein Schritt:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobado. Falta un paso:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuvé. Encore une étape :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approvato. Manca un passaggio:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovado. Falta um passo:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалено. Залишився один крок:"
+          }
+        }
+      }
+    },
+    "Type this code in the chat with your AI assistant:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib diesen Code im Chat mit deinem KI-Assistenten ein:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe este código en el chat con tu asistente de IA:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez ce code dans le chat avec votre assistant IA :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digita questo codice nella chat con il tuo assistente IA:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreve este código no chat com o teu assistente de IA:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть цей код у чаті з вашим ШІ-асистентом:"
+          }
+        }
+      }
+    },
+    "Nothing happens until you do. The code works once, only for this request, until %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorher passiert nichts. Der Code gilt einmal, nur für diese Anfrage, bis %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta entonces no pasa nada. El código sirve una vez, solo para esta solicitud, hasta las %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne se passe avant. Le code sert une seule fois, pour cette demande uniquement, jusqu’à %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di allora non succede nulla. Il codice vale una volta, solo per questa richiesta, fino alle %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até lá nada acontece. O código funciona uma vez, só para este pedido, até às %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До цього нічого не станеться. Код діє один раз, лише для цього запиту, до %@."
           }
         }
       }

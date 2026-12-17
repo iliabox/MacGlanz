@@ -75,7 +75,7 @@ public final class StubApprovalBridge: AgentApprovalBridging {
         try state.withLock { state in
             if let error = state.decideError { throw error }
             state.decisions[decision.code] = decision
-            if state.pending?.code == decision.code { state.pending = nil }
+            if !decision.approved, state.pending?.code == decision.code { state.pending = nil }
         }
     }
 

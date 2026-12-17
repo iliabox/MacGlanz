@@ -104,8 +104,6 @@ public enum CLICommand: Equatable, Sendable {
     case history(json: Bool)
     case undo(operationID: UUID, json: Bool)
     case policy(PolicyAction)
-    /// Approves a pending agent action (SPEC-016): `macglanz-cli approve GLZ-XXXX`.
-    case approve(code: String)
     /// Cancels a pending agent action (SPEC-016): `macglanz-cli cancel GLZ-XXXX`.
     case cancel(code: String)
     /// `macglanz-cli audit export [--json|--pdf] [--output <path>]` (SPEC-014 REQ-AUD-05).

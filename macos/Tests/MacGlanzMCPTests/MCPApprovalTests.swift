@@ -6,8 +6,8 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-016 §5: what the human answers in MacGlanz (or with `macglanz-cli`) decides, for that
-/// plan only and once.
+/// SPEC-016 §5: a plan runs only after the human approves it in MacGlanz and gives the agent the
+/// code shown there, for that plan only and once. Cancel always wins.
 final class MCPApprovalTests: XCTestCase {
     private static let now = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -25,19 +25,32 @@ final class MCPApprovalTests: XCTestCase {
         reply["error"]?.objectValue?["message"]?.stringValue ?? ""
     }
 
-    func testApproveInTheAppIsEnoughAndWorksOnce() async throws {
+    private func clean(_ harness: MCPTestHarness, token: String, code: String? = nil, id: Int = 2) async -> [String: JSONValue] {
+        var arguments: [String: JSONValue] = ["confirmToken": .string(token)]
+        if let code { arguments["humanCode"] = .string(code) }
+        return await harness.callTool("clean", arguments, id: id)
+    }
+
+    func testItTakesBothApproveAndTheCodeAndWorksOnce() async throws {
         let harness = harness()
         let (token, code) = try await plan(harness)
 
-        let early = await harness.callTool("clean", ["confirmToken": .string(token)], id: 2)
-        XCTAssertTrue(message(early).contains("CONFIRMATION_REQUIRED"))
-        XCTAssertTrue(harness.trash.calls.moved.isEmpty, "nothing moves before the human answers")
+        let guessed = await clean(harness, token: token, code: code)
+        XCTAssertTrue(message(guessed).contains("CONFIRMATION_REQUIRED"), "a guessed code is worth nothing before Approve")
 
         try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
-        _ = await harness.callTool("clean", ["confirmToken": .string(token)], id: 3)
-        XCTAssertEqual(harness.trash.calls.moved.count, 1)
+        for wrong in [nil, "GLZ-ZZZZ"] {
+            let reply = await clean(harness, token: token, code: wrong)
+            XCTAssertTrue(message(reply).contains("CONFIRMATION_REQUIRED"))
+        }
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty, "nothing moves before the human gives the code")
+        XCTAssertEqual(try harness.approvals.pending()?.code, code, "the app still shows the code")
 
-        let again = await harness.callTool("clean", ["confirmToken": .string(token)], id: 4)
+        _ = await clean(harness, token: token, code: code)
+        XCTAssertEqual(harness.trash.calls.moved.count, 1)
+        XCTAssertNil(try harness.approvals.pending(), "the app stops showing a used code")
+
+        let again = await clean(harness, token: token, code: code)
         XCTAssertTrue(message(again).contains("CONFIRMATION_REQUIRED"))
         XCTAssertEqual(harness.trash.calls.moved.count, 1)
     }
@@ -48,10 +61,15 @@ final class MCPApprovalTests: XCTestCase {
         let second = try await plan(harness)
         try harness.approvals.decide(AgentDecision(code: first.code, approved: true, decidedAt: Self.now))
 
-        let reply = await harness.callTool("clean", ["confirmToken": .string(second.token)], id: 3)
-
-        XCTAssertTrue(message(reply).contains("CONFIRMATION_REQUIRED"))
+        for code in [first.code, second.code] {
+            let reply = await clean(harness, token: second.token, code: code)
+            XCTAssertTrue(message(reply).contains("CONFIRMATION_REQUIRED"))
+        }
         XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+
+        _ = await clean(harness, token: first.token, code: first.code)
+        XCTAssertEqual(harness.trash.calls.moved.count, 1)
+        XCTAssertEqual(try harness.approvals.pending()?.code, second.code, "the newer request stays on the screen")
     }
 
     func testAnOldAnswerWithTheSameCodeIsIgnored() async throws {
@@ -59,7 +77,7 @@ final class MCPApprovalTests: XCTestCase {
         let (token, code) = try await plan(harness)
         try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now - 60))
 
-        let reply = await harness.callTool("clean", ["confirmToken": .string(token)], id: 2)
+        let reply = await clean(harness, token: token, code: code)
 
         XCTAssertTrue(message(reply).contains("CONFIRMATION_REQUIRED"))
         XCTAssertTrue(harness.trash.calls.moved.isEmpty)
@@ -70,7 +88,7 @@ final class MCPApprovalTests: XCTestCase {
         let (token, code) = try await plan(harness)
         try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
 
-        _ = await harness.callTool("clean", ["confirmToken": .string(token)], id: 2)
+        _ = await clean(harness, token: token, code: code)
 
         XCTAssertEqual(harness.trash.calls.moved.count, 1)
     }
@@ -110,7 +128,7 @@ final class MCPApprovalTests: XCTestCase {
             let code = try XCTUnwrap(harness.approvals.pending()?.code)
             try harness.approvals.decide(AgentDecision(code: code, approved: approved, decidedAt: Self.now))
 
-            _ = await harness.callTool("undo", ["operationID": operation, "confirmToken": token], id: 2)
+            _ = await harness.callTool("undo", ["operationID": operation, "confirmToken": token, "humanCode": .string(code)], id: 2)
 
             XCTAssertEqual(harness.trash.calls.restored.count, approved ? 1 : 0)
         }

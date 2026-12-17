@@ -152,7 +152,9 @@ final class TestingUtilitiesTests: XCTestCase {
         try bridge.publish(request)
         try bridge.decide(AgentDecision(code: "GLZ-AAAA", approved: true, decidedAt: Date(timeIntervalSince1970: 2_000)))
         XCTAssertEqual(bridge.decision(for: "GLZ-AAAA")?.approved, true)
-        XCTAssertNil(try bridge.pending(), "the answered request is cleared")
+        XCTAssertEqual(try bridge.pending(), request, "an approved request waits for its code")
+        try bridge.decide(AgentDecision(code: "GLZ-AAAA", approved: false, decidedAt: Date(timeIntervalSince1970: 2_000)))
+        XCTAssertNil(try bridge.pending(), "a cancelled request is cleared")
     }
 
     func testStubAgentPolicyStoreAndStubAppIndexAccessors() throws {

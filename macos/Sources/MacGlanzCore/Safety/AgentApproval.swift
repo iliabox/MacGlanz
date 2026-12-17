@@ -4,10 +4,10 @@
 import Foundation
 
 /// A destructive action an AI agent asked to run, waiting for the human (SPEC-016 §5).
-/// The MCP server publishes it; the MacGlanz UI (menu bar popover) and the CLI
-/// (`macglanz-cli approve` / `macglanz-cli cancel`) read it and answer with an `AgentDecision`.
-/// The short `code` (`GLZ-XXXX`) is shown only on the user's own screen, never in the
-/// agent channel — that is the anti-prompt-injection control.
+/// The MCP server publishes it; the MacGlanz UI (menu bar popover) reads it and answers with an
+/// `AgentDecision`; `macglanz-cli cancel` can cancel it too. The short `code` (`GLZ-XXXX`) is shown
+/// only on the user's own screen and only after they press Approve there, never in the agent
+/// channel — that is the anti-prompt-injection control.
 public struct PendingAgentRequest: Codable, Sendable, Equatable {
     public enum Action: String, Codable, Sendable {
         case clean
@@ -52,6 +52,13 @@ public struct AgentDecision: Codable, Sendable, Equatable {
         self.approved = approved
         self.decidedAt = decidedAt
     }
+
+    /// Whether this answers a request made at `date`. Codes are short and answers stay in the file,
+    /// so an answer from before the request belongs to an older one that had the same code.
+    public func answersRequest(from date: Date) -> Bool {
+        // The files keep whole seconds.
+        decidedAt.timeIntervalSince(date) > -1
+    }
 }
 
 /// The local file channel between the `macglanz-mcp` process and the MacGlanz app / CLI
@@ -61,7 +68,8 @@ public protocol AgentApprovalBridging: Sendable {
     func publish(_ request: PendingAgentRequest?) throws
     /// The request currently waiting, if any.
     func pending() throws -> PendingAgentRequest?
-    /// Records the human's decision for `code`.
+    /// Records the human's decision for `code`. A cancelled request no longer waits; an approved one
+    /// does, with its code on the screen, until the server has run it.
     func decide(_ decision: AgentDecision) throws
     /// The decision for `code`, if the human already answered.
     func decision(for code: String) -> AgentDecision?

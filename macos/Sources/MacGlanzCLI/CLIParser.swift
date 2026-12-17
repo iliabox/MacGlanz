@@ -44,13 +44,12 @@ public enum CLIParser {
         return .export(format: format, output: output)
     }
 
-    /// `undo`, `policy`, `approve`, `cancel` and the unknown-command error.
+    /// `undo`, `policy`, `cancel` and the unknown-command error.
     private static func parseAgentCommand(_ name: String, _ rest: inout Arguments) throws(UsageError) -> CLICommand {
         switch name {
         case "undo": return try undo(&rest)
         case "policy": return .policy(try policy(&rest))
-        case "approve": return .approve(code: try approvalCode(&rest, command: "approve"))
-        case "cancel": return .cancel(code: try approvalCode(&rest, command: "cancel"))
+        case "cancel": return .cancel(code: try approvalCode(&rest))
         case "schedule": return .schedule(try scheduleCommand(&rest))
         default:
             throw UsageError("Unknown command '\(name)'.")
@@ -258,10 +257,10 @@ public enum CLIParser {
         throw UsageError("'\(text)' is not an interval: use e.g. 30m, 12h, 1d, 7d.")
     }
 
-    /// `approve GLZ-XXXX` / `cancel GLZ-XXXX` (SPEC-016 §5).
-    private static func approvalCode(_ rest: inout Arguments, command: String) throws(UsageError) -> String {
+    /// `cancel GLZ-XXXX` (SPEC-016 §5).
+    private static func approvalCode(_ rest: inout Arguments) throws(UsageError) -> String {
         guard let code = rest.nextPositional() else {
-            throw UsageError("'\(command)' needs the code shown in MacGlanz, e.g. '\(command) GLZ-ABCD'.")
+            throw UsageError("'cancel' needs the code shown in MacGlanz, e.g. 'cancel GLZ-ABCD'.")
         }
         _ = try rest.flags(allowed: [])
         let pattern = "^GLZ-[A-Z2-9]{4}$"

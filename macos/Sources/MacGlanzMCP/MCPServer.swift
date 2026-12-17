@@ -152,8 +152,8 @@ public struct MCPServer: Sendable {
         switch name {
         case "safe-cleanup":
             text = "Scan with the scan tool, propose the plan with plan_clean, show the plan to the human, "
-                + "and only when the human approves in the MacGlanz app (or types the code shown there) call "
-                + "clean with the confirmToken (and the code as humanCode). Undo stays available via the undo tool."
+                + "and only when the human approves in the MacGlanz app and gives you the code shown there call "
+                + "clean with the confirmToken and that code as humanCode. Undo stays available via the undo tool."
         case "weekly-maintenance":
             text = "Read macglanz://health, run a scan, and report what would be cleaned; destructive "
                 + "actions still need plan_clean + human approval or a pre-authorized policy."
@@ -179,17 +179,17 @@ public struct MCPServer: Sendable {
         tool("rules", "List the bundled cleaning rules (id, summary, safety). Read-only."),
         tool("history", "List past clean operations, newest first. Read-only."),
         tool("plan_clean", "Dry-run: scan and return the exact item list plus a one-time confirmToken. "
-             + "MacGlanz asks the human to approve and shows them a code (GLZ-XXXX); nothing is moved.",
+             + "MacGlanz asks the human to approve and then shows them a code (GLZ-XXXX); nothing is moved.",
              properties: ["modules": ["type": "array", "items": ["type": "string"]],
                             "roots": ["type": "array", "items": ["type": "string"]],
                             "minSize": ["type": "integer"]]),
         tool("clean", "Move the planned items to the Trash. Needs the confirmToken from plan_clean and "
-             + "the human's approval in MacGlanz, the humanCode shown there, or a pre-authorized policyId. Engine safety always applies.",
+             + "the humanCode MacGlanz shows once the human approves there, or a pre-authorized policyId. Engine safety always applies.",
              properties: ["confirmToken": ["type": "string"], "humanCode": ["type": "string"],
                             "policyId": ["type": "string"], "maxBytes": ["type": "integer"]],
              required: ["confirmToken"]),
         tool("undo", "Put back what a clean operation moved to the Trash. First call returns a "
-             + "confirmToken and asks the human in MacGlanz; once approved, call again with it (or with humanCode or policyId).",
+             + "confirmToken and asks the human in MacGlanz; call again with it and the humanCode shown after they approve (or policyId).",
              properties: ["operationID": ["type": "string"], "confirmToken": ["type": "string"],
                             "humanCode": ["type": "string"], "policyId": ["type": "string"]],
              required: ["operationID"])
