@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import Foundation
 import MacGlanzCore
+import MacGlanzMCP
 import XCTest
 
 /// REQ-MCP-03/12: the read-only `scan` tool always answers, with the full totals and the largest items.
@@ -36,5 +38,39 @@ final class MCPScanTests: XCTestCase {
 
         XCTAssertEqual(answer["items"]?.arrayValue?.count, 3)
         XCTAssertEqual(answer["warnings"]?.arrayValue, [])
+    }
+
+    private let byRoot: [String?: [ScanItem]] = [
+        nil: [MCPTestHarness.item("/Users/test/home")],
+        "/Users/test/Work": [MCPTestHarness.item("/Users/test/Work/a"), MCPTestHarness.item("/private/tmp/shared")],
+        "/Volumes/Disk": [MCPTestHarness.item("/Volumes/Disk/b"), MCPTestHarness.item("/private/tmp/shared")]
+    ]
+
+    private func paths(_ harness: MCPTestHarness, _ tool: String, _ arguments: [String: JSONValue]) async -> Set<String> {
+        let answer = harness.toolJSON(await harness.callTool(tool, arguments))
+        let paths = answer?["items"]?.arrayValue?.compactMap { $0["path"]?.stringValue } ?? []
+        XCTAssertEqual(paths.count, Set(paths).count, "an item two roots share is listed once")
+        return Set(paths.map { $0.replacingOccurrences(of: "file://", with: "") })
+    }
+
+    /// Only the first root used to be scanned, without a word about the others.
+    func testEveryRootIsScanned() async {
+        let harness = MCPTestHarness(items: [], byRoot: byRoot)
+        let arguments: [String: JSONValue] = ["modules": ["rooted"], "roots": ["~/Work", "/Volumes/Disk/", "/Volumes/Disk"]]
+
+        for tool in ["scan", "plan_clean"] {
+            let found = await paths(harness, tool, arguments)
+            XCTAssertEqual(found, ["/Users/test/Work/a", "/Volumes/Disk/b", "/private/tmp/shared"], tool)
+        }
+        let withoutRoots = await paths(harness, "scan", ["modules": ["rooted"]])
+        XCTAssertEqual(withoutRoots, ["/Users/test/home"])
+    }
+
+    func testARootThatIsNotAFullPathIsAnError() async {
+        let harness = MCPTestHarness(items: [], byRoot: byRoot)
+        for root in ["Work", "", "~other/Work", "/Users/test/../admin"] {
+            let reply = await harness.callTool("scan", ["modules": ["rooted"], "roots": [.string(root)]])
+            XCTAssertEqual(reply["error"]?.objectValue?["code"]?.intValue, Int64(JSONRPC.invalidParams), root)
+        }
     }
 }

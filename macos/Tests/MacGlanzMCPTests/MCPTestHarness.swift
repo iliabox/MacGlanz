@@ -12,6 +12,8 @@ import XCTest
 /// One JSON-RPC test double per protocol: fixed scan modules, health, duplicates.
 struct StubModules: ScanModuleProviding {
     let items: [ScanItem]
+    /// What "rooted" finds when it starts from each folder; nil stands for no folder.
+    var byRoot: [String?: [ScanItem]] = [:]
     /// The person's own files, found by "everything" only.
     var personal: [ScanItem] = []
     var moduleNames: [String] { ["stub", "everything"] }
@@ -20,6 +22,7 @@ struct StubModules: ScanModuleProviding {
     func scanner(for module: String, root: URL?) throws -> (any Scanning)? {
         switch module {
         case "stub": StubScanner(items: items)
+        case "rooted": StubScanner(items: byRoot[root.map { PathMath.path(of: $0) }] ?? [])
         case "everything": StubScanner(items: items + personal)
         default: nil
         }
@@ -71,7 +74,8 @@ final class MCPTestHarness: @unchecked Sendable {
     let transport = InMemoryMCPTransport()
 
     init(
-        items: [ScanItem], personal: [ScanItem] = [], rules: RuleSet? = nil, clock: any Clock = SystemClock(),
+        items: [ScanItem], byRoot: [String?: [ScanItem]] = [:], personal: [ScanItem] = [],
+        rules: RuleSet? = nil, clock: any Clock = SystemClock(),
         apps: [AppInfo] = [], leftovers: [String: [Leftover]] = [:],
         health: HealthStatus? = nil, duplicates: DuplicateResult? = nil, maxItemsPerClean: Int = 10_000,
         maxItemsPerScan: Int = 1_000,
@@ -93,7 +97,7 @@ final class MCPTestHarness: @unchecked Sendable {
             return RuleSet(rules: [rule])
         }()
         let services = MCPServices(
-            modules: StubModules(items: items, personal: personal),
+            modules: StubModules(items: items, byRoot: byRoot, personal: personal),
             cleaner: engine,
             history: history,
             audit: audit,

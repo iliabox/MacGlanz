@@ -55,22 +55,26 @@ public final class ToolRouter: Sendable {
 
     private func scan(_ arguments: [String: JSONValue]) async throws -> String {
         let modules = try stringArray(arguments, "modules") ?? services.modules.defaultScanModules
-        let roots = try stringArray(arguments, "roots")?.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? []
+        let roots = try folders(arguments, "roots")
         let minSize = try int64(arguments, "minSize") ?? 0
         let report = try await runScan(modules: modules, roots: roots, minSize: minSize)
         return try MCPJSON.encode(ScanAnswer(report, limit: services.maxItemsPerScan))
     }
 
+    /// A scanner starts from one folder, so every module runs once per root; `merge` drops what two
+    /// roots both found.
     private func runScan(modules: [String], roots: [URL], minSize: Int64) async throws -> ScanReport {
         var reports: [ScanReport] = []
         for module in modules {
-            guard let scanner = try services.modules.scanner(for: module, root: roots.first) else {
-                throw MCPError("UNKNOWN_MODULE",
-                               "Unknown module '\(module)'. Modules: \(services.modules.moduleNames.joined(separator: ", ")).",
-                               code: JSONRPC.invalidParams)
+            for root in roots.isEmpty ? [nil] : roots.map(Optional.some) {
+                guard let scanner = try services.modules.scanner(for: module, root: root) else {
+                    throw MCPError("UNKNOWN_MODULE",
+                                   "Unknown module '\(module)'. Modules: \(services.modules.moduleNames.joined(separator: ", ")).",
+                                   code: JSONRPC.invalidParams)
+                }
+                let context = ScanContext(roots: root.map { [$0] } ?? [], minSize: minSize, trigger: .automatic)
+                reports.append(await scanner.scan(context))
             }
-            let context = ScanContext(roots: roots, minSize: minSize, trigger: .automatic)
-            reports.append(await scanner.scan(context))
         }
         return ScanEngine.merge(reports)
     }
@@ -155,7 +159,7 @@ public final class ToolRouter: Sendable {
     /// human code on the user's screen (MacGlanz menu bar, after Approve). Never moves anything.
     private func planClean(_ arguments: [String: JSONValue]) async throws -> String {
         let modules = try stringArray(arguments, "modules") ?? services.modules.defaultPlanModules
-        let roots = try stringArray(arguments, "roots")?.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? []
+        let roots = try folders(arguments, "roots")
         let minSize = try int64(arguments, "minSize") ?? 0
         let report = try await runScan(modules: modules, roots: roots, minSize: minSize)
         // Files the scan found in use or just changed are never moved, so the human is not asked about them.
@@ -308,6 +312,21 @@ public final class ToolRouter: Sendable {
             throw MCPError("INVALID_PARAMS", "'\(key)' must be an array of strings.", code: JSONRPC.invalidParams)
         }
         return array.compactMap { $0.stringValue }
+    }
+
+    /// Full folder paths, each once. The server's own working folder means nothing to the agent, so a
+    /// relative path is an error.
+    private func folders(_ arguments: [String: JSONValue], _ key: String) throws -> [URL] {
+        var seen = Set<String>()
+        return try (stringArray(arguments, key) ?? []).compactMap { text in
+            let home = PathMath.path(of: services.homeDirectory)
+            let path = text == "~" || text.hasPrefix("~/") ? home + text.dropFirst() : text
+            guard path.hasPrefix("/"), !path.split(separator: "/").contains("..") else {
+                throw MCPError("INVALID_PARAMS", "'\(key)' needs full folder paths, not '\(text)'.", code: JSONRPC.invalidParams)
+            }
+            let folder = URL(filePath: PathMath.normalized(path), directoryHint: .isDirectory)
+            return seen.insert(PathMath.path(of: folder)).inserted ? folder : nil
+        }
     }
 
     private func int64(_ arguments: [String: JSONValue], _ key: String) throws -> Int64? {

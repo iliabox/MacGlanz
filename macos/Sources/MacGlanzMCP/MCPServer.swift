@@ -165,11 +165,17 @@ public struct MCPServer: Sendable {
 
     // MARK: Catalogs (announced on initialize, listed by */list)
 
+    private static let roots: JSONValue = [
+        "type": "array", "items": ["type": "string"],
+        "description": .string("Full paths of folders to look in instead of the home folder. For junk each one is treated as a "
+            + "home folder; the system's own temporary folders are scanned whatever is given here.")
+    ]
+
     public static var toolCatalog: [[String: JSONValue]] { [
         tool("scan", "Read-only scan of the modules junk, large-old-files, tmp (default: all). "
              + "Returns the totals by category and the 1,000 largest items.",
              properties: ["modules": ["type": "array", "items": ["type": "string"]],
-                            "roots": ["type": "array", "items": ["type": "string"]],
+                            "roots": Self.roots,
                             "minSize": ["type": "integer"]]),
         tool("health", "Mac health: OS version, disk, memory, battery. Read-only."),
         tool("duplicates", "Find duplicate files. Read-only.",
@@ -184,7 +190,7 @@ public struct MCPServer: Sendable {
              + "large-old-files lists the human's own files; name them only if they asked for that. "
              + "MacGlanz asks the human to approve and then shows them a code (GLZ-XXXX); nothing is moved.",
              properties: ["modules": ["type": "array", "items": ["type": "string"]],
-                            "roots": ["type": "array", "items": ["type": "string"]],
+                            "roots": Self.roots,
                             "minSize": ["type": "integer"]]),
         tool("clean", "Move the planned items to the Trash. Needs the confirmToken from plan_clean and "
              + "the humanCode MacGlanz shows once the human approves there, or a pre-authorized policyId. Engine safety always applies.",

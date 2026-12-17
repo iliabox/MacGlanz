@@ -80,13 +80,15 @@ public final class ScanEngine: Scanning {
         }
         let order = Dictionary(uniqueKeysWithValues: items.enumerated().map { ($1.id, $0) })
         items.sort { ($0.size, order[$1.id] ?? 0) > ($1.size, order[$0.id] ?? 0) }
+        // A module that ran for several folders says the same thing each time.
+        var told = Set<String>()
         let now = clock.now()
         return ScanReport(
             module: "smart-scan",
             items: items,
             startedAt: reports.map(\.startedAt).min() ?? now,
             finishedAt: reports.map(\.finishedAt).max() ?? now,
-            warnings: reports.flatMap(\.warnings)
+            warnings: reports.flatMap(\.warnings).filter { told.insert($0).inserted }
         )
     }
 
