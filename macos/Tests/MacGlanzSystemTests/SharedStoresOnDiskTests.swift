@@ -20,7 +20,7 @@ final class SharedStoresOnDiskTests: XCTestCase {
         try body(folder)
     }
 
-    private func event(_ name: String) -> AuditEvent {
+    private static func event(_ name: String) -> AuditEvent {
         AuditEvent(time: Date(timeIntervalSince1970: 2_000_000_000), type: .scanStarted, actor: .user, details: ["name": name])
     }
 
@@ -32,7 +32,7 @@ final class SharedStoresOnDiskTests: XCTestCase {
             }
 
             DispatchQueue.concurrentPerform(iterations: Self.writers) { writer in
-                for index in 0..<Self.writesEach { logs[writer].append(event("\(writer)-\(index)")) }
+                for index in 0..<Self.writesEach { logs[writer].append(Self.event("\(writer)-\(index)")) }
             }
 
             XCTAssertEqual(logs[0].verify(), .valid(lines: Self.writers * Self.writesEach))
@@ -66,12 +66,12 @@ final class SharedStoresOnDiskTests: XCTestCase {
             let other = open(folder.path(percentEncoded: false), O_RDONLY)
             XCTAssertEqual(flock(other, LOCK_EX), 0)
 
-            log.append(event("first"))
+            log.append(Self.event("first"))
             XCTAssertEqual(log.pendingCount, 1)
             XCTAssertFalse(FileManager.default.fileExists(atPath: file.path(percentEncoded: false)))
 
             close(other)
-            log.append(event("second"))
+            log.append(Self.event("second"))
             XCTAssertEqual(try log.events().compactMap { $0.details["name"] }, ["first", "second"])
             XCTAssertEqual(log.verify(), .valid(lines: 2))
         }
