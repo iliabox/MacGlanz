@@ -26,7 +26,7 @@ extension AppModel {
 
     public func runScheduledTaskIfDue() async {
         guard let services, !isScanning, !isCleaning else { return }
-        var settings = services.preferences.schedule
+        let settings = services.preferences.schedule
         let now = services.clock.now()
         guard settings.frequency.isDue(lastRun: settings.lastRun, now: now) else { return }
         guard !services.power.shouldSaveEnergy else {
@@ -44,14 +44,13 @@ extension AppModel {
         await scan(actor: .schedule)
         let found = junkItems.reduce(0) { $0 + $1.size }
         var cleaned: Int64 = 0
-        if settings.autoClean {
+        // Read again: the person may have turned auto-clean off while the scan ran.
+        if services.preferences.schedule.autoClean {
             let selection = AutoCleanPolicy().select(junkItems, rules: services.junkRules)
             await moveToTrash(selection.toClean, using: services, actor: .schedule)
             if !isDryRun { cleaned = selection.toClean.reduce(0) { $0 + $1.size } }
         }
-        settings.lastRun = now
-        services.preferences.setSchedule(settings)
-        schedule = settings
+        updateSchedule { $0.lastRun = now }
         lastScheduledRunWasCatchUp = catchUp
         logEvent(.scheduleRun, actor: .schedule, [
             "result": catchUp ? "catch-up" : "done", "foundBytes": "\(found)", "cleanedBytes": "\(cleaned)"
@@ -68,11 +67,13 @@ extension AppModel {
     }
 
     public func setScheduleFrequency(_ frequency: ScheduleFrequency) {
+        guard !isSettingManaged(.schedule) else { return }
         updateSchedule { $0.frequency = frequency }
         logEvent(.settingsChanged, ["setting": "schedule", "value": frequency.rawValue])
     }
 
     public func setAutoClean(_ autoClean: Bool) {
+        guard !isSettingManaged(.schedule) else { return }
         updateSchedule { $0.autoClean = autoClean }
         logEvent(.settingsChanged, ["setting": "autoClean", "value": "\(autoClean)"])
     }

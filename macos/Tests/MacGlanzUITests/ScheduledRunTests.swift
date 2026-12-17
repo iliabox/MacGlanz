@@ -49,6 +49,48 @@ final class ScheduledRunTests: XCTestCase {
         XCTAssertEqual(fixture.audit.recorded.last?.type, .scheduleRun)
     }
 
+    func testAManagedScheduleRunsOncePerIntervalAndStaysLocked() async throws {
+        let managed = ManagedConfig(schedule: ManagedSchedule(frequency: .daily, autoClean: false))
+        let fixture = JunkFixture(now: Self.now, managed: managed)
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+        await model.runScheduledTaskIfDue()
+        model.setScheduleFrequency(.off)
+        model.setAutoClean(true)
+
+        XCTAssertEqual(fixture.audit.recorded.filter { $0.type == .scanStarted }.count, 1, "not again at the next look")
+        XCTAssertEqual(fixture.preferences.schedule, ScheduleSettings(lastRun: Self.now), "the person's own settings stay")
+        XCTAssertEqual(model.schedule, ScheduleSettings(frequency: .daily, lastRun: Self.now))
+        XCTAssertFalse(fixture.audit.recorded.contains { $0.type == .settingsChanged })
+    }
+
+    /// Changes a setting while the scan runs, as a person in Settings would.
+    private struct ChangingScanner: Scanning {
+        let name = "changing"
+        let items: [ScanItem]
+        let change: @Sendable () -> Void
+
+        func scan(_ context: ScanContext, progress: @escaping @Sendable (Double) -> Void) async -> ScanReport {
+            change()
+            return ScanReport(module: name, items: items, startedAt: .distantPast, finishedAt: .distantPast)
+        }
+    }
+
+    func testTurningTheScheduleOffDuringARunWins() async throws {
+        let preferences = InMemoryPreferencesStore()
+        preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))
+        let off = ScheduleSettings(lastRun: Self.twoDaysAgo)
+        let scanner = ChangingScanner(items: JunkFixture.defaultItems) { preferences.setSchedule(off) }
+        let fixture = JunkFixture(scanner: scanner, now: Self.now, preferences: preferences)
+        let model = try fixture.makeModel()
+
+        await model.runScheduledTaskIfDue()
+
+        XCTAssertEqual(fixture.trash.calls.moved, [], "auto-clean was off by the time the scan ended")
+        XCTAssertEqual(preferences.schedule, ScheduleSettings(lastRun: Self.now), "the run does not turn it on again")
+    }
+
     func testAMissedRunCatchesUpOnceAndIsLoggedAsCatchUp() async throws {
         // Two days since the last run with a daily schedule: the run due yesterday was missed
         // while the Mac was asleep, so this one is a catch-up (§6, decision 1A).

@@ -86,9 +86,15 @@ public final class ManagedPreferencesStore: PreferencesStore {
         return ScheduleSettings(frequency: pinned.frequency, autoClean: pinned.autoClean, lastRun: base.schedule.lastRun)
     }
 
+    /// While the schedule is managed only `lastRun` is stored: it is a fact, not a setting, and
+    /// without it every look at the clock would find a run due.
     public func setSchedule(_ schedule: ScheduleSettings) {
-        guard !isManaged(.schedule) else { return }
-        base.setSchedule(schedule)
+        var stored = schedule
+        if isManaged(.schedule) {
+            stored = base.schedule
+            stored.lastRun = schedule.lastRun
+        }
+        base.setSchedule(stored)
     }
 
     public var agentStartsAtLogin: Bool { managed?.agentStartsAtLogin ?? base.agentStartsAtLogin }

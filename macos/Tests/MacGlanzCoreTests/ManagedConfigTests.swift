@@ -148,7 +148,8 @@ final class ManagedConfigTests: XCTestCase {
         store.setShowsMenuBarItem(true)
         store.setAllowsShredding(true)
         store.setAgentStartsAtLogin(true)
-        store.setSchedule(ScheduleSettings(frequency: .off, autoClean: true))
+        let lastRun = Date(timeIntervalSince1970: 1_900_000_000)
+        store.setSchedule(ScheduleSettings(frequency: .off, autoClean: true, lastRun: lastRun))
         XCTAssertTrue(store.dryRun)
         XCTAssertEqual(store.language, .german)
         XCTAssertFalse(store.showsMenuBarItem)
@@ -162,6 +163,8 @@ final class ManagedConfigTests: XCTestCase {
         XCTAssertTrue(base.allowsShredding)
         XCTAssertTrue(base.agentStartsAtLogin)
         XCTAssertEqual(base.schedule.frequency, .weekly)
+        // Except for the time of the last run, which no config can pin.
+        XCTAssertEqual(store.schedule.lastRun, lastRun)
     }
 
     func testManagedConfigCodableRoundTrip() throws {
