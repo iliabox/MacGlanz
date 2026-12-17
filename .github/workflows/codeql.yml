@@ -46,11 +46,12 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
 
       # The scheme with every product: the app, the menu bar agent, the CLI and the MCP server.
+      # No arch in the destination: the CodeQL tracer runs xcodebuild as x86_64, so arm64 is not offered.
       - name: Build the Swift package
         if: matrix.language == 'swift'
         working-directory: macos
         run: |
-          xcodebuild build -scheme MacGlanz-Package -destination 'platform=macOS,arch=arm64' \
+          xcodebuild build -scheme MacGlanz-Package -destination 'platform=macOS' \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Analyze
