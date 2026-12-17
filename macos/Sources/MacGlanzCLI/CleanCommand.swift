@@ -27,7 +27,7 @@ struct CleanCommand {
         guard let finished else { throw CommandFailure.runtime("Cleaning stopped before it finished.") }
         CLIText.warnings(finished.warnings, to: services.console)
         services.console.write(options.json ? try CLIJSON.encode(finished.operation) : summary(finished.operation))
-        return finished.operation.results.contains { $0.status == .failed } ? .failure : .success
+        return CLIText.exitCode(of: finished.operation, console: services.console)
     }
 
     /// `--report` takes a report file or a stored report id (SPEC-011 §10).

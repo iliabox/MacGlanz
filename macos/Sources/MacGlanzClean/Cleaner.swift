@@ -123,6 +123,7 @@ public final class Cleaner: Cleaning {
         // even if a stale report is cleaned later.
         if let scanSkip = item.skipReason { return scanSkip }
         if ProtectedPaths.isProtected(item.path, homeDirectory: homeDirectory) { return .protectedPath }
+        if ignoreSource.isUnreadable { return .ignoreListUnreadable }
         if ignore.isIgnored(item) { return .ignored }
         if PathMath.isInTrash(item.path) { return .alreadyInTrash }
         do {

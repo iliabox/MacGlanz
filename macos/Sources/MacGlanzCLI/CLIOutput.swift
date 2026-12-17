@@ -47,6 +47,16 @@ enum CLIText {
         return String(repeating: " ", count: max(0, 10 - size.count)) + size + "  " + path(url)
     }
 
+    /// Failed items are a failure, skipped ones are not (SPEC-011), unless a damaged ignore list
+    /// stopped everything: a script must not take that for a finished clean.
+    static func exitCode(of operation: CleanOperation, console: any Console) -> ExitCode {
+        if operation.isBlockedByIgnoreList {
+            warnings(["the ignore list (ignore.json) is damaged, so nothing is moved. Restore or delete it and try again."], to: console)
+            return .failure
+        }
+        return operation.results.contains { $0.status == .failed } ? .failure : .success
+    }
+
     static func warnings(_ warnings: [String], to console: any Console) {
         for warning in warnings {
             console.log("warning: \(warning)\n")

@@ -5,14 +5,17 @@ import Foundation
 import MacGlanzCore
 import Synchronization
 
-/// An ignore list kept in memory. `failsToSave` simulates an unwritable file.
+/// An ignore list kept in memory. `failsToSave` simulates an unwritable file,
+/// `isUnreadable` a damaged one.
 public final class InMemoryIgnoreListStore: IgnoreListStore {
     private let state: Mutex<IgnoreList>
     private let failsToSave: Bool
+    public let isUnreadable: Bool
 
-    public init(_ list: IgnoreList = IgnoreList(), failsToSave: Bool = false) {
+    public init(_ list: IgnoreList = IgnoreList(), failsToSave: Bool = false, isUnreadable: Bool = false) {
         state = Mutex(list)
         self.failsToSave = failsToSave
+        self.isUnreadable = isUnreadable
     }
 
     public var current: IgnoreList { state.withLock { $0 } }

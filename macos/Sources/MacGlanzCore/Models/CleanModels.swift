@@ -17,6 +17,8 @@ public enum SkipReason: String, Codable, Sendable {
     case dryRun
     case protectedPath
     case ignored
+    /// The ignore list cannot be read, so the item may be one the person wants kept (REQ-SAF-03).
+    case ignoreListUnreadable
     case notFound
     case alreadyInTrash
     case cancelled
@@ -88,6 +90,11 @@ public struct CleanOperation: Identifiable, Codable, Sendable, Equatable {
     public var movedResults: [CleanResult] { results.filter { $0.status == .movedToTrash } }
 
     public var freedBytes: Int64 { movedResults.reduce(0) { $0 + $1.size } }
+
+    /// Nothing was moved because the ignore list cannot be read.
+    public var isBlockedByIgnoreList: Bool {
+        movedResults.isEmpty && results.contains { $0.skipReason == .ignoreListUnreadable }
+    }
 
     public var hasProblems: Bool { results.contains { $0.status != .movedToTrash } }
 

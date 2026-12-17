@@ -213,6 +213,7 @@ final class ManagedConfigTests: XCTestCase {
     private final class StubIgnoreStore: IgnoreListStore, @unchecked Sendable {
         private var list = IgnoreList()
         var current: IgnoreList { list }
+        var isUnreadable: Bool { false }
         func add(path: URL) throws { list = list.adding(path: path) }
         func remove(path: String) throws { list = list.removing(path: path) }
     }

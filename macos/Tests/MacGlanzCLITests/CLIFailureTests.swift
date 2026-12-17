@@ -37,7 +37,8 @@ final class CLIFailureTests: XCTestCase {
     }
 
     private func run(
-        _ arguments: String..., answers: [String]? = nil, stores: FailingStores? = nil, health: HealthStatus? = nil
+        _ arguments: String..., answers: [String]? = nil, stores: FailingStores? = nil, health: HealthStatus? = nil,
+        ignore: any IgnoreListProviding = IgnoreList()
     ) async -> Run {
         let console = SpyConsole(answers: answers)
         let audit = SpyAuditLog()
@@ -45,7 +46,9 @@ final class CLIFailureTests: XCTestCase {
         let app = "/Users/test/Applications/Example.app"
         let files = MockFileStore()
         files.addFile(app, size: 5_000)
-        let cleaner = Cleaner(trash: trash, history: InMemoryHistoryStore(), fileSystem: files, homeDirectory: CLIHarness.home)
+        let cleaner = Cleaner(
+            trash: trash, history: InMemoryHistoryStore(), fileSystem: files, ignore: ignore, homeDirectory: CLIHarness.home
+        )
         let tool = CommandLineTool(services: CLIServices(
             modules: FakeModules(items: []), cleaner: cleaner, history: InMemoryHistoryStore(), console: console,
             readFile: { _ in throw CocoaError(.fileReadNoSuchFile) }, audit: audit,
@@ -70,6 +73,14 @@ final class CLIFailureTests: XCTestCase {
         let yes = await run("uninstall", "com.example.App", answers: [" Y "])
         XCTAssertEqual(yes.code, .success)
         XCTAssertEqual(yes.trash.calls.moved.map(\.path), ["/Users/test/Applications/Example.app"])
+    }
+
+    func testADamagedIgnoreListIsAFailureThatSaysWhy() async {
+        let result = await run("uninstall", "com.example.App", "--yes", ignore: InMemoryIgnoreListStore(isUnreadable: true))
+
+        XCTAssertEqual(result.code, .failure)
+        XCTAssertEqual(result.trash.calls.moved, [])
+        XCTAssertTrue(result.console.errors.contains("ignore.json"))
     }
 
     // MARK: - Agent commands

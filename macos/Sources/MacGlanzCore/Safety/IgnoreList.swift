@@ -65,11 +65,15 @@ public struct IgnoreList: Codable, Sendable, Equatable {
 /// it, so a path the user ignores is respected from the next scan or clean on (REQ-SAF-03).
 public protocol IgnoreListProviding: Sendable {
     var current: IgnoreList { get }
+    /// True when the person's list exists but cannot be read. Nobody knows then what it protects,
+    /// so the Cleaner moves nothing.
+    var isUnreadable: Bool { get }
 }
 
 extension IgnoreList: IgnoreListProviding {
     /// A fixed list provides itself.
     public var current: IgnoreList { self }
+    public var isUnreadable: Bool { false }
 }
 
 /// The user's ignore list, kept between launches. Changing it never touches the files it names.
@@ -96,6 +100,8 @@ public final class UnionIgnoreListStore: IgnoreListStore, Sendable {
     public var current: IgnoreList {
         store.current.adding(pathStrings: extraPaths)
     }
+
+    public var isUnreadable: Bool { store.isUnreadable }
 
     public func add(path: URL) throws {
         try store.add(path: path)

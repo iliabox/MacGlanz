@@ -18085,6 +18085,86 @@
           }
         }
       }
+    },
+    "Nothing was moved: your list of ignored items is damaged, and it may name something you want to keep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts wurde bewegt: Deine Liste ignorierter Objekte ist beschädigt und kann etwas enthalten, das du behalten möchtest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha movido nada: tu lista de elementos ignorados está dañada y puede incluir algo que quieres conservar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été déplacé : votre liste d’éléments ignorés est endommagée et peut contenir un élément que vous voulez garder."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato spostato nulla: l’elenco degli elementi ignorati è danneggiato e potrebbe contenere qualcosa che vuoi conservare."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi movido: a tua lista de itens ignorados está danificada e pode incluir algo que queres manter."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не переміщено: список ігнорованих об’єктів пошкоджено, і в ньому може бути те, що ви хочете зберегти."
+          }
+        }
+      }
+    },
+    "Restore or delete the file ignore.json in ~/Library/Application Support/dev.aistra.macglanz, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle die Datei ignore.json in ~/Library/Application Support/dev.aistra.macglanz wieder her oder lösche sie und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaura o elimina el archivo ignore.json en ~/Library/Application Support/dev.aistra.macglanz e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurez ou supprimez le fichier ignore.json dans ~/Library/Application Support/dev.aistra.macglanz, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina o elimina il file ignore.json in ~/Library/Application Support/dev.aistra.macglanz e riprova."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaura ou elimina o ficheiro ignore.json em ~/Library/Application Support/dev.aistra.macglanz e tenta novamente."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновіть або видаліть файл ignore.json у ~/Library/Application Support/dev.aistra.macglanz і спробуйте ще раз."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -297,6 +297,24 @@ final class CleanerTests: XCTestCase {
         XCTAssertTrue(trash.calls.moved.isEmpty)
     }
 
+    /// A damaged ignore list may name any of the items, so nothing at all is moved.
+    func testADamagedIgnoreListStopsTheClean() async throws {
+        let fix = Fixture()
+        let file = fix.addFile("/Users/test/Library/Caches/app/blob")
+        let trash = SpyTrashService()
+        let cleaner = Cleaner(
+            trash: trash, history: fix.history, fileSystem: fix.store,
+            ignore: InMemoryIgnoreListStore(isUnreadable: true), homeDirectory: fix.home
+        )
+
+        for dryRun in [false, true] {
+            let operation = await fix.run(cleaner, [fix.item(file)], dryRun: dryRun)
+            XCTAssertEqual(operation?.results.first?.skipReason, .ignoreListUnreadable)
+            XCTAssertEqual(operation?.isBlockedByIgnoreList, true)
+        }
+        XCTAssertTrue(trash.calls.moved.isEmpty)
+    }
+
     func testUndoReportsAProtectedOriginalPathAsAnError() async {
         let fix = Fixture()
         let item = fix.item(URL(filePath: "/System/Library/CoreServices/SystemVersion.plist"))

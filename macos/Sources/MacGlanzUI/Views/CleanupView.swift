@@ -92,6 +92,10 @@ struct CleanResultBanner: View {
         switch model.cleanPhase {
         case .idle, .cleaning:
             EmptyView()
+        case .finished(let operation) where operation.isBlockedByIgnoreList:
+            banner(symbol: "exclamationmark.triangle.fill", tint: .orange, text: blockedText) {
+                EmptyView()
+            }
         case .finished(let operation) where operation.dryRun:
             // A check: nothing moved, nothing recorded, nothing to undo (REQ-SAF-04).
             banner(symbol: "checklist", tint: .blue, text: checkText(operation)) {
@@ -113,6 +117,11 @@ struct CleanResultBanner: View {
                 EmptyView()
             }
         }
+    }
+
+    private var blockedText: String {
+        loc("Nothing was moved: your list of ignored items is damaged, and it may name something you want to keep.") + "\n"
+            + loc("Restore or delete the file ignore.json in ~/Library/Application Support/dev.aistra.macglanz, then try again.")
     }
 
     private func finishedText(_ operation: CleanOperation) -> String {
