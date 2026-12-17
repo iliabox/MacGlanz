@@ -43,13 +43,17 @@ fi
 BUNDLE_DIR="${APP_NAME}.app"
 CONTENTS="${BUNDLE_DIR}/Contents"
 
+# `MacGlanz` and the CLI `macglanz` are the same file name on a case-insensitive disk (the macOS
+# default), so the app is built into its own folder.
+BUILD_DIR=".build/app"
+
 # bash 3.2 (macOS /bin/bash) + set -u: expanding an empty array errors as "unbound variable",
 # so guard the expansion.
-swift build -c release --product MacGlanz ${EXTRA_SWIFTC_FLAGS[@]+"${EXTRA_SWIFTC_FLAGS[@]}"}
+swift build -c release --product MacGlanz --scratch-path "${BUILD_DIR}" ${EXTRA_SWIFTC_FLAGS[@]+"${EXTRA_SWIFTC_FLAGS[@]}"}
 
 rm -rf "${BUNDLE_DIR}"
 mkdir -p "${CONTENTS}/MacOS" "${CONTENTS}/Resources"
-cp .build/release/MacGlanz "${CONTENTS}/MacOS/${APP_NAME}"
+cp "${BUILD_DIR}/release/MacGlanz" "${CONTENTS}/MacOS/${APP_NAME}"
 
 PLIST="${CONTENTS}/Info.plist"
 # No touch: PlistBuddy creates the plist on the first Add; an existing empty file would fail to parse.
@@ -85,7 +89,7 @@ if command -v hiutil >/dev/null; then
 fi
 # SwiftPM resource bundles (rules copy, String Catalog) must sit next to the binary's
 # bundle accessor — without them the app crashes at launch ("unable to find bundle").
-for bundle in .build/release/MacGlanz_*.bundle; do
+for bundle in "${BUILD_DIR}"/release/MacGlanz_*.bundle; do
     cp -R "${bundle}" "${CONTENTS}/Resources/"
 done
 

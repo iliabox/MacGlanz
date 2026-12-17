@@ -29,11 +29,13 @@ jobs:
       - name: Localization (7 languages, REQ-UI-12)
         run: python3 scripts/check-localization.py
 
+      # `MacGlanz` and `macglanz` are the same file name on a case-insensitive disk (the macOS
+      # default), so the app and the CLI are built into separate folders.
       - name: Build release binary
         working-directory: macos
         run: |
           set -o pipefail
-          swift build -c release --product MacGlanz 2>&1 | tee release-build.log
+          swift build -c release --product MacGlanz --scratch-path .build/app 2>&1 | tee release-build.log
           if grep -nE '(^|[^a-z])warning:' release-build.log; then echo "::error::warnings in build output"; exit 1; fi
 
       - name: Run tests (TDD gate)
@@ -45,7 +47,7 @@ jobs:
 
       - name: Build CLI release binary
         working-directory: macos
-        run: swift build -c release --product macglanz
+        run: swift build -c release --product macglanz --scratch-path .build/cli
 
       - name: Package app bundle
         working-directory: macos
@@ -60,7 +62,7 @@ jobs:
           mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}"
 
           # Copy the release binary
-          cp .build/release/MacGlanz "${MACOS_DIR}/${APP_NAME}"
+          cp .build/app/release/MacGlanz "${MACOS_DIR}/${APP_NAME}"
 
           # Generate a minimal Info.plist
           /usr/libexec/PlistBuddy -c "Add :CFBundleName string ${APP_NAME}" "${CONTENTS}/Info.plist" 2>/dev/null || touch "${CONTENTS}/Info.plist"
@@ -82,7 +84,7 @@ jobs:
           cp -R Help/MacGlanz.help "${RESOURCES_DIR}/MacGlanz.help"
 
           # SwiftPM resource bundles must sit in Resources (app crashes without them)
-          for bundle in .build/release/MacGlanz_*.bundle; do
+          for bundle in .build/app/release/MacGlanz_*.bundle; do
               cp -R "${bundle}" "${RESOURCES_DIR}/"
           done
 
@@ -97,7 +99,11 @@ jobs:
         working-directory: macos
         run: |
           mkdir -p cli-dist
-          cp .build/release/macglanz cli-dist/macglanz
+          cp .build/cli/release/macglanz cli-dist/macglanz
+          if cmp -s cli-dist/macglanz MacGlanz.app/Contents/MacOS/MacGlanz; then
+            echo "::error::the app bundle contains the CLI binary"
+            exit 1
+          fi
 
       - name: Sign with Developer ID (hardened runtime)
         working-directory: macos
