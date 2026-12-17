@@ -34,15 +34,30 @@ public struct IgnoreList: Codable, Sendable, Equatable {
         return categories.contains(item.category) || isIgnored(path: item.path)
     }
 
+    /// Case is ignored, as on the Mac's disk: `~/library/x` and `~/Library/x` are one folder.
     public func isIgnored(path url: URL) -> Bool {
-        let path = PathMath.path(of: url)
-        return paths.contains { PathMath.isSameOrDescendant(path, of: $0) }
+        guard !paths.isEmpty else { return false }
+        let path = PathMath.path(of: url).lowercased()
+        return paths.contains { PathMath.isSameOrDescendant(path, of: $0.lowercased()) }
     }
 
     /// True when some ignored path lies inside `directory`, so it cannot be cleaned as a whole.
     public func containsIgnoredPath(within directory: URL) -> Bool {
-        let path = PathMath.path(of: directory)
-        return paths.contains { PathMath.isSameOrDescendant($0, of: path) }
+        guard !paths.isEmpty else { return false }
+        let path = PathMath.path(of: directory).lowercased()
+        return paths.contains { PathMath.isSameOrDescendant($0.lowercased(), of: path) }
+    }
+
+    /// The last check before a move: true when moving the item would move something ignored, which
+    /// includes an ignored path inside a folder. Symbolic links are resolved, because an item can
+    /// come from a report written elsewhere and name the same place in another way.
+    public func forbidsMoving(_ item: ScanItem) -> Bool {
+        if isIgnored(item) { return true }
+        guard !paths.isEmpty else { return false }
+        let ignored = paths.flatMap { ProtectedPaths.variants(of: URL(filePath: $0)) }
+        return ProtectedPaths.variants(of: item.path).contains { candidate in
+            ignored.contains { PathMath.isSameOrDescendant(candidate, of: $0) || PathMath.isSameOrDescendant($0, of: candidate) }
+        }
     }
 
     /// The same list with one more path; a path already there is kept once.

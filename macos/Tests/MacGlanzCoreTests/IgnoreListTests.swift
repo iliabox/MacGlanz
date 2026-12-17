@@ -31,6 +31,38 @@ final class IgnoreListTests: XCTestCase {
         XCTAssertFalse(list.containsIgnoredPath(within: URL(filePath: "/Users/test/Library/Caches/other")))
     }
 
+    func testCaseDoesNotMatter() {
+        let list = IgnoreList(paths: [URL(filePath: "/Users/test/Library/Caches/App/Keep")])
+        XCTAssertTrue(list.isIgnored(path: URL(filePath: "/users/test/library/caches/app/keep/file")))
+        XCTAssertTrue(list.containsIgnoredPath(within: URL(filePath: "/Users/test/library/caches/app")))
+    }
+
+    func testMovingAFolderWithAnIgnoredPathInsideIsForbidden() {
+        let list = IgnoreList(paths: [URL(filePath: "/Users/test/Library/Caches/app/keep")], ruleIDs: ["keep.rule"])
+        for path in ["app", "app/keep", "app/keep/file", "APP"] {
+            XCTAssertTrue(list.forbidsMoving(item("/Users/test/Library/Caches/" + path)), path)
+        }
+        XCTAssertTrue(list.forbidsMoving(item("/other", rule: "keep.rule")))
+        for path in ["app/keeper", "app/other", "application"] {
+            XCTAssertFalse(list.forbidsMoving(item("/Users/test/Library/Caches/" + path)), path)
+        }
+        XCTAssertFalse(IgnoreList().forbidsMoving(item("/Users/test/Library/Caches/app")))
+    }
+
+    /// Uses a real link in a temporary folder: the list names the real place, the item the link.
+    func testALinkToAnIgnoredPlaceDoesNotGetAround() throws {
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appending(component: UUID().uuidString, directoryHint: .isDirectory)
+        let real = folder.appending(component: "real", directoryHint: .isDirectory)
+        let link = folder.appending(component: "link", directoryHint: .notDirectory)
+        try files.createDirectory(at: real.appending(component: "keep"), withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: folder) }
+        try files.createSymbolicLink(at: link, withDestinationURL: real)
+        let list = IgnoreList(paths: [real.appending(component: "keep")])
+
+        XCTAssertTrue(list.forbidsMoving(item(PathMath.path(of: link) + "/keep")))
+    }
+
     func testRoundTripsThroughJSON() throws {
         let list = IgnoreList(paths: [URL(filePath: "/x")], ruleIDs: ["a.b"], categories: [.trash])
         let decoded = try JSONDecoder().decode(IgnoreList.self, from: JSONEncoder().encode(list))

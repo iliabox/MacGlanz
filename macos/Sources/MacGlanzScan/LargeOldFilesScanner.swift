@@ -127,7 +127,8 @@ public final class LargeOldFilesScanner: Scanning {
         guard limits.match(size: size, modifiedAt: modifiedAt),
               !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
         let item = ScanItem(path: path, size: size, category: .largeOldFiles, modifiedAt: modifiedAt)
-        guard !ignore.isIgnored(item) else { return }
+        // A package moves as a whole, so an ignored path inside keeps all of it.
+        guard !ignore.isIgnored(item), !ignore.containsIgnoredPath(within: path) else { return }
         found.items.append(item)
     }
 

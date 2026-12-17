@@ -134,6 +134,19 @@ final class LargeOldFilesScannerTests: XCTestCase {
         XCTAssertTrue(report.warnings.isEmpty)
     }
 
+    /// A package is offered whole, so it is left out when something inside is ignored.
+    func testAPackageWithAnIgnoredPathInsideIsLeftOut() async {
+        let fileSystem = MockFileStore()
+        let library = "/Users/test/Pictures/Old.photoslibrary"
+        fileSystem.addFile(library + "/originals/a.heic", size: 900_000_000, modifiedAt: now)
+
+        let offered = await scan(fileSystem)
+        let kept = await scan(fileSystem, ignore: IgnoreList(paths: [URL(filePath: library + "/originals")]))
+
+        XCTAssertEqual(offered.items.count, 1)
+        XCTAssertEqual(kept.items, [])
+    }
+
     /// REQ-SAF-03: a path the user ignores is left out from the next scan on.
     func testAPathIgnoredBetweenScansIsLeftOutNextTime() async throws {
         let fileSystem = MockFileStore()
