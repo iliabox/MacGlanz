@@ -288,7 +288,7 @@ enum CompositionRoot {
             // SPEC-018: read-only cloud-storage analysis + OS eviction per selected item.
             cloudAnalyzer: CloudStorageAnalyzer(fileSystem: fileSystem, flags: URLResourceFileFlags()),
             cloudEvictor: BrctlEvictor(),
-            // SPEC-017: read-only similar-photos finder over ~/Pictures and the Photos library.
+            // SPEC-017: read-only similar-photos finder over ~/Pictures, without the Photos library.
             similarPhotoFinder: SimilarPhotoFinder(
                 fileSystem: fileSystem, pixels: ImageIOPixelReader(), flags: URLResourceFileFlags(),
                 ignore: ignore, homeDirectory: home

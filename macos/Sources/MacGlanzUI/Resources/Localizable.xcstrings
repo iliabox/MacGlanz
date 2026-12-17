@@ -9123,42 +9123,42 @@
         }
       }
     },
-    "Near-identical photos in ~/Pictures and your Photos library. You choose the kept copy." : {
+    "Near-identical photos in ~/Pictures, except your Photos library. One photo of each group always stays." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fast identische Fotos in ~/Pictures und deiner Fotos-Mediathek. Die behaltene Kopie bestimmst du; nichts wird automatisch verschoben."
+            "value" : "Fast identische Fotos in ~/Pictures, außer deiner Fotomediathek. Ein Foto jeder Gruppe bleibt immer erhalten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotos casi idénticas en ~/Pictures y tu biblioteca de Fotos. La copia que se conserva la eliges tú; no se mueve nada automáticamente."
+            "value" : "Fotos casi idénticas en ~/Pictures, excepto tu fototeca. Siempre se conserva una foto de cada grupo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photos quasi identiques dans ~/Pictures et votre bibliothèque Photos. La copie conservée est votre choix ; rien n’est déplacé automatiquement."
+            "value" : "Photos presque identiques dans ~/Pictures, sauf votre photothèque. Une photo de chaque groupe est toujours conservée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foto quasi identiche in ~/Pictures e nella tua libreria Foto. La copia da tenere la scegli tu; nulla viene spostato automaticamente."
+            "value" : "Foto quasi identiche in ~/Pictures, esclusa la tua libreria di Foto. Di ogni gruppo resta sempre una foto."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotografias quase idênticas em ~/Pictures e na tua biblioteca de Fotos. A cópia que fica é tu que escolhes; nada é movido automaticamente."
+            "value" : "Fotografias quase idênticas em ~/Pictures, exceto a tua fototeca. Fica sempre uma fotografia de cada grupo."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "майже ідентичні фото в ~/Pictures і вашій бібліотеці Photos. Яку копію залишити — вирішуєте ви; нічого не переміщується автоматично."
+            "value" : "Майже однакові фото в ~/Pictures, крім медіатеки «Фото». Одне фото з кожної групи завжди лишається."
           }
         }
       }

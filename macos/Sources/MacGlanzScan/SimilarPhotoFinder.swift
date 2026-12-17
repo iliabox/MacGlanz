@@ -25,17 +25,9 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
     private let algorithm: PhotoHashAlgorithm
     private let maxDistance: Int
 
-    /// Default roots: ~/Pictures plus the Masters/ folder of every Photos library package in it
-    /// (the package is read read-only, REQ-PHO-01).
-    public static func defaultRoots(home: URL, fileSystem: any FileSystemProviding) -> [URL] {
-        var roots = [home.appending(path: "Pictures", directoryHint: .isDirectory)]
-        let pictures = roots[0]
-        if let entries = try? fileSystem.contentsOfDirectory(at: pictures) {
-            for entry in entries where entry.pathExtension == "photoslibrary" {
-                roots.append(entry.appending(path: "Masters", directoryHint: .isDirectory))
-            }
-        }
-        return roots
+    /// The default root is ~/Pictures; the Photos library inside it is never entered (see `walk`).
+    public static func defaultRoots(home: URL) -> [URL] {
+        [home.appending(path: "Pictures", directoryHint: .isDirectory)]
     }
 
     public init(
@@ -58,7 +50,7 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
     }
 
     public func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult {
-        let effectiveRoots = roots.isEmpty ? Self.defaultRoots(home: homeDirectory, fileSystem: fileSystem) : roots
+        let effectiveRoots = roots.isEmpty ? Self.defaultRoots(home: homeDirectory) : roots
         var photos: [SimilarPhoto] = []
         var placeholders: [SimilarPhoto] = []
         var warnings: [String] = []
@@ -130,8 +122,9 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
     }
 
     /// Depth-first walk; symlinks never followed, protected/ignored paths and tiny files skipped.
+    /// Packages are never opened: a photo moved out of a Photos library would damage the library.
     private func walk(_ directory: URL, depth: Int, seen: inout Set<String>, visit: (URL, Int64) -> Void) {
-        guard depth <= Self.maxDepth else { return }
+        guard depth <= Self.maxDepth, !LargeOldFilesScanner.isPackage(directory) else { return }
         // Read-only walk: protected-as-a-whole folders (~/Pictures…) may be entered; the Cleaner
         // still refuses to move anything protected. Only protected trees (Keychains, Mail…) are skipped.
         if !ProtectedPaths.canEnter(directory, homeDirectory: homeDirectory)

@@ -22,7 +22,8 @@ public final class LargeOldFilesScanner: Scanning {
     /// Folder extensions macOS treats as one document.
     public static let packageExtensions: Set<String> = [
         "app", "bundle", "framework", "plugin", "kext", "pkg", "mpkg", "xcarchive",
-        "photoslibrary", "musiclibrary", "tvlibrary", "imovielibrary", "fcpbundle", "logicx", "band",
+        "photoslibrary", "photolibrary", "migratedphotolibrary", "aplibrary", "lrlibrary", "lrdata",
+        "musiclibrary", "tvlibrary", "imovielibrary", "fcpbundle", "logicx", "band",
         "sparsebundle", "vmwarevm", "pvm", "utm"
     ]
     public let name = "large-old-files"

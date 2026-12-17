@@ -144,6 +144,7 @@ extension AppModel {
         excludedJunkItems.subtract(moved)
         removeFromSpaceMap(operation.movedResults.map(\.originalPath))
         removeFromDuplicates(operation.movedResults.map(\.originalPath))
+        removeFromSimilarPhotos(operation.movedResults.map(\.originalPath))
         removeUninstalledApps(operation.movedResults.map(\.originalPath))
         removeMovedOrphans(operation.movedResults.map(\.originalPath))
         removeClearedBrowserData(operation.movedResults.map(\.originalPath))

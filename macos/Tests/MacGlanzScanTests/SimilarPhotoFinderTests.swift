@@ -156,7 +156,7 @@ final class SimilarPhotoFinderTests: XCTestCase {
             "/Users/test/Pictures/solo.jpg": scene(),
             "/Users/test/Pictures/other.jpg": scene()
         ])
-        // roots: [] → defaultRoots(home) = ~/Pictures (+ photoslibrary Masters when present).
+        // roots: [] → defaultRoots(home) = ~/Pictures.
         let result = await finder(store, pixels).find(roots: [], minSize: 1)
         XCTAssertEqual(result.groups.count, 1)
     }
@@ -194,14 +194,23 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertTrue(pixels.readPaths.isEmpty)
     }
 
-    func testDefaultRootsIncludeThePhotosLibraryPackage() {
+    func testPhotoLibrariesAreNeverOpened() async throws {
         let store = MockFileStore()
-        store.addDirectory("/Users/test/Pictures/Photos Library.photoslibrary")
-        store.addDirectory("/Users/test/Pictures/Photos Library.photoslibrary/Masters")
-        let roots = SimilarPhotoFinder.defaultRoots(home: home, fileSystem: store)
-        XCTAssertEqual(roots.map { PathMath.path(of: $0) }, [
-            "/Users/test/Pictures",
-            "/Users/test/Pictures/Photos Library.photoslibrary/Masters"
-        ])
+        let library = "/Users/test/Pictures/Photos Library.photoslibrary"
+        let inside = [
+            "\(library)/originals/0/a.heic", "\(library)/Masters/b.heic",
+            "/Users/test/Pictures/Old/iPhoto Library.migratedphotolibrary/Masters/c.heic"
+        ]
+        let outside = ["/Users/test/Pictures/x.heic", "/Users/test/Pictures/y.heic"]
+        for path in inside + outside { store.addFile(path, size: 2_000_000) }
+        let pixels = FakePixels(Dictionary(uniqueKeysWithValues: (inside + outside).map { ($0, scene()) }))
+        let finder = finder(store, pixels)
+
+        let byDefault = await finder.find(roots: [], minSize: 1)
+        XCTAssertEqual(byDefault.groups.map { $0.photos.map(\.path) }, [outside])
+        XCTAssertEqual(pixels.readPaths.sorted(), outside, "a file moved out of a library would damage it")
+
+        let asRoot = await finder.find(roots: [URL(filePath: library)], minSize: 1)
+        XCTAssertEqual(asRoot, SimilarPhotoResult(), "not even when asked for by name")
     }
 }

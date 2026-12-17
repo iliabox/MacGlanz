@@ -43,7 +43,7 @@ struct DuplicatesView: View {
             PageHeader(
                 title: loc("Similar Photos"),
                 subtitle: loc(
-                    "Near-identical photos in ~/Pictures and your Photos library. You choose the kept copy."
+                    "Near-identical photos in ~/Pictures, except your Photos library. One photo of each group always stays."
                 )
             ) {
                 Button(loc("Find Similar Photos"), systemImage: "photo.on.rectangle.angled") {
@@ -162,7 +162,7 @@ private struct SimilarPhotoRow: View {
             )
             .toggleStyle(.checkbox)
             .labelsHidden()
-            .disabled(photo.iCloudPlaceholder)
+            .disabled(photo.iCloudPlaceholder || model.isSimilarPhotoKept(photo))
             VStack(alignment: .leading, spacing: 2) {
                 Text(photo.path)
                     .font(.callout.monospaced())
@@ -172,6 +172,12 @@ private struct SimilarPhotoRow: View {
                 Text("\(photo.width)×\(photo.height) · \(photo.size.byteString)\(live)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+            }
+            if model.isSimilarPhotoKept(photo) {
+                Spacer(minLength: 8)
+                Label(loc("Kept"), systemImage: "checkmark.seal.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.green)
             }
         }
         .contextMenu {

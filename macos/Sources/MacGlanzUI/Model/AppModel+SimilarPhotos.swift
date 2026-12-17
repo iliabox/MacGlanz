@@ -36,11 +36,11 @@ extension AppModel {
     }
 
     /// Marks/unmarks a copy. Placeholders are never markable: they are not downloaded (REQ-PHO-07).
+    /// The last unmarked photo of a group is not markable either: one photo always stays.
     public func toggleSimilarPhotoMark(_ photo: SimilarPhoto) {
-        guard !photo.iCloudPlaceholder else { return }
         if similarPhotosState.marked.contains(photo.path) {
             similarPhotosState.marked.remove(photo.path)
-        } else {
+        } else if !photo.iCloudPlaceholder, let group = similarPhotoGroup(of: photo), !isKept(photo, in: group) {
             similarPhotosState.marked.insert(photo.path)
         }
     }
@@ -49,18 +49,46 @@ extension AppModel {
         similarPhotosState.marked.contains(photo.path)
     }
 
+    /// True for the one photo left unmarked in its group; unmark another photo to free it.
+    public func isSimilarPhotoKept(_ photo: SimilarPhoto) -> Bool {
+        similarPhotoGroup(of: photo).map { isKept(photo, in: $0) } ?? false
+    }
+
+    private func similarPhotoGroup(of photo: SimilarPhoto) -> SimilarPhotoGroup? {
+        similarPhotoGroups.first { $0.photos.contains { $0.path == photo.path } }
+    }
+
+    private func isKept(_ photo: SimilarPhoto, in group: SimilarPhotoGroup) -> Bool {
+        group.photos.allSatisfy { ($0.path == photo.path) != isSimilarPhotoMarked($0) }
+    }
+
     /// The marked copies plus their Live Photo `.mov` companions — the pair is kept together.
+    /// A companion that a staying photo shares (IMG_1.heic and IMG_1.jpg) stays with that photo.
     public var similarPhotosToMove: [ScanItem] {
+        let photos = similarPhotoGroups.flatMap(\.photos)
+        var skipped = Set(photos.filter { !isSimilarPhotoMarked($0) }.compactMap(\.livePhotoCompanion))
         var items: [ScanItem] = []
-        for group in similarPhotoGroups {
-            for photo in group.photos where similarPhotosState.marked.contains(photo.path) {
-                items.append(ScanItem(path: URL(filePath: photo.path), size: photo.size, category: .duplicates))
-                if let companion = photo.livePhotoCompanion {
-                    items.append(ScanItem(path: URL(filePath: companion), size: 0, category: .duplicates))
-                }
+        for photo in photos where isSimilarPhotoMarked(photo) {
+            items.append(ScanItem(path: URL(filePath: photo.path), size: photo.size, category: .duplicates))
+            if let companion = photo.livePhotoCompanion, skipped.insert(companion).inserted {
+                items.append(ScanItem(path: URL(filePath: companion), size: 0, category: .duplicates))
             }
         }
         return items
+    }
+
+    /// Called when a clean finishes: moved photos leave their group, and one photo is not a group.
+    func removeFromSimilarPhotos(_ paths: [URL]) {
+        let moved = Set(paths.map { PathMath.path(of: $0) })
+        guard !moved.isEmpty, let result = similarPhotosState.result else { return }
+        let groups = result.groups.compactMap { group in
+            let left = group.photos.filter { !moved.contains($0.path) }
+            return left.count > 1 ? SimilarPhotoGroup(hash: group.hash, photos: left) : nil
+        }
+        similarPhotosState.result = SimilarPhotoResult(
+            groups: groups, placeholders: result.placeholders.filter { !moved.contains($0.path) }, warnings: result.warnings
+        )
+        similarPhotosState.marked.formIntersection(groups.flatMap(\.photos).map(\.path))
     }
 
     public var similarPhotosToMoveCount: Int { similarPhotosToMove.count }
