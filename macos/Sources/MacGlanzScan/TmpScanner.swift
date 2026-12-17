@@ -5,6 +5,7 @@ import Foundation
 import MacGlanzCore
 
 /// Bounds for the temporary-area walk (SPEC-021 REQ-TMP-02): depth, visited entries, recency.
+/// A folder below `maxDepth` is skipped on its own; `maxEntries` stops the whole walk.
 public struct TmpScanLimits: Sendable, Equatable {
     public let maxDepth: Int
     public let maxEntries: Int
@@ -76,7 +77,10 @@ public final class TmpScanner: Scanning {
             progress(Double(offset + 1) / Double(max(roots.count, 1)))
         }
         if state.truncated {
-            warnings.append("Temporary scan stopped at its limits (depth \(limits.maxDepth), \(limits.maxEntries) entries)")
+            warnings.append("Temporary scan stopped at its limits (\(limits.maxEntries) entries)")
+        }
+        if state.tooDeep > 0 {
+            warnings.append("Skipped \(state.tooDeep) temporary folders nested deeper than \(limits.maxDepth) levels")
         }
         warnings.append(contentsOf: state.warnings)
         return ScanReport(module: name, items: state.items, startedAt: startedAt, finishedAt: clock.now(), warnings: warnings)
@@ -89,13 +93,14 @@ public final class TmpScanner: Scanning {
         var warnings: [String] = []
         var entries = 0
         var truncated = false
+        var tooDeep = 0
         var visited: Set<String> = []
     }
 
     private func walk(_ directory: URL, rule: PathRule, depth: Int, state: inout WalkState) {
         guard !Task.isCancelled, !state.truncated else { return }
         if depth >= limits.maxDepth {
-            state.truncated = true
+            state.tooDeep += 1
             return
         }
         // Visited-set guard: even a file system that resolves links cannot loop (SPEC-001).

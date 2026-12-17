@@ -95,15 +95,18 @@ final class TmpScannerTests: XCTestCase {
         XCTAssertEqual(report.items.map(\.ruleID), ["tmp.private-tmp"])
     }
 
-    func testDepthLimitTruncatesTheWalk() async throws {
+    func testADeepFolderIsSkippedAndTheRestIsStillScanned() async throws {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/tmp/d1/d2/d3/d4/d5/d6/d7/deep", size: 100, modifiedAt: now.addingTimeInterval(-7200))
-        fileSystem.addFile("/tmp/shallow", size: 100, modifiedAt: now.addingTimeInterval(-7200))
+        // Everything that comes after the deep folder: next to it, in the same root, in the next roots.
+        for path in ["/tmp/d1/near", "/tmp/shallow", "/var/tmp/b", "/var/folders/xx/c"] {
+            fileSystem.addFile(path, size: 100, modifiedAt: now.addingTimeInterval(-7200))
+        }
 
         let report = await scan(try scanner(fileSystem, limits: TmpScanLimits(maxDepth: 3, maxEntries: 1000)))
 
-        XCTAssertEqual(report.items.map(\.path.lastPathComponent), ["shallow"])
-        XCTAssertTrue(report.warnings.contains { $0.contains("limits") })
+        XCTAssertEqual(Set(report.items.map(\.path.lastPathComponent)), ["near", "shallow", "b", "c"])
+        XCTAssertEqual(report.warnings, ["Skipped 1 temporary folders nested deeper than 3 levels"])
     }
 
     func testEntryLimitTruncatesTheWalk() async throws {
