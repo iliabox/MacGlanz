@@ -49,6 +49,8 @@ struct FakeModules: ScanModuleProviding {
     let recorder = ContextRecordingScanner()
 
     var moduleNames: [String] { ["broken", "recording", "stub"] }
+    var defaultScanModules: [String] { moduleNames }
+    var defaultPlanModules: [String] { moduleNames }
 
     func scanner(for module: String, root: URL?) throws -> (any Scanning)? {
         switch module {

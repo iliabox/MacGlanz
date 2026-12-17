@@ -26,7 +26,7 @@ func makeServices() -> MCPServices {
     let catalog = ScanModuleCatalog(
         fileSystem: fileSystem, ignore: ignore, homeDirectory: home,
         workerLimit: ScanEngine.defaultWorkerLimit(cores: ProcessInfo.processInfo.activeProcessorCount),
-        diskIndex: index,
+        diskIndex: index, audit: audit,
         openFiles: LsofOpenFileChecker(runner: FoundationProcessRunner())
     )
     return MCPServices(
@@ -36,7 +36,8 @@ func makeServices() -> MCPServices {
         audit: audit,
         policies: FileAgentPolicyStore(fileURL: FileAgentPolicyStore.defaultLocation(), store: store),
         approvals: FileAgentApprovalBridge.default(store: store),
-        rules: { try ScanModuleCatalog.bundledSmartScanRules(fileSystem: fileSystem, homeDirectory: home) },
+        // The same rules as the scans, or a policy would judge an item by another rule's safety (SPEC-019).
+        rules: { AppRules.loadAll(fileSystem: fileSystem, homeDirectory: home).ruleSet.smartScanRules() },
         health: HealthChecker(readings: SystemReadings()),
         duplicates: DuplicateFinder(
             fileSystem: fileSystem, hasher: SHA256Hasher(fileSystem: fileSystem), roots: [home],

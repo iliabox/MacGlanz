@@ -15,7 +15,7 @@ public struct MCPServices: Sendable {
     public let audit: any AuditLogging
     public let policies: any AgentPolicyStoring
     public let approvals: any AgentApprovalBridging
-    /// The bundled rules, for the `rules` tool and for policy safety checks.
+    /// The rules the scans use (bundled and plugin rules), for the `rules` tool and for policy safety checks.
     public let rules: @Sendable () throws -> RuleSet
     public let health: any HealthChecking
     public let duplicates: any DuplicateFinding

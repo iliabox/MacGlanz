@@ -53,6 +53,8 @@ final class CLIRulePluginTests: XCTestCase {
 
     private struct StubModules: ScanModuleProviding {
         var moduleNames: [String] { ["stub"] }
+        var defaultScanModules: [String] { moduleNames }
+        var defaultPlanModules: [String] { moduleNames }
         func scanner(for module: String, root: URL?) throws -> (any Scanning)? { nil }
     }
 

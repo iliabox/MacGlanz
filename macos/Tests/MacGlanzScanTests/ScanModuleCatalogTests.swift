@@ -33,6 +33,12 @@ final class ScanModuleCatalogTests: XCTestCase {
         XCTAssertEqual(catalog(MockFileStore()).moduleNames, ["junk", "large-old-files", "tmp", "smart-scan"])
     }
 
+    func testTheDefaultsScanEverythingOnceAndPlanOnlyJunk() {
+        let catalog = catalog(MockFileStore())
+        XCTAssertEqual(catalog.defaultScanModules, ["smart-scan"])
+        XCTAssertEqual(catalog.defaultPlanModules, ["junk"], "never large-old-files: those are the person's own")
+    }
+
     func testUnknownModuleHasNoScanner() throws {
         XCTAssertNil(try catalog(MockFileStore()).scanner(for: "nope", root: nil))
     }

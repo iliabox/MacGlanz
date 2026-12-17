@@ -166,7 +166,7 @@ public struct MCPServer: Sendable {
     // MARK: Catalogs (announced on initialize, listed by */list)
 
     public static var toolCatalog: [[String: JSONValue]] { [
-        tool("scan", "Read-only scan of the modules (default: all). Returns a ScanReport JSON.",
+        tool("scan", "Read-only scan of the modules junk, large-old-files, tmp (default: all). Returns a ScanReport JSON.",
              properties: ["modules": ["type": "array", "items": ["type": "string"]],
                             "roots": ["type": "array", "items": ["type": "string"]],
                             "minSize": ["type": "integer"]]),
@@ -176,9 +176,11 @@ public struct MCPServer: Sendable {
         tool("apps", "List installed apps. Read-only."),
         tool("leftovers", "List the files an installed app left in ~/Library. Read-only.",
              properties: ["bundleID": ["type": "string"]], required: ["bundleID"]),
-        tool("rules", "List the bundled cleaning rules (id, summary, safety). Read-only."),
+        tool("rules", "List the cleaning rules, bundled and added (id, summary, safety). Read-only."),
         tool("history", "List past clean operations, newest first. Read-only."),
         tool("plan_clean", "Dry-run: scan and return the exact item list plus a one-time confirmToken. "
+             + "Default module: junk. tmp lists thousands of temporary files; "
+             + "large-old-files lists the human's own files; name them only if they asked for that. "
              + "MacGlanz asks the human to approve and then shows them a code (GLZ-XXXX); nothing is moved.",
              properties: ["modules": ["type": "array", "items": ["type": "string"]],
                             "roots": ["type": "array", "items": ["type": "string"]],

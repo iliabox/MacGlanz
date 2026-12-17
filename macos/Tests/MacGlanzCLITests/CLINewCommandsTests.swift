@@ -27,6 +27,8 @@ final class CLINewCommandsTests: XCTestCase {
 
     private struct Modules: ScanModuleProviding {
         var moduleNames: [String] { ["stub"] }
+        var defaultScanModules: [String] { moduleNames }
+        var defaultPlanModules: [String] { moduleNames }
         func scanner(for module: String, root: URL?) throws -> (any Scanning)? {
             module == "stub" ? WarningScanner() : nil
         }
@@ -198,6 +200,8 @@ final class CLINewCommandsTests: XCTestCase {
 
     private struct QuietModules: ScanModuleProviding {
         var moduleNames: [String] { ["stub"] }
+        var defaultScanModules: [String] { moduleNames }
+        var defaultPlanModules: [String] { moduleNames }
         func scanner(for module: String, root: URL?) throws -> (any Scanning)? {
             module == "stub" ? StubScanner(items: [CLIJSONFixture.item("/Users/test/x", size: 10)]) : nil
         }

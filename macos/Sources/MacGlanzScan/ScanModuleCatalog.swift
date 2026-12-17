@@ -53,6 +53,9 @@ public struct ScanModuleCatalog: ScanModuleProviding {
     }
 
     public var moduleNames: [String] { [Self.junk, Self.largeOldFiles, Self.tmp, Self.smartScan] }
+    public var defaultScanModules: [String] { [Self.smartScan] }
+    /// Not `tmp` either: it lists file by file, and its thousands of entries would bury the rest.
+    public var defaultPlanModules: [String] { [Self.junk] }
 
     public func scanner(for module: String, root: URL?) throws -> (any Scanning)? {
         switch module {

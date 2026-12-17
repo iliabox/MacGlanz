@@ -12,9 +12,17 @@ import XCTest
 /// One JSON-RPC test double per protocol: fixed scan modules, health, duplicates.
 struct StubModules: ScanModuleProviding {
     let items: [ScanItem]
-    var moduleNames: [String] { ["stub"] }
+    /// The person's own files, found by "everything" only.
+    var personal: [ScanItem] = []
+    var moduleNames: [String] { ["stub", "everything"] }
+    var defaultScanModules: [String] { ["everything"] }
+    var defaultPlanModules: [String] { ["stub"] }
     func scanner(for module: String, root: URL?) throws -> (any Scanning)? {
-        module == "stub" ? StubScanner(items: items) : nil
+        switch module {
+        case "stub": StubScanner(items: items)
+        case "everything": StubScanner(items: items + personal)
+        default: nil
+        }
     }
 }
 
@@ -63,7 +71,7 @@ final class MCPTestHarness: @unchecked Sendable {
     let transport = InMemoryMCPTransport()
 
     init(
-        items: [ScanItem], rules: RuleSet? = nil, clock: any Clock = SystemClock(),
+        items: [ScanItem], personal: [ScanItem] = [], rules: RuleSet? = nil, clock: any Clock = SystemClock(),
         apps: [AppInfo] = [], leftovers: [String: [Leftover]] = [:],
         health: HealthStatus? = nil, duplicates: DuplicateResult? = nil, maxItemsPerClean: Int = 10_000,
         cleaner: (any Cleaning)? = nil, rulesError: (any Error)? = nil
@@ -84,7 +92,7 @@ final class MCPTestHarness: @unchecked Sendable {
             return RuleSet(rules: [rule])
         }()
         let services = MCPServices(
-            modules: StubModules(items: items),
+            modules: StubModules(items: items, personal: personal),
             cleaner: engine,
             history: history,
             audit: audit,
@@ -154,8 +162,8 @@ final class MCPTestHarness: @unchecked Sendable {
         return array.compactMap { $0.objectValue }
     }
 
-    static func item(_ path: String, size: Int64 = 1000, ruleID: String? = "test.cache") -> ScanItem {
-        ScanItem(path: URL(filePath: path), size: size, category: .systemJunk, ruleID: ruleID)
+    static func item(_ path: String, size: Int64 = 1000, ruleID: String? = "test.cache", skipReason: SkipReason? = nil) -> ScanItem {
+        ScanItem(path: URL(filePath: path), size: size, category: .systemJunk, ruleID: ruleID, skipReason: skipReason)
     }
 
     /// Records one undoable operation in the history and returns its id.

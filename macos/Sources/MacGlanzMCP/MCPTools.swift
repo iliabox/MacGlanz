@@ -54,7 +54,7 @@ public final class ToolRouter: Sendable {
     // MARK: Read-only tools (no approval, REQ-MCP-03)
 
     private func scan(_ arguments: [String: JSONValue]) async throws -> String {
-        let modules = try stringArray(arguments, "modules") ?? services.modules.moduleNames
+        let modules = try stringArray(arguments, "modules") ?? services.modules.defaultScanModules
         let roots = try stringArray(arguments, "roots")?.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? []
         let minSize = try int64(arguments, "minSize") ?? 0
         let report = try await runScan(modules: modules, roots: roots, minSize: minSize)
@@ -157,27 +157,30 @@ public final class ToolRouter: Sendable {
     /// Always a dry-run (REQ-MCP-05): scans, binds a token to the exact item list and publishes the
     /// human code on the user's screen (MacGlanz menu bar, after Approve). Never moves anything.
     private func planClean(_ arguments: [String: JSONValue]) async throws -> String {
-        let modules = try stringArray(arguments, "modules") ?? services.modules.moduleNames
+        let modules = try stringArray(arguments, "modules") ?? services.modules.defaultPlanModules
         let roots = try stringArray(arguments, "roots")?.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? []
         let minSize = try int64(arguments, "minSize") ?? 0
         let report = try await runScan(modules: modules, roots: roots, minSize: minSize)
-        guard report.items.count <= services.maxItemsPerClean else {
-            throw MCPError("TOO_MANY_ITEMS", "The plan would list \(report.items.count) items; narrow the modules or roots.")
+        // Files the scan found in use or just changed are never moved, so the human is not asked about them.
+        let items = report.items.filter { $0.skipReason == nil }
+        let totalBytes = items.reduce(Int64(0)) { $0 + $1.size }
+        guard items.count <= services.maxItemsPerClean else {
+            throw MCPError("TOO_MANY_ITEMS", "The plan would list \(items.count) items; narrow the modules or roots.")
         }
-        let planHash = ConfirmationService.planHash(of: report.items)
-        let issued = confirmations.issue(kind: .clean, actionHash: planHash, items: report.items)
+        let planHash = ConfirmationService.planHash(of: items)
+        let issued = confirmations.issue(kind: .clean, actionHash: planHash, items: items)
         let code = confirmations.pending(for: issued.token)?.code ?? ""
         try? services.approvals.publish(PendingAgentRequest(
             code: code, action: .clean,
-            summary: "Move \(report.items.count) item(s) (\(report.totalBytes) bytes) to the Trash?",
-            itemCount: report.items.count, totalBytes: report.totalBytes,
+            summary: "Move \(items.count) item(s) (\(totalBytes) bytes) to the Trash?",
+            itemCount: items.count, totalBytes: totalBytes,
             locations: AgentRequestLocation.places(
-                of: report.items.map { ($0.path, $0.size) }, homeDirectory: services.homeDirectory
+                of: items.map { ($0.path, $0.size) }, homeDirectory: services.homeDirectory
             ),
             requestedAt: services.clock.now()
         ))
         let payload: [String: JSONValue] = [
-            "items": .array(report.items.map { item -> JSONValue in
+            "items": .array(items.map { item -> JSONValue in
                 var itemDict: [String: JSONValue] = [
                     "path": .string(PathMath.path(of: item.path)), "size": .int(item.size),
                     "category": .string(item.category.rawValue)
@@ -185,7 +188,7 @@ public final class ToolRouter: Sendable {
                 if let ruleID = item.ruleID { itemDict["ruleID"] = .string(ruleID) }
                 return .object(itemDict)
             }),
-            "totalBytes": .int(report.totalBytes),
+            "totalBytes": .int(totalBytes),
             "confirmToken": .string(issued.token),
             "expiresAt": .string(ISO8601DateFormatter().string(from: issued.expiresAt)),
             "note": .string("The human presses Approve in the MacGlanz app and types the code it then shows (GLZ-XXXX) "

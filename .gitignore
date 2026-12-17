@@ -12,3 +12,5 @@ macos/build.log
 macos/test.log
 # Generated from project.yml by xcodegen
 /MacGlanz.xcodeproj/
+# Left by binaries built with code coverage
+*.profraw

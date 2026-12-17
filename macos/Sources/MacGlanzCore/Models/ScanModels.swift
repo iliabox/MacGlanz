@@ -124,6 +124,11 @@ public protocol DiskIndexing: Sendable {
 /// Builds the scan modules by name, for the app and the `macglanz-cli` command (SPEC-011 REQ-CLI-02).
 public protocol ScanModuleProviding: Sendable {
     var moduleNames: [String] { get }
+    /// The modules that together scan everything once, when the caller names none.
+    var defaultScanModules: [String] { get }
+    /// The modules an AI agent's clean plan uses when it names none: only what a person can
+    /// review, never the person's own large or old files (SPEC-016 REQ-MCP-05).
+    var defaultPlanModules: [String] { get }
     /// A scanner for `module`, nil for an unknown name. `root` replaces the folders it starts
     /// from (for `junk`, the home folder its rules start from). Throws if its rules cannot be read.
     func scanner(for module: String, root: URL?) throws -> (any Scanning)?
