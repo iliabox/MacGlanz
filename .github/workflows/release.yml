@@ -6,12 +6,22 @@ on:
 
 jobs:
   build-and-notarize:
-    runs-on: self-hosted
+    # GitHub-hosted, Xcode 27. The Xcode 26 images would not compile the String Catalog.
+    runs-on: xcode-27
     permissions:
-      contents: write
+      contents: read
 
     steps:
       - uses: actions/checkout@v7
+
+      # There is no `xcode-latest` runner label, and the image default can lag behind the newest
+      # Xcode it has. Names with a suffix (beta, RC) do not match.
+      - name: Select the newest stable Xcode
+        run: |
+          VERSION=$(ls /Applications | sed -nE 's/^Xcode_([0-9]+(\.[0-9]+)*)\.app$/\1/p' | sort -V | tail -1)
+          if [ -z "${VERSION}" ]; then echo "::error::no Xcode found in /Applications"; exit 1; fi
+          echo "DEVELOPER_DIR=/Applications/Xcode_${VERSION}.app/Contents/Developer" >> "${GITHUB_ENV}"
+          echo "Using Xcode ${VERSION}"
 
       - name: Extract version
         id: meta
@@ -85,6 +95,15 @@ jobs:
           for bundle in .build/release/MacGlanz_*.bundle; do
               cp -R "${bundle}" "${RESOURCES_DIR}/"
           done
+          if [ ! -f "${RESOURCES_DIR}/MacGlanz_MacGlanzUI.bundle/Contents/Resources/uk.lproj/Localizable.strings" ]; then
+            echo "::error::the String Catalog was not compiled (wrong Xcode?)"
+            exit 1
+          fi
+          # A build path inside the binary means it would look for resources there, not in the .app
+          if strings -a "${MACOS_DIR}/${APP_NAME}" | grep -q "/MacGlanz_MacGlanzUI.bundle"; then
+            echo "::error::the app looks for its resources outside the bundle"
+            exit 1
+          fi
 
           # Help Viewer search indexes (best effort)
           if command -v hiutil >/dev/null; then
@@ -104,6 +123,32 @@ jobs:
           ./cli-dist/macglanz-cli rules list > /dev/null
           if cmp -s cli-dist/macglanz-cli MacGlanz.app/Contents/MacOS/MacGlanz; then
             echo "::error::the app bundle contains the CLI binary"
+            exit 1
+          fi
+
+      # The machine is new for every run, so the certificate comes from secrets and goes into
+      # a temporary keychain that the last step deletes.
+      - name: Import the Developer ID certificate
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          for name in BUILD_CERTIFICATE_BASE64 P12_PASSWORD KEYCHAIN_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::the secret ${name} is not set"; exit 1; fi
+          done
+          CERTIFICATE="${RUNNER_TEMP}/certificate.p12"
+          KEYCHAIN="${RUNNER_TEMP}/signing.keychain-db"
+          trap 'rm -f "${CERTIFICATE}"' EXIT
+          (umask 077; printf '%s' "${BUILD_CERTIFICATE_BASE64}" | base64 --decode > "${CERTIFICATE}")
+          security create-keychain -p "${KEYCHAIN_PASSWORD}" "${KEYCHAIN}"
+          security set-keychain-settings -lut 21600 "${KEYCHAIN}"
+          security unlock-keychain -p "${KEYCHAIN_PASSWORD}" "${KEYCHAIN}"
+          security import "${CERTIFICATE}" -k "${KEYCHAIN}" -P "${P12_PASSWORD}" -f pkcs12 -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "${KEYCHAIN_PASSWORD}" "${KEYCHAIN}" > /dev/null
+          security list-keychains -d user -s "${KEYCHAIN}" login.keychain-db
+          if ! security find-identity -v -p codesigning "${KEYCHAIN}" | grep -q "Developer ID Application"; then
+            echo "::error::the .p12 has no valid Developer ID Application certificate with its private key"
             exit 1
           fi
 
@@ -171,9 +216,13 @@ jobs:
             macos/MacGlanz-${{ steps.meta.outputs.version }}.zip
             macos/macglanz-cli-${{ steps.meta.outputs.version }}.zip
 
+      - name: Delete the temporary keychain
+        if: always()
+        run: security delete-keychain "${RUNNER_TEMP}/signing.keychain-db" || true
+
   checksums-and-release:
     needs: build-and-notarize
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: write
 

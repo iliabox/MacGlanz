@@ -5,15 +5,29 @@ on:
     branches: [main]
   pull_request:
 
+# Pull requests run code from forks: read-only token, no signing secrets, throwaway machine.
+permissions:
+  contents: read
+
 # Pinned TDD gate: line coverage must stay at or above this percentage on every run.
 env:
   COVERAGE_THRESHOLD: "95"
 
 jobs:
   lint-build-test:
-    runs-on: self-hosted
+    # GitHub-hosted, Xcode 27. The Xcode 26 images would not compile the String Catalog.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
+
+      # There is no `xcode-latest` runner label, and the image default can lag behind the newest
+      # Xcode it has. Names with a suffix (beta, RC) do not match.
+      - name: Select the newest stable Xcode
+        run: |
+          VERSION=$(ls /Applications | sed -nE 's/^Xcode_([0-9]+(\.[0-9]+)*)\.app$/\1/p' | sort -V | tail -1)
+          if [ -z "${VERSION}" ]; then echo "::error::no Xcode found in /Applications"; exit 1; fi
+          echo "DEVELOPER_DIR=/Applications/Xcode_${VERSION}.app/Contents/Developer" >> "${GITHUB_ENV}"
+          echo "Using Xcode ${VERSION}"
 
       - name: Validate rules JSON
         run: |
