@@ -95,15 +95,15 @@ jobs:
       run: |
         cd macos
         if [ -f "Package.swift" ]; then
-          swift build --arch arm64
+          xcodebuild build -scheme MacGlanz -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO
         elif ls *.xcworkspace 1> /dev/null 2>&1; then
           WORKSPACE=$(ls *.xcworkspace | head -n 1)
           SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{getline; print $1; exit}')
-          xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+          xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO
         elif ls *.xcodeproj 1> /dev/null 2>&1; then
           PROJECT=$(ls *.xcodeproj | head -n 1)
           SCHEME=$(xcodebuild -list -project "$PROJECT" | awk '/Schemes:/{getline; print $1; exit}')
-          xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+          xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO
         else
           echo "Error: No Package.swift, .xcworkspace, or .xcodeproj found in macos directory."
           exit 1
