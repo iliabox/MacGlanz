@@ -50,6 +50,31 @@ final class LaunchdJobTests: XCTestCase {
         XCTAssertEqual(manager.status(label: "dev.aistra.macglanz.scan"), LaunchdJobStatus(installed: true, loaded: true))
     }
 
+    /// launchd keeps the old interval of a loaded job, so a new one needs an unload first.
+    func testInstallingAgainReplacesTheLoadedJob() throws {
+        let controller = StubLaunchdController()
+        let manager = LaunchdJobManager(store: MockFileStore(), controller: controller, agentsDirectory: agents)
+
+        try manager.install(job())
+        try manager.install(job())
+
+        XCTAssertEqual(controller.unloads, ["dev.aistra.macglanz.scan"])
+        XCTAssertEqual(controller.loads.count, 2)
+        XCTAssertTrue(manager.status(label: "dev.aistra.macglanz.scan").loaded)
+    }
+
+    func testAJobLaunchdDidNotTakeLeavesNoPlist() {
+        let manager = LaunchdJobManager(
+            store: MockFileStore(), controller: StubLaunchdController(ignoresLoads: true), agentsDirectory: agents
+        )
+
+        XCTAssertThrowsError(try manager.install(job())) {
+            XCTAssertEqual($0 as? LaunchdJobError, .notLoaded(label: "dev.aistra.macglanz.scan"))
+            XCTAssertTrue($0.localizedDescription.contains("did not load"))
+        }
+        XCTAssertFalse(manager.status(label: "dev.aistra.macglanz.scan").installed)
+    }
+
     func testRemoveUnloadsAndDeletesThePlist() throws {
         let store = MockFileStore()
         let controller = StubLaunchdController()

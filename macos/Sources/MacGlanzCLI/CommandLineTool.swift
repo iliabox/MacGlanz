@@ -243,8 +243,9 @@ enum Usage {
               Strictly validates a config file (default: the managed-config location);
               exits 1 and names the key when one key is invalid (SPEC-020 REQ-MDM-04).
           macglanz-cli schedule set --every <30m|12h|1d|7d> [--launchd] [--json]
-              Stores the scan schedule; --launchd also installs a per-user launchd job
-              (SPEC-013 REQ-AUT-02) that runs 'macglanz-cli scan' on the interval.
+              Stores the in-app scan schedule: 1d or 7d only. --launchd also installs a
+              per-user launchd job (SPEC-013 REQ-AUT-02) that runs 'macglanz-cli scan' on
+              any interval.
           macglanz-cli schedule remove [--json]
               Turns the schedule off and unloads + deletes the launchd job.
           macglanz-cli schedule status [--json]

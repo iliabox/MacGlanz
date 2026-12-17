@@ -65,6 +65,17 @@ public struct LaunchdJobStatus: Sendable, Equatable {
     }
 }
 
+public enum LaunchdJobError: Error, Equatable, LocalizedError {
+    /// launchd accepted the call, but the job is not there.
+    case notLoaded(label: String)
+
+    public var errorDescription: String? {
+        switch self {
+        case let .notLoaded(label): "launchd did not load \(label)."
+        }
+    }
+}
+
 /// What the CLI and the app need from the launchd layer (REQ-AUT-02).
 public protocol LaunchdJobManaging: Sendable {
     func install(_ job: LaunchdJob) throws
@@ -95,10 +106,21 @@ public struct LaunchdJobManager: LaunchdJobManaging {
         agentsDirectory.appending(component: "\(label).plist", directoryHint: .notDirectory)
     }
 
+    /// Replaces a job that is already loaded: launchd keeps the old interval until it is unloaded.
+    /// When launchd does not take the job, the plist goes too, or it would start at the next login.
     public func install(_ job: LaunchdJob) throws {
+        let url = plistURL(label: job.label)
         try store.createDirectory(at: agentsDirectory)
-        try store.write(Data(job.plistXML().utf8), to: plistURL(label: job.label))
-        try controller.load(jobAt: plistURL(label: job.label), label: job.label)
+        if controller.isLoaded(label: job.label) { try controller.unload(jobAt: url, label: job.label) }
+        try store.write(Data(job.plistXML().utf8), to: url)
+        do {
+            try controller.load(jobAt: url, label: job.label)
+            // `launchctl load` can exit with 0 without loading anything.
+            guard controller.isLoaded(label: job.label) else { throw LaunchdJobError.notLoaded(label: job.label) }
+        } catch {
+            try? store.removeItem(at: url)
+            throw error
+        }
     }
 
     public func remove(label: String) throws {

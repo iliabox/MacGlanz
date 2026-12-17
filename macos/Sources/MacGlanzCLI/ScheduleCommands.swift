@@ -16,28 +16,7 @@ struct ScheduleCommand {
     func run(_ action: ScheduleAction) throws -> ExitCode {
         switch action {
         case let .set(seconds, launchd, json):
-            try Self.ensureScheduleNotManaged(services)
-            if let preferences = services.preferences {
-                var settings = preferences.schedule
-                if let frequency = Self.frequency(seconds) { settings.frequency = frequency }
-                preferences.setSchedule(settings)
-                services.audit.append(AuditEvent(
-                    time: services.clock.now(), type: .settingsChanged, actor: .user,
-                    details: ["setting": "schedule", "value": "\(seconds)s"]
-                ))
-            }
-            if launchd {
-                guard let manager = services.launchdJobs else {
-                    throw CommandFailure.runtime("launchd is not available in this build (the MAS build cannot use it).")
-                }
-                let job = LaunchdJob(
-                    label: Self.jobLabel,
-                    programArguments: [services.programPath, "scan"],
-                    startInterval: seconds
-                )
-                try manager.install(job)
-            }
-            return try report(status(json: json), action: "set", json: json)
+            return try set(seconds, launchd: launchd, json: json)
         case let .remove(json):
             try Self.ensureScheduleNotManaged(services)
             if let preferences = services.preferences {
@@ -50,10 +29,50 @@ struct ScheduleCommand {
                 time: services.clock.now(), type: .settingsChanged, actor: .user,
                 details: ["setting": "schedule", "value": "off"]
             ))
+            if let job = services.launchdJobs?.status(label: Self.jobLabel), job.installed || job.loaded {
+                throw CommandFailure.runtime("The in-app schedule is off, but the launchd job \(Self.jobLabel) could not be removed.")
+            }
             return try report(status(json: json), action: "remove", json: json)
         case let .status(json):
             return try report(status(json: json), action: nil, json: json)
         }
+    }
+
+    /// Reports success only for what really changed: an interval nothing can store is refused, and the
+    /// stored schedule changes only after the launchd job is in place.
+    private func set(_ seconds: Int, launchd: Bool, json: Bool) throws -> ExitCode {
+        try Self.ensureScheduleNotManaged(services)
+        let frequency = Self.frequency(seconds)
+        if launchd {
+            guard let manager = services.launchdJobs else {
+                throw CommandFailure.runtime("launchd is not available in this build (the MAS build cannot use it).")
+            }
+            do {
+                try manager.install(LaunchdJob(
+                    label: Self.jobLabel,
+                    programArguments: [services.programPath, "scan"],
+                    startInterval: seconds
+                ))
+            } catch {
+                throw CommandFailure.runtime("The launchd job was not installed: \(error.localizedDescription)")
+            }
+        } else if frequency == nil {
+            let hint = services.launchdJobs == nil ? "" : " For any other interval add --launchd."
+            throw CommandFailure.usage("The in-app schedule runs only daily (1d) or weekly (7d); nothing was changed.\(hint)")
+        } else if services.preferences == nil {
+            throw CommandFailure.runtime("The app settings are not available; the schedule was not stored.")
+        }
+        if let frequency, let preferences = services.preferences {
+            var settings = preferences.schedule
+            settings.frequency = frequency
+            preferences.setSchedule(settings)
+        }
+        services.audit.append(AuditEvent(
+            time: services.clock.now(), type: .settingsChanged, actor: .user,
+            details: ["setting": "schedule", "value": "\(seconds)s"]
+        ))
+        let note = frequency == nil ? "The interval applies to the launchd job only; the in-app schedule is unchanged." : nil
+        return try report(status(json: json), action: "set", note: note, json: json)
     }
 
     /// A managed schedule is locked: `schedule set/remove` on it fails (SPEC-020 §6, REQ-MDM-02).
@@ -76,7 +95,9 @@ struct ScheduleCommand {
         (services.launchdJobs?.status(label: Self.jobLabel), services.preferences?.schedule)
     }
 
-    private func report(_ status: (LaunchdJobStatus?, ScheduleSettings?), action: String?, json: Bool) throws -> ExitCode {
+    private func report(
+        _ status: (LaunchdJobStatus?, ScheduleSettings?), action: String?, note: String? = nil, json: Bool
+    ) throws -> ExitCode {
         let (job, settings) = status
         if json {
             services.console.write(try CLIJSON.encode(ScheduleDTO(
@@ -86,6 +107,7 @@ struct ScheduleCommand {
         } else {
             var lines: [String] = []
             if let action { lines.append("schedule \(action) done.") }
+            if let note { lines.append(note) }
             lines.append("In-app schedule: \(settings?.frequency.rawValue ?? "unknown")")
             if let job {
                 let installed = job.installed ? "plist installed" : "no plist"

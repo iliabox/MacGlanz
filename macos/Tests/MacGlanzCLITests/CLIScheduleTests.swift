@@ -18,11 +18,12 @@ final class CLIScheduleTests: XCTestCase {
     private final class Harness {
         let console = SpyConsole(answers: nil)
         let preferences = InMemoryPreferencesStore()
-        let launchd = StubLaunchdJobManager()
+        let launchd: StubLaunchdJobManager
         let audit = SpyAuditLog()
         let tool: CommandLineTool
 
-        init(withLaunchd: Bool = true) {
+        init(withLaunchd: Bool = true, launchd: StubLaunchdJobManager = StubLaunchdJobManager()) {
+            self.launchd = launchd
             let fileSystem = MockFileStore()
             let cleaner = Cleaner(
                 trash: SpyTrashService(), history: InMemoryHistoryStore(),
@@ -79,6 +80,63 @@ final class CLIScheduleTests: XCTestCase {
 
         XCTAssertEqual(code, .failure)
         XCTAssertTrue(harness.console.errors.contains("not available in this build"))
+        XCTAssertEqual(harness.preferences.schedule.frequency, .off, "a failed command changes nothing")
+        XCTAssertTrue(harness.audit.recorded.isEmpty)
+    }
+
+    /// The app knows only daily and weekly: "done" for 6h would promise scans that never run.
+    func testACustomIntervalWithoutLaunchdIsRefusedAndChangesNothing() async {
+        let harness = Harness()
+
+        let code = await harness.run("schedule", "set", "--every", "6h")
+
+        XCTAssertEqual(code, .usage)
+        XCTAssertTrue(harness.console.errors.contains("--launchd"), harness.console.errors)
+        XCTAssertFalse(harness.console.output.contains("done"))
+        XCTAssertEqual(harness.preferences.schedule.frequency, .off)
+        XCTAssertTrue(harness.audit.recorded.isEmpty)
+    }
+
+    func testTheLaunchdHintIsNotGivenWhereLaunchdIsMissing() async {
+        let harness = Harness(withLaunchd: false)
+
+        let code = await harness.run("schedule", "set", "--every", "6h")
+
+        XCTAssertEqual(code, .usage)
+        XCTAssertTrue(harness.console.errors.contains("weekly (7d)"), harness.console.errors)
+        XCTAssertFalse(harness.console.errors.contains("add --launchd"), harness.console.errors)
+    }
+
+    func testACustomIntervalWithLaunchdSaysTheAppScheduleIsUnchanged() async {
+        let harness = Harness()
+
+        let code = await harness.run("schedule", "set", "--every", "6h", "--launchd")
+
+        XCTAssertEqual(code, .success)
+        XCTAssertEqual(harness.launchd.installed.first?.startInterval, 21_600)
+        XCTAssertTrue(harness.console.output.contains("in-app schedule is unchanged"), harness.console.output)
+    }
+
+    func testAFailedInstallLeavesTheScheduleAlone() async {
+        let harness = Harness(launchd: StubLaunchdJobManager(failsToInstall: true))
+
+        let code = await harness.run("schedule", "set", "--every", "1d", "--launchd")
+
+        XCTAssertEqual(code, .failure)
+        XCTAssertTrue(harness.console.errors.contains("was not installed"), harness.console.errors)
+        XCTAssertEqual(harness.preferences.schedule.frequency, .off)
+        XCTAssertTrue(harness.audit.recorded.isEmpty)
+    }
+
+    func testRemoveSaysWhenTheJobIsStillThere() async {
+        let harness = Harness(launchd: StubLaunchdJobManager(failsToRemove: true))
+        _ = await harness.run("schedule", "set", "--every", "1d", "--launchd")
+
+        let code = await harness.run("schedule", "remove")
+
+        XCTAssertEqual(code, .failure)
+        XCTAssertTrue(harness.console.errors.contains("could not be removed"), harness.console.errors)
+        XCTAssertEqual(harness.preferences.schedule.frequency, .off)
     }
 
     func testRemoveUnloadsTheJobAndTurnsTheScheduleOff() async {

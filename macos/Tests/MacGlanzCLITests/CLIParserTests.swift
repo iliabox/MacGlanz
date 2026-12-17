@@ -154,6 +154,11 @@ final class CLIParserTests: XCTestCase {
         XCTAssertEqual(usageError("schedule", "set"), "'schedule set' needs --every <interval>, e.g. 1d.")
         XCTAssertEqual(usageError("schedule", "set", "--every", "soon"), "'soon' is not an interval: use e.g. 30m, 12h, 1d, 7d.")
         XCTAssertEqual(usageError("schedule", "set", "--every", "0d"), "'0d' is not an interval: use e.g. 30m, 12h, 1d, 7d.")
+        XCTAssertEqual(usageError("schedule", "set", "--every", "0.1s"), "'0.1s' is not an interval: use e.g. 30m, 12h, 1d, 7d.")
+        XCTAssertEqual(
+            usageError("schedule", "set", "--every", "1e30d"), "'1e30d' is not an interval: use e.g. 30m, 12h, 1d, 7d.",
+            "too large for an Int: an error, not a crash"
+        )
         XCTAssertEqual(usageError("schedule", "set", "--every", "1d", "--bogus"), "Unknown option '--bogus' for 'schedule'.")
     }
 

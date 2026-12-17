@@ -250,8 +250,10 @@ public enum CLIParser {
         let trimmed = text.lowercased()
         let multipliers: [(suffix: String, seconds: Int)] = [("d", 86_400), ("h", 3_600), ("m", 60), ("s", 1)]
         for (suffix, seconds) in multipliers where trimmed.hasSuffix(suffix) {
-            if let number = Double(trimmed.dropLast(suffix.count)), number > 0 {
-                return Int(number * Double(seconds))
+            // `Int(exactly:)` refuses what does not fit; a plain `Int(_:)` would crash on it.
+            if let number = Double(trimmed.dropLast(suffix.count)),
+               let total = Int(exactly: (number * Double(seconds)).rounded()), total > 0 {
+                return total
             }
         }
         throw UsageError("'\(text)' is not an interval: use e.g. 30m, 12h, 1d, 7d.")
