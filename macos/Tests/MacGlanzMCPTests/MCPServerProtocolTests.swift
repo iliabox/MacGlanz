@@ -166,14 +166,6 @@ final class MCPServerProtocolTests: XCTestCase {
         XCTAssertTrue((error?["message"]?.stringValue ?? "").contains("stub"))
     }
 
-    func testScanRefusesMoreItemsThanTheServerAllows() async {
-        let items = [MCPTestHarness.item("/Users/test/Library/Caches/test/a"), MCPTestHarness.item("/Users/test/Library/Caches/test/b")]
-        let harness = MCPTestHarness(items: items, maxItemsPerClean: 1)
-        let reply = await harness.callTool("scan", ["modules": ["stub"]])
-        let message = reply["error"]?.objectValue?["message"]?.stringValue ?? ""
-        XCTAssertTrue(message.contains("TOO_MANY_ITEMS"))
-    }
-
     func testMalformedToolArgumentsAreInvalidParams() async {
         let harness = MCPTestHarness(items: [])
         let notString = await harness.callTool("leftovers", ["bundleID": 5])

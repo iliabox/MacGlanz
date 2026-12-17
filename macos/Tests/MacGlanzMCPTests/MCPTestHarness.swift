@@ -74,6 +74,7 @@ final class MCPTestHarness: @unchecked Sendable {
         items: [ScanItem], personal: [ScanItem] = [], rules: RuleSet? = nil, clock: any Clock = SystemClock(),
         apps: [AppInfo] = [], leftovers: [String: [Leftover]] = [:],
         health: HealthStatus? = nil, duplicates: DuplicateResult? = nil, maxItemsPerClean: Int = 10_000,
+        maxItemsPerScan: Int = 1_000,
         cleaner: (any Cleaning)? = nil, rulesError: (any Error)? = nil
     ) {
         self.items = items
@@ -111,7 +112,8 @@ final class MCPTestHarness: @unchecked Sendable {
             leftovers: StubLeftoverLocator(leftovers),
             homeDirectory: home,
             clock: clock,
-            maxItemsPerClean: maxItemsPerClean
+            maxItemsPerClean: maxItemsPerClean,
+            maxItemsPerScan: maxItemsPerScan
         )
         confirmations = ConfirmationService(clock: clock)
         server = MCPServer(services: services, confirmations: confirmations)

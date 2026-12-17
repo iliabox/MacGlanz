@@ -58,10 +58,7 @@ public final class ToolRouter: Sendable {
         let roots = try stringArray(arguments, "roots")?.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? []
         let minSize = try int64(arguments, "minSize") ?? 0
         let report = try await runScan(modules: modules, roots: roots, minSize: minSize)
-        guard report.items.count <= services.maxItemsPerClean else {
-            throw MCPError("TOO_MANY_ITEMS", "The scan found \(report.items.count) items; narrow the modules or roots.")
-        }
-        return try MCPJSON.encode(report)
+        return try MCPJSON.encode(ScanAnswer(report, limit: services.maxItemsPerScan))
     }
 
     private func runScan(modules: [String], roots: [URL], minSize: Int64) async throws -> ScanReport {

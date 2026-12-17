@@ -25,6 +25,8 @@ public struct MCPServices: Sendable {
     public let clock: any Clock
     /// REQ-MCP-12: a `clean` with more items is refused, so reports stay a readable size.
     public let maxItemsPerClean: Int
+    /// A `scan` lists only this many items, the largest, so an agent can read the answer.
+    public let maxItemsPerScan: Int
 
     public init(
         modules: any ScanModuleProviding,
@@ -40,7 +42,8 @@ public struct MCPServices: Sendable {
         leftovers: any LeftoverLocating,
         homeDirectory: URL,
         clock: any Clock = SystemClock(),
-        maxItemsPerClean: Int = 10_000
+        maxItemsPerClean: Int = 10_000,
+        maxItemsPerScan: Int = 1_000
     ) {
         self.modules = modules
         self.cleaner = cleaner
@@ -56,5 +59,6 @@ public struct MCPServices: Sendable {
         self.homeDirectory = homeDirectory
         self.clock = clock
         self.maxItemsPerClean = maxItemsPerClean
+        self.maxItemsPerScan = maxItemsPerScan
     }
 }

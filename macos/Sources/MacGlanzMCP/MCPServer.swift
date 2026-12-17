@@ -166,7 +166,8 @@ public struct MCPServer: Sendable {
     // MARK: Catalogs (announced on initialize, listed by */list)
 
     public static var toolCatalog: [[String: JSONValue]] { [
-        tool("scan", "Read-only scan of the modules junk, large-old-files, tmp (default: all). Returns a ScanReport JSON.",
+        tool("scan", "Read-only scan of the modules junk, large-old-files, tmp (default: all). "
+             + "Returns the totals by category and the 1,000 largest items.",
              properties: ["modules": ["type": "array", "items": ["type": "string"]],
                             "roots": ["type": "array", "items": ["type": "string"]],
                             "minSize": ["type": "integer"]]),
