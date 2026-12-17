@@ -8,8 +8,16 @@ Package.resolved
 *.xcodeproj/xcuserdata/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 .idea/
-macos/build.log
-macos/test.log
+# Made by the packaging and coverage scripts and by the release steps
+/macos/*.app/
+/macos/cli-dist/
+/macos/coverage-report/
+/macos/*.log
+/macos/*.zip
+/MacGlanz*.zip
+# Signing keys never belong in the repository
+*.p8
+*.p12
 # Generated from project.yml by xcodegen
 /MacGlanz.xcodeproj/
 # Left by binaries built with code coverage
