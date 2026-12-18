@@ -89,6 +89,8 @@ public struct AppServices: Sendable {
     public let cloudEvictor: (any CloudEvicting)?
     /// The similar-photos finder (SPEC-017); nil in previews.
     public let similarPhotoFinder: (any SimilarPhotoFinding)?
+    /// The folders the person chose; only the App Store edition has them (SPEC-023), else nil.
+    public let folderGrants: FolderGrantStore?
 
     public init(
         smartScanner: any Scanning, cleaner: any Cleaning, junkRules: RuleSet, history: any HistoryStore,
@@ -117,8 +119,10 @@ public struct AppServices: Sendable {
         rulePlugins: [PluginInfo] = [],
         cloudAnalyzer: (any CloudStorageAnalyzing)? = nil,
         cloudEvictor: (any CloudEvicting)? = nil,
-        similarPhotoFinder: (any SimilarPhotoFinding)? = nil
+        similarPhotoFinder: (any SimilarPhotoFinding)? = nil,
+        folderGrants: FolderGrantStore? = nil
     ) {
+        self.folderGrants = folderGrants
         self.smartScanner = smartScanner
         self.cleaner = cleaner
         self.junkRules = junkRules

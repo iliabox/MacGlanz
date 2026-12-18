@@ -146,6 +146,9 @@ struct JunkFixture {
         ])
     }
 
+    /// Set to make the App Store edition's folder grants (SPEC-023).
+    var folderGrants: FolderGrantStore?
+
     func makeModel() throws -> AppModel {
         let fileSystem = MockFileStore()
         for item in items { fileSystem.addFile(PathMath.path(of: item.path), size: item.size) }
@@ -171,7 +174,8 @@ struct JunkFixture {
             snapshotStore: snapshotStore, snapshotCapturer: snapshotCapturer,
             appVersion: "9.9-test", auditRenderer: auditRenderer,
             networkActivity: networkActivity, agentLoginItem: agentLoginItem,
-            cloudAnalyzer: cloudAnalyzer, cloudEvictor: cloudEvictor, similarPhotoFinder: similarPhotoFinder
+            cloudAnalyzer: cloudAnalyzer, cloudEvictor: cloudEvictor, similarPhotoFinder: similarPhotoFinder,
+            folderGrants: folderGrants
         )
         return AppModel(services: services)
     }

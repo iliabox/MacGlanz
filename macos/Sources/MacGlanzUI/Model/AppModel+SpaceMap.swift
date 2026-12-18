@@ -27,6 +27,13 @@ extension AppModel {
 
     public var spaceMapTargets: [SpaceMapTarget] {
         guard let services else { return [] }
+        // App Store edition: only the chosen folders can be read (SPEC-023).
+        if let grants = services.folderGrants {
+            return grants.grants.compactMap { grant in
+                guard case .ready(let url) = grants.status(of: grant) else { return nil }
+                return SpaceMapTarget(id: "folder-\(grant.id)", title: grant.displayName, url: url, symbol: "folder")
+            }
+        }
         let home = SpaceMapTarget(id: Self.homeTargetID, title: loc("Home"), url: services.homeDirectory, symbol: "house")
         return [home] + services.volumes.mountedVolumes().map { volume in
             SpaceMapTarget(

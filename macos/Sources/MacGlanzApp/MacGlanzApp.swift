@@ -171,6 +171,8 @@ enum CompositionRoot {
         let fileSystem: FileManagerFileSystem
         let store: FileManagerFileStore
         let home: URL
+        /// Only the App Store edition has chosen folders (SPEC-023).
+        let grants: FolderGrantStore?
         let index: DiskIndex
         let ignore: UnionIgnoreListStore
         let managed: ManagedConfig?
@@ -186,7 +188,13 @@ enum CompositionRoot {
     private static func makeInfra() -> Infra {
         let fileSystem = FileManagerFileSystem()
         let store = FileManagerFileStore()
-        let home = FileManager.default.homeDirectoryForCurrentUser
+        // In the sandbox the home is the container, so the real one comes from the account database.
+        let home = UserHome.current()
+        let grants = BuildFlavor.isMAS ? FolderGrantStore(
+            fileURL: URL.applicationSupportDirectory.appending(path: "\(AppConstants.bundleID)/folder-grants.json"),
+            resolver: SecurityScopedBookmarks()
+        ) : nil
+        let chosenRoots: (@Sendable () -> [URL])? = grants.map { store in { @Sendable in store.readyFolders } }
         let index = DiskIndex(fileSystem: fileSystem)
         DiskIndex.removeObsoleteCache(store: store)
         // SPEC-020: managed config (never written by the app) overlays user defaults; its
@@ -204,7 +212,8 @@ enum CompositionRoot {
             workerLimit: ScanEngine.defaultWorkerLimit(cores: ProcessInfo.processInfo.activeProcessorCount),
             loadRules: { _ in ruleLoad.ruleSet.smartScanRules() },
             diskIndex: index,
-            openFiles: LsofOpenFileChecker(runner: FoundationProcessRunner())
+            openFiles: LsofOpenFileChecker(runner: FoundationProcessRunner()),
+            chosenRoots: chosenRoots
         )
         let (rules, smartScan) = smartScan(fileSystem: fileSystem, catalog: catalog, home: home, ruleSet: ruleLoad.ruleSet)
         let history = FileHistoryStore(fileURL: FileHistoryStore.defaultLocation(), store: store)
@@ -216,7 +225,7 @@ enum CompositionRoot {
             openFiles: LsofOpenFileChecker(runner: FoundationProcessRunner())
         )
         return Infra(
-            fileSystem: fileSystem, store: store, home: home, index: index, ignore: ignore, managed: managed,
+            fileSystem: fileSystem, store: store, home: home, grants: grants, index: index, ignore: ignore, managed: managed,
             rules: rules, rulePlugins: ruleLoad.plugins, smartScan: smartScan, history: history, snapshots: snapshots,
             audit: audit, cleaner: cleaner
         )
@@ -295,7 +304,8 @@ enum CompositionRoot {
             similarPhotoFinder: SimilarPhotoFinder(
                 fileSystem: fileSystem, pixels: ImageIOPixelReader(), flags: URLResourceFileFlags(),
                 ignore: ignore, homeDirectory: home
-            )
+            ),
+            folderGrants: infra.grants
         )
     }
 

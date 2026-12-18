@@ -182,6 +182,8 @@ public final class AppModel {
     /// Disk snapshots, newest first (SPEC-015); empty until the first snapshot is stored.
     public internal(set) var diskSnapshots: [DiskSnapshot] = []
     /// Which two snapshots the Changes view diffs, as indices into `diskSnapshots` (older, newer).
+    /// The App Store edition's chosen folders (SPEC-023), newest last; empty in the regular edition.
+    public internal(set) var folderRows: [FolderRow] = []
     public var changesOlderIndex = 1
     public var changesNewerIndex = 0
 
@@ -201,6 +203,7 @@ public final class AppModel {
     ) {
         let junk = junk ?? services.map { JunkCategory.categories(for: $0.junkRules) } ?? PreviewData.junk
         self.services = services
+        self.folderRows = services?.folderGrants.map(Self.rows(of:)) ?? []
         let language = services?.preferences.language ?? .system
         self.launchLanguage = language
         self.language = language

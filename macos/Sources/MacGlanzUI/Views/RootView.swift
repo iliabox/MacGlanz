@@ -137,6 +137,18 @@ struct DetailView: View {
 
     var body: some View {
         Group {
+            if model.needsFolderChoice && section != .settings {
+                FolderWelcomeView()
+            } else {
+                sectionView
+            }
+        }
+        .id(section)
+        .navigationTitle(section.title)
+    }
+
+    @ViewBuilder private var sectionView: some View {
+        Group {
             switch section {
             case .smartScan: SmartScanView()
             case .cleanup: CleanupView()
@@ -150,7 +162,5 @@ struct DetailView: View {
             case .privacy: PrivacyView()
             }
         }
-        .id(section)
-        .navigationTitle(section.title)
     }
 }

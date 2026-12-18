@@ -46,6 +46,7 @@ public struct SettingsView: View {
             Section(loc("Notifications")) {
                 Toggle(loc("Notify me when a scan finishes"), isOn: $notifyWhenDone)
             }
+            if model.hasFolderGrants { FolderSettingsSection() }
             Section(loc("Safety")) {
                 Toggle(isOn: Binding(get: { model.isDryRun }, set: { model.setDryRun($0) })) {
                     Text(loc("Only show what would be cleaned"))

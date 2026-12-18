@@ -40,12 +40,16 @@ public final class FolderGrantStore: Sendable {
     private let fileURL: URL
     private let resolver: any BookmarkResolving
     private let grantsState: Mutex<[FolderGrant]>
+    /// Folders whose access is open now: kept open while the app runs so scans, cleans and Undo,
+    /// which run at any time, can reach them. `remove` closes it.
+    private let active = Mutex<[UUID: URL]>([:])
 
     public init(fileURL: URL, resolver: any BookmarkResolving) {
         self.fileURL = fileURL
         self.resolver = resolver
         let saved = (try? Data(contentsOf: fileURL)).flatMap { try? JSONDecoder().decode([FolderGrant].self, from: $0) }
         grantsState = Mutex(saved ?? [])
+        for grant in grants { activate(grant) }
     }
 
     public var grants: [FolderGrant] { grantsState.withLock { $0 } }
@@ -58,12 +62,26 @@ public final class FolderGrantStore: Sendable {
         guard let bookmark = try? resolver.makeBookmark(for: target) else { return .failed }
         let grant = FolderGrant(id: UUID(), displayName: target.lastPathComponent, bookmark: bookmark)
         mutate { $0.append(grant) }
+        activate(grant)
         return .added(grant)
     }
 
     /// Drops the grant; the caller drops the results that came from it.
     public func remove(_ id: UUID) {
+        if let url = active.withLock({ $0.removeValue(forKey: id) }) { resolver.stopAccessing(url) }
         mutate { $0.removeAll { $0.id == id } }
+    }
+
+    /// The folders that can be read now, for the scanners.
+    public var readyFolders: [URL] {
+        grants.compactMap { grant in
+            if case .ready(let url) = status(of: grant) { url } else { nil }
+        }
+    }
+
+    private func activate(_ grant: FolderGrant) {
+        guard case .ready(let url) = status(of: grant), resolver.startAccessing(url) else { return }
+        active.withLock { $0[grant.id] = url }
     }
 
     /// Resolves the bookmark; a stale one is made again from the resolved folder.

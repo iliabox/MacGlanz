@@ -122,6 +122,22 @@ final class ScanModuleCatalogTests: XCTestCase {
         XCTAssertEqual(atRootPaths, ["/Volumes/Data/Library/big"])
     }
 
+    func testAppStoreLargeFilesScanOnlyTheChosenFolders() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Movies/big", size: 200_000_000, modifiedAt: now)
+        fileSystem.addFile("/Users/test/Downloads/big", size: 200_000_000, modifiedAt: now)
+        let chosen = ScanModuleCatalog(
+            fileSystem: fileSystem, ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 4,
+            loadRules: { _ in RuleSet(rules: []) },
+            chosenRoots: { [URL(filePath: "/Users/test/Downloads", directoryHint: .isDirectory)] }
+        )
+
+        let scanner = try XCTUnwrap(try chosen.scanner(for: "large-old-files", root: nil))
+
+        let paths = await scannedPaths(scanner)
+        XCTAssertEqual(paths, ["/Users/test/Downloads/big"])
+    }
+
     func testSmartScanRunsEveryModule() async throws {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Library/Caches/app/blob", size: 10)

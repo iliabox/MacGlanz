@@ -20,6 +20,8 @@ public struct ScanModuleCatalog: ScanModuleProviding {
     private let diskIndex: any DiskIndexing
     /// SPEC-021: the one lsof pass behind in-use detection; nil in previews means none.
     private let openFiles: any OpenFileChecking
+    /// The App Store edition scans only the folders the person chose; nil means the home folder.
+    private let chosenRoots: (@Sendable () -> [URL])?
 
     /// `loadRules` reads the junk rules for a home folder; the default is the bundled rules
     /// merged with the plugin directories (SPEC-019), so plugin rules run in scans too.
@@ -33,8 +35,10 @@ public struct ScanModuleCatalog: ScanModuleProviding {
         loadRules: (@Sendable (URL) throws -> RuleSet)? = nil,
         diskIndex: (any DiskIndexing)? = nil,
         audit: (any AuditLogging)? = nil,
-        openFiles: (any OpenFileChecking)? = nil
+        openFiles: (any OpenFileChecking)? = nil,
+        chosenRoots: (@Sendable () -> [URL])? = nil
     ) {
+        self.chosenRoots = chosenRoots
         self.fileSystem = fileSystem
         self.ignore = ignore
         self.homeDirectory = homeDirectory
@@ -96,9 +100,10 @@ public struct ScanModuleCatalog: ScanModuleProviding {
 
     /// Owner decision (SPEC-005): the whole home folder except ~/Library; a given root is scanned whole.
     private func largeOldFilesScanner(root: URL?) -> LargeOldFilesScanner {
-        let excluded = root == nil ? [homeDirectory.appending(component: "Library", directoryHint: .isDirectory)] : []
+        let chosen = root == nil ? chosenRoots?() : nil
+        let excluded = root == nil && chosen == nil ? [homeDirectory.appending(component: "Library", directoryHint: .isDirectory)] : []
         return LargeOldFilesScanner(
-            fileSystem: fileSystem, index: diskIndex, roots: [root ?? homeDirectory],
+            fileSystem: fileSystem, index: diskIndex, roots: root.map { [$0] } ?? chosen ?? [homeDirectory],
             excluding: excluded, ignore: ignore, homeDirectory: homeDirectory, clock: clock
         )
     }

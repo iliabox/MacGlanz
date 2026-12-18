@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import Foundation
+import MacGlanzCore
 
 /// The real thing: `.withSecurityScope` bookmarks.
 public struct SecurityScopedBookmarks: BookmarkResolving {

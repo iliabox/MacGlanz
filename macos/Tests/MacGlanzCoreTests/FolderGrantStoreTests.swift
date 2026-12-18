@@ -5,13 +5,13 @@ import Foundation
 import Synchronization
 import XCTest
 
-@testable import MacGlanzSystem
+@testable import MacGlanzCore
 
 /// SPEC-023 REQ-MAS-04…06 with a fake resolver: the bookmark is just the path as bytes.
 final class FolderGrantStoreTests: XCTestCase {
     private struct Missing: Error {}
 
-    private final class Fake: BookmarkResolving {
+    final class Fake: BookmarkResolving {
         let gone = Mutex(Set<String>())
         let stale = Mutex(Set<String>())
         let open = Mutex(0)
@@ -34,9 +34,9 @@ final class FolderGrantStoreTests: XCTestCase {
         func stopAccessing(_ url: URL) { open.withLock { $0 -= 1 } }
     }
 
-    private let fake = Fake()
+    let fake = Fake()
 
-    private func makeStore() throws -> (FolderGrantStore, URL) {
+    func makeStore() throws -> (FolderGrantStore, URL) {
         let dir = FileManager.default.temporaryDirectory.appending(path: "grants-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
@@ -44,7 +44,7 @@ final class FolderGrantStoreTests: XCTestCase {
         return (FolderGrantStore(fileURL: file, resolver: fake), file)
     }
 
-    private func folder(_ name: String) throws -> URL {
+    func folder(_ name: String) throws -> URL {
         let url = FileManager.default.temporaryDirectory.appending(path: "gf-\(UUID().uuidString)").appending(path: name)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
@@ -87,11 +87,12 @@ final class FolderGrantStoreTests: XCTestCase {
         let (store, _) = try makeStore()
         let url = try folder("Gone")
         guard case .added(let grant) = store.add(url) else { return XCTFail("not added") }
+        let before = fake.started.withLock { $0 }
         fake.gone.withLock { _ = $0.insert(url.standardizedFileURL.resolvingSymlinksInPath().path) }
 
         XCTAssertEqual(store.status(of: grant), .needsAttention)
         XCTAssertNil(store.withAccess(to: grant.id) { _ in 1 })
-        XCTAssertEqual(fake.started.withLock { $0 }, 0)
+        XCTAssertEqual(fake.started.withLock { $0 }, before)
     }
 
     func testAStaleBookmarkIsMadeAgain() throws {
@@ -111,6 +112,8 @@ final class FolderGrantStoreTests: XCTestCase {
         let value = store.withAccess(to: grant.id) { url in url.lastPathComponent }
 
         XCTAssertEqual(value, "Pics")
+        XCTAssertEqual(fake.open.withLock { $0 }, 1, "only the grant's own access stays open")
+        store.remove(grant.id)
         XCTAssertEqual(fake.open.withLock { $0 }, 0)
     }
 
@@ -125,5 +128,18 @@ final class FolderGrantStoreTests: XCTestCase {
         let store = FolderGrantStore(fileURL: file, resolver: Broken())
 
         XCTAssertEqual(store.add(try folder("A")), .failed)
+    }
+}
+
+extension FolderGrantStoreTests {
+    func testSavedGrantsAreOpenedAtStartAndListedAsReady() throws {
+        let (store, file) = try makeStore()
+        let url = try folder("Docs")
+        _ = store.add(url)
+
+        let again = FolderGrantStore(fileURL: file, resolver: fake)
+
+        XCTAssertEqual(again.readyFolders.map(\.lastPathComponent), ["Docs"])
+        XCTAssertEqual(fake.open.withLock { $0 }, 2)
     }
 }
