@@ -120,7 +120,9 @@ public final class JunkScanner: Scanning {
 
     private func report(_ path: URL, size: Int64, rule: PathRule, into found: inout Findings) {
         guard size > 0, size >= found.minSize, !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
-        let item = ScanItem(path: path, size: size, category: .systemJunk, ruleID: rule.id)
+        let item = ScanItem(
+            path: path, size: size, category: .systemJunk, ruleID: rule.id, fileID: fileSystem.identityOrNil(of: path)
+        )
         guard !ignore.isIgnored(item) else { return }
         found.items.append(item)
     }

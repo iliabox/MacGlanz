@@ -73,7 +73,9 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         let startedAt = clock.now()
         let result = await findDuplicates(context, progress: progress)
         let items = result.groups.flatMap { group in
-            group.copies.map { ScanItem(path: $0, size: group.size, category: .duplicates) }
+            group.copies.map {
+                ScanItem(path: $0, size: group.size, category: .duplicates, fileID: fileSystem.identityOrNil(of: $0))
+            }
         }
         return ScanReport(module: name, items: items, startedAt: startedAt, finishedAt: clock.now(), warnings: result.warnings)
     }

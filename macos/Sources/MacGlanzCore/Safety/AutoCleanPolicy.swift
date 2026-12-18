@@ -34,7 +34,8 @@ public struct AutoCleanPolicy: Sendable, Equatable {
             // file would mark them safe.
             // SPEC-022 REQ-SEC-01: the item's path is matched against the rules again, so a rule id
             // written into a report or a plan authorizes nothing the rules do not say about that path.
-            guard !reachedCap, let rule = item.ruleID, Self.owner(of: item.path, in: rules)?.id == rule,
+            // An item that cannot be proven unchanged since its scan is not eligible either.
+            guard !reachedCap, item.fileID != nil, let rule = item.ruleID, Self.owner(of: item.path, in: rules)?.id == rule,
                   Self.owner(of: item.path, in: rules)?.safety == .safe,
                   !rule.hasPrefix(RuleSet.tmpRuleIDPrefix)
             else {

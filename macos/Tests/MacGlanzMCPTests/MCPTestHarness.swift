@@ -173,7 +173,10 @@ final class MCPTestHarness: @unchecked Sendable {
     }
 
     static func item(_ path: String, size: Int64 = 1000, ruleID: String? = "test.cache", skipReason: SkipReason? = nil) -> ScanItem {
-        ScanItem(path: URL(filePath: path), size: size, category: .systemJunk, ruleID: ruleID, skipReason: skipReason)
+        ScanItem(
+            path: URL(filePath: path), size: size, category: .systemJunk, ruleID: ruleID, skipReason: skipReason,
+            fileID: MockFileStore.identity(forPath: path)
+        )
     }
 
     /// Records one undoable operation in the history and returns its id.

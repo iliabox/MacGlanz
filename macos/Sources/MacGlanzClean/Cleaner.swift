@@ -141,6 +141,10 @@ public final class Cleaner: Cleaning {
         } catch {
             // Unreadable metadata is not a reason to skip: the Trash move reports its own error.
         }
+        // SPEC-022 REQ-SEC-03: the path must still lead to what was reviewed. A folder above it that
+        // became a symbolic link, or a file that is not the one scanned, would move something else.
+        if PathMath.hasUnexpectedSymlink(item.path.deletingLastPathComponent()) { return .changedSinceScan }
+        if let scanned = item.fileID, (try? fileSystem.identity(of: item.path)) != scanned { return .changedSinceScan }
         return dryRun ? .dryRun : nil
     }
 

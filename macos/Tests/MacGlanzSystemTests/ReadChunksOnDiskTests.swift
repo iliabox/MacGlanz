@@ -60,4 +60,18 @@ final class ReadChunksOnDiskTests: XCTestCase {
         }) { XCTAssertTrue($0 is Stop) }
         XCTAssertEqual(count, 1)
     }
+
+    func testIdentityIsStableAndNeverFollowsALink() throws {
+        let file = folder.appending(component: "file")
+        try Data(count: 4).write(to: file)
+        let link = folder.appending(component: "link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
+
+        for system in [FileManagerFileSystem(), FileManagerFileStore()] as [any FileSystemProviding] {
+            let first = try XCTUnwrap(try system.identity(of: file))
+            XCTAssertEqual(try system.identity(of: file), first)
+            XCTAssertNotEqual(try system.identity(of: link), first, "the link itself, not its target")
+            XCTAssertThrowsError(try system.identity(of: folder.appending(component: "missing")))
+        }
+    }
 }

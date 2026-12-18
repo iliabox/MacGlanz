@@ -26,6 +26,9 @@ public enum SkipReason: String, Codable, Sendable {
     case inUse
     /// SPEC-021: the file was modified within the last hour; never offered.
     case recentlyModified
+    /// SPEC-022 REQ-SEC-03: the path now leads somewhere else than when it was scanned (a folder
+    /// above it became a symbolic link, or the file was replaced).
+    case changedSinceScan
 }
 
 /// What happened to one item (SPEC-001 §4).

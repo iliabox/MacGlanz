@@ -32,6 +32,12 @@ public struct FileManagerFileSystem: FileSystemProviding {
         return FileAttributes(kind: .other)
     }
 
+    public func identity(of url: URL) throws -> FileIdentity? {
+        var info = stat()
+        guard lstat(url.path(percentEncoded: false), &info) == 0 else { throw Self.mapped(CocoaError(.fileNoSuchFile), url: url) }
+        return FileIdentity(device: UInt64(bitPattern: Int64(info.st_dev)), inode: UInt64(info.st_ino))
+    }
+
     public func contentsOfDirectory(at url: URL) throws -> [URL] {
         do {
             return try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: Self.keys, options: [])

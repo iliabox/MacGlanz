@@ -15,6 +15,18 @@ public enum ScanCategory: String, Codable, Sendable, CaseIterable {
 }
 
 /// One thing a scanner found. Every item names the rule that found it (CON-01).
+/// Which file a path pointed at when it was scanned: device and inode (SPEC-022 REQ-SEC-03).
+/// The Cleaner compares it again at move time, so a file swapped after the review is not moved.
+public struct FileIdentity: Codable, Sendable, Hashable {
+    public let device: UInt64
+    public let inode: UInt64
+
+    public init(device: UInt64, inode: UInt64) {
+        self.device = device
+        self.inode = inode
+    }
+}
+
 public struct ScanItem: Identifiable, Codable, Sendable, Hashable {
     public let id: UUID
     public let path: URL
@@ -28,6 +40,10 @@ public struct ScanItem: Identifiable, Codable, Sendable, Hashable {
     /// modified); the Cleaner skips such items again. Nil = cleanable. Optional, so stored
     /// reports and history decode unchanged.
     public let skipReason: SkipReason?
+    /// SPEC-022 REQ-SEC-03: the file this path was when scanned. Optional, so stored reports and
+    /// history decode unchanged; an item without it cannot be proven unchanged (and an agent policy
+    /// never takes it).
+    public let fileID: FileIdentity?
 
     public init(
         id: UUID = UUID(),
@@ -37,7 +53,8 @@ public struct ScanItem: Identifiable, Codable, Sendable, Hashable {
         ruleID: String? = nil,
         discoveredAt: Date = Date(),
         modifiedAt: Date? = nil,
-        skipReason: SkipReason? = nil
+        skipReason: SkipReason? = nil,
+        fileID: FileIdentity? = nil
     ) {
         self.id = id
         self.path = path
@@ -47,6 +64,7 @@ public struct ScanItem: Identifiable, Codable, Sendable, Hashable {
         self.discoveredAt = discoveredAt
         self.modifiedAt = modifiedAt
         self.skipReason = skipReason
+        self.fileID = fileID
     }
 }
 

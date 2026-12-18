@@ -28,4 +28,22 @@ final class ScanModelsTests: XCTestCase {
         XCTAssertEqual(decoded, report)
         XCTAssertEqual(decoded.totalBytes, 100)
     }
+
+    /// SPEC-022 REQ-SEC-03: reports stored by 1.1.0 have no `fileID`.
+    func testOldReportWithoutIdentityDecodes() throws {
+        let json = #"""
+        {"id":"7B1F1B0E-0000-4000-8000-000000000001","path":"file:///Users/test/a","size":10,
+         "category":"systemJunk","ruleID":"a.b","discoveredAt":"1970-01-01T00:16:40Z"}
+        """#
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+
+        let item = try decoder.decode(ScanItem.self, from: Data(json.utf8))
+
+        XCTAssertNil(item.fileID)
+        let withID = ScanItem(path: item.path, size: 1, category: .other, fileID: FileIdentity(device: 1, inode: 2))
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        XCTAssertEqual(try decoder.decode(ScanItem.self, from: encoder.encode(withID)).fileID, withID.fileID)
+    }
 }

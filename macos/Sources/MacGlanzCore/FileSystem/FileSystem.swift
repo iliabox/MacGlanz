@@ -33,9 +33,19 @@ public protocol FileSystemProviding: Sendable {
     func data(contentsOf url: URL) throws -> Data
     /// Gives the content to `body` in order, at most `size` bytes at a time; nothing for an empty file.
     func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws
+    /// Device and inode of the path itself, a symbolic link not followed (SPEC-022 REQ-SEC-03).
+    /// `nil` when the file system cannot tell.
+    func identity(of url: URL) throws -> FileIdentity?
 }
 
 extension FileSystemProviding {
+    public func identity(of url: URL) throws -> FileIdentity? { nil }
+
+    /// The identity for a new `ScanItem`; nil when it cannot be read.
+    public func identityOrNil(of url: URL) -> FileIdentity? {
+        (try? identity(of: url)) ?? nil
+    }
+
     /// For small content and tests: reads everything first. The real file system replaces it.
     public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
         let data = try data(contentsOf: url)

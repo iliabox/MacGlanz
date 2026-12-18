@@ -29,6 +29,10 @@ public struct FileManagerFileStore: FileStore {
         try fileSystem.data(contentsOf: url)
     }
 
+    public func identity(of url: URL) throws -> FileIdentity? {
+        try fileSystem.identity(of: url)
+    }
+
     public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
         try fileSystem.readChunks(of: url, size: size, body)
     }

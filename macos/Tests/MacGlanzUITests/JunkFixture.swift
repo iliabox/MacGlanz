@@ -60,7 +60,10 @@ struct JunkFixture {
     let now: Date
 
     static func item(_ path: String, _ size: Int64, _ rule: String, skipReason: SkipReason? = nil) -> ScanItem {
-        ScanItem(path: URL(filePath: path), size: size, category: .systemJunk, ruleID: rule, skipReason: skipReason)
+        ScanItem(
+            path: URL(filePath: path), size: size, category: .systemJunk, ruleID: rule, skipReason: skipReason,
+            fileID: MockFileStore.identity(forPath: path)
+        )
     }
 
     /// Two Xcode items (checked by default) and one Safari item (unchecked by default).

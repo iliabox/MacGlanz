@@ -24,7 +24,10 @@ final class AutoCleanPolicyTests: XCTestCase {
     }
 
     private func item(_ path: String, _ gigabytes: Int64, rule: String?) -> ScanItem {
-        ScanItem(path: URL(filePath: path), size: gigabytes * Self.gigabyte, category: .systemJunk, ruleID: rule)
+        ScanItem(
+            path: URL(filePath: path), size: gigabytes * Self.gigabyte, category: .systemJunk, ruleID: rule,
+            fileID: FileIdentity(device: 1, inode: 1)
+        )
     }
 
     func testOnlySafeRulesAreCleanedAutomatically() throws {
@@ -81,5 +84,18 @@ final class AutoCleanPolicyTests: XCTestCase {
 
         XCTAssertEqual(selection.toClean, [real])
         XCTAssertEqual(Set(selection.reportedOnly), [elsewhere, swapped])
+    }
+
+    /// SPEC-022 REQ-SEC-03: an item that cannot be proven unchanged is never taken by a policy.
+    func testItemWithoutIdentityIsReportedOnly() throws {
+        let unproven = ScanItem(
+            path: URL(filePath: "/Users/test/Library/Developer/Xcode/DerivedData/A"), size: 1, category: .systemJunk,
+            ruleID: "xcode.derived-data"
+        )
+
+        let selection = AutoCleanPolicy().select([unproven], rules: try rules())
+
+        XCTAssertTrue(selection.toClean.isEmpty)
+        XCTAssertEqual(selection.reportedOnly, [unproven])
     }
 }

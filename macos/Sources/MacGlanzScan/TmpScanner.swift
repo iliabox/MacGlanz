@@ -153,7 +153,8 @@ public final class TmpScanner: Scanning {
         let skipReason = skipReason(for: path, attributes: attributes, state: state)
         let item = ScanItem(
             path: path, size: attributes.size, category: .systemJunk, ruleID: rule.id,
-            discoveredAt: clock.now(), modifiedAt: attributes.modifiedAt, skipReason: skipReason
+            discoveredAt: clock.now(), modifiedAt: attributes.modifiedAt, skipReason: skipReason,
+            fileID: fileSystem.identityOrNil(of: path)
         )
         guard !ignore.isIgnored(item) else { return }
         state.items.append(item)

@@ -73,7 +73,11 @@ struct JunkReviewRow: View {
     /// (SPEC-021) shows the skip reason instead and stays unchecked.
     private var rowText: String {
         if let skipReason = item.skipReason {
-            return skipReason == .inUse ? loc("Skipped — in use") : loc("Skipped — recently modified")
+            switch skipReason {
+            case .inUse: return loc("Skipped — in use")
+            case .changedSinceScan: return loc("Skipped — changed since the scan")
+            default: return loc("Skipped — recently modified")
+            }
         }
         return [item.ruleSummary, item.ruleID].compactMap(\.self).joined(separator: " · ")
     }

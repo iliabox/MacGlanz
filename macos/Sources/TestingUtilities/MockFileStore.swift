@@ -38,6 +38,7 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         var trashed: [URL] = []
         var overwritten: [OverwriteCall] = []
         var failWrites = false
+        var identities: [String: FileIdentity] = [:]
     }
 
     private let state = Mutex(State())
@@ -91,6 +92,25 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         case .symbolicLink: return FileAttributes(kind: .symbolicLink)
         case nil: throw MacGlanzError.notFound(url)
         }
+    }
+
+    /// A stable identity for a path, so a test can build an item that matches what the store reports.
+    public static func identity(forPath path: String) -> FileIdentity {
+        var hash: UInt64 = 14_695_981_039_346_656_037
+        for byte in PathMath.normalized(path).utf8 { hash = (hash ^ UInt64(byte)) &* 1_099_511_628_211 }
+        return FileIdentity(device: 1, inode: hash)
+    }
+
+    /// Makes the path look like another file than the one scanned (test setup).
+    public func setIdentity(_ path: String, _ identity: FileIdentity) {
+        state.withLock { $0.identities[PathMath.normalized(path)] = identity }
+    }
+
+    public func identity(of url: URL) throws -> FileIdentity? {
+        let path = PathMath.path(of: url)
+        let known = state.withLock { (exists: $0.nodes[path] != nil, set: $0.identities[path]) }
+        guard known.exists else { throw MacGlanzError.notFound(url) }
+        return known.set ?? Self.identity(forPath: path)
     }
 
     public func data(contentsOf url: URL) throws -> Data {
