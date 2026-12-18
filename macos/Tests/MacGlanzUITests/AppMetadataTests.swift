@@ -35,4 +35,15 @@ final class AppMetadataTests: XCTestCase {
         XCTAssertEqual(metadata.version, "45")
         XCTAssertEqual(metadata.build, "45")
     }
+
+    /// SPEC-000 CON-09: the donation link is only in the regular edition; GitHub is in both.
+    func testTheDonationLinkIsHiddenInTheAppStoreEdition() {
+        let regular = AppMetadata.metadata(plist: nil, isMAS: false)
+        let appStore = AppMetadata.metadata(plist: nil, isMAS: true)
+
+        XCTAssertEqual(regular.supportURL, AppMetadata.defaultSupportURL)
+        XCTAssertNil(appStore.supportURL)
+        XCTAssertEqual(regular.repositoryURL, AppMetadata.defaultRepositoryURL)
+        XCTAssertEqual(appStore.repositoryURL, AppMetadata.defaultRepositoryURL)
+    }
 }

@@ -36,15 +36,17 @@ public struct AppMetadata: Equatable, Sendable {
     public static func ofRunningApp(_ bundle: Bundle = .main) -> AppMetadata {
         let plist = bundle.url(forResource: "Info", withExtension: "plist")
             .flatMap { try? AppInfoPlist.decode(Data(contentsOf: $0)) }
-        return metadata(plist: plist)
+        return metadata(plist: plist, isMAS: BuildFlavor.isMAS)
     }
 
-    static func metadata(plist: AppInfoPlist?) -> AppMetadata {
+    /// The Buy Me a Coffee link is only in the regular edition (SPEC-000 CON-09).
+    static func metadata(plist: AppInfoPlist?, isMAS: Bool = BuildFlavor.isMAS) -> AppMetadata {
         let name = plist?.displayName ?? plist?.name ?? "MacGlanz"
         let version = plist?.shortVersionString ?? plist?.build ?? "1.0"
         return AppMetadata(
             name: name, version: version, build: plist?.build,
-            copyrightLine: "Copyright © 2026 Ilia Bulychov glanz@aistra.dev"
+            copyrightLine: "Copyright © 2026 Ilia Bulychov glanz@aistra.dev",
+            supportURL: isMAS ? nil : defaultSupportURL
         )
     }
 }
