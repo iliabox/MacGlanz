@@ -169,3 +169,24 @@ final class NavigationTests: XCTestCase {
         XCTAssertEqual(model.effectiveStorage, categories)
     }
 }
+
+/// SPEC-023 REQ-MAS-03: what cannot work in the sandbox is hidden, not disabled.
+final class AppStoreSectionsTests: XCTestCase {
+    func testTheRegularEditionShowsEverySection() {
+        XCTAssertEqual(AppSection.visible(isMAS: false), AppSection.allCases)
+    }
+
+    func testTheAppStoreEditionHidesWhatNeedsTheRealLibrary() {
+        let shown = AppSection.visible(isMAS: true)
+
+        XCTAssertEqual(shown, [.smartScan, .storage, .cloud, .history, .changes, .settings])
+        for hidden in [AppSection.cleanup, .applications, .performance, .privacy] {
+            XCTAssertFalse(shown.contains(hidden))
+        }
+    }
+
+    func testEveryGroupKeepsASectionInTheAppStoreEdition() {
+        let groups = Set(AppSection.visible(isMAS: true).map(\.group))
+        XCTAssertTrue(groups.contains(.clean) && groups.contains(.more))
+    }
+}

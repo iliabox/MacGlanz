@@ -89,7 +89,7 @@ struct SidebarView: View {
         List(selection: $model.selection) {
             ForEach(SidebarGroup.allCases) { group in
                 Section(group.title) {
-                    ForEach(AppSection.allCases.filter { $0.group == group }) { section in
+                    ForEach(AppSection.visible().filter { $0.group == group }) { section in
                         Button {
                             model.select(section)
                         } label: {

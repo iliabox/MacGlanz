@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import Foundation
+import MacGlanzCore
 
 /// Sidebar groups, in display order.
 public enum SidebarGroup: String, CaseIterable, Identifiable, Sendable {
@@ -79,6 +80,20 @@ public enum AppSection: String, CaseIterable, Identifiable, Sendable {
         let digits = "1234567890"
         let index = AppSection.allCases.firstIndex(of: self) ?? 0
         return digits[digits.index(digits.startIndex, offsetBy: index)]
+    }
+
+    /// False for modules that cannot work in the sandboxed App Store edition (SPEC-023 §4): they
+    /// need the real `~/Library`, other apps or other programs. They are hidden, not disabled.
+    public var existsInAppStoreEdition: Bool {
+        switch self {
+        case .cleanup, .applications, .performance, .privacy: false
+        case .smartScan, .storage, .cloud, .history, .changes, .settings: true
+        }
+    }
+
+    /// The modules this edition shows, in display order.
+    public static func visible(isMAS: Bool = BuildFlavor.isMAS) -> [AppSection] {
+        allCases.filter { !isMAS || $0.existsInAppStoreEdition }
     }
 
     /// Short explanation shown on modules that have no designed screen yet.

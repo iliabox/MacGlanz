@@ -249,7 +249,7 @@ public struct MacGlanzCommands: Commands {
     public var body: some Commands {
         SidebarCommands()
         CommandGroup(after: .singleWindowList) {
-            ForEach(AppSection.allCases) { section in
+            ForEach(AppSection.visible()) { section in
                 Button(section.title) { model.select(section) }
                     .keyboardShortcut(KeyEquivalent(section.commandShortcut), modifiers: .command)
             }
