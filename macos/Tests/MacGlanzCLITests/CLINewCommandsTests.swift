@@ -207,4 +207,94 @@ final class CLINewCommandsTests: XCTestCase {
             module == "stub" ? StubScanner(items: [CLIJSONFixture.item("/Users/test/x", size: 10)]) : nil
         }
     }
+
+    // MARK: - rules list / validate
+
+    private func rulesTool(
+        loadRules: (@Sendable () throws -> RuleSet)? = nil,
+        ruleFiles: (@Sendable () throws -> [(name: String, data: Data)])? = nil,
+        loadRulesWithPlugins: (@Sendable () throws -> PluginLoadResult)? = nil
+    ) -> (tool: CommandLineTool, console: SpyConsole) {
+        let console = SpyConsole(answers: nil)
+        let cleaner = Cleaner(
+            trash: SpyTrashService(), history: InMemoryHistoryStore(), fileSystem: MockFileStore(), homeDirectory: Self.home
+        )
+        let tool = CommandLineTool(services: CLIServices(
+            modules: Modules(), cleaner: cleaner, history: InMemoryHistoryStore(), console: console,
+            readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
+            policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
+            loadRules: loadRules, ruleFiles: ruleFiles, loadRulesWithPlugins: loadRulesWithPlugins,
+            homeDirectory: Self.home, currentDirectory: Self.cwd
+        ))
+        return (tool, console)
+    }
+
+    private func run(_ tool: CommandLineTool, _ arguments: String...) async -> ExitCode {
+        await tool.run(arguments, currentDirectory: Self.cwd, homeDirectory: Self.home)
+    }
+
+    func testRulesListAndValidatePrintJSON() async throws {
+        let rule = try PathRule(
+            id: "test.cache", summary: "Test cache", safety: .safe,
+            rootPath: "~/Library/Caches", pattern: "**", source: "test.json", homeDirectory: Self.home
+        )
+        let (tool, console) = rulesTool(
+            loadRules: { RuleSet(rules: [rule]) },
+            ruleFiles: { [("good.json", Data(#"{"rules": []}"#.utf8))] }
+        )
+
+        let list = await run(tool, "rules", "list", "--json")
+        XCTAssertEqual(list, .success)
+        XCTAssertTrue(console.output.contains(#""test.cache""#), console.output)
+
+        let validate = await run(tool, "rules", "validate", "--json")
+        XCTAssertEqual(validate, .success)
+        XCTAssertTrue(console.output.contains(#""valid""#), console.output)
+    }
+
+    func testRulesCommandsReportAMissingConfiguration() async {
+        let (tool, _) = rulesTool()
+
+        let list = await run(tool, "rules", "list")
+        XCTAssertEqual(list, .failure)
+        let validate = await run(tool, "rules", "validate")
+        XCTAssertEqual(validate, .failure)
+    }
+
+    func testRulesCommandsReportUnreadableSources() async {
+        let (tool, console) = rulesTool(
+            loadRules: { throw CocoaError(.fileReadNoSuchFile) },
+            ruleFiles: { throw CocoaError(.fileReadNoSuchFile) }
+        )
+
+        let list = await run(tool, "rules", "list")
+        XCTAssertEqual(list, .failure)
+        XCTAssertTrue(console.errors.contains("could not be loaded"), console.errors)
+
+        let validate = await run(tool, "rules", "validate")
+        XCTAssertEqual(validate, .failure)
+        XCTAssertTrue(console.errors.contains("could not be read"), console.errors)
+    }
+
+    func testRulesCommandsReportBrokenPluginLoading() async {
+        let (tool, console) = rulesTool(loadRulesWithPlugins: { throw CocoaError(.fileReadCorruptFile) })
+
+        let list = await run(tool, "rules", "list")
+        XCTAssertEqual(list, .failure)
+        let validate = await run(tool, "rules", "validate")
+        XCTAssertEqual(validate, .failure)
+        XCTAssertEqual(console.errors.components(separatedBy: "could not be loaded").count - 1, 2, console.errors)
+    }
+
+    func testRulesValidateLogsPluginWarnings() async {
+        let result = PluginLoadResult(
+            ruleSet: RuleSet(rules: []), plugins: [], errors: [], warnings: ["rules.d is unreadable"],
+            origins: [:], filesLoaded: 0
+        )
+        let (tool, console) = rulesTool(loadRulesWithPlugins: { result })
+
+        let code = await run(tool, "rules", "validate")
+        XCTAssertEqual(code, .success)
+        XCTAssertTrue(console.errors.contains("warning: rules.d is unreadable"), console.errors)
+    }
 }

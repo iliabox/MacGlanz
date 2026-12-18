@@ -46,4 +46,13 @@ final class AppMetadataTests: XCTestCase {
         XCTAssertEqual(regular.repositoryURL, AppMetadata.defaultRepositoryURL)
         XCTAssertEqual(appStore.repositoryURL, AppMetadata.defaultRepositoryURL)
     }
+
+    func testTheRunningAppReadsItsBundleAndKeepsTheDefaults() {
+        let metadata = AppMetadata.ofRunningApp(Bundle(for: AppMetadataTests.self))
+
+        XCTAssertFalse(metadata.name.isEmpty)
+        XCTAssertFalse(metadata.version.isEmpty)
+        XCTAssertEqual(metadata.repositoryURL, AppMetadata.defaultRepositoryURL)
+        XCTAssertEqual(metadata.licenseLine, AppMetadata.defaultLicenseLine)
+    }
 }

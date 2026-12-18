@@ -52,6 +52,16 @@ final class MaintenanceUITests: XCTestCase {
         XCTAssertEqual(model.copiedMaintenanceCommand, .rebuildSpotlight)
     }
 
+    func testAnUnexpectedMaintenanceErrorShowsAsAFailureWithoutACode() async throws {
+        let fixture = fixture([:])
+        let model = try fixture.makeModel()
+
+        await model.runMaintenance(.verifyDisk)
+
+        XCTAssertEqual(model.maintenanceResults[.verifyDisk], .failed(exitCode: nil))
+        XCTAssertNil(model.runningMaintenance)
+    }
+
     func testOnlyOneTaskRunsAtATime() async throws {
         let fixture = fixture([.purgeableSpace: .success(.purgeable(1))])
         let model = try fixture.makeModel()
