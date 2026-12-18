@@ -4,6 +4,7 @@
 import Foundation
 import MacGlanzCore
 import MacGlanzScan
+import MacGlanzSystem
 import TestingUtilities
 import XCTest
 
@@ -157,5 +158,27 @@ final class TmpScannerTests: XCTestCase {
         let report = await scan(try scanner(fileSystem), minSize: 100)
 
         XCTAssertEqual(report.items.map(\.path.lastPathComponent), ["big"])
+    }
+
+    func testSymlinkedRootIsRefused() async throws {
+        let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let target = base.appending(path: "Documents", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        try Data(count: 10).write(to: target.appending(path: "mine.txt"))
+        let link = base.appending(path: "tmp-link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let rules = try RuleSet(json: Data((
+            #"{"rules":[{"id":"tmp.link","summary":"t","safety":"caution","rootPath":"\#(PathMath.path(of: link))","pattern":"**"}]}"#
+        ).utf8), homeDirectory: home)
+        let scanner = TmpScanner(
+            fileSystem: FileManagerFileSystem(), rules: rules, ignore: IgnoreList(), homeDirectory: home,
+            clock: MockClock(now), checker: StubOpenFileChecker()
+        )
+
+        let report = await scan(scanner)
+
+        XCTAssertEqual(report.items, [])
+        XCTAssertTrue(report.warnings.contains { $0.contains("symbolic link") }, "\(report.warnings)")
     }
 }

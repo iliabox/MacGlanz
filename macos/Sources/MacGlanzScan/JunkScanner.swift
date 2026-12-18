@@ -48,6 +48,8 @@ public final class JunkScanner: Scanning {
             if Task.isCancelled { break }
             if ignore.ruleIDs.contains(rule.id) || !canEnter(rule.root) {
                 found.warnings.append("Skipped rule \(rule.id): its folder is protected or ignored")
+            } else if let warning = fileSystem.symlinkedRootWarning(rule.root, ruleID: rule.id) {
+                found.warnings.append(warning)
             } else {
                 walk(rule.root, rule: rule, depth: 0, into: &found)
             }

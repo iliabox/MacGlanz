@@ -4,6 +4,7 @@
 import Foundation
 import MacGlanzCore
 import MacGlanzScan
+import MacGlanzSystem
 import Synchronization
 import TestingUtilities
 import XCTest
@@ -170,4 +171,30 @@ private final class ProgressRecorder: Sendable {
     func add(_ value: Double) { storage.withLock { $0.append(value) } }
 
     var values: [Double] { storage.withLock { $0 } }
+
+    /// SPEC-022 REQ-SEC-02: a rule root that is a symlink is not walked, so what it points at is
+    /// never reported as the rule's junk.
+    func testAlert19_SymlinkedRuleRootIsRefused() async throws {
+        let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let target = base.appending(path: "Documents/sub", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        try Data(count: 10).write(to: target.appending(path: "mine.txt"))
+        let realHome = base.appending(path: "home", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: realHome.appending(path: "Library"), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: realHome.appending(path: "Library/Logs"), withDestinationURL: target)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let fileSystem = FileManagerFileSystem()
+        let scanner = JunkScanner(
+            fileSystem: fileSystem,
+            rules: RuleSet(rules: [try PathRule(
+                id: "user.logs", summary: "logs", safety: .safe, rootPath: "~/Library/Logs", pattern: "**", homeDirectory: realHome
+            )]),
+            index: DiskIndex(fileSystem: fileSystem), ignore: IgnoreList(), homeDirectory: realHome
+        )
+
+        let report = await scanner.scan(ScanContext())
+
+        XCTAssertEqual(report.items, [])
+        XCTAssertTrue(report.warnings.contains { $0.contains("symbolic link") }, "\(report.warnings)")
+    }
 }

@@ -73,7 +73,11 @@ public final class TmpScanner: Scanning {
         let roots = rules.all
         for (offset, rule) in roots.enumerated() {
             if Task.isCancelled { break }
-            walk(rule.root, rule: rule, depth: 0, state: &state)
+            if let warning = fileSystem.symlinkedRootWarning(rule.root, ruleID: rule.id) {
+                state.warnings.append(warning)
+            } else {
+                walk(rule.root, rule: rule, depth: 0, state: &state)
+            }
             progress(Double(offset + 1) / Double(max(roots.count, 1)))
         }
         if state.truncated {

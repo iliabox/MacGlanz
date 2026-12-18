@@ -28,6 +28,23 @@ public enum PathMath {
         isSameOrDescendant(self.path(of: path), of: self.path(of: ancestor))
     }
 
+    /// The system's own aliases at the top of the disk, which are symbolic links by design.
+    private static let systemAliases: Set<String> = ["/var", "/tmp", "/etc"]
+
+    /// True when a folder on the way to `url` (or `url` itself) is a symbolic link, other than the
+    /// system aliases `/var`, `/tmp` and `/etc` (SPEC-022 REQ-SEC-02/03). A path that does not exist
+    /// is not a link. Reads the real disk, one `lstat` per path component.
+    public static func hasUnexpectedSymlink(_ url: URL) -> Bool {
+        var current = ""
+        for component in path(of: url).split(separator: "/") {
+            current += "/" + component
+            guard !systemAliases.contains(current) else { continue }
+            let values = try? URL(filePath: current).resourceValues(forKeys: [.isSymbolicLinkKey])
+            if values?.isSymbolicLink == true { return true }
+        }
+        return false
+    }
+
     /// True when one path contains the other.
     public static func overlaps(_ first: URL, _ second: URL) -> Bool {
         isSameOrDescendant(first, of: second) || isSameOrDescendant(second, of: first)

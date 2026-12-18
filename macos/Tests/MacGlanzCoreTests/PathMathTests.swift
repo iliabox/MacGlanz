@@ -18,4 +18,19 @@ final class PathMathTests: XCTestCase {
         XCTAssertEqual(PathMath.abbreviatingHome(URL(filePath: "/Library/Logs/x"), homeDirectory: home), "/Library/Logs/x")
         XCTAssertEqual(PathMath.abbreviatingHome(URL(filePath: "/Users/tester/a"), homeDirectory: home), "/Users/tester/a")
     }
+
+    func testHasUnexpectedSymlinkAllowsPrivateAliases() throws {
+        XCTAssertFalse(PathMath.hasUnexpectedSymlink(URL(filePath: "/tmp/anything")), "/tmp is a system alias")
+        XCTAssertFalse(PathMath.hasUnexpectedSymlink(URL(filePath: "/var/folders/xx")))
+        XCTAssertFalse(PathMath.hasUnexpectedSymlink(URL(filePath: "/Users/nobody/missing/file")), "nothing there is no link")
+
+        let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: base.appending(path: "real"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        try FileManager.default.createSymbolicLink(at: base.appending(path: "link"), withDestinationURL: base.appending(path: "real"))
+
+        XCTAssertFalse(PathMath.hasUnexpectedSymlink(base.appending(path: "real")))
+        XCTAssertTrue(PathMath.hasUnexpectedSymlink(base.appending(path: "link")), "the folder itself")
+        XCTAssertTrue(PathMath.hasUnexpectedSymlink(base.appending(path: "link/inside")), "a folder above")
+    }
 }
