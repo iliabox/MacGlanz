@@ -29,7 +29,7 @@ extension AppModel {
     public func findDuplicates() async {
         guard let services, !isFindingDuplicates else { return }
         duplicatePhase = .searching(progress: 0)
-        let result = await services.duplicateFinder.findDuplicates(ScanContext()) { [weak self] fraction in
+        let result = await services.duplicateFinder.findDuplicates(ScanContext(roots: chosenFolders)) { [weak self] fraction in
             Task { @MainActor in self?.updateDuplicateProgress(fraction) }
         }
         duplicateGroups = result.groups

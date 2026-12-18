@@ -23,6 +23,10 @@ extension AppModel {
     /// True in the App Store edition, where Settings lists the chosen folders.
     public var hasFolderGrants: Bool { services?.folderGrants != nil }
 
+    /// Where duplicates and similar photos look: the chosen folders in the App Store edition,
+    /// empty (the finders' own defaults) in the regular one.
+    var chosenFolders: [URL] { services?.folderGrants?.readyFolders ?? [] }
+
     /// The person chose `url` in the open panel.
     public func addFolder(_ url: URL) {
         guard let grants = services?.folderGrants else { return }

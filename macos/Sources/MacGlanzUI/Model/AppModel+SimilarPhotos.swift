@@ -31,7 +31,7 @@ extension AppModel {
     public func findSimilarPhotos() async {
         guard let finder = services?.similarPhotoFinder, !isFindingSimilarPhotos else { return }
         similarPhotosState.phase = .searching(progress: 0)
-        let result = await finder.find(roots: [], minSize: Self.minSimilarPhotoSize)
+        let result = await finder.find(roots: chosenFolders, minSize: Self.minSimilarPhotoSize)
         similarPhotosState = SimilarPhotosState(phase: .ready, result: result, marked: [])
     }
 

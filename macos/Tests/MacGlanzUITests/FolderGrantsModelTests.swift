@@ -10,7 +10,7 @@ import XCTest
 /// SPEC-023 REQ-MAS-05/07: the welcome screen, adding and removing a chosen folder.
 @MainActor
 final class FolderGrantsModelTests: XCTestCase {
-    private struct PathBookmarks: BookmarkResolving {
+    struct PathBookmarks: BookmarkResolving {
         func makeBookmark(for url: URL) throws -> Data { Data(url.path.utf8) }
         func resolve(_ bookmark: Data) throws -> (url: URL, isStale: Bool) {
             (URL(fileURLWithPath: String(bytes: bookmark, encoding: .utf8) ?? ""), false)
@@ -67,5 +67,20 @@ final class FolderGrantsModelTests: XCTestCase {
         model.addFolder(FileManager.default.temporaryDirectory)
 
         XCTAssertEqual(model.spaceMapTargets.map(\.symbol), ["folder"])
+    }
+}
+
+extension FolderGrantsModelTests {
+    func testDuplicatesAndPhotosLookOnlyInTheChosenFolders() throws {
+        var fixture = JunkFixture()
+        let file = FileManager.default.temporaryDirectory.appending(path: "g-\(UUID()).json")
+        addTeardownBlock { try? FileManager.default.removeItem(at: file) }
+        fixture.folderGrants = FolderGrantStore(fileURL: file, resolver: PathBookmarks())
+        let model = try fixture.makeModel()
+        XCTAssertTrue(model.chosenFolders.isEmpty)
+
+        model.addFolder(FileManager.default.temporaryDirectory)
+
+        XCTAssertEqual(model.chosenFolders.count, 1)
     }
 }
