@@ -152,6 +152,26 @@ final class NavigationTests: XCTestCase {
         XCTAssertEqual(Set(shortcuts).count, AppSection.allCases.count)
     }
 
+    func testEverySidebarGroupHasAnIDAndAName() {
+        for group in SidebarGroup.allCases {
+            XCTAssertEqual(group.id, group.rawValue)
+            XCTAssertFalse(group.title.isEmpty, "\(group) has no name")
+        }
+    }
+
+    func testEverySectionHasAnID() {
+        for section in AppSection.allCases {
+            XCTAssertEqual(section.id, section.rawValue)
+        }
+    }
+
+    func testOnlySectionsWithoutAScreenHaveAPlaceholderText() {
+        XCTAssertFalse(AppSection.performance.placeholderText.isEmpty)
+        XCTAssertFalse(AppSection.privacy.placeholderText.isEmpty)
+        XCTAssertEqual(AppSection.smartScan.placeholderText, "")
+        XCTAssertEqual(AppSection.settings.placeholderText, "")
+    }
+
     func testScanPopulatesStorageCategoriesFromTheIndex() async throws {
         let fixture = JunkFixture(diskIndex: StubDiskIndex(sizes: [
             "/System": 20 * .gigabyte,

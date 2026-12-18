@@ -89,6 +89,14 @@ final class DiskHistoryTests: XCTestCase {
         XCTAssertFalse(fixture.audit.recorded.contains { $0.type == .snapshotSaved })
     }
 
+    func testWithoutAStoreTheHistoryIsEmpty() throws {
+        let model = try JunkFixture().makeModel()
+
+        model.loadDiskHistory()
+
+        XCTAssertEqual(model.diskSnapshots, [])
+    }
+
     func testChangesDiffIsNilUntilTwoSnapshotsAreStored() async throws {
         let older = DiskSnapshot(takenAt: now, entries: [PathSize(path: "/Users/test/x", size: 1)])
         let newer = DiskSnapshot(takenAt: now + 60, entries: [PathSize(path: "/Users/test/x", size: 3)])

@@ -66,6 +66,18 @@ final class DuplicatesTests: XCTestCase {
         XCTAssertEqual(model.duplicatesToMoveSize, 0)
     }
 
+    func testEveryCopyButAKeeperCanBeMarked() async throws {
+        let (model, _) = try await found()
+
+        XCTAssertEqual(model.markableDuplicatesCount, Self.video.copies.count + Self.photos.copies.count)
+    }
+
+    func testAHomePathIsShownWithATilde() async throws {
+        let (model, _) = try await found()
+
+        XCTAssertEqual(model.displayPath(Self.photos.original), "~/a/photo.jpg")
+    }
+
     func testAnotherCopyCanBeKeptInstead() async throws {
         let (model, _) = try await found()
 

@@ -50,6 +50,16 @@ final class FolderGrantsModelTests: XCTestCase {
         XCTAssertFalse(model.folderRows[0].needsAttention)
     }
 
+    func testRefreshReadsTheBookmarksAgain() throws {
+        let model = try model()
+        model.addFolder(FileManager.default.temporaryDirectory)
+        let before = model.folderRows
+
+        model.refreshFolders()
+
+        XCTAssertEqual(model.folderRows, before)
+    }
+
     func testRemovingTheFolderBringsTheWelcomeBack() throws {
         let model = try model()
         model.addFolder(FileManager.default.temporaryDirectory)

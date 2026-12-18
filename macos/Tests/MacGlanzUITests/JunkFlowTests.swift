@@ -45,6 +45,9 @@ final class JunkFlowTests: XCTestCase {
         guard case .finished(let operation) = model.cleanPhase else { return XCTFail("expected a clean result") }
         XCTAssertEqual(operation.freedBytes, 3_000)
         XCTAssertEqual(model.junk.map(\.size), [0, 500, 0])
+
+        model.dismissCleanResult()
+        XCTAssertEqual(model.cleanPhase, .idle, "closing the result banner goes back to idle")
     }
 
     func testUndoRestoresAndScansAgain() async throws {

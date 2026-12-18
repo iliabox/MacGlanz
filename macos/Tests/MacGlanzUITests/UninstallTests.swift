@@ -147,6 +147,27 @@ final class UninstallTests: XCTestCase {
         XCTAssertEqual(moved(fixture), [])
         XCTAssertTrue(model.apps.contains { $0.id == Self.atlas.id })
     }
+
+    func testWithoutASelectedAppThereAreNoLeftovers() async throws {
+        let fixture = fixture()
+        let model = try fixture.makeModel()
+        await model.loadApps()
+        model.selectedAppID = nil
+
+        await model.loadSelectedAppLeftovers()
+
+        XCTAssertEqual(model.selectedAppLeftovers, [])
+    }
+
+    func testALeftoverCanBeUncheckedAndCheckedAgain() async throws {
+        let (model, _) = try await loaded()
+
+        model.toggleLeftover(Self.prefs)
+        XCTAssertFalse(model.isLeftoverChecked(Self.prefs))
+
+        model.toggleLeftover(Self.prefs)
+        XCTAssertTrue(model.isLeftoverChecked(Self.prefs))
+    }
 }
 
 @MainActor

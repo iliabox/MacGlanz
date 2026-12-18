@@ -35,4 +35,17 @@ final class CPULoadTests: XCTestCase {
         XCTAssertNil(load.cpuPercent())
     }
 
+    func testACounterResetGivesNothing() {
+        let load = CPULoad(sampler: FakeTicks([CPUTicks(busy: 500, idle: 100), CPUTicks(busy: 100, idle: 200)]))
+
+        _ = load.cpuPercent()
+
+        XCTAssertNil(load.cpuPercent(), "a counter that went down cannot be compared")
+    }
+
+    func testTheKernelTickCountersAreReadable() throws {
+        let ticks = try XCTUnwrap(HostCPUTicks().ticks())
+
+        XCTAssertGreaterThan(ticks.busy + ticks.idle, 0)
+    }
 }

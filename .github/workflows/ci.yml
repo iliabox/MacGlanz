@@ -11,9 +11,9 @@ permissions:
   contents: read
 
 # Pinned TDD gate: line coverage of the internal code (see scripts/check-coverage.sh) must stay at
-# or above this percentage. It sits just below the real value (95.6%): raise it, never lower it.
+# or above this percentage. It sits just below the real value (97.2%): raise it, never lower it.
 env:
-  COVERAGE_THRESHOLD: "95"
+  COVERAGE_THRESHOLD: "97"
 
 jobs:
   lint-build-test:

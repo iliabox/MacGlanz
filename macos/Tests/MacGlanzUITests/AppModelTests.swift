@@ -69,6 +69,34 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(model.pendingConfirmation, "previews have no real app to uninstall")
     }
 
+    func testJunkSelectionCanBeSetAndRead() {
+        let model = makeModel()
+        XCTAssertTrue(model.isJunkSelected("caches"))
+
+        model.setJunk("mail", selected: true)
+        model.setJunk("caches", selected: false)
+
+        XCTAssertTrue(model.isJunkSelected("mail"))
+        XCTAssertFalse(model.isJunkSelected("caches"))
+    }
+
+    func testSidebarBadgesShowTheSizeAndTheCounts() {
+        let model = makeModel()
+
+        XCTAssertEqual(model.badge(for: .cleanup), model.totalJunkSize.byteString)
+        XCTAssertEqual(model.badge(for: .storage), "2")
+        XCTAssertEqual(model.badge(for: .applications), "1")
+        XCTAssertNil(model.badge(for: .settings), "a section without a badge shows none")
+    }
+
+    func testAConfirmationIsIdentifiedByItsTitle() {
+        let model = makeModel()
+
+        model.requestCleanJunk()
+
+        XCTAssertEqual(model.pendingConfirmation?.id, model.pendingConfirmation?.title)
+    }
+
     func testConfirmAndCancelDismissTheConfirmation() {
         let model = makeModel()
         model.requestCleanJunk()

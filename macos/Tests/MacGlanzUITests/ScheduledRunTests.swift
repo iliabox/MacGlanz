@@ -193,4 +193,16 @@ final class ScheduledRunTests: XCTestCase {
             if cap == 0 { XCTAssertEqual(fixture.trash.calls.moved, []) }
         }
     }
+
+    func testTheScheduleTimerStartsOnceAndCanBeStopped() throws {
+        let model = try fixture(ScheduleSettings()).makeModel()
+        XCTAssertNil(model.scheduleTask)
+
+        model.startSchedule()
+        let timer = try XCTUnwrap(model.scheduleTask)
+        model.startSchedule()
+        XCTAssertNotNil(model.scheduleTask, "a second start keeps the running timer")
+
+        timer.cancel()
+    }
 }

@@ -85,4 +85,39 @@ final class PreferencesStoreTests: XCTestCase {
         values.setValue(Data("{ not json".utf8), forKey: DefaultsPreferencesStore.scheduleKey)
         XCTAssertEqual(DefaultsPreferencesStore(values: values).schedule, ScheduleSettings())
     }
+
+    func testAgentStartsAtLoginIsOffUntilTurnedOnAndRemembered() {
+        let values = InMemoryPreferenceValues()
+        XCTAssertFalse(DefaultsPreferencesStore(values: values).agentStartsAtLogin, "off by default (REQ-MBA-05)")
+
+        DefaultsPreferencesStore(values: values).setAgentStartsAtLogin(true)
+
+        XCTAssertTrue(DefaultsPreferencesStore(values: values).agentStartsAtLogin)
+    }
+
+    /// The typed accessors keep one plist type per key. A throwaway suite, removed afterwards,
+    /// so the real settings are never touched.
+    func testTheTypedDefaultsAccessorsKeepEachPlistType() throws {
+        let suite = "dev.aistra.macglanz.tests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        defaults.setValue("uk", forKey: "string")
+        defaults.setValue(true, forKey: "bool")
+        defaults.setValue(Data([1, 2]), forKey: "data")
+        defaults.setValue(["en", "uk"], forKey: "array")
+
+        XCTAssertEqual(defaults.stringValue(forKey: "string"), "uk")
+        XCTAssertEqual(defaults.boolValue(forKey: "bool"), true)
+        XCTAssertEqual(defaults.dataValue(forKey: "data"), Data([1, 2]))
+        XCTAssertEqual(defaults.stringArrayValue(forKey: "array"), ["en", "uk"])
+        XCTAssertNil(defaults.stringValue(forKey: "missing"))
+        XCTAssertNil(defaults.boolValue(forKey: "missing"), "a missing switch is not false")
+
+        defaults.setValue(nil as Data?, forKey: "data")
+        defaults.removeObject(forKey: "bool")
+
+        XCTAssertNil(defaults.dataValue(forKey: "data"))
+        XCTAssertNil(defaults.boolValue(forKey: "bool"))
+    }
 }

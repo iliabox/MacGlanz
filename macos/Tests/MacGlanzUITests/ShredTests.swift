@@ -66,4 +66,15 @@ final class ShredTests: XCTestCase {
         await model.shredFile(path: "/System/Library/big.bin")
         XCTAssertEqual(fixture.shredder.shredded, [])
     }
+
+    /// SPEC-022 REQ-SEC-05: a refusal becomes a plain sentence, not a raw error.
+    func testShredRefusalsBecomePlainSentences() {
+        let path = URL(filePath: "/Users/test/Movies/old.mov")
+
+        XCTAssertTrue(AppModel.shredFailureReason(MacGlanzError.hardLinked(path)).contains("another name"))
+        XCTAssertTrue(AppModel.shredFailureReason(MacGlanzError.sparseFile(path)).contains("larger than the space"))
+        XCTAssertTrue(AppModel.shredFailureReason(MacGlanzError.changedSinceCheck(path)).contains("changed"))
+        XCTAssertFalse(AppModel.shredFailureReason(NSError(domain: "test", code: 1)).isEmpty,
+                       "other errors keep the system's words")
+    }
 }

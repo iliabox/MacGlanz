@@ -18,4 +18,16 @@ final class ManagedSettingsUITests: XCTestCase {
         XCTAssertFalse(model.isSettingManaged(.language))
         XCTAssertFalse(model.isSettingManaged(.shredder))
     }
+
+    func testAManagedConfigLocksItsSettings() throws {
+        let fixture = JunkFixture(managed: ManagedConfig(dryRun: true, language: .ukrainian))
+        let model = try fixture.makeModel()
+
+        XCTAssertTrue(model.isSettingManaged(.dryRun))
+        XCTAssertTrue(model.isSettingManaged(.language))
+        XCTAssertFalse(model.isSettingManaged(.shredder))
+        XCTAssertEqual(model.managedSettings.count, 2)
+        XCTAssertTrue(model.managedSettings.contains(.dryRun))
+        XCTAssertTrue(model.managedSettings.contains(.language))
+    }
 }
