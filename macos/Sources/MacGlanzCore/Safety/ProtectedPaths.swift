@@ -47,8 +47,14 @@ public enum ProtectedPaths {
         let exact = Set(exactPaths.map { $0.lowercased() } + homeFolders.map { PathMath.normalized(home + "/" + $0.lowercased()) }
             + sharedLibraryFolders.map { home + "/library/" + $0.lowercased() })
         return candidates.contains { candidate in
-            exact.contains(candidate) || isInProtectedTree(candidate, home: home)
+            exact.contains(candidate) || isInProtectedTree(candidate, home: home) || isAncestorOfProtectedSubtree(candidate, home: home)
         }
+    }
+
+    /// A folder that holds a protected subtree is protected as a whole (SPEC-022 REQ-SEC-10): moving
+    /// it would move what is inside. Generic, so a subtree added to the list protects its parents too.
+    private static func isAncestorOfProtectedSubtree(_ candidate: String, home: String) -> Bool {
+        homeSubtrees.contains { PathMath.isSameOrDescendant(home + "/" + $0.lowercased(), of: candidate) }
     }
 
     /// True when a cleaning rule may be rooted here (SPEC-021): the folder can be entered (not

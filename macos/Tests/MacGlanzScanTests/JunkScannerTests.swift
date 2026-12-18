@@ -197,4 +197,32 @@ private final class ProgressRecorder: Sendable {
         XCTAssertEqual(report.items, [])
         XCTAssertTrue(report.warnings.contains { $0.contains("symbolic link") }, "\(report.warnings)")
     }
+
+    /// SPEC-022 REQ-SEC-10: an ignored path named through a symbolic link still protects the real place.
+    func testIgnoredViaSymlinkIsNotReported() async throws {
+        let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let realHome = base.appending(path: "home", directoryHint: .isDirectory)
+        let caches = realHome.appending(path: "Library/Caches", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: caches.appending(path: "kept"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: caches.appending(path: "other"), withIntermediateDirectories: true)
+        try Data(count: 100).write(to: caches.appending(path: "kept/blob"))
+        try Data(count: 100).write(to: caches.appending(path: "other/blob"))
+        let alias = base.appending(path: "alias")
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: caches.appending(path: "kept"))
+        defer { try? FileManager.default.removeItem(at: base) }
+        let fileSystem = FileManagerFileSystem()
+        let scanner = JunkScanner(
+            fileSystem: fileSystem,
+            rules: RuleSet(rules: [try PathRule(
+                id: "user.cache", summary: "cache", safety: .safe, rootPath: "~/Library/Caches", pattern: "**/blob",
+                homeDirectory: realHome
+            )]),
+            index: DiskIndex(fileSystem: fileSystem), ignore: IgnoreList(paths: [alias]), homeDirectory: realHome
+        )
+
+        let report = await scanner.scan(ScanContext())
+
+        let found = report.items.map { $0.path.lastPathComponent + "/" + $0.path.deletingLastPathComponent().lastPathComponent }
+        XCTAssertEqual(found.sorted(), ["blob/other"], "kept/blob is ignored through the alias: \(found)")
+    }
 }

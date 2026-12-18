@@ -73,7 +73,9 @@ public final class TmpScanner: Scanning {
         let roots = rules.all
         for (offset, rule) in roots.enumerated() {
             if Task.isCancelled { break }
-            if let warning = fileSystem.symlinkedRootWarning(rule.root, ruleID: rule.id) {
+            if ignoreSource.current.isIgnoredResolving(path: rule.root) {
+                state.warnings.append("Skipped rule \(rule.id): its folder is ignored")
+            } else if let warning = fileSystem.symlinkedRootWarning(rule.root, ruleID: rule.id) {
                 state.warnings.append(warning)
             } else {
                 walk(rule.root, rule: rule, depth: 0, state: &state)

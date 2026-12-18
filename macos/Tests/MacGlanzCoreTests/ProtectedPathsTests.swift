@@ -112,4 +112,18 @@ final class ProtectedPathsTests: XCTestCase {
         XCTAssertFalse(canBeRoot("/Users/test"))
         XCTAssertFalse(canBeRoot("/Users/test/Documents"))
     }
+
+    /// SPEC-022 REQ-SEC-10: a folder that holds a protected subtree is protected as a whole.
+    func testAncestorOfProtectedTreeIsProtected() {
+        let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+
+        XCTAssertTrue(ProtectedPaths.isProtected(URL(filePath: "/Users/test/Library/Application Support"), homeDirectory: home))
+        XCTAssertTrue(ProtectedPaths.isProtected(URL(filePath: "/Users"), homeDirectory: home))
+        XCTAssertTrue(ProtectedPaths.isProtected(URL(filePath: "/Users/test/Library/Containers"), homeDirectory: home))
+        XCTAssertTrue(ProtectedPaths.isProtected(URL(filePath: "/Users/test/Library/Group Containers"), homeDirectory: home))
+        XCTAssertFalse(
+            ProtectedPaths.isProtected(URL(filePath: "/Users/test/Library/Application Support/SomeApp"), homeDirectory: home),
+            "one app's own folder may still go"
+        )
+    }
 }

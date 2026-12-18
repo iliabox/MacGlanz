@@ -46,7 +46,7 @@ public final class JunkScanner: Scanning {
         let total = Double(max(rules.all.count, 1))
         for (offset, rule) in rules.all.enumerated() {
             if Task.isCancelled { break }
-            if ignore.ruleIDs.contains(rule.id) || !canEnter(rule.root) {
+            if ignore.ruleIDs.contains(rule.id) || !canEnter(rule.root) || ignore.isIgnoredResolving(path: rule.root) {
                 found.warnings.append("Skipped rule \(rule.id): its folder is protected or ignored")
             } else if let warning = fileSystem.symlinkedRootWarning(rule.root, ruleID: rule.id) {
                 found.warnings.append(warning)
@@ -123,7 +123,7 @@ public final class JunkScanner: Scanning {
         let item = ScanItem(
             path: path, size: size, category: .systemJunk, ruleID: rule.id, fileID: fileSystem.identityOrNil(of: path)
         )
-        guard !ignore.isIgnored(item) else { return }
+        guard !ignore.isIgnored(item), !ignore.isIgnoredResolving(path: path) else { return }
         found.items.append(item)
     }
 

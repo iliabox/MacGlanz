@@ -41,6 +41,18 @@ public struct IgnoreList: Codable, Sendable, Equatable {
         return paths.contains { PathMath.isSameOrDescendant(path, of: $0.lowercased()) }
     }
 
+    /// Like `isIgnored(path:)`, but a path and the ignored entries also count when they name the same
+    /// place through a symbolic link (SPEC-022 REQ-SEC-10). It reads the disk, so scanners use it for
+    /// rule roots and for what they report, not for every file they walk past.
+    public func isIgnoredResolving(path url: URL) -> Bool {
+        if isIgnored(path: url) { return true }
+        guard !paths.isEmpty else { return false }
+        let ignored = paths.flatMap { ProtectedPaths.variants(of: URL(filePath: $0)) }
+        return ProtectedPaths.variants(of: url).contains { candidate in
+            ignored.contains { PathMath.isSameOrDescendant(candidate, of: $0) }
+        }
+    }
+
     /// True when some ignored path lies inside `directory`, so it cannot be cleaned as a whole.
     public func containsIgnoredPath(within directory: URL) -> Bool {
         guard !paths.isEmpty else { return false }
