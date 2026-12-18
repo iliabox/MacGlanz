@@ -17805,6 +17805,126 @@
           }
         }
       }
+    },
+    "the file has another name too, and overwriting it would damage that one" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "у файлу є ще одне ім'я, і перезапис пошкодив би його"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o ficheiro tem outro nome e substituí-lo danificaria esse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el archivo tiene otro nombre y sobrescribirlo lo dañaría"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le fichier a un autre nom, et l'écraser abîmerait celui-ci"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Datei hat noch einen zweiten Namen, und Überschreiben würde ihn beschädigen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il file ha un altro nome e sovrascriverlo danneggerebbe quello"
+          }
+        }
+      }
+    },
+    "the file is much larger than the space it uses, so it cannot be overwritten safely" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "файл значно більший за місце, яке він займає, тому його не можна безпечно перезаписати"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o ficheiro é muito maior do que o espaço que ocupa, por isso não pode ser substituído em segurança"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el archivo es mucho mayor que el espacio que ocupa, por lo que no se puede sobrescribir con seguridad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le fichier est bien plus grand que l'espace qu'il occupe, il ne peut donc pas être écrasé en toute sécurité"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Datei ist viel größer als der Platz, den sie belegt, und kann nicht sicher überschrieben werden"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il file è molto più grande dello spazio che occupa, quindi non può essere sovrascritto in sicurezza"
+          }
+        }
+      }
+    },
+    "the file changed while it was being shredded" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "файл змінився під час знищення"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o ficheiro mudou durante a destruição"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el archivo cambió mientras se destruía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le fichier a changé pendant sa destruction"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Datei hat sich während des Schredderns geändert"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il file è cambiato durante la distruzione"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

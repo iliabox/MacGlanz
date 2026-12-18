@@ -29,8 +29,9 @@ public struct Shredder: Sendable {
         guard attributes.kind == .file else {
             throw MacGlanzError.notRegularFile(path)
         }
-        try store.overwriteWithRandomData(at: path, size: attributes.size, passes: passes)
-        try store.removeItem(at: path)
+        // One descriptor does the rest (SPEC-022 REQ-SEC-05); the protected check runs again on the
+        // real path of the file that was opened.
+        try store.shred(at: path, passes: passes) { !ProtectedPaths.isProtected($0, homeDirectory: homeDirectory) }
     }
 }
 

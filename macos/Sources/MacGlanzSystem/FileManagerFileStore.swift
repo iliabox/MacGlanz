@@ -103,6 +103,62 @@ public struct FileManagerFileStore: FileStore {
         return url
     }
 
+    /// SPEC-022 REQ-SEC-05: opens the file once without following a link, checks what was really
+    /// opened, overwrites its whole logical length through that descriptor, and removes the name
+    /// only while it still leads to the same file.
+    public func shred(at url: URL, passes: Int, isAllowed: (URL) -> Bool) throws {
+        let path = url.path(percentEncoded: false)
+        let descriptor = open(path, O_WRONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard descriptor >= 0 else { throw Self.shredOpenError(errno, url) }
+        defer { close(descriptor) }
+        var opened = stat()
+        guard fstat(descriptor, &opened) == 0 else { throw MacGlanzError.notFound(url) }
+        guard opened.st_mode & S_IFMT == S_IFREG else { throw MacGlanzError.notRegularFile(url) }
+        guard opened.st_nlink == 1 else { throw MacGlanzError.hardLinked(url) }
+        let logical = Int64(opened.st_size)
+        let allocated = Int64(opened.st_blocks) * 512
+        guard logical <= Self.sparseFloor || logical <= 4 * allocated else { throw MacGlanzError.sparseFile(url) }
+        var realPath = [CChar](repeating: 0, count: Int(MAXPATHLEN))
+        guard fcntl(descriptor, F_GETPATH, &realPath) == 0 else { throw MacGlanzError.protectedPath(url) }
+        let openedPath = realPath.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+        guard let text = String(bytes: openedPath, encoding: .utf8), isAllowed(URL(filePath: text)) else {
+            throw MacGlanzError.protectedPath(url)
+        }
+        try Self.overwrite(descriptor, length: logical, passes: passes, url: url)
+        var current = stat()
+        guard lstat(path, &current) == 0, current.st_dev == opened.st_dev, current.st_ino == opened.st_ino else {
+            throw MacGlanzError.changedSinceCheck(url)
+        }
+        guard unlink(path) == 0 else { throw Self.shredOpenError(errno, url) }
+    }
+
+    /// Below this size a file is never called sparse: a small file may use few blocks (inline data).
+    private static let sparseFloor: Int64 = 1 << 20
+
+    private static func shredOpenError(_ code: Int32, _ url: URL) -> any Error {
+        switch code {
+        case ELOOP: MacGlanzError.notRegularFile(url)
+        case ENOENT: MacGlanzError.notFound(url)
+        case EACCES, EPERM: MacGlanzError.permissionDenied(url)
+        default: CocoaError(.fileWriteUnknown)
+        }
+    }
+
+    private static func overwrite(_ descriptor: Int32, length: Int64, passes: Int, url: URL) throws {
+        var buffer = [UInt8](repeating: 0, count: 1 << 20)
+        for _ in 0..<max(passes, 1) {
+            var offset: Int64 = 0
+            while offset < length {
+                let count = Int(min(Int64(buffer.count), length - offset))
+                buffer.withUnsafeMutableBytes { arc4random_buf($0.baseAddress, count) }
+                let written = buffer.withUnsafeBytes { pwrite(descriptor, $0.baseAddress, count, off_t(offset)) }
+                guard written == count else { throw MacGlanzError.permissionDenied(url) }
+                offset += Int64(count)
+            }
+            if fcntl(descriptor, F_FULLFSYNC) != 0 { fsync(descriptor) }
+        }
+    }
+
     public func overwriteWithRandomData(at url: URL, size: Int64, passes: Int) throws {
         let handle = try FileHandle(forWritingTo: url)
         do {

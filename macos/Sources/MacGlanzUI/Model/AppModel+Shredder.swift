@@ -65,11 +65,21 @@ extension AppModel {
             removeFromSpaceMap([url])
             removeFromDuplicates([url])
         } catch {
-            shredError = loc("“\(url.lastPathComponent)” could not be shredded: \(error.localizedDescription)")
+            shredError = loc("“\(url.lastPathComponent)” could not be shredded: \(Self.shredFailureReason(error))")
         }
     }
 
     private func largeFileItem(fileID: String) -> ScanItem? {
         largeFileItems.first { LargeFile.id(for: $0) == fileID }
+    }
+
+    /// A plain sentence for the refusals of SPEC-022 REQ-SEC-05; anything else keeps the system's words.
+    static func shredFailureReason(_ error: any Error) -> String {
+        switch error as? MacGlanzError {
+        case .hardLinked?: loc("the file has another name too, and overwriting it would damage that one")
+        case .sparseFile?: loc("the file is much larger than the space it uses, so it cannot be overwritten safely")
+        case .changedSinceCheck?: loc("the file changed while it was being shredded")
+        default: error.localizedDescription
+        }
     }
 }
