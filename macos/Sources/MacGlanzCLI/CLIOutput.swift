@@ -25,6 +25,9 @@ enum CLIJSON {
 enum CLIText {
     private static let locale = Locale(identifier: "en")
 
+    /// Said when the managed config allows only dry runs (SPEC-022 REQ-SEC-07).
+    static let managedDryRun = "Dry run enforced by your organization: nothing was moved.\n"
+
     static func size(_ bytes: Int64) -> String {
         bytes.formatted(.byteCount(style: .file).locale(locale))
     }

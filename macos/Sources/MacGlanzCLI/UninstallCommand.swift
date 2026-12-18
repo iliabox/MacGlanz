@@ -34,6 +34,10 @@ struct UninstallCommand {
         for leftover in leftovers {
             services.console.log("  \(CLIText.row(leftover.size, leftover.path))\n")
         }
+        if services.restrictions.forceDryRun {
+            services.console.log(CLIText.managedDryRun)
+            return .failure
+        }
         if !options.yes {
             let question = "Move \(app.name) and its leftovers (\(CLIText.size(total))) to the Trash? [y/N] "
             guard let answer = services.console.ask(question) else {

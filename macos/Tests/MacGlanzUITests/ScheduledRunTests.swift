@@ -173,4 +173,22 @@ final class ScheduledRunTests: XCTestCase {
         XCTAssertEqual(model.schedule, fixture.preferences.schedule)
         XCTAssertEqual(fixture.audit.recorded.map { $0.details["setting"] }, ["schedule", "autoClean"])
     }
+
+    func testAlert5_ManagedCapLimitsTheAutoClean() async throws {
+        for cap: Int64 in [0, 3_000] {
+            let preferences = InMemoryPreferencesStore()
+            preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))
+            let fixture = JunkFixture(
+                now: Self.now, preferences: preferences, managed: ManagedConfig(autoCleanCapBytes: cap),
+                power: StubPowerState(onBattery: false)
+            )
+            let model = try fixture.makeModel()
+
+            await model.runScheduledTaskIfDue()
+
+            let movedBytes = JunkFixture.defaultItems.filter { fixture.trash.calls.moved.contains($0.path) }.reduce(0) { $0 + $1.size }
+            XCTAssertLessThanOrEqual(movedBytes, cap, "cap \(cap)")
+            if cap == 0 { XCTAssertEqual(fixture.trash.calls.moved, []) }
+        }
+    }
 }

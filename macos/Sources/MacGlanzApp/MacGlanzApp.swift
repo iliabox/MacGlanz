@@ -209,7 +209,11 @@ enum CompositionRoot {
         let (rules, smartScan) = smartScan(fileSystem: fileSystem, catalog: catalog, home: home, ruleSet: ruleLoad.ruleSet)
         let history = FileHistoryStore(fileURL: FileHistoryStore.defaultLocation(), store: store)
         let snapshots = FileSnapshotStore(folderURL: FileSnapshotStore.defaultLocation(), store: store)
-        let cleaner = makeCleaner(store: store, home: home, ignore: ignore, history: history, audit: audit)
+        let cleaner = Cleaner(
+            trash: FileManagerTrashService(store: store, homeDirectory: home), history: history,
+            fileSystem: fileSystem, ignore: ignore, homeDirectory: home, audit: audit,
+            restrictions: CleanRestrictions(managed: managed)
+        )
         return Infra(
             fileSystem: fileSystem, store: store, home: home, index: index, ignore: ignore, managed: managed,
             rules: rules, rulePlugins: ruleLoad.plugins, smartScan: smartScan, history: history, snapshots: snapshots,
@@ -273,6 +277,7 @@ enum CompositionRoot {
             diskIndex: index,
             approvals: FileAgentApprovalBridge.default(store: store),
             recentItems: RecentItemsClearer(),
+            restrictions: CleanRestrictions(managed: infra.managed),
             snapshotStore: snapshots,
             snapshotCapturer: DiskSnapshotBuilder(fileSystem: fileSystem, ignore: ignore),
             appVersion: AppMetadata.ofRunningApp().version,
@@ -316,15 +321,6 @@ enum CompositionRoot {
         } catch {
             fatalError("MacGlanz could not load its bundled rules: \(error)")
         }
-    }
-
-    private static func makeCleaner(
-        store: FileManagerFileStore, home: URL, ignore: any IgnoreListProviding, history: FileHistoryStore, audit: FileAuditLog
-    ) -> Cleaner {
-        Cleaner(
-            trash: FileManagerTrashService(store: store, homeDirectory: home), history: history,
-            fileSystem: FileManagerFileSystem(), ignore: ignore, homeDirectory: home, audit: audit
-        )
     }
 
     /// Leftovers of removed apps (SPEC-007 REQ-APP-04).

@@ -199,4 +199,39 @@ final class MCPServerTests: XCTestCase {
         let tool = await harness.callTool("shred_everything")
         XCTAssertEqual(tool["error"]?.objectValue?["code"]?.intValue, Int64(JSONRPC.methodNotFound))
     }
+
+    // MARK: Managed config (SPEC-022 REQ-SEC-07)
+
+    func testMCPCleanHonoursManagedDryRun() async throws {
+        let items = [MCPTestHarness.item("/Users/test/Library/Caches/test/a", size: 600)]
+        let harness = MCPTestHarness(items: items, restrictions: CleanRestrictions(forceDryRun: true, autoCleanCap: nil))
+        let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
+        let token = plan?["confirmToken"]?.stringValue ?? ""
+        let code = try XCTUnwrap(harness.approvals.pending()?.code)
+        harness.approve(code)
+
+        let result = await harness.callTool("clean", ["confirmToken": .string(token), "humanCode": .string(code)])
+
+        let message = result["error"]?.objectValue?["message"]?.stringValue ?? ""
+        XCTAssertTrue(message.contains("MANAGED_DRY_RUN"), message)
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+        XCTAssertNotNil(harness.confirmations.pending(for: token), "the token is not used up")
+    }
+
+    func testAlert5_ManagedCapAppliesToAPolicyClean() async throws {
+        let items = [
+            MCPTestHarness.item("/Users/test/Library/Caches/test/a", size: 600),
+            MCPTestHarness.item("/Users/test/Library/Caches/test/b", size: 600)
+        ]
+        let harness = MCPTestHarness(items: items, restrictions: CleanRestrictions(forceDryRun: false, autoCleanCap: 0))
+        let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
+        try harness.policies.add(policy)
+        let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
+
+        _ = await harness.callTool("clean", [
+            "confirmToken": .string(plan?["confirmToken"]?.stringValue ?? ""), "policyId": .string(policy.id.uuidString)
+        ])
+
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty, "cap 0 moves nothing")
+    }
 }

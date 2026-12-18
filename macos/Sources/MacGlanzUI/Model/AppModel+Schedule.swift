@@ -46,7 +46,8 @@ extension AppModel {
         var cleaned: Int64 = 0
         // Read again: the person may have turned auto-clean off while the scan ran.
         if services.preferences.schedule.autoClean {
-            let selection = AutoCleanPolicy().select(junkItems, rules: services.junkRules)
+            let cap = services.restrictions.cap(AutoCleanPolicy.defaultCapBytes)
+            let selection = AutoCleanPolicy(capBytes: cap).select(junkItems, rules: services.junkRules)
             await moveToTrash(selection.toClean, using: services, actor: .schedule)
             if !isDryRun { cleaned = selection.toClean.reduce(0) { $0 + $1.size } }
         }

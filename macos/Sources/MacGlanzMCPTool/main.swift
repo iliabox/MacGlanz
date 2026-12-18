@@ -27,7 +27,8 @@ func makeServices() -> MCPServices {
     let audit = FileAuditLog(fileURL: FileAuditLog.defaultLocation(), store: store)
     let cleaner = Cleaner(
         trash: FileManagerTrashService(store: store, homeDirectory: home), history: history, fileSystem: fileSystem,
-        ignore: ignore, homeDirectory: home, audit: audit
+        ignore: ignore, homeDirectory: home, audit: audit,
+        restrictions: CleanRestrictions(managed: managed)
     )
     let catalog = ScanModuleCatalog(
         fileSystem: fileSystem, ignore: ignore, homeDirectory: home,
@@ -58,7 +59,8 @@ func makeServices() -> MCPServices {
             ]
         ),
         leftovers: LeftoverLocator(fileSystem: fileSystem, diskIndex: index, homeDirectory: home),
-        homeDirectory: home
+        homeDirectory: home,
+        restrictions: CleanRestrictions(managed: managed)
     )
 }
 

@@ -76,7 +76,7 @@ struct CLIHarness {
 
     init(
         items: [ScanItem] = [], files: [URL: Data] = [:], answers: [String]? = nil,
-        existing: [ScanItem] = [], failing: Set<URL> = []
+        existing: [ScanItem] = [], failing: Set<URL> = [], restrictions: CleanRestrictions = .none
     ) {
         let fileSystem = MockFileStore()
         for item in existing { fileSystem.addFile(PathMath.path(of: item.path), size: item.size) }
@@ -84,7 +84,10 @@ struct CLIHarness {
         trash = SpyTrashService(failing: failing)
         history = InMemoryHistoryStore()
         modules = FakeModules(items: items)
-        let cleaner = Cleaner(trash: trash, history: history, fileSystem: fileSystem, homeDirectory: URL(filePath: "/Users/test"))
+        let cleaner = Cleaner(
+            trash: trash, history: history, fileSystem: fileSystem, homeDirectory: URL(filePath: "/Users/test"),
+            restrictions: restrictions
+        )
         self.cleaner = cleaner
         tool = CommandLineTool(services: CLIServices(
             modules: modules, cleaner: cleaner, history: history, console: console,
@@ -93,7 +96,7 @@ struct CLIHarness {
                 return data
             },
             audit: NoAuditLog(), policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
-            homeDirectory: Self.home, currentDirectory: Self.cwd
+            restrictions: restrictions, homeDirectory: Self.home, currentDirectory: Self.cwd
         ))
     }
 

@@ -107,4 +107,37 @@ final class CLICleanTests: XCTestCase {
         XCTAssertEqual(try harness.history.operations(), [])
         XCTAssertTrue(harness.console.errors.contains("The report lists nothing to clean."))
     }
+
+    func testAlert6_CLICleanHonoursManagedDryRun() async throws {
+        let report = ScanReport(
+            module: "junk", items: [first, second],
+            startedAt: Date(timeIntervalSince1970: 1_000), finishedAt: Date(timeIntervalSince1970: 1_010)
+        )
+        let harness = CLIHarness(
+            files: [reportURL: try CLIJSONFixture.encode(report)], existing: [first, second],
+            restrictions: CleanRestrictions(forceDryRun: true, autoCleanCap: nil)
+        )
+
+        let code = await harness.run("clean", "--report", "r.json", "--yes")
+
+        XCTAssertEqual(code, .failure)
+        XCTAssertEqual(harness.trash.calls.moved, [])
+        XCTAssertTrue(harness.console.errors.contains("Dry run enforced by your organization"), harness.console.errors)
+    }
+
+    func testManagedDryRunStillAllowsAnExplicitDryRun() async throws {
+        let report = ScanReport(
+            module: "junk", items: [first], startedAt: Date(timeIntervalSince1970: 1_000),
+            finishedAt: Date(timeIntervalSince1970: 1_010)
+        )
+        let harness = CLIHarness(
+            files: [reportURL: try CLIJSONFixture.encode(report)], existing: [first],
+            restrictions: CleanRestrictions(forceDryRun: true, autoCleanCap: nil)
+        )
+
+        let code = await harness.run("clean", "--report", "r.json", "--dry-run")
+
+        XCTAssertEqual(code, .success)
+        XCTAssertEqual(harness.trash.calls.moved, [])
+    }
 }

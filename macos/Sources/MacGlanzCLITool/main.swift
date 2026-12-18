@@ -105,7 +105,8 @@ func makeTool() -> CommandLineTool {
     DiskIndex.removeObsoleteCache(store: store)
     let cleaner = Cleaner(
         trash: FileManagerTrashService(store: store, homeDirectory: home), history: history, fileSystem: fileSystem,
-        ignore: ignore, homeDirectory: home, audit: audit
+        ignore: ignore, homeDirectory: home, audit: audit,
+        restrictions: CleanRestrictions(managed: managed)
     )
     let reports = FileReportStore(folderURL: FileReportStore.defaultLocation(), store: store)
     let rules = makeRuleSources(fileSystem: fileSystem, audit: audit, home: home)
@@ -142,6 +143,7 @@ func makeTool() -> CommandLineTool {
         appVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? AppConstants.version,
         preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore.shared(), managed: managed),
         managedConfig: managedReader,
+        restrictions: CleanRestrictions(managed: managed),
         // The MAS build cannot use launchd (sandbox): no job manager is wired there.
         launchdJobs: launchdJobs(store: store, home: home),
         // The full path: launchd knows neither the shell's PATH nor its current folder. A symbolic link

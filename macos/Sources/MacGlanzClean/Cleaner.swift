@@ -16,6 +16,7 @@ public final class Cleaner: Cleaning {
     private let homeDirectory: URL
     private let audit: any AuditLogging
     private let clock: any Clock
+    private let restrictions: CleanRestrictions
 
     public init(
         trash: any TrashService,
@@ -24,8 +25,10 @@ public final class Cleaner: Cleaning {
         ignore: any IgnoreListProviding = IgnoreList(),
         homeDirectory: URL,
         audit: any AuditLogging = NoAuditLog(),
-        clock: any Clock = SystemClock()
+        clock: any Clock = SystemClock(),
+        restrictions: CleanRestrictions = .none
     ) {
+        self.restrictions = restrictions
         self.audit = audit
         self.trash = trash
         self.history = history
@@ -40,7 +43,12 @@ public final class Cleaner: Cleaning {
             let task = Task { [self] in
                 let startedAt = clock.now()
                 let id = UUID()
-                log(.cleanStarted, actor, ["operation": id.uuidString, "items": "\(items.count)", "dryRun": "\(dryRun)"])
+                // SPEC-022 REQ-SEC-07: the admin's dry run holds for every caller, not only the app.
+                let forced = restrictions.forceDryRun && !dryRun
+                let dryRun = dryRun || restrictions.forceDryRun
+                var started = ["operation": id.uuidString, "items": "\(items.count)", "dryRun": "\(dryRun)"]
+                if forced { started["managedDryRun"] = "true" }
+                log(.cleanStarted, actor, started)
                 var results: [CleanResult] = []
                 for item in items {
                     let result = process(item, confirmed: confirmed, dryRun: dryRun)

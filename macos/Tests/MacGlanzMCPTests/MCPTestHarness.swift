@@ -79,13 +79,16 @@ final class MCPTestHarness: @unchecked Sendable {
         apps: [AppInfo] = [], leftovers: [String: [Leftover]] = [:],
         health: HealthStatus? = nil, duplicates: DuplicateResult? = nil, maxItemsPerClean: Int = 10_000,
         maxItemsPerScan: Int = 1_000,
-        cleaner: (any Cleaning)? = nil, rulesError: (any Error)? = nil
+        cleaner: (any Cleaning)? = nil, rulesError: (any Error)? = nil, restrictions: CleanRestrictions = .none
     ) {
         self.items = items
         let fileSystem = MockFileStore()
         for item in items { fileSystem.addFile(PathMath.path(of: item.path), size: item.size) }
         let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
-        let engine = cleaner ?? Cleaner(trash: trash, history: history, fileSystem: fileSystem, homeDirectory: home, audit: audit)
+        let engine = cleaner ?? Cleaner(
+            trash: trash, history: history, fileSystem: fileSystem, homeDirectory: home, audit: audit,
+            restrictions: restrictions
+        )
         let rules = rules ?? {
             guard let rule = try? PathRule(
                 id: "test.cache", summary: "Test cache", safety: .safe, rootPath: "~/Library/Caches/test",
@@ -117,7 +120,8 @@ final class MCPTestHarness: @unchecked Sendable {
             homeDirectory: home,
             clock: clock,
             maxItemsPerClean: maxItemsPerClean,
-            maxItemsPerScan: maxItemsPerScan
+            maxItemsPerScan: maxItemsPerScan,
+            restrictions: restrictions
         )
         confirmations = ConfirmationService(clock: clock)
         server = MCPServer(services: services, confirmations: confirmations)

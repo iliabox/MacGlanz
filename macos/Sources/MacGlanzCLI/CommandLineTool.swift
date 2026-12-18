@@ -60,6 +60,8 @@ public struct CLIServices: Sendable {
     /// The managed config (SPEC-020): nil when not wired. In production `preferences` is the
     /// `ManagedPreferencesStore` decorator over this reader.
     public let managedConfig: (any ManagedConfigReading)?
+    /// What the managed config allows a clean to do (SPEC-022 REQ-SEC-07).
+    public let restrictions: CleanRestrictions
     /// Installs/removes the per-user launchd job (SPEC-013 REQ-AUT-02); nil in the MAS build.
     public let launchdJobs: (any LaunchdJobManaging)?
     /// This executable's path, used as the launchd job's program.
@@ -90,6 +92,7 @@ public struct CLIServices: Sendable {
         appVersion: String = "1.0",
         preferences: (any PreferencesStore)? = nil,
         managedConfig: (any ManagedConfigReading)? = nil,
+        restrictions: CleanRestrictions = .none,
         launchdJobs: (any LaunchdJobManaging)? = nil,
         programPath: String = "/usr/local/bin/macglanz-cli",
         homeDirectory: URL = URL(filePath: "/"),
@@ -120,6 +123,7 @@ public struct CLIServices: Sendable {
         self.appVersion = appVersion
         self.preferences = preferences
         self.managedConfig = managedConfig
+        self.restrictions = restrictions
         self.launchdJobs = launchdJobs
         self.programPath = programPath
         self.homeDirectory = homeDirectory

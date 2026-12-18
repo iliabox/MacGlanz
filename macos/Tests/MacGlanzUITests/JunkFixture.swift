@@ -164,6 +164,7 @@ struct JunkFixture {
             permissions: permissions, shredder: shredder, audit: audit,
             power: power, notifier: notifier, clock: MockClock(now),
             diskIndex: diskIndex, approvals: approvals, recentItems: recentItems,
+            restrictions: CleanRestrictions(managed: managed),
             snapshotStore: snapshotStore, snapshotCapturer: snapshotCapturer,
             appVersion: "9.9-test", auditRenderer: auditRenderer,
             networkActivity: networkActivity, agentLoginItem: agentLoginItem,

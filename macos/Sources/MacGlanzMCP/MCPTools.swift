@@ -199,6 +199,10 @@ public final class ToolRouter: Sendable {
     }
 
     private func clean(_ arguments: [String: JSONValue]) async throws -> String {
+        // SPEC-022 REQ-SEC-07: before the token is used, so it stays valid once the admin allows more.
+        if services.restrictions.forceDryRun {
+            throw MCPError("MANAGED_DRY_RUN", "Your organization allows only dry runs on this Mac; nothing was moved.")
+        }
         guard let token = try string(arguments, "confirmToken") else {
             throw MCPError("CONFIRMATION_REQUIRED", "Run plan_clean first and pass its confirmToken.", code: JSONRPC.invalidParams)
         }
@@ -215,7 +219,7 @@ public final class ToolRouter: Sendable {
         let authorized: [ScanItem]
         if let policy {
             // Trust tier 3 (REQ-MCP-13): safe rules only, within the policy cap (and maxBytes).
-            let cap = min(policy.capBytes, try int64(arguments, "maxBytes") ?? policy.capBytes)
+            let cap = services.restrictions.cap(min(policy.capBytes, try int64(arguments, "maxBytes") ?? policy.capBytes))
             let selection = AutoCleanPolicy(capBytes: cap).select(items, rules: try services.rules())
             authorized = selection.toClean
         } else {

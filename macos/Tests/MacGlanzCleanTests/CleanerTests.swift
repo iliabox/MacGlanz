@@ -340,4 +340,24 @@ final class CleanerTests: XCTestCase {
         XCTAssertEqual(operation?.results.first?.status, .movedToTrash,
                        "the Trash move reports its own error; unreadable metadata alone never skips")
     }
+
+    /// SPEC-022 REQ-SEC-07: the admin's dry run holds even when the caller asks for a real clean.
+    func testCleanerForcedDryRunMovesNothing() async throws {
+        let fix = Fixture()
+        let file = fix.addFile("/Users/test/Library/Caches/app/blob")
+        let trash = fix.storeTrash()
+        let audit = RecordingAuditLog()
+        let cleaner = Cleaner(
+            trash: trash, history: fix.history, fileSystem: fix.store, homeDirectory: fix.home, audit: audit,
+            restrictions: CleanRestrictions(forceDryRun: true, autoCleanCap: nil)
+        )
+
+        let operation = await fix.run(cleaner, [fix.item(file)], dryRun: false)
+
+        XCTAssertEqual(operation?.dryRun, true)
+        XCTAssertEqual(operation?.results.first?.skipReason, .dryRun)
+        XCTAssertEqual(trash.moved, [])
+        XCTAssertTrue(fix.store.exists(file))
+        XCTAssertEqual(audit.events.first { $0.type == .cleanStarted }?.details["managedDryRun"], "true")
+    }
 }

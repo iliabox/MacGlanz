@@ -19,7 +19,8 @@ final class CLIUninstallTests: XCTestCase {
     }
 
     private func uninstall(
-        _ app: AppInfo, _ options: String..., running: (any RunningAppControlling)? = SpyRunningApps(), answers: [String]? = nil
+        _ app: AppInfo, _ options: String..., running: (any RunningAppControlling)? = SpyRunningApps(), answers: [String]? = nil,
+        restrictions: CleanRestrictions = .none
     ) async -> Run {
         let console = SpyConsole(answers: answers)
         let trash = SpyTrashService()
@@ -28,11 +29,13 @@ final class CLIUninstallTests: XCTestCase {
         let history = InMemoryHistoryStore()
         let tool = CommandLineTool(services: CLIServices(
             modules: FakeModules(items: []),
-            cleaner: Cleaner(trash: trash, history: history, fileSystem: files, homeDirectory: CLIHarness.home),
+            cleaner: Cleaner(
+                trash: trash, history: history, fileSystem: files, homeDirectory: CLIHarness.home, restrictions: restrictions
+            ),
             history: history, console: console, readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
             policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
             appIndex: StubAppIndex([app]), leftoverLocator: StubLeftoverLocator([:]), runningApps: running,
-            homeDirectory: CLIHarness.home, currentDirectory: CLIHarness.cwd
+            restrictions: restrictions, homeDirectory: CLIHarness.home, currentDirectory: CLIHarness.cwd
         ))
         let code = await tool.run(
             ["uninstall", app.bundleID] + options, currentDirectory: CLIHarness.cwd, homeDirectory: CLIHarness.home
@@ -82,6 +85,16 @@ final class CLIUninstallTests: XCTestCase {
 
         XCTAssertEqual(result.code, .failure)
         XCTAssertEqual(result.moved, [])
+    }
+
+    func testUninstallHonoursManagedDryRun() async {
+        let result = await uninstall(
+            app("com.example.App"), "--yes", restrictions: CleanRestrictions(forceDryRun: true, autoCleanCap: nil)
+        )
+
+        XCTAssertEqual(result.code, .failure)
+        XCTAssertEqual(result.moved, [])
+        XCTAssertTrue(result.console.errors.contains("Dry run enforced by your organization"), result.console.errors)
     }
 }
 

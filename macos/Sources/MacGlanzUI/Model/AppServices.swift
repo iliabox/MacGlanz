@@ -68,6 +68,8 @@ public struct AppServices: Sendable {
     public let approvals: any AgentApprovalBridging
     /// Clears the recent-items lists (SPEC-009 REQ-PRV-03); nil in previews and tests without it.
     public let recentItems: (any RecentItemsClearing)?
+    /// What the managed config allows an automatic clean to take (SPEC-022 REQ-SEC-07).
+    public let restrictions: CleanRestrictions
     /// Disk snapshots after every completed scan (SPEC-015 REQ-HST-01); nil in previews and tests.
     public let snapshotStore: (any SnapshotStore)?
     public let snapshotCapturer: (any SnapshotCapturing)?
@@ -105,6 +107,7 @@ public struct AppServices: Sendable {
         diskIndex: any DiskIndexing,
         approvals: any AgentApprovalBridging,
         recentItems: (any RecentItemsClearing)? = nil,
+        restrictions: CleanRestrictions = .none,
         snapshotStore: (any SnapshotStore)? = nil,
         snapshotCapturer: (any SnapshotCapturing)? = nil,
         appVersion: String = "1.0",
@@ -152,6 +155,7 @@ public struct AppServices: Sendable {
         self.diskIndex = diskIndex
         self.approvals = approvals
         self.recentItems = recentItems
+        self.restrictions = restrictions
         self.snapshotStore = snapshotStore
         self.snapshotCapturer = snapshotCapturer
         self.appVersion = appVersion

@@ -27,6 +27,8 @@ public struct MCPServices: Sendable {
     public let maxItemsPerClean: Int
     /// A `scan` lists only this many items, the largest, so an agent can read the answer.
     public let maxItemsPerScan: Int
+    /// What the managed config allows a clean to do (SPEC-022 REQ-SEC-07).
+    public let restrictions: CleanRestrictions
 
     public init(
         modules: any ScanModuleProviding,
@@ -43,7 +45,8 @@ public struct MCPServices: Sendable {
         homeDirectory: URL,
         clock: any Clock = SystemClock(),
         maxItemsPerClean: Int = 10_000,
-        maxItemsPerScan: Int = 1_000
+        maxItemsPerScan: Int = 1_000,
+        restrictions: CleanRestrictions = .none
     ) {
         self.modules = modules
         self.cleaner = cleaner
@@ -60,5 +63,6 @@ public struct MCPServices: Sendable {
         self.clock = clock
         self.maxItemsPerClean = maxItemsPerClean
         self.maxItemsPerScan = maxItemsPerScan
+        self.restrictions = restrictions
     }
 }

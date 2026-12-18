@@ -16,6 +16,10 @@ struct CleanCommand {
             return .success
         }
         let confirmed = try confirmation(for: report, options)
+        if services.restrictions.forceDryRun && !options.dryRun {
+            services.console.log(CLIText.managedDryRun)
+            return .failure
+        }
         if !confirmed && !options.dryRun {
             services.console.log("Nothing was moved.\n")
             return .failure
