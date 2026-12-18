@@ -72,20 +72,24 @@ public struct ScanModuleCatalog: ScanModuleProviding {
         }
     }
 
-    /// The rules' `~` means `root` when one is given, so another user's or volume's home can be checked.
+    /// The rules are always the real home's (SPEC-022 REQ-SEC-01): a `root` only narrows the report to
+    /// what lies under it, and can never bring its own rules or plugin rules.
     /// The tmp rules are excluded here: `TmpScanner` scans those roots itself, file by file,
     /// with in-use detection (SPEC-021) — the ordinary junk scan must not double-report them.
-    private func junkScanner(root: URL?) throws -> JunkScanner {
-        JunkScanner(
-            fileSystem: fileSystem, rules: try loadRules(root ?? homeDirectory).excludingTmpRules(), index: diskIndex,
+    private func junkScanner(root: URL?) throws -> any Scanning {
+        let scanner = JunkScanner(
+            fileSystem: fileSystem, rules: try loadRules(homeDirectory).excludingTmpRules(), index: diskIndex,
             ignore: ignore, homeDirectory: homeDirectory
         )
+        guard let root else { return scanner }
+        return RootFilteredScanner(inner: scanner, root: root)
     }
 
-    /// SPEC-021: the temporary-files module over the tmp rules' roots.
+    /// SPEC-021: the temporary-files module over the tmp rules' roots. Those roots are absolute and
+    /// belong to the system, so a `root` does not change them.
     private func tmpScanner(root: URL?) throws -> TmpScanner {
         TmpScanner(
-            fileSystem: fileSystem, rules: try loadRules(root ?? homeDirectory).tmpRules(), ignore: ignore,
+            fileSystem: fileSystem, rules: try loadRules(homeDirectory).tmpRules(), ignore: ignore,
             homeDirectory: homeDirectory, clock: clock, checker: openFiles
         )
     }

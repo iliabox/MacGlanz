@@ -69,4 +69,17 @@ final class AutoCleanPolicyTests: XCTestCase {
     func testTheDefaultCapIsTenGigabytes() {
         XCTAssertEqual(AutoCleanPolicy.defaultCapBytes, 10 * Self.gigabyte)
     }
+
+    /// SPEC-022 REQ-SEC-01: a rule id the report carries is worth nothing unless the rules map the
+    /// item's current path to the same id.
+    func testRuleIDMustMatchPath() throws {
+        let elsewhere = item("/Users/test/Documents/work", 1, rule: "xcode.derived-data")
+        let real = item("/Users/test/Library/Developer/Xcode/DerivedData/A", 1, rule: "xcode.derived-data")
+        let swapped = item("/Users/test/Library/Developer/Xcode/DerivedData/B", 1, rule: "logs.user")
+
+        let selection = AutoCleanPolicy().select([elsewhere, real, swapped], rules: try rules())
+
+        XCTAssertEqual(selection.toClean, [real])
+        XCTAssertEqual(Set(selection.reportedOnly), [elsewhere, swapped])
+    }
 }

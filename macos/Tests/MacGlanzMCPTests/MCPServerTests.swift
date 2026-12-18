@@ -234,4 +234,19 @@ final class MCPServerTests: XCTestCase {
 
         XCTAssertTrue(harness.trash.calls.moved.isEmpty, "cap 0 moves nothing")
     }
+
+    func testAlert11_ARootCannotMakeAnItemPolicyEligible() async throws {
+        // A plan item whose rule id is "safe" but whose path no real-home rule covers.
+        let outside = MCPTestHarness.item("/tmp/fake-home/Library/Caches/test/a", size: 600)
+        let harness = MCPTestHarness(items: [outside])
+        let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
+        try harness.policies.add(policy)
+        let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
+
+        _ = await harness.callTool("clean", [
+            "confirmToken": .string(plan?["confirmToken"]?.stringValue ?? ""), "policyId": .string(policy.id.uuidString)
+        ])
+
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+    }
 }

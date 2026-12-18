@@ -5,6 +5,7 @@ import Foundation
 import MacGlanzCore
 import MacGlanzScan
 import MacGlanzSystem
+import Synchronization
 import TestingUtilities
 import XCTest
 
@@ -64,21 +65,44 @@ final class ScanModuleCatalogTests: XCTestCase {
         XCTAssertEqual(paths, ["/tmp/a"])
     }
 
-    func testJunkStartsItsRulesFromTheRootInsteadOfHome() async throws {
+    /// SPEC-022 REQ-SEC-01: a root only narrows the report; the rules stay the real home's.
+    func testJunkRootOnlyNarrowsTheReportAndNeverMovesTheRules() async throws {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Library/Caches/app/blob", size: 10)
-        fileSystem.addFile("/Volumes/Old/Users/bob/Library/Caches/app/blob", size: 20)
+        fileSystem.addFile("/Users/test/Library/Caches/other/blob", size: 20)
+        fileSystem.addFile("/Volumes/Old/Users/bob/Library/Caches/app/blob", size: 30)
 
         let atHome = try XCTUnwrap(try catalog(fileSystem).scanner(for: "junk", root: nil))
-        let atRoot = try XCTUnwrap(try catalog(fileSystem).scanner(
+        let narrowed = try XCTUnwrap(try catalog(fileSystem).scanner(
+            for: "junk", root: URL(filePath: "/Users/test/Library/Caches/app", directoryHint: .isDirectory)
+        ))
+        let otherHome = try XCTUnwrap(try catalog(fileSystem).scanner(
             for: "junk", root: URL(filePath: "/Volumes/Old/Users/bob", directoryHint: .isDirectory)
         ))
 
         XCTAssertEqual(atHome.name, "junk")
         let atHomePaths = await scannedPaths(atHome)
-        XCTAssertEqual(atHomePaths, ["/Users/test/Library/Caches/app"])
-        let atRootPaths = await scannedPaths(atRoot)
-        XCTAssertEqual(atRootPaths, ["/Volumes/Old/Users/bob/Library/Caches/app"])
+        XCTAssertEqual(atHomePaths, ["/Users/test/Library/Caches/app", "/Users/test/Library/Caches/other"])
+        let narrowedPaths = await scannedPaths(narrowed)
+        XCTAssertEqual(narrowedPaths, ["/Users/test/Library/Caches/app"])
+        let otherPaths = await scannedPaths(otherHome)
+        XCTAssertEqual(otherPaths, [], "the root's own Library is never read with its own rules")
+    }
+
+    func testAlert11_RootNeverLoadsRulesFromTheRoot() throws {
+        let asked = Mutex<[String]>([])
+        let catalog = ScanModuleCatalog(
+            fileSystem: MockFileStore(), ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 4,
+            loadRules: { home in
+                asked.withLock { $0.append(PathMath.path(of: home)) }
+                return RuleSet(rules: [])
+            }
+        )
+
+        _ = try catalog.scanner(for: "junk", root: URL(filePath: "/tmp/fake-home", directoryHint: .isDirectory))
+        _ = try catalog.scanner(for: "tmp", root: URL(filePath: "/tmp/fake-home", directoryHint: .isDirectory))
+
+        XCTAssertEqual(asked.withLock { $0 }, ["/Users/test", "/Users/test"])
     }
 
     func testLargeFilesSkipLibraryOnlyForTheHomeFolder() async throws {

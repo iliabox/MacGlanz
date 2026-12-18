@@ -25,7 +25,6 @@ public struct AutoCleanPolicy: Sendable, Equatable {
     }
 
     public func select(_ items: [ScanItem], rules: RuleSet) -> AutoCleanSelection {
-        let safety = Dictionary(rules.all.map { ($0.id, $0.safety) }) { first, _ in first }
         var toClean: [ScanItem] = []
         var reported: [ScanItem] = []
         var total: Int64 = 0
@@ -33,7 +32,10 @@ public struct AutoCleanPolicy: Sendable, Equatable {
         for item in items {
             // SPEC-021 REQ-TMP-06/§7: temporary files are never auto-cleaned, even if a rule
             // file would mark them safe.
-            guard !reachedCap, let rule = item.ruleID, safety[rule] == .safe,
+            // SPEC-022 REQ-SEC-01: the item's path is matched against the rules again, so a rule id
+            // written into a report or a plan authorizes nothing the rules do not say about that path.
+            guard !reachedCap, let rule = item.ruleID, Self.owner(of: item.path, in: rules)?.id == rule,
+                  Self.owner(of: item.path, in: rules)?.safety == .safe,
                   !rule.hasPrefix(RuleSet.tmpRuleIDPrefix)
             else {
                 reported.append(item)
@@ -48,5 +50,10 @@ public struct AutoCleanPolicy: Sendable, Equatable {
             toClean.append(item)
         }
         return AutoCleanSelection(toClean: toClean, reportedOnly: reported, reachedCap: reachedCap)
+    }
+
+    /// The rule that reports this path: the one matching it, or the one owning the whole folder.
+    private static func owner(of path: URL, in rules: RuleSet) -> PathRule? {
+        rules.rule(for: path) ?? rules.subtreeOwner(of: path)
     }
 }
