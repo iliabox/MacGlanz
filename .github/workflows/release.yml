@@ -46,6 +46,9 @@ jobs:
       - name: License headers (CON-08)
         run: scripts/check-license-headers.sh
 
+      - name: Offline only (CON-06)
+        run: scripts/check-offline.sh
+
       - name: Localization (7 languages, REQ-UI-12)
         run: python3 scripts/check-localization.py
 
