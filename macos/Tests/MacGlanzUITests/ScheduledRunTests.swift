@@ -178,7 +178,9 @@ final class ScheduledRunTests: XCTestCase {
         for cap: Int64 in [0, 3_000] {
             let preferences = InMemoryPreferencesStore()
             preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))
+            let sizes = Dictionary(uniqueKeysWithValues: JunkFixture.defaultItems.map { ($0.path.path, $0.size) })
             let fixture = JunkFixture(
+                diskIndex: StubDiskIndex(sizes: sizes),
                 now: Self.now, preferences: preferences, managed: ManagedConfig(autoCleanCapBytes: cap),
                 power: StubPowerState(onBattery: false)
             )

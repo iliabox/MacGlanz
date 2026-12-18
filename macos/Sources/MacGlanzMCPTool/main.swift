@@ -61,7 +61,8 @@ func makeServices() -> MCPServices {
         ),
         leftovers: LeftoverLocator(fileSystem: fileSystem, diskIndex: index, homeDirectory: home),
         homeDirectory: home,
-        restrictions: CleanRestrictions(managed: managed)
+        restrictions: CleanRestrictions(managed: managed),
+        diskIndex: index
     )
 }
 

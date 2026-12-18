@@ -57,4 +57,30 @@ final class DiskIndexTests: XCTestCase {
         XCTAssertEqual(index.size(of: URL(filePath: "/Volumes")), 2000)
         XCTAssertEqual(index.size(of: URL(filePath: "/System/Volumes")), 1000)
     }
+
+    func testAlert22_DeepTreeIsIncomplete() {
+        let fileSystem = MockFileStore()
+        let nested = (0..<70).map { "d\($0)" }.joined(separator: "/")
+        fileSystem.addFile("/deep/\(nested)/file", size: 1_000)
+        fileSystem.addFile("/shallow/file", size: 10)
+        let index = DiskIndex(fileSystem: fileSystem)
+
+        let deep = index.measure(of: URL(filePath: "/deep"))
+        let shallow = index.measure(of: URL(filePath: "/shallow"))
+
+        XCTAssertFalse(deep.complete, "the walk stopped at its depth limit: the sum may be too small")
+        XCTAssertEqual(shallow.bytes, 10)
+        XCTAssertTrue(shallow.complete)
+    }
+
+    func testAnUnreadableFolderMakesTheSizeIncomplete() {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/data/a", size: 10)
+        fileSystem.addUnreadableDirectory("/data/locked")
+
+        let measured = DiskIndex(fileSystem: fileSystem).measure(of: URL(filePath: "/data"))
+
+        XCTAssertEqual(measured.bytes, 10)
+        XCTAssertFalse(measured.complete)
+    }
 }

@@ -220,7 +220,8 @@ public final class ToolRouter: Sendable {
         if let policy {
             // Trust tier 3 (REQ-MCP-13): safe rules only, within the policy cap (and maxBytes).
             let cap = services.restrictions.cap(min(policy.capBytes, try int64(arguments, "maxBytes") ?? policy.capBytes))
-            let selection = AutoCleanPolicy(capBytes: cap).select(items, rules: try services.rules())
+            let measure = services.diskIndex.map { index in { (item: ScanItem) in index.measure(of: item.path) } }
+            let selection = AutoCleanPolicy(capBytes: cap).select(items, rules: try services.rules(), measure: measure)
             authorized = selection.toClean
         } else {
             authorized = items

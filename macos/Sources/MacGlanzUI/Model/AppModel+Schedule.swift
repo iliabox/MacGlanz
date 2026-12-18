@@ -46,8 +46,12 @@ extension AppModel {
         var cleaned: Int64 = 0
         // Read again: the person may have turned auto-clean off while the scan ran.
         if services.preferences.schedule.autoClean {
-            let cap = services.restrictions.cap(AutoCleanPolicy.defaultCapBytes)
-            let selection = AutoCleanPolicy(capBytes: cap).select(junkItems, rules: services.junkRules)
+            let policy = AutoCleanPolicy(capBytes: services.restrictions.cap(AutoCleanPolicy.defaultCapBytes))
+            let (items, rules, index) = (junkItems, services.junkRules, services.diskIndex)
+            // SPEC-022 REQ-SEC-06: sizes are measured again right now, off the main thread.
+            let selection = await Task.detached {
+                policy.select(items, rules: rules, measure: { index.measure(of: $0.path) })
+            }.value
             await moveToTrash(selection.toClean, using: services, actor: .schedule)
             if !isDryRun { cleaned = selection.toClean.reduce(0) { $0 + $1.size } }
         }

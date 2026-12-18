@@ -32,21 +32,40 @@ public struct DiskIndex: DiskIndexing {
     }
 
     public func size(of path: URL) -> Int64 {
-        let rootPath = PathMath.path(of: path)
-        let skipped = Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(rootPath, of: $0) }
-        return size(of: path, depth: 0, skipped: skipped)
+        measure(of: path).bytes
     }
 
-    private func size(of path: URL, depth: Int, skipped: [String]) -> Int64 {
-        guard !Task.isCancelled, let attributes = try? fileSystem.attributes(of: path) else { return 0 }
+    public func measure(of path: URL) -> (bytes: Int64, complete: Bool) {
+        let rootPath = PathMath.path(of: path)
+        let skipped = Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(rootPath, of: $0) }
+        var walk = Walk()
+        let bytes = size(of: path, depth: 0, skipped: skipped, walk: &walk)
+        return (bytes, walk.complete && !Task.isCancelled)
+    }
+
+    /// Whether anything was left out of the sum.
+    private struct Walk {
+        var complete = true
+    }
+
+    private func size(of path: URL, depth: Int, skipped: [String], walk: inout Walk) -> Int64 {
+        guard !Task.isCancelled, let attributes = try? fileSystem.attributes(of: path) else {
+            walk.complete = false
+            return 0
+        }
         switch attributes.kind {
         case .file:
             return attributes.size
         case .directory:
-            guard depth < Self.maxDepth, let children = try? fileSystem.contentsOfDirectory(at: path) else { return 0 }
-            return children
-                .filter { !skipped.contains(PathMath.path(of: $0)) }
-                .reduce(0) { $0 + size(of: $1, depth: depth + 1, skipped: skipped) }
+            guard depth < Self.maxDepth, let children = try? fileSystem.contentsOfDirectory(at: path) else {
+                walk.complete = false
+                return 0
+            }
+            var total: Int64 = 0
+            for child in children where !skipped.contains(PathMath.path(of: child)) {
+                total += size(of: child, depth: depth + 1, skipped: skipped, walk: &walk)
+            }
+            return total
         case .symbolicLink, .other:
             return 0
         }

@@ -137,6 +137,13 @@ extension Scanning {
 /// Size of a file or a whole folder on disk (SPEC-003 §5).
 public protocol DiskIndexing: Sendable {
     func size(of path: URL) -> Int64
+    /// The size right now, and whether it is the whole size: `complete` is false when the walk hit
+    /// its depth limit or could not read a folder, so `bytes` may be too small (SPEC-022 REQ-SEC-06).
+    func measure(of path: URL) -> (bytes: Int64, complete: Bool)
+}
+
+extension DiskIndexing {
+    public func measure(of path: URL) -> (bytes: Int64, complete: Bool) { (size(of: path), true) }
 }
 
 /// Builds the scan modules by name, for the app and the `macglanz-cli` command (SPEC-011 REQ-CLI-02).

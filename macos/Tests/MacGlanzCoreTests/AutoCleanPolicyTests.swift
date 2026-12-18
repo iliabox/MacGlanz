@@ -98,4 +98,30 @@ final class AutoCleanPolicyTests: XCTestCase {
         XCTAssertTrue(selection.toClean.isEmpty)
         XCTAssertEqual(selection.reportedOnly, [unproven])
     }
+
+    /// SPEC-022 REQ-SEC-06: the cap counts what the item measures now, not what the plan said.
+    func testAlert20_RemeasuresBeforeCap() throws {
+        let grew = item("/Users/test/Library/Developer/Xcode/DerivedData/A", 1, rule: "xcode.derived-data")
+        let small = item("/Users/test/Library/Developer/Xcode/DerivedData/B", 1, rule: "xcode.derived-data")
+        let measure: (ScanItem) -> (bytes: Int64, complete: Bool) = { scanned in
+            (scanned == grew ? 20 * Self.gigabyte : Self.gigabyte, true)
+        }
+
+        let selection = AutoCleanPolicy(capBytes: 10 * Self.gigabyte).select([grew, small], rules: try rules(), measure: measure)
+
+        XCTAssertEqual(selection.reportedOnly, [grew, small], "once the cap is passed the run stops")
+        XCTAssertTrue(selection.reachedCap)
+    }
+
+    func testIncompleteSizeIsNotAutoCleaned() throws {
+        let unknown = item("/Users/test/Library/Developer/Xcode/DerivedData/A", 1, rule: "xcode.derived-data")
+        let known = item("/Users/test/Library/Developer/Xcode/DerivedData/B", 1, rule: "xcode.derived-data")
+
+        let selection = AutoCleanPolicy().select([unknown, known], rules: try rules(), measure: { scanned in
+            (Self.gigabyte, scanned != unknown)
+        })
+
+        XCTAssertEqual(selection.toClean, [known])
+        XCTAssertEqual(selection.reportedOnly, [unknown])
+    }
 }

@@ -24,33 +24,51 @@ public struct AutoCleanPolicy: Sendable, Equatable {
         self.capBytes = capBytes
     }
 
-    public func select(_ items: [ScanItem], rules: RuleSet) -> AutoCleanSelection {
+    /// `measure` gives the size an item has right now (SPEC-022 REQ-SEC-06): the cap counts those bytes,
+    /// not the ones stored when the item was scanned, and an item whose size is not complete, or
+    /// cannot be measured, is only reported. Without it the stored sizes are used.
+    public func select(
+        _ items: [ScanItem], rules: RuleSet, measure: ((ScanItem) -> (bytes: Int64, complete: Bool))? = nil
+    ) -> AutoCleanSelection {
         var toClean: [ScanItem] = []
         var reported: [ScanItem] = []
         var total: Int64 = 0
         var reachedCap = false
         for item in items {
-            // SPEC-021 REQ-TMP-06/§7: temporary files are never auto-cleaned, even if a rule
-            // file would mark them safe.
-            // SPEC-022 REQ-SEC-01: the item's path is matched against the rules again, so a rule id
-            // written into a report or a plan authorizes nothing the rules do not say about that path.
-            // An item that cannot be proven unchanged since its scan is not eligible either.
-            guard !reachedCap, item.fileID != nil, let rule = item.ruleID, Self.owner(of: item.path, in: rules)?.id == rule,
-                  Self.owner(of: item.path, in: rules)?.safety == .safe,
-                  !rule.hasPrefix(RuleSet.tmpRuleIDPrefix)
-            else {
+            guard !reachedCap, Self.isEligible(item, rules: rules) else {
                 reported.append(item)
                 continue
             }
-            if total + item.size > capBytes {
+            let size: Int64
+            if let measure {
+                let measured = measure(item)
+                guard measured.complete else {
+                    reported.append(item)
+                    continue
+                }
+                size = measured.bytes
+            } else {
+                size = item.size
+            }
+            if total + size > capBytes {
                 reachedCap = true
                 reported.append(item)
                 continue
             }
-            total += item.size
+            total += size
             toClean.append(item)
         }
         return AutoCleanSelection(toClean: toClean, reportedOnly: reported, reachedCap: reachedCap)
+    }
+
+    /// A `safe` rule reports the item's path under the same id (SPEC-022 REQ-SEC-01: the id written in a
+    /// report authorizes nothing the rules do not say about that path), the item can be proven
+    /// unchanged since its scan (REQ-SEC-03), and it is not a temporary file (SPEC-021 REQ-TMP-06/§7:
+    /// never auto-cleaned, even if a rule file marks them safe).
+    private static func isEligible(_ item: ScanItem, rules: RuleSet) -> Bool {
+        guard item.fileID != nil, let id = item.ruleID, !id.hasPrefix(RuleSet.tmpRuleIDPrefix),
+              let owner = owner(of: item.path, in: rules) else { return false }
+        return owner.id == id && owner.safety == .safe
     }
 
     /// The rule that reports this path: the one matching it, or the one owning the whole folder.

@@ -29,6 +29,8 @@ public struct MCPServices: Sendable {
     public let maxItemsPerScan: Int
     /// What the managed config allows a clean to do (SPEC-022 REQ-SEC-07).
     public let restrictions: CleanRestrictions
+    /// Measures an item again right before a policy clean (SPEC-022 REQ-SEC-06); nil keeps the plan's sizes.
+    public let diskIndex: (any DiskIndexing)?
 
     public init(
         modules: any ScanModuleProviding,
@@ -46,7 +48,8 @@ public struct MCPServices: Sendable {
         clock: any Clock = SystemClock(),
         maxItemsPerClean: Int = 10_000,
         maxItemsPerScan: Int = 1_000,
-        restrictions: CleanRestrictions = .none
+        restrictions: CleanRestrictions = .none,
+        diskIndex: (any DiskIndexing)? = nil
     ) {
         self.modules = modules
         self.cleaner = cleaner
@@ -64,5 +67,6 @@ public struct MCPServices: Sendable {
         self.maxItemsPerClean = maxItemsPerClean
         self.maxItemsPerScan = maxItemsPerScan
         self.restrictions = restrictions
+        self.diskIndex = diskIndex
     }
 }
