@@ -38,6 +38,8 @@ targetTemplates:
       - path: macos/Sources/MacGlanzApp
       - path: macos/AppIcon.icns
         buildPhase: resources
+      - path: xcode/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: macos/Help/MacGlanz.help
         type: folder
         buildPhase: resources

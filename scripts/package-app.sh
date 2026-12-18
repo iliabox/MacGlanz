@@ -39,10 +39,12 @@ if [ "${VERSION}" != "local" ]; then BUNDLE_VERSION="$(bash ../scripts/bundle-ve
 APP_NAME="MacGlanz"
 BUNDLE_ID="dev.aistra.macglanz"
 EXTRA_SWIFTC_FLAGS=()
+MAS_ENTITLEMENTS=()
 if [ "${MAS}" = "1" ]; then
     APP_NAME="MacGlanz MAS"
     BUNDLE_ID="dev.aistra.macglanz.mas"
     EXTRA_SWIFTC_FLAGS=(-Xswiftc -DMAS -Xswiftc -DSANDBOX)
+    MAS_ENTITLEMENTS=(--entitlements ../xcode/AppStore.entitlements)
 fi
 BUNDLE_DIR="${APP_NAME}.app"
 CONTENTS="${BUNDLE_DIR}/Contents"
@@ -77,6 +79,7 @@ add CFBundleHelpBookName string "MacGlanz Help"
 add CFBundleIconFile string AppIcon
 cp AppIcon.icns "${CONTENTS}/Resources/AppIcon.icns"
 
+cp ../xcode/PrivacyInfo.xcprivacy "${CONTENTS}/Resources/PrivacyInfo.xcprivacy"
 cp -R ../rules "${CONTENTS}/Resources/rules"
 cp -R Help/MacGlanz.help "${CONTENTS}/Resources/MacGlanz.help"
 
@@ -105,10 +108,10 @@ if command -v codesign >/dev/null; then
     if [ -n "${DEVELOPER_ID:-}" ]; then
         echo "Signing with Developer ID (hardened runtime)…"
         # --deep signs the agent inside as well
-        codesign --force --deep --options runtime --sign "${DEVELOPER_ID}" "${BUNDLE_DIR}"
+        codesign --force --deep --options runtime ${MAS_ENTITLEMENTS[@]+"${MAS_ENTITLEMENTS[@]}"} --sign "${DEVELOPER_ID}" "${BUNDLE_DIR}"
     else
         echo "DEVELOPER_ID not set — ad-hoc signature (local only)."
-        codesign --force --deep --sign - "${BUNDLE_DIR}"
+        codesign --force --deep --sign - ${MAS_ENTITLEMENTS[@]+"${MAS_ENTITLEMENTS[@]}"} "${BUNDLE_DIR}"
     fi
 fi
 
