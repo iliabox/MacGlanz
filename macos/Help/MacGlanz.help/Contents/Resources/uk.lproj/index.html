@@ -26,7 +26,7 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 <h2 id="mcp">Асистенти ШІ (MCP)</h2>
 <p>MacGlanz має MCP-сервер (macglanz-mcp), щоб асистенти ШІ (Claude Desktop, Cursor, …) могли безпечно працювати з вашим Mac. Дії лише для читання (скани, здоров'я, історія) не потребують підтвердження. Руйнівна дія показує запит у popover пункту MacGlanz у рядку меню (плюс сповіщення): перевірте, що саме буде прибрано, і натисніть «Схвалити». Лише тоді з'явиться короткий код GLZ-XXXX — введіть його в чат. Або натисніть «Скасувати» (у терміналі: macglanz-cli cancel GLZ-XXXX). Для регулярних задач: macglanz-cli policy allow --rules safe --cap 10GB. Усе, що робить агент, видно в історії з тригером «agent».</p>
 <h2 id="safety">Модель безпеки</h2>
-<p>Захищені шляхи (/System, /usr, keychains, iCloud Drive, Пошта, Повідомлення, …) ніколи не зачіпаються. Папки можна виключити в Налаштування → Ігноровані елементи. Подрібнювач — єдине остаточне видалення, і лише за вибором для одного файлу. Без телеметрії та облікових записів; мережа — лише перевірка оновлень і те, що ви самі запускаєте.</p>
+<p>Захищені шляхи (/System, /usr, keychains, iCloud Drive, Пошта, Повідомлення, …) ніколи не зачіпаються. Папки можна виключити в Налаштування → Ігноровані елементи. Подрібнювач — єдине остаточне видалення, і лише за вибором для одного файлу. Без телеметрії та облікових записів; мережею він не користується.</p>
 <h2 id="cli">Командний рядок (macglanz-cli)</h2>
 <p><code>macglanz-cli scan [--module <name>] [--root <path>] [--json] · macglanz-cli clean --report <file> [--dry-run | --yes] · macglanz-cli history · macglanz-cli undo <id> · macglanz-cli policy allow/list/revoke · macglanz-cli cancel GLZ-XXXX. Повна довідка: macglanz-cli --help.</code></p>
 </body>

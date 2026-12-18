@@ -1,8 +1,8 @@
 # Privacidade: não recolhemos nada
 
-O MacGlanz **não tem SDK de análise, nem telemetria, nem contas e não faz por si próprio chamadas de rede** nem na app nem na CLI. Funciona totalmente offline. Os resultados das verificações, o histórico e o registo de auditoria permanecem no seu Mac, na pasta Application Support do seu utilizador, e nunca são enviados para lado nenhum.
+O MacGlanz **não tem SDK de análise, nem telemetria, nem contas e não faz chamadas de rede** nem na app nem na CLI. Funciona totalmente offline. Os resultados das verificações, o histórico e o registo de auditoria permanecem no seu Mac, na pasta Application Support do seu utilizador, e nunca são enviados para lado nenhum.
 
-Os únicos pedidos de rede que o projeto faz são: a verificação opcional de atualizações —apenas quando você próprio a inicia, o MacGlanz apenas lê por HTTPS os feeds de atualização que as apps instaladas indicam no seu próprio Info.plist, e não descarrega nem instala nada— e — se o escolher — ligar o servidor local `macglanz-mcp` ao seu próprio assistente de IA na sua própria máquina. Nenhum dos dois carrega os seus ficheiros.
+O MacGlanz nunca usa a rede: não tem código de rede e a edição da App Store não tem permissão de rede. O servidor opcional `macglanz-mcp` comunica com o seu próprio assistente de IA na sua própria máquina através da entrada e saída padrão (um canal local), não através da rede. As ligações ao GitHub e, só na edição normal, ao Buy Me a Coffee são abertas pelo seu navegador quando clica nelas.
 
 Este site não carrega rastreadores, tipos de letra nem scripts de terceiros.
 

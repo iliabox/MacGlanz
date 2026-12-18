@@ -1,6 +1,6 @@
 # Privacy Policy
 
-MacGlanz collects nothing: **no analytics SDK, no telemetry, no accounts** — and it makes no network calls on its own in the app or the CLI. Full policy text in your language:
+MacGlanz collects nothing: **no analytics SDK, no telemetry, no accounts** — and it makes no network calls at all, in the app or the CLI. Full policy text in your language:
 
 | Language | File |
 |---|---|

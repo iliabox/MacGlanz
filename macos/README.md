@@ -39,7 +39,7 @@ Sources/MacGlanzCore/  models, protocols, protected paths, ignore list, rule eng
 Sources/MacGlanzScan/  JunkScanner, DiskIndex, duplicate/orphan/leftover finders, bundled copy
                        of ../rules (kept identical by a test)
 Sources/MacGlanzClean/ Cleaner (Trash-first), Trash service and restore, history, Shredder, audit log
-Sources/MacGlanzSystem/ system integrations: launchctl, processes, health, maintenance, updates, network
+Sources/MacGlanzSystem/ system integrations: launchctl, processes, health, maintenance, network throughput
 Sources/MacGlanzApp/   @main App: composition root (window, Settings scene, commands)
 Sources/MacGlanzAgent/ menu bar agent (MacGlanzAgent)
 Sources/MacGlanzCLI/   the macglanz-cli command-line interface

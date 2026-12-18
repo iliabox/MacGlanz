@@ -26,7 +26,7 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 <h2 id="mcp">Assistentes de IA (MCP)</h2>
 <p>O MacGlanz inclui um servidor MCP (macglanz-mcp) para assistentes de IA (Claude Desktop, Cursor, …) trabalharem com o seu Mac em segurança. Ações só de leitura (procuras, estado, histórico) não precisam de aprovação. Uma ação destrutiva mostra um pedido no popover do item da barra de menus (com notificação): verifique o que seria removido e prima «Aprovar». Só então aparece um código GLZ-XXXX; escreva-o no chat. Ou cancele (no Terminal: macglanz-cli cancel GLZ-XXXX). Para tarefas recorrentes: macglanz-cli policy allow --rules safe --cap 10GB. Tudo o que um agente faz consta no Histórico com o gatilho «agent».</p>
 <h2 id="safety">Modelo de segurança</h2>
-<p>Caminhos protegidos (/System, /usr, porta-chaves, iCloud Drive, Mail, Mensagens, …) nunca são tocados. Pastas excluíveis em Definições → Itens ignorados. O destruidor é a única eliminação permanente e é por ficheiro. Sem telemetria nem contas; a rede serve apenas a atualizações e ao que você iniciar.</p>
+<p>Caminhos protegidos (/System, /usr, porta-chaves, iCloud Drive, Mail, Mensagens, …) nunca são tocados. Pastas excluíveis em Definições → Itens ignorados. O destruidor é a única eliminação permanente e é por ficheiro. Sem telemetria nem contas; não usa a rede.</p>
 <h2 id="cli">Linha de comandos (macglanz-cli)</h2>
 <p><code>macglanz-cli scan [--module <name>] [--root <path>] [--json] · macglanz-cli clean --report <file> [--dry-run | --yes] · macglanz-cli history · macglanz-cli undo <id> · macglanz-cli policy allow/list/revoke · macglanz-cli cancel GLZ-XXXX. Referência completa: macglanz-cli --help.</code></p>
 </body>

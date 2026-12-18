@@ -1,8 +1,8 @@
 # Privacy: we collect nothing
 
-MacGlanz has **no analytics SDK, no telemetry, no accounts** and makes **no network calls on its own** in the app or the CLI. It works fully offline. Your scan results, history and audit log stay on your Mac, in your user's Application Support folder, and are never sent anywhere.
+MacGlanz has **no analytics SDK, no telemetry, no accounts** and makes **no network calls** in the app or the CLI. It works fully offline. Your scan results, history and audit log stay on your Mac, in your user's Application Support folder, and are never sent anywhere.
 
-The only network requests the project makes are: the optional update check — only when you press Check for Updates yourself, MacGlanz reads over HTTPS the update feeds that the installed apps name in their own Info.plist, and downloads and installs nothing — and — if you choose — connecting the local `macglanz-mcp` server to your own AI assistant on your own machine. Neither uploads your files.
+MacGlanz never uses the network: it has no network code, and the App Store edition has no network permission. The optional `macglanz-mcp` server talks to your own AI assistant on your own machine through standard input and output (a local pipe), not through the network. The links to GitHub and, in the regular edition only, to Buy Me a Coffee are opened by your browser when you click them.
 
 This site loads no trackers, no fonts and no scripts from third parties.
 
