@@ -16,14 +16,6 @@ final class AppModelsTests: XCTestCase {
         XCTAssertEqual(item.scope, .currentUser)
     }
 
-    func testAnAppUpdateIsIdentifiedByItsAppPath() {
-        let update = AppUpdate(
-            appPath: URL(filePath: "/Applications/Zed.app"), name: "Zed",
-            installedVersion: "1.0", newVersion: "2.0"
-        )
-        XCTAssertEqual(update.id, "/Applications/Zed.app")
-    }
-
     func testAnOrphanIsIdentifiedByItsBundleIDAndSizedByItsLeftovers() {
         let orphan = Orphan(bundleID: "com.gone.App", leftovers: [
             Leftover(path: URL(filePath: "/Users/test/Library/Caches/com.gone.App"), size: 100),

@@ -17,7 +17,7 @@ cd "$(dirname "$0")/../macos"
 NOT_APP_CODE='/Tests/|/TestingUtilities/|/\.build/|^\.build/'
 # Adapters are listed by name, so a new file counts until someone decides otherwise. A file that
 # also holds logic does not belong here: move the logic out or test it.
-ADAPTERS='FileManagerFileStore|FileManagerFileSystem|FoundationProcessRunner|HTTPSFeedFetcher'
+ADAPTERS='FileManagerFileStore|FileManagerFileSystem|FoundationProcessRunner'
 ADAPTERS="${ADAPTERS}|ImageIOPixelReader|LaunchctlController|ProcSampler|SystemPowerState"
 ADAPTERS="${ADAPTERS}|SystemReadings|URLResourceFileFlags|WorkspaceRunningApps"
 NOT_INTERNAL="${NOT_APP_CODE}|/MacGlanzUI/Views/|/MacGlanzSystem/(${ADAPTERS})\.swift$"

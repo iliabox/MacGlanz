@@ -145,8 +145,6 @@ public final class AppModel {
     /// The agent's start-at-login switch (REQ-MBA-05) and its last activation error, if any.
     public internal(set) var agentStartsAtLogin = false
     public internal(set) var agentLoginItemError: String?
-    /// The manual update check (SPEC-007 REQ-APP-06).
-    public internal(set) var updateCheck = UpdateCheckState.idle
     /// Browser data (SPEC-009): nil until read; the checked browser and kind pairs.
     public internal(set) var browserData: [BrowserData]?
     var checkedBrowserData: Set<BrowserDataChoice> = []

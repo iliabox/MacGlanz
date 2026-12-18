@@ -49,9 +49,6 @@ public struct AppServices: Sendable {
     public let appQuitter: any AppQuitting
     /// Processor load for the menu bar item (SPEC-010).
     public let cpuLoad: any CPULoadReading
-    /// Manual update check and opening an app (SPEC-007 REQ-APP-06).
-    public let updateChecker: any UpdateChecking
-    public let appOpener: any AppOpening
     /// Browser data (SPEC-009 REQ-PRV-01).
     public let browserData: any BrowserDataLocating
     /// Read-only permissions audit (SPEC-009 REQ-PRV-04).
@@ -101,7 +98,7 @@ public struct AppServices: Sendable {
         orphanFinder: any OrphanFinding, loginItems: any LoginItemListing, loginItemSettings: any LoginItemSettingsOpening,
         health: any HealthChecking, maintenance: any MaintenanceRunning, clipboard: any ClipboardWriting,
         processes: any ProcessListing, appQuitter: any AppQuitting, cpuLoad: any CPULoadReading,
-        updateChecker: any UpdateChecking, appOpener: any AppOpening, browserData: any BrowserDataLocating,
+        browserData: any BrowserDataLocating,
         permissions: any PermissionAuditing, shredder: any FileShredding, audit: any AuditLogStore,
         power: any PowerStateReading, notifier: any RunNotifying,
         clock: any Clock = SystemClock(),
@@ -145,8 +142,6 @@ public struct AppServices: Sendable {
         self.processes = processes
         self.appQuitter = appQuitter
         self.cpuLoad = cpuLoad
-        self.updateChecker = updateChecker
-        self.appOpener = appOpener
         self.browserData = browserData
         self.permissions = permissions
         self.shredder = shredder

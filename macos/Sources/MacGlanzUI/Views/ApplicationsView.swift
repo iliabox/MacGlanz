@@ -9,7 +9,6 @@ struct ApplicationsView: View {
         case installed
         case leftovers
         case loginItems
-        case updates
     }
 
     @Environment(AppModel.self) private var model
@@ -25,7 +24,6 @@ struct ApplicationsView: View {
                     Text(loc("Installed")).tag(Tab.installed)
                     Text(loc("Leftovers")).tag(Tab.leftovers)
                     Text(loc("Login Items")).tag(Tab.loginItems)
-                    Text(loc("Updates")).tag(Tab.updates)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -36,7 +34,6 @@ struct ApplicationsView: View {
             case .installed: InstalledAppsView()
             case .leftovers: OrphansView()
             case .loginItems: LoginItemsView()
-            case .updates: UpdatesView()
             }
         }
         .padding(24)

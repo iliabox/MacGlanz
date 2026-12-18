@@ -11,18 +11,16 @@ public struct AppInfoPlist: Codable, Sendable, Equatable {
     public var name: String?
     public var shortVersionString: String?
     public var build: String?
-    public var feedURL: String?
 
     public init(
         bundleIdentifier: String? = nil, displayName: String? = nil, name: String? = nil,
-        shortVersionString: String? = nil, build: String? = nil, feedURL: String? = nil
+        shortVersionString: String? = nil, build: String? = nil
     ) {
         self.bundleIdentifier = bundleIdentifier
         self.displayName = displayName
         self.name = name
         self.shortVersionString = shortVersionString
         self.build = build
-        self.feedURL = feedURL
     }
 
     enum CodingKeys: String, CodingKey {
@@ -31,7 +29,6 @@ public struct AppInfoPlist: Codable, Sendable, Equatable {
         case name = "CFBundleName"
         case shortVersionString = "CFBundleShortVersionString"
         case build = "CFBundleVersion"
-        case feedURL = "SUFeedURL"
     }
 
     /// Decodes a plist file's data; nil when the data is not a plist dictionary.

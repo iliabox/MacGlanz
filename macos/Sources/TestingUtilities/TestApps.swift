@@ -213,36 +213,6 @@ public struct StubCPULoad: CPULoadReading {
     public func cpuPercent() -> Double? { percent }
 }
 
-/// A fixed update check result that records which apps it was asked about; no network.
-public final class StubUpdateChecker: UpdateChecking {
-    private let result: UpdateCheckResult
-    private let paths = Mutex<[URL]>([])
-
-    public init(_ result: UpdateCheckResult = UpdateCheckResult(checked: 0, failed: 0, updates: [])) {
-        self.result = result
-    }
-
-    public var checkedPaths: [URL] { paths.withLock { $0 } }
-
-    public func check(appsAt paths: [URL]) async -> UpdateCheckResult {
-        self.paths.withLock { $0 += paths }
-        return result
-    }
-}
-
-/// Records apps it was asked to open instead of opening them.
-public final class SpyAppOpener: AppOpening {
-    private let urls = Mutex<[URL]>([])
-
-    public init() {}
-
-    public var opened: [URL] { urls.withLock { $0 } }
-
-    public func openApp(at url: URL) {
-        urls.withLock { $0.append(url) }
-    }
-}
-
 /// A fixed list of browser data.
 public struct StubBrowserData: BrowserDataLocating {
     private let data: [BrowserData]

@@ -37,8 +37,6 @@ struct JunkFixture {
     let processes: StubProcesses
     let appQuitter = SpyAppQuitter()
     let cpuLoad: StubCPULoad
-    let updates: StubUpdateChecker
-    let appOpener = SpyAppOpener()
     let browserData: StubBrowserData
     let permissions: StubPermissions
     let shredder = SpyShredder()
@@ -85,7 +83,7 @@ struct JunkFixture {
         loginItems: StubLoginItems = StubLoginItems(),
         health: StubHealth = StubHealth(HealthStatus(osVersion: "26.0", disk: nil, memory: nil, battery: nil)),
         maintenance: StubMaintenance = StubMaintenance(), processes: StubProcesses = StubProcesses(),
-        cpuLoad: StubCPULoad = StubCPULoad(), updates: StubUpdateChecker = StubUpdateChecker(),
+        cpuLoad: StubCPULoad = StubCPULoad(),
         browserData: StubBrowserData = StubBrowserData(), permissions: StubPermissions = StubPermissions(),
         power: StubPowerState = StubPowerState(),
         recentItems: StubRecentItemsClearer = StubRecentItemsClearer(),
@@ -102,7 +100,6 @@ struct JunkFixture {
         self.agentLoginItem = agentLoginItem
         self.permissions = permissions
         self.browserData = browserData
-        self.updates = updates
         self.cpuLoad = cpuLoad
         self.processes = processes
         self.maintenance = maintenance
@@ -163,7 +160,7 @@ struct JunkFixture {
             loginItems: loginItems, loginItemSettings: loginSettings,
             health: health, maintenance: maintenance, clipboard: clipboard,
             processes: processes, appQuitter: appQuitter, cpuLoad: cpuLoad,
-            updateChecker: updates, appOpener: appOpener, browserData: browserData,
+            browserData: browserData,
             permissions: permissions, shredder: shredder, audit: audit,
             power: power, notifier: notifier, clock: MockClock(now),
             diskIndex: diskIndex, approvals: approvals, recentItems: recentItems,

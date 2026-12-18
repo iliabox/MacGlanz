@@ -265,10 +265,6 @@ enum CompositionRoot {
             ),
             appQuitter: WorkspaceRegularApps(),
             cpuLoad: CPULoad(sampler: HostCPUTicks()),
-            updateChecker: UpdateChecker(
-                feeds: InfoPlistFeedReader(fileSystem: fileSystem), fetcher: HTTPSFeedFetcher(), systemVersion: systemVersion()
-            ),
-            appOpener: WorkspaceAppOpener(),
             browserData: browserData(fileSystem: fileSystem, index: index, home: home),
             permissions: PermissionAuditor.standard(names: WorkspaceRunningApps()),
             shredder: Shredder(store: store, homeDirectory: home),

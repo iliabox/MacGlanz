@@ -23,11 +23,3 @@ struct WorkspaceRegularApps: RegularAppListing, AppQuitting {
         app.terminate()
     }
 }
-
-/// Opens an app so it can update itself; MacGlanz installs nothing (SPEC-007, owner decision 5A).
-struct WorkspaceAppOpener: AppOpening {
-    @MainActor
-    func openApp(at url: URL) {
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
-    }
-}

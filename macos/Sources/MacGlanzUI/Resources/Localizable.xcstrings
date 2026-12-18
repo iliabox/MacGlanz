@@ -1323,46 +1323,6 @@
         }
       }
     },
-    "All checked apps are up to date" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle geprüften Apps sind aktuell"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las apps comprobadas están actualizadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les apps vérifiées sont à jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutte le app controllate sono aggiornate"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas as apps verificadas estão atualizadas"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Усі перевірені застосунки актуальні"
-          }
-        }
-      }
-    },
     "All Events" : {
       "localizations" : {
         "de" : {
@@ -1683,46 +1643,6 @@
         }
       }
     },
-    "App Store apps are updated in the App Store." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps aus dem App Store werden im App Store aktualisiert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las apps del App Store se actualizan en el App Store."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les apps de l’App Store se mettent à jour dans l’App Store."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le app dell’App Store si aggiornano nell’App Store."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As apps da App Store são atualizadas na App Store."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Застосунки з App Store оновлюються в App Store."
-          }
-        }
-      }
-    },
     "Application" : {
       "localizations" : {
         "de" : {
@@ -1959,46 +1879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Застосунки, яким дозволено доступ до чутливих даних. MacGlanz лише показує їх: змінюйте дозволи в Системних параметрах."
-          }
-        }
-      }
-    },
-    "Apps with an update feed: %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps mit Update-Feed: %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps con canal de actualización: %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps avec un flux de mise à jour : %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App con feed di aggiornamento: %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps com feed de atualização: %lld"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Застосунків із каналом оновлень: %lld"
           }
         }
       }
@@ -3043,46 +2923,6 @@
         }
       }
     },
-    "Check for Updates" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach Updates suchen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscar actualizaciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher des mises à jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controlla aggiornamenti"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Procurar atualizações"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перевірити оновлення"
-          }
-        }
-      }
-    },
     "Check: %@ would go to the Trash. Nothing was moved." : {
       "localizations" : {
         "de" : {
@@ -3159,46 +2999,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перевіряю кеші, великі файли та програми…"
-          }
-        }
-      }
-    },
-    "Checking for updates…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suche nach Updates …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscando actualizaciones…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recherche de mises à jour…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controllo aggiornamenti…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A procurar atualizações…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перевірка оновлень…"
           }
         }
       }
@@ -5239,46 +5039,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Експортувати…"
-          }
-        }
-      }
-    },
-    "Feeds that could not be read: %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht lesbare Feeds: %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Canales que no se pudieron leer: %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flux illisibles : %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feed non leggibili: %lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feeds que não foi possível ler: %lld"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Канали, які не вдалося прочитати: %lld"
           }
         }
       }
@@ -7839,46 +7599,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MacGlanz лише читає вашу теку Library. Нічого не змінюється."
-          }
-        }
-      }
-    },
-    "MacGlanz reads the update feeds apps name themselves, only when you ask. It downloads and installs nothing." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz liest die Update-Feeds, die die Apps selbst angeben, nur auf deine Anfrage. Es lädt nichts herunter und installiert nichts."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz lee los canales de actualización que indican las propias apps, solo cuando lo pides. No descarga ni instala nada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz lit les flux de mise à jour indiqués par les apps elles-mêmes, seulement à votre demande. Il ne télécharge et n’installe rien."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz legge i feed di aggiornamento indicati dalle app stesse, solo quando lo chiedi. Non scarica né installa nulla."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacGlanz lê os feeds de atualização que as próprias apps indicam, só quando pede. Não descarrega nem instala nada."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz читає канали оновлень, які вказують самі застосунки, і лише коли ви просите. Він нічого не завантажує й не встановлює."
           }
         }
       }
@@ -10839,46 +10559,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрити"
-          }
-        }
-      }
-    },
-    "Open App" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir app"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir l’app"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri app"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir app"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкрити застосунок"
           }
         }
       }
@@ -17122,86 +16802,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не використовується"
-          }
-        }
-      }
-    },
-    "Updates" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Updates"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actualizaciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mises à jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiornamenti"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atualizações"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оновлення"
-          }
-        }
-      }
-    },
-    "Updates are not checked yet" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht nach Updates gesucht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se han buscado actualizaciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les mises à jour n’ont pas encore été recherchées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiornamenti non ancora controllati"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As atualizações ainda não foram procuradas"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оновлення ще не перевірено"
           }
         }
       }
