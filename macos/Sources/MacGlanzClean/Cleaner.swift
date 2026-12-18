@@ -17,6 +17,7 @@ public final class Cleaner: Cleaning {
     private let audit: any AuditLogging
     private let clock: any Clock
     private let restrictions: CleanRestrictions
+    private let openFiles: any OpenFileChecking
 
     public init(
         trash: any TrashService,
@@ -26,8 +27,10 @@ public final class Cleaner: Cleaning {
         homeDirectory: URL,
         audit: any AuditLogging = NoAuditLog(),
         clock: any Clock = SystemClock(),
-        restrictions: CleanRestrictions = .none
+        restrictions: CleanRestrictions = .none,
+        openFiles: any OpenFileChecking = NoOpenFileChecking()
     ) {
+        self.openFiles = openFiles
         self.restrictions = restrictions
         self.audit = audit
         self.trash = trash
@@ -50,8 +53,9 @@ public final class Cleaner: Cleaning {
                 if forced { started["managedDryRun"] = "true" }
                 log(.cleanStarted, actor, started)
                 var results: [CleanResult] = []
+                let tmp = await tmpUse(for: items)
                 for item in items {
-                    let result = process(item, confirmed: confirmed, dryRun: dryRun)
+                    let result = process(item, confirmed: confirmed, dryRun: dryRun, tmp: tmp)
                     results.append(result)
                     if !dryRun { log(result, actor) }
                     continuation.yield(.item(result, completed: results.count, total: items.count))
@@ -112,8 +116,25 @@ public final class Cleaner: Cleaning {
         }
     }
 
-    func process(_ item: ScanItem, confirmed: Bool, dryRun: Bool) -> CleanResult {
-        if let reason = skipReason(for: item, confirmed: confirmed, dryRun: dryRun) {
+    /// SPEC-022 REQ-SEC-04: what is open right now, from ONE pass, when the clean has temporary files.
+    /// `nil` inside means the pass failed: those files are then treated as in use.
+    private struct TmpUse {
+        let inUse: Set<String>?
+    }
+
+    private func tmpUse(for items: [ScanItem]) async -> TmpUse? {
+        guard items.contains(where: Self.isTmp) else { return nil }
+        return TmpUse(inUse: try? await openFiles.inUsePaths().reduce(into: Set<String>()) {
+            $0.insert(PathMath.path(of: URL(filePath: $1)))
+        })
+    }
+
+    private static func isTmp(_ item: ScanItem) -> Bool {
+        item.ruleID?.hasPrefix(RuleSet.tmpRuleIDPrefix) == true
+    }
+
+    private func process(_ item: ScanItem, confirmed: Bool, dryRun: Bool, tmp: TmpUse?) -> CleanResult {
+        if let reason = skipReason(for: item, confirmed: confirmed, dryRun: dryRun, tmp: tmp) {
             return .skipped(item, reason)
         }
         do {
@@ -124,7 +145,7 @@ public final class Cleaner: Cleaning {
     }
 
     /// Every check runs before any write; a dry run gives the same answers and then stops (REQ-SAF-04).
-    private func skipReason(for item: ScanItem, confirmed: Bool, dryRun: Bool) -> SkipReason? {
+    private func skipReason(for item: ScanItem, confirmed: Bool, dryRun: Bool, tmp: TmpUse?) -> SkipReason? {
         if !confirmed && !dryRun { return .notConfirmed }
         if Task.isCancelled { return .cancelled }
         // SPEC-021: a file the scan marked in use or recently modified is never moved,
@@ -134,18 +155,32 @@ public final class Cleaner: Cleaning {
         if ignoreSource.isUnreadable { return .ignoreListUnreadable }
         if ignore.forbidsMoving(item) { return .ignored }
         if PathMath.isInTrash(item.path) { return .alreadyInTrash }
+        var modifiedAt: Date?
         do {
-            _ = try fileSystem.attributes(of: item.path)
+            modifiedAt = try fileSystem.attributes(of: item.path).modifiedAt
         } catch MacGlanzError.notFound {
             return .notFound
         } catch {
             // Unreadable metadata is not a reason to skip: the Trash move reports its own error.
         }
+        if let changed = recheck(item, modifiedAt: modifiedAt, tmp: tmp) { return changed }
+        return dryRun ? .dryRun : nil
+    }
+
+    /// SPEC-022 REQ-SEC-03/04: what the scan saw may be hours old, so the path, the file and, for
+    /// temporary files, the open-file list are looked at again right before the move.
+    private func recheck(_ item: ScanItem, modifiedAt: Date?, tmp: TmpUse?) -> SkipReason? {
         // SPEC-022 REQ-SEC-03: the path must still lead to what was reviewed. A folder above it that
         // became a symbolic link, or a file that is not the one scanned, would move something else.
         if PathMath.hasUnexpectedSymlink(item.path.deletingLastPathComponent()) { return .changedSinceScan }
         if let scanned = item.fileID, (try? fileSystem.identity(of: item.path)) != scanned { return .changedSinceScan }
-        return dryRun ? .dryRun : nil
+        if Self.isTmp(item), let tmp {
+            // SPEC-022 REQ-SEC-04: the scan's answer is hours old. A file opened or changed since is
+            // not cleaned, and when nobody can say what is open, no temporary file is.
+            guard let inUse = tmp.inUse, !inUse.contains(PathMath.path(of: item.path)) else { return .inUse }
+            if let modifiedAt, clock.now().timeIntervalSince(modifiedAt) < RuleSet.tmpRecentInterval { return .recentlyModified }
+        }
+        return nil
     }
 
     /// The audit log (SPEC-014 REQ-AUD-02).

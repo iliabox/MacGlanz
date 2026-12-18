@@ -58,6 +58,10 @@ public struct RuleSet: Sendable {
     /// Rule id prefix of the built-in temporary-files areas (SPEC-021); never auto-cleaned.
     public static let tmpRuleIDPrefix = "tmp."
 
+    /// A temporary file changed within this many seconds is in use as far as cleaning goes (SPEC-021
+    /// REQ-TMP-03); the scan and the Cleaner both apply it (SPEC-022 REQ-SEC-04).
+    public static let tmpRecentInterval: TimeInterval = 3600
+
     /// The temporary-files rules (SPEC-021), e.g. for the dedicated tmp scanner.
     public func tmpRules() -> RuleSet {
         RuleSet(rules: all.filter { $0.id.hasPrefix(Self.tmpRuleIDPrefix) })

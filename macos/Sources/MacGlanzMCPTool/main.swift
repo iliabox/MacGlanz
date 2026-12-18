@@ -28,7 +28,8 @@ func makeServices() -> MCPServices {
     let cleaner = Cleaner(
         trash: FileManagerTrashService(store: store, homeDirectory: home), history: history, fileSystem: fileSystem,
         ignore: ignore, homeDirectory: home, audit: audit,
-        restrictions: CleanRestrictions(managed: managed)
+        restrictions: CleanRestrictions(managed: managed),
+        openFiles: LsofOpenFileChecker(runner: FoundationProcessRunner())
     )
     let catalog = ScanModuleCatalog(
         fileSystem: fileSystem, ignore: ignore, homeDirectory: home,

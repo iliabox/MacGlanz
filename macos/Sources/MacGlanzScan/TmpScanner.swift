@@ -11,7 +11,7 @@ public struct TmpScanLimits: Sendable, Equatable {
     public let maxEntries: Int
     public let recentInterval: TimeInterval
 
-    public init(maxDepth: Int = 6, maxEntries: Int = 200_000, recentInterval: TimeInterval = 3600) {
+    public init(maxDepth: Int = 6, maxEntries: Int = 200_000, recentInterval: TimeInterval = RuleSet.tmpRecentInterval) {
         self.maxDepth = maxDepth
         self.maxEntries = maxEntries
         self.recentInterval = recentInterval

@@ -11,7 +11,7 @@ import XCTest
 
 /// A Trash that really moves items inside the mock store, so the tests can assert where files
 /// ended up. Every test builds its own fresh instance.
-private final class StoreTrashService: TrashService {
+final class StoreTrashService: TrashService {
     private let store: MockFileStore
     private let homeDirectory: URL
     private let calls = Mutex<(moved: [URL], restored: [URL])>(([], []))
@@ -51,7 +51,7 @@ private struct FailingAttributesFileSystem: FileSystemProviding {
 }
 
 /// Everything one test needs; the "files" live only in a mock store.
-private struct Fixture {
+struct Fixture {
     let store = MockFileStore()
     let history = InMemoryHistoryStore()
     let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
@@ -360,72 +360,5 @@ final class CleanerTests: XCTestCase {
         XCTAssertEqual(trash.moved, [])
         XCTAssertTrue(fix.store.exists(file))
         XCTAssertEqual(audit.events.first { $0.type == .cleanStarted }?.details["managedDryRun"], "true")
-    }
-
-    // MARK: SPEC-022 REQ-SEC-03
-
-    /// A folder above the item became a symbolic link after the review: what the path now reaches
-    /// is not what was scanned, so nothing moves.
-    func testAlert15_SwappedParentIsSkipped() async throws {
-        let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        let documents = base.appending(path: "Documents", directoryHint: .isDirectory)
-        let scanned = base.appending(path: "a", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
-        try Data(count: 8).write(to: documents.appending(path: "f"))
-        defer { try? FileManager.default.removeItem(at: base) }
-        try FileManager.default.createSymbolicLink(at: scanned, withDestinationURL: documents)
-        let trash = SpyTrashService()
-        let fileSystem = FileManagerFileSystem()
-        let item = ScanItem(path: scanned.appending(path: "f"), size: 8, category: .systemJunk, ruleID: "x")
-        let cleaner = Cleaner(
-            trash: trash, history: InMemoryHistoryStore(), fileSystem: fileSystem,
-            homeDirectory: URL(filePath: "/Users/nobody", directoryHint: .isDirectory)
-        )
-
-        var result: CleanResult?
-        for await event in cleaner.clean([item], confirmed: true, dryRun: false) {
-            if case .finished(let operation, _) = event { result = operation.results.first }
-        }
-
-        XCTAssertEqual(result?.skipReason, .changedSinceScan)
-        XCTAssertEqual(trash.calls.moved, [])
-        XCTAssertTrue(FileManager.default.fileExists(atPath: documents.appending(path: "f").path(percentEncoded: false)))
-    }
-
-    func testReplacedFileIsSkipped() async throws {
-        let fix = Fixture()
-        let file = fix.addFile("/Users/test/Library/Caches/app/blob")
-        let reviewed = ScanItem(
-            path: file, size: 16, category: .systemJunk, ruleID: "x", fileID: MockFileStore.identity(forPath: file.path())
-        )
-        fix.store.setIdentity(file.path(), FileIdentity(device: 9, inode: 9))
-        let trash = fix.storeTrash()
-
-        let operation = await fix.run(fix.cleaner(trash: trash), [reviewed])
-
-        XCTAssertEqual(operation?.results.first?.skipReason, .changedSinceScan)
-        XCTAssertEqual(trash.moved, [])
-        XCTAssertTrue(fix.store.exists(file))
-    }
-
-    func testAnUnchangedFileIsStillMoved() async throws {
-        let fix = Fixture()
-        let file = fix.addFile("/Users/test/Library/Caches/app/blob")
-        let reviewed = ScanItem(
-            path: file, size: 16, category: .systemJunk, ruleID: "x", fileID: MockFileStore.identity(forPath: file.path())
-        )
-
-        let operation = await fix.run(fix.cleaner(trash: fix.storeTrash()), [reviewed])
-
-        XCTAssertEqual(operation?.results.first?.status, .movedToTrash)
-    }
-
-    func testItemWithoutIdentityStillCleansWithHumanConfirm() async throws {
-        let fix = Fixture()
-        let file = fix.addFile("/Users/test/Library/Caches/app/blob")
-
-        let operation = await fix.run(fix.cleaner(trash: fix.storeTrash()), [fix.item(file)])
-
-        XCTAssertEqual(operation?.results.first?.status, .movedToTrash)
     }
 }
