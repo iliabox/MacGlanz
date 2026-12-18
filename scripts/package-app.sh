@@ -33,7 +33,9 @@ for arg in "$@"; do
 done
 
 # Info.plist takes only numbers; the zip keeps the version as given.
-BUNDLE_VERSION="0.0.0"
+# A local build carries the version of the code (AppConstants.swift), so it matches the release.
+BUNDLE_VERSION="$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' ../macos/Sources/MacGlanzCore/Models/AppConstants.swift 2>/dev/null || true)"
+[ -n "${BUNDLE_VERSION}" ] || BUNDLE_VERSION="0.0.0"
 if [ "${VERSION}" != "local" ]; then BUNDLE_VERSION="$(bash ../scripts/bundle-version.sh "${VERSION}")"; fi
 
 APP_NAME="MacGlanz"
