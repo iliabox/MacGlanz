@@ -11,11 +11,14 @@ public final class AgentXPCListener: NSObject, NSXPCListenerDelegate, AgentXPCRe
     private nonisolated(unsafe) let listener: NSXPCListener
     private let currentStatus: @Sendable () async -> AgentStatus
     private let showReport: @Sendable () async -> Void
+    private let peerRequirement: String?
 
+    /// `peerRequirement`: see `AgentCheckInListener`; nil accepts any local process, for tests only.
     public init(
-        listener: NSXPCListener, status: @escaping @Sendable () async -> AgentStatus,
+        listener: NSXPCListener, peerRequirement: String? = nil, status: @escaping @Sendable () async -> AgentStatus,
         showReport: @escaping @Sendable () async -> Void
     ) {
+        self.peerRequirement = peerRequirement
         self.listener = listener
         currentStatus = status
         self.showReport = showReport
@@ -42,6 +45,7 @@ public final class AgentXPCListener: NSObject, NSXPCListenerDelegate, AgentXPCRe
     }
 
     public func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
+        if let peerRequirement { connection.setCodeSigningRequirement(peerRequirement) }
         connection.exportedInterface = NSXPCInterface(with: AgentXPCRemote.self)
         connection.exportedObject = self
         connection.resume()

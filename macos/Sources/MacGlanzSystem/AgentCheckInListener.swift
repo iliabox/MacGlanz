@@ -17,9 +17,13 @@ public final class AgentCheckInListener: NSObject, NSXPCListenerDelegate, AgentC
 
     private nonisolated(unsafe) let listener: NSXPCListener
     private let app = Mutex<Endpoint?>(nil)
+    private let peerRequirement: String?
 
-    public init(listener: NSXPCListener) {
+    /// `peerRequirement` is a code-signing requirement every peer must meet (`XPCPeerRequirement`);
+    /// nil accepts any local process, for tests only.
+    public init(listener: NSXPCListener, peerRequirement: String? = nil) {
         self.listener = listener
+        self.peerRequirement = peerRequirement
         super.init()
         listener.delegate = self
         listener.resume()
@@ -36,6 +40,7 @@ public final class AgentCheckInListener: NSObject, NSXPCListenerDelegate, AgentC
     }
 
     public func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
+        if let peerRequirement { connection.setCodeSigningRequirement(peerRequirement) }
         connection.exportedInterface = NSXPCInterface(with: AgentCheckIn.self)
         connection.exportedObject = self
         connection.resume()

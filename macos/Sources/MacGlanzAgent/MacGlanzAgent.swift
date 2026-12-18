@@ -19,7 +19,8 @@ struct MacGlanzAgentApp: App {
 
     init() {
         let checkIns = AgentCheckInListener(
-            listener: NSXPCListener(machServiceName: AppAgentServiceNameProvider().serviceName)
+            listener: NSXPCListener(machServiceName: AppAgentServiceNameProvider().serviceName),
+            peerRequirement: XPCPeerRequirement.current()
         )
         _model = State(initialValue: AgentModel(client: AgentXPCClient { checkIns.connectionToApp() }))
     }

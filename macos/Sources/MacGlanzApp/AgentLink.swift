@@ -19,6 +19,7 @@ final class AgentLink {
         serviceName = names.serviceName
         listener = AgentXPCListener(
             listener: .anonymous(),
+            peerRequirement: XPCPeerRequirement.current(),
             status: {
                 await model.refreshMenuBar()
                 return await model.agentStatus()
