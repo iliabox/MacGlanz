@@ -26,7 +26,8 @@ let package = Package(
         .library(name: "MacGlanzSystem", targets: ["MacGlanzSystem"]),
         .library(name: "MacGlanzUI", targets: ["MacGlanzUI"]),
         .library(name: "MacGlanzCLI", targets: ["MacGlanzCLI"]),
-        .library(name: "MacGlanzMCP", targets: ["MacGlanzMCP"])
+        .library(name: "MacGlanzMCP", targets: ["MacGlanzMCP"]),
+        .library(name: "MacGlanzRuntime", targets: ["MacGlanzRuntime"])
     ],
     targets: [
         // Models, protocols, rules, protected paths, ignore list (docs/03).
@@ -53,6 +54,12 @@ let package = Package(
             dependencies: ["MacGlanzCore"],
             swiftSettings: strictSettings
         ),
+        // The one engine graph the three programs share (SPEC-024).
+        .target(
+            name: "MacGlanzRuntime",
+            dependencies: ["MacGlanzCore", "MacGlanzScan", "MacGlanzClean", "MacGlanzSystem"],
+            swiftSettings: strictSettings
+        ),
         .target(
             name: "MacGlanzUI",
             dependencies: ["MacGlanzCore"],
@@ -61,7 +68,7 @@ let package = Package(
         ),
         .executableTarget(
             name: "MacGlanzApp",
-            dependencies: ["MacGlanzUI", "MacGlanzCore", "MacGlanzScan", "MacGlanzClean", "MacGlanzSystem"],
+            dependencies: ["MacGlanzUI", "MacGlanzCore", "MacGlanzScan", "MacGlanzClean", "MacGlanzSystem", "MacGlanzRuntime"],
             swiftSettings: strictSettings
         ),
         // The separate LSUIElement menu bar agent (SPEC-010 REQ-MBA-01/04/05): talks to the main
@@ -81,7 +88,7 @@ let package = Package(
         // The `macglanz-cli` executable: the CLI's composition root, nothing else.
         .executableTarget(
             name: "MacGlanzCLITool",
-            dependencies: ["MacGlanzCLI", "MacGlanzCore", "MacGlanzScan", "MacGlanzClean", "MacGlanzSystem"],
+            dependencies: ["MacGlanzCLI", "MacGlanzCore", "MacGlanzScan", "MacGlanzClean", "MacGlanzSystem", "MacGlanzRuntime"],
             swiftSettings: strictSettings
         ),
         // The MCP server (SPEC-016): JSON-RPC tools over stdio for AI agents.
@@ -93,7 +100,7 @@ let package = Package(
         // The `macglanz-mcp` executable: the server's composition root, nothing else.
         .executableTarget(
             name: "MacGlanzMCPTool",
-            dependencies: ["MacGlanzMCP", "MacGlanzCore", "MacGlanzScan", "MacGlanzClean", "MacGlanzSystem"],
+            dependencies: ["MacGlanzMCP", "MacGlanzCore", "MacGlanzScan", "MacGlanzClean", "MacGlanzSystem", "MacGlanzRuntime"],
             swiftSettings: strictSettings
         ),
         // Fakes for tests only (docs/05 §2, LSP).
@@ -120,6 +127,11 @@ let package = Package(
         .testTarget(
             name: "MacGlanzSystemTests",
             dependencies: ["MacGlanzCore", "MacGlanzClean", "MacGlanzSystem", "TestingUtilities"],
+            swiftSettings: strictSettings
+        ),
+        .testTarget(
+            name: "MacGlanzRuntimeTests",
+            dependencies: ["MacGlanzRuntime", "MacGlanzCore"],
             swiftSettings: strictSettings
         ),
         .testTarget(
