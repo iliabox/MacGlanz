@@ -13,10 +13,10 @@ public final class FileHistoryStore: HistoryStore {
     }
 
     private let fileURL: URL
-    private let store: any FileStore
+    private let store: any SharedFileAccess
     private let lock = Mutex(())
 
-    public init(fileURL: URL, store: any FileStore) {
+    public init(fileURL: URL, store: any SharedFileAccess) {
         self.fileURL = fileURL
         self.store = store
     }

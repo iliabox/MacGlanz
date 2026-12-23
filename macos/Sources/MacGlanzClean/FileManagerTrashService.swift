@@ -6,10 +6,10 @@ import MacGlanzCore
 
 /// The real Trash through `FileManager.trashItem`, so Finder's "Put Back" keeps working.
 public struct FileManagerTrashService: TrashService {
-    private let store: any FileStore
+    private let store: any FileWriting & TrashMoving
     private let homeDirectory: URL
 
-    public init(store: any FileStore, homeDirectory: URL) {
+    public init(store: any FileWriting & TrashMoving, homeDirectory: URL) {
         self.store = store
         self.homeDirectory = homeDirectory
     }
@@ -35,7 +35,9 @@ public struct FileManagerTrashService: TrashService {
 /// Trash service and the test Trash so that both restore the same way.
 public enum TrashRestorer {
     @discardableResult
-    public static func restore(_ trashURL: URL, to destination: URL, homeDirectory: URL, store: any FileStore) throws -> URL {
+    public static func restore(
+        _ trashURL: URL, to destination: URL, homeDirectory: URL, store: any FileWriting & TrashMoving
+    ) throws -> URL {
         guard !ProtectedPaths.isProtected(destination, homeDirectory: homeDirectory) else {
             throw MacGlanzError.protectedPath(destination)
         }

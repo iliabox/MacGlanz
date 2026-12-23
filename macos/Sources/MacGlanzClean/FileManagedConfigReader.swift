@@ -11,10 +11,10 @@ import Synchronization
 /// last good (user) config, never with a partial managed one, and never crashes (§6).
 public final class FileManagedConfigReader: ManagedConfigReading, @unchecked Sendable {
     private let fileURL: URL
-    private let store: any FileStore
+    private let store: any FileExistenceChecking & FileSystemProviding
     private let warning = Mutex<String?>(nil)
 
-    public init(fileURL: URL = ManagedConfig.defaultFileLocation(), store: any FileStore) {
+    public init(fileURL: URL = ManagedConfig.defaultFileLocation(), store: any FileExistenceChecking & FileSystemProviding) {
         self.fileURL = fileURL
         self.store = store
     }

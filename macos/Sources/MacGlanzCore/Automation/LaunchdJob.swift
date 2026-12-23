@@ -86,11 +86,11 @@ public protocol LaunchdJobManaging: Sendable {
 /// Installs and removes per-user launchd jobs (REQ-AUT-02): write the plist, then activate it
 /// through the port; removal unloads first and always deletes the file.
 public struct LaunchdJobManager: LaunchdJobManaging {
-    private let store: any FileStore
+    private let store: any FileWriting
     private let controller: any LaunchdControlling
     private let agentsDirectory: URL
 
-    public init(store: any FileStore, controller: any LaunchdControlling, agentsDirectory: URL) {
+    public init(store: any FileWriting, controller: any LaunchdControlling, agentsDirectory: URL) {
         self.store = store
         self.controller = controller
         self.agentsDirectory = agentsDirectory

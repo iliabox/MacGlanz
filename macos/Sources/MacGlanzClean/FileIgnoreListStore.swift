@@ -28,11 +28,11 @@ public final class FileIgnoreListStore: IgnoreListStore {
     static let checkInterval: TimeInterval = 1
 
     private let fileURL: URL
-    private let store: any FileStore
+    private let store: any SharedFileAccess
     private let clock: any Clock
     private let state = Mutex(State())
 
-    public init(fileURL: URL, store: any FileStore, clock: any Clock = SystemClock()) {
+    public init(fileURL: URL, store: any SharedFileAccess, clock: any Clock = SystemClock()) {
         self.fileURL = fileURL
         self.store = store
         self.clock = clock
@@ -48,7 +48,7 @@ public final class FileIgnoreListStore: IgnoreListStore {
     /// The ignore list the app, the CLI and the MCP server all use: the person's own file plus the
     /// admin's `ignorePaths` (SPEC-020 REQ-MDM-01).
     public static func withManagedPaths(
-        _ managed: ManagedConfig?, fileURL: URL = defaultLocation(), store: any FileStore, homeDirectory: URL
+        _ managed: ManagedConfig?, fileURL: URL = defaultLocation(), store: any SharedFileAccess, homeDirectory: URL
     ) -> UnionIgnoreListStore {
         UnionIgnoreListStore(
             store: FileIgnoreListStore(fileURL: fileURL, store: store),

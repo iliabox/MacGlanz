@@ -34,10 +34,10 @@ public final class FileAuditLog: AuditLogStore {
     }
 
     private let fileURL: URL
-    private let store: any FileStore
+    private let store: any SharedFileAccess
     private let state = Mutex(State())
 
-    public init(fileURL: URL, store: any FileStore) {
+    public init(fileURL: URL, store: any SharedFileAccess) {
         self.fileURL = fileURL
         self.store = store
     }
@@ -109,7 +109,7 @@ public final class FileAuditLog: AuditLogStore {
         Self.verify(fileURL: fileURL, store: store)
     }
 
-    public static func verify(fileURL: URL, store: any FileStore) -> AuditVerification {
+    public static func verify(fileURL: URL, store: any SharedFileAccess) -> AuditVerification {
         guard let lines = try? lines(of: fileURL, store: store) else { return .broken(line: 1) }
         for index in lines.indices.dropFirst() {
             guard let line = try? JSONDecoder().decode(AuditLine.self, from: Data(lines[index].utf8)),
@@ -139,7 +139,7 @@ public final class FileAuditLog: AuditLogStore {
         SHA256.hash(data: Data(line.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    static func lines(of url: URL, store: any FileStore) throws -> [String] {
+    static func lines(of url: URL, store: any SharedFileAccess) throws -> [String] {
         guard store.exists(url) else { return [] }
         guard let text = String(data: try store.data(contentsOf: url), encoding: .utf8) else {
             throw CocoaError(.fileReadCorruptFile)

@@ -26,7 +26,7 @@ public struct DiskIndex: DiskIndexing {
             .appending(component: "disk-index-cache.json", directoryHint: .notDirectory)
     }
 
-    public static func removeObsoleteCache(store: any FileStore, at location: URL = obsoleteCacheLocation()) {
+    public static func removeObsoleteCache(store: any FileWriting, at location: URL = obsoleteCacheLocation()) {
         guard store.exists(location) else { return }
         try? store.removeItem(at: location)
     }

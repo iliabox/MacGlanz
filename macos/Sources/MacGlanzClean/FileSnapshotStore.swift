@@ -10,10 +10,10 @@ import Synchronization
 /// missing folder (empty) and skip unreadable files.
 public final class FileSnapshotStore: SnapshotStore {
     private let folderURL: URL
-    private let store: any FileStore
+    private let store: any FileSystemProviding & FileWriting
     private let lock = Mutex(())
 
-    public init(folderURL: URL, store: any FileStore) {
+    public init(folderURL: URL, store: any FileSystemProviding & FileWriting) {
         self.folderURL = folderURL
         self.store = store
     }

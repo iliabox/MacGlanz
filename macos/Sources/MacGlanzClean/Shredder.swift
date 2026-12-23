@@ -8,10 +8,10 @@ import MacGlanzCore
 /// The only place in MacGlanz that deletes without the Trash. On SSDs and APFS the overwrite
 /// cannot guarantee that old blocks are gone; the UI must say so before calling this.
 public struct Shredder: Sendable {
-    private let store: any FileStore
+    private let store: any FileSystemProviding & SecureErasing
     private let homeDirectory: URL
 
-    public init(store: any FileStore, homeDirectory: URL) {
+    public init(store: any FileSystemProviding & SecureErasing, homeDirectory: URL) {
         self.store = store
         self.homeDirectory = homeDirectory
     }

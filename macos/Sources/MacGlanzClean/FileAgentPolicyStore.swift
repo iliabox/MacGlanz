@@ -11,10 +11,10 @@ import Synchronization
 /// every time: the CLI revokes a policy while the MCP server runs, and that must count at once.
 public final class FileAgentPolicyStore: AgentPolicyStoring {
     private let fileURL: URL
-    private let store: any FileStore
+    private let store: any SharedFileAccess
     private let lock = Mutex(())
 
-    public init(fileURL: URL, store: any FileStore) {
+    public init(fileURL: URL, store: any SharedFileAccess) {
         self.fileURL = fileURL
         self.store = store
     }
