@@ -60,17 +60,17 @@ final class SpaceMapTests: XCTestCase {
     private func builtModel(dryRun: Bool = false) async throws -> Built {
         let fixture = fixture(dryRun: dryRun).0
         let model = try fixture.makeModel()
-        await model.buildSpaceMap()
+        await model.storageMap.buildSpaceMap()
         return Built(model: model, fixture: fixture)
     }
 
     func testStartsAtHomeWithEveryDiskInTheMenu() throws {
         let model = try fixture().0.makeModel()
-        XCTAssertEqual(model.spaceMapTargets.map(\.url.path), ["/Users/test", "/", "/Volumes/Backup"])
-        XCTAssertEqual(model.spaceMapTargets.map(\.title).dropFirst(), ["Macintosh HD", "Backup"])
-        XCTAssertEqual(model.selectedSpaceMapTarget?.url.path, "/Users/test")
-        XCTAssertEqual(model.spaceMapPhase, .idle)
-        XCTAssertNil(model.currentSpaceNode)
+        XCTAssertEqual(model.storageMap.spaceMapTargets.map(\.url.path), ["/Users/test", "/", "/Volumes/Backup"])
+        XCTAssertEqual(model.storageMap.spaceMapTargets.map(\.title).dropFirst(), ["Macintosh HD", "Backup"])
+        XCTAssertEqual(model.storageMap.selectedSpaceMapTarget?.url.path, "/Users/test")
+        XCTAssertEqual(model.storageMap.spaceMapPhase, .idle)
+        XCTAssertNil(model.storageMap.currentSpaceNode)
     }
 
     func testBuildingShowsTheHomeFolderAndItsBoxes() async throws {
@@ -78,9 +78,9 @@ final class SpaceMapTests: XCTestCase {
         let (model, builder) = (built.model, built.builder)
 
         XCTAssertEqual(builder.roots, ["/Users/test"])
-        XCTAssertEqual(model.spaceMapPhase, .ready)
-        XCTAssertEqual(model.currentSpaceNode?.id, "/Users/test")
-        let tiles = model.spaceTiles(in: CGRect(x: 0, y: 0, width: 300, height: 200))
+        XCTAssertEqual(model.storageMap.spaceMapPhase, .ready)
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.id, "/Users/test")
+        let tiles = model.storageMap.spaceTiles(in: CGRect(x: 0, y: 0, width: 300, height: 200))
         XCTAssertEqual(tiles.map(\.id), [Self.movies.id, Self.deep.id, Self.keychains.id])
     }
 
@@ -88,9 +88,9 @@ final class SpaceMapTests: XCTestCase {
         let built = try await builtModel()
         let (model, builder) = (built.model, built.builder)
 
-        model.selectSpaceMapTarget(Self.external.id)
-        XCTAssertEqual(model.spaceMapPhase, .idle)
-        await model.buildSpaceMap()
+        model.storageMap.selectSpaceMapTarget(Self.external.id)
+        XCTAssertEqual(model.storageMap.spaceMapPhase, .idle)
+        await model.storageMap.buildSpaceMap()
 
         XCTAssertEqual(builder.roots, ["/Users/test", "/Volumes/Backup"])
     }
@@ -98,36 +98,36 @@ final class SpaceMapTests: XCTestCase {
     func testOpeningAFolderAndGoingBackWithThePathBar() async throws {
         let model = try await builtModel().model
 
-        await model.openSpaceNode(Self.movies)
+        await model.storageMap.openSpaceNode(Self.movies)
 
-        XCTAssertEqual(model.currentSpaceNode?.id, Self.movies.id)
-        XCTAssertEqual(model.spaceMapCrumbs.map(\.name), ["test", "Movies"])
-        model.showSpaceCrumb(0)
-        XCTAssertEqual(model.currentSpaceNode?.id, "/Users/test")
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.id, Self.movies.id)
+        XCTAssertEqual(model.storageMap.spaceMapCrumbs.map(\.name), ["test", "Movies"])
+        model.storageMap.showSpaceCrumb(0)
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.id, "/Users/test")
     }
 
     func testADeepFolderIsBuiltWhenOpened() async throws {
         let built = try await builtModel()
         let (model, builder) = (built.model, built.builder)
 
-        await model.openSpaceNode(Self.deep)
+        await model.storageMap.openSpaceNode(Self.deep)
 
         XCTAssertEqual(builder.roots.last, "/Users/test/Projects")
-        XCTAssertEqual(model.currentSpaceNode?.children.map(\.name), ["build.zip"])
-        XCTAssertEqual(model.spaceMapWarnings, ["one warning"])
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.children.map(\.name), ["build.zip"])
+        XCTAssertEqual(model.storageMap.spaceMapWarnings, ["one warning"])
     }
 
     func testFilesCannotBeOpened() async throws {
         let model = try await builtModel().model
-        await model.openSpaceNode(Self.movie)
-        XCTAssertEqual(model.currentSpaceNode?.id, "/Users/test")
+        await model.storageMap.openSpaceNode(Self.movie)
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.id, "/Users/test")
     }
 
     func testRevealAndQuickLookOnlyShowTheItem() async throws {
         let built = try await builtModel()
         let (model, fixture) = (built.model, built.fixture)
-        model.revealSpaceNode(Self.movies)
-        model.quickLookSpaceNode(Self.movies)
+        model.storageMap.revealSpaceNode(Self.movies)
+        model.storageMap.quickLookSpaceNode(Self.movies)
         XCTAssertEqual(fixture.filePresenter.revealed, [[Self.movies.path]])
         XCTAssertEqual(fixture.filePresenter.previewed, [[Self.movies.path]])
     }
@@ -136,40 +136,40 @@ final class SpaceMapTests: XCTestCase {
         let built = try await builtModel()
         let (model, fixture) = (built.model, built.fixture)
 
-        model.ignoreSpaceNode(Self.movies)
+        model.storageMap.ignoreSpaceNode(Self.movies)
 
         XCTAssertTrue(fixture.ignoreStore.current.isIgnored(path: Self.movies.path))
-        XCTAssertEqual(model.currentSpaceNode?.children.map(\.name), ["Projects", "login.keychain-db"])
-        XCTAssertEqual(model.currentSpaceNode?.size, 350)
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.children.map(\.name), ["Projects", "login.keychain-db"])
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.size, 350)
         XCTAssertEqual(model.ignoredPaths, ["~/Movies"])
     }
 
     func testMovingToTheTrashAsksFirstThenUsesTheCleaner() async throws {
         let built = try await builtModel()
         let (model, fixture) = (built.model, built.fixture)
-        XCTAssertTrue(model.canMoveSpaceNodeToTrash(Self.movie))
+        XCTAssertTrue(model.storageMap.canMoveSpaceNodeToTrash(Self.movie))
 
-        model.requestMoveSpaceNodeToTrash(Self.movie)
+        model.storageMap.requestMoveSpaceNodeToTrash(Self.movie)
         XCTAssertEqual(model.pendingConfirmation?.kind, .moveSpaceItemToTrash(path: Self.movie.id))
         XCTAssertTrue(fixture.trash.calls.moved.isEmpty, "asking moves nothing")
-        await model.moveSpaceItemToTrash(path: Self.movie.id)
+        await model.storageMap.moveSpaceItemToTrash(path: Self.movie.id)
 
         XCTAssertEqual(fixture.trash.calls.moved, [Self.movie.path])
         XCTAssertEqual(try fixture.history.operations().count, 1)
-        XCTAssertEqual(model.currentSpaceNode?.size, 350, "the box leaves the map")
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.size, 350, "the box leaves the map")
         guard case .finished = model.cleanPhase else { return XCTFail("expected the result banner with Undo") }
     }
 
     func testUndoPutsItBackAndBuildsTheMapAgain() async throws {
         let built = try await builtModel()
         let (model, fixture, builder) = (built.model, built.fixture, built.builder)
-        await model.moveSpaceItemToTrash(path: Self.movie.id)
+        await model.storageMap.moveSpaceItemToTrash(path: Self.movie.id)
 
         await model.undoLastClean()
 
         XCTAssertEqual(fixture.trash.calls.restored, [Self.movie.path])
         XCTAssertEqual(builder.roots.last, "/Users/test")
-        XCTAssertEqual(model.currentSpaceNode?.size, 1150)
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.size, 1150)
     }
 
     func testProtectedBoxesAndFoldedBoxesCanNeverBeMoved() async throws {
@@ -179,11 +179,11 @@ final class SpaceMapTests: XCTestCase {
             path: URL(filePath: "/Users/test/\(SpaceNode.othersName)"), size: 5, kind: .others(count: 3), isProtected: true
         )
 
-        XCTAssertFalse(model.canMoveSpaceNodeToTrash(Self.keychains))
-        XCTAssertFalse(model.canMoveSpaceNodeToTrash(others))
-        model.requestMoveSpaceNodeToTrash(Self.keychains)
+        XCTAssertFalse(model.storageMap.canMoveSpaceNodeToTrash(Self.keychains))
+        XCTAssertFalse(model.storageMap.canMoveSpaceNodeToTrash(others))
+        model.storageMap.requestMoveSpaceNodeToTrash(Self.keychains)
         XCTAssertNil(model.pendingConfirmation)
-        await model.moveSpaceItemToTrash(path: Self.keychains.id)
+        await model.storageMap.moveSpaceItemToTrash(path: Self.keychains.id)
         XCTAssertEqual(fixture.trash.calls.moved, [])
     }
 
@@ -191,11 +191,11 @@ final class SpaceMapTests: XCTestCase {
         let built = try await builtModel(dryRun: true)
         let (model, fixture) = (built.model, built.fixture)
 
-        model.requestMoveSpaceNodeToTrash(Self.movie)
+        model.storageMap.requestMoveSpaceNodeToTrash(Self.movie)
         XCTAssertNil(model.pendingConfirmation)
-        await model.moveSpaceItemToTrash(path: Self.movie.id)
+        await model.storageMap.moveSpaceItemToTrash(path: Self.movie.id)
 
         XCTAssertEqual(fixture.trash.calls.moved, [])
-        XCTAssertEqual(model.currentSpaceNode?.size, 1150)
+        XCTAssertEqual(model.storageMap.currentSpaceNode?.size, 1150)
     }
 }

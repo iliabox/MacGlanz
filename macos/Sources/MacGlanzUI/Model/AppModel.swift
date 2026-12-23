@@ -75,6 +75,7 @@ public final class AppModel {
     public let cloud: CloudModel
     public let similarPhotos: SimilarPhotosModel
     public let duplicates: DuplicatesModel
+    public let storageMap: SpaceMapModel
     public internal(set) var cleanPhase: CleanPhase {
         get { session.phase }
         set { session.phase = newValue }
@@ -94,13 +95,6 @@ public final class AppModel {
         get { session.isDryRun }
         set { session.isDryRun = newValue }
     }
-    /// The Space Map (SPEC-005): which disk, the built map and the folders opened in it.
-    public internal(set) var spaceMapTargetID: SpaceMapTarget.ID?
-    public internal(set) var spaceMapPhase: SpaceMapPhase = .idle
-    public internal(set) var spaceMap: SpaceMap?
-    /// Folders opened below the map's root, outermost first.
-    public internal(set) var spaceMapTrail: [SpaceNode] = []
-    public internal(set) var spaceMapWarnings: [String] = []
     public internal(set) var junk: [JunkCategory]
     /// Items found by the last scan; each belongs to the category whose rules found it.
     public internal(set) var junkItems: [ScanItem] = []
@@ -214,6 +208,12 @@ public final class AppModel {
         self.duplicates = DuplicatesModel(session: session, services.map {
             DuplicatesModel.Dependencies(finder: $0.duplicateFinder, grants: $0.folderGrants, filePresenter: $0.filePresenter)
         })
+        self.storageMap = SpaceMapModel(session: session, services.map {
+            SpaceMapModel.Dependencies(
+                builder: $0.spaceMapBuilder, volumes: $0.volumes, grants: $0.folderGrants,
+                homeDirectory: $0.homeDirectory, filePresenter: $0.filePresenter, ignoreStore: $0.ignoreStore
+            )
+        })
         self.activityLog = ActivityModel(services.map {
             ActivityModel.Dependencies(
                 audit: $0.audit, renderer: $0.auditRenderer, appVersion: $0.appVersion, rules: $0.junkRules, clock: $0.clock
@@ -237,6 +237,7 @@ public final class AppModel {
         self.junkSelection = Set(junk.filter(\.selectedByDefault).map(\.id))
         self.selectedAppID = apps.first?.id
         refreshIgnoredPaths()
+        storageMap.didIgnore = { [weak self] in self?.applyIgnoreList() }
         session.didClean = { [weak self] operation in
             self?.finishCleaning(operation)
             await self?.refreshTrashSize()
@@ -377,7 +378,7 @@ public final class AppModel {
         switch confirmation.kind {
         case .cleanJunk: startCleaningSelectedJunk()
         case .moveFilesToTrash: startMovingSelectedFilesToTrash()
-        case .moveSpaceItemToTrash(let path): startMovingSpaceItemToTrash(path: path)
+        case .moveSpaceItemToTrash(let path): storageMap.startMovingSpaceItemToTrash(path: path)
         case .moveDuplicatesToTrash: duplicates.startMovingDuplicatesToTrash()
         case .moveSimilarPhotosToTrash: similarPhotos.startMovingSimilarPhotosToTrash()
         case .moveOrphansToTrash: startMovingOrphansToTrash()

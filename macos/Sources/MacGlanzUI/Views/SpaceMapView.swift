@@ -51,16 +51,16 @@ struct SpaceMapView: View {
                 subtitle: loc("See what takes space. Click a folder to open it.")
             ) {
                 targetMenu
-                Button(loc("Build Map"), systemImage: "square.grid.3x3.square") { model.startBuildingSpaceMap() }
+                Button(loc("Build Map"), systemImage: "square.grid.3x3.square") { model.storageMap.startBuildingSpaceMap() }
                     .buttonStyle(.glassProminent)
-                    .disabled(model.spaceMapPhase == .building)
+                    .disabled(model.storageMap.spaceMapPhase == .building)
             }
             CleanResultBanner()
-            if model.spaceMapPhase == .ready, model.currentSpaceNode != nil {
+            if model.storageMap.spaceMapPhase == .ready, model.storageMap.currentSpaceNode != nil {
                 pathBar
             }
             content
-            if !model.spaceMapWarnings.isEmpty {
+            if !model.storageMap.spaceMapWarnings.isEmpty {
                 Label(loc("Some folders could not be read."), systemImage: "exclamationmark.triangle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -73,11 +73,11 @@ struct SpaceMapView: View {
         Picker(
             loc("Disk"),
             selection: Binding(
-                get: { model.selectedSpaceMapTarget?.id ?? "" },
-                set: { model.selectSpaceMapTarget($0) }
+                get: { model.storageMap.selectedSpaceMapTarget?.id ?? "" },
+                set: { model.storageMap.selectSpaceMapTarget($0) }
             )
         ) {
-            ForEach(model.spaceMapTargets) { target in
+            ForEach(model.storageMap.spaceMapTargets) { target in
                 Label(target.title, systemImage: target.symbol).tag(target.id)
             }
         }
@@ -86,20 +86,20 @@ struct SpaceMapView: View {
 
     private var pathBar: some View {
         HStack(spacing: 4) {
-            ForEach(Array(model.spaceMapCrumbs.enumerated()), id: \.element.id) { index, node in
+            ForEach(Array(model.storageMap.spaceMapCrumbs.enumerated()), id: \.element.id) { index, node in
                 if index > 0 {
                     Image(systemName: "chevron.right")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
-                Button(index == 0 ? (model.selectedSpaceMapTarget?.title ?? node.name) : node.name) {
-                    model.showSpaceCrumb(index)
+                Button(index == 0 ? (model.storageMap.selectedSpaceMapTarget?.title ?? node.name) : node.name) {
+                    model.storageMap.showSpaceCrumb(index)
                 }
                 .buttonStyle(.borderless)
-                .disabled(index == model.spaceMapCrumbs.count - 1)
+                .disabled(index == model.storageMap.spaceMapCrumbs.count - 1)
             }
             Spacer(minLength: 8)
-            if let node = model.currentSpaceNode {
+            if let node = model.storageMap.currentSpaceNode {
                 Text(node.size.byteString)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
@@ -110,10 +110,10 @@ struct SpaceMapView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch model.spaceMapPhase {
+        switch model.storageMap.spaceMapPhase {
         case .idle:
             ContentUnavailableView {
-                Label(loc("Build a map of \(model.selectedSpaceMapTarget?.title ?? "")"), systemImage: "square.grid.3x3.square")
+                Label(loc("Build a map of \(model.storageMap.selectedSpaceMapTarget?.title ?? "")"), systemImage: "square.grid.3x3.square")
             } description: {
                 Text(loc("MacGlanz only reads folder sizes. Nothing is changed."))
             }
@@ -122,7 +122,7 @@ struct SpaceMapView: View {
             ProgressView(loc("Building the map…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
-            if model.currentSpaceNode?.children.isEmpty ?? true {
+            if model.storageMap.currentSpaceNode?.children.isEmpty ?? true {
                 ContentUnavailableView(loc("This folder is empty."), systemImage: "folder")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -139,10 +139,10 @@ private struct TreemapView: View {
     var body: some View {
         GeometryReader { proxy in
             let nodes = Dictionary(
-                (model.currentSpaceNode?.children ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }
+                (model.storageMap.currentSpaceNode?.children ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }
             )
             ZStack(alignment: .topLeading) {
-                ForEach(model.spaceTiles(in: CGRect(origin: .zero, size: proxy.size))) { tile in
+                ForEach(model.storageMap.spaceTiles(in: CGRect(origin: .zero, size: proxy.size))) { tile in
                     if let node = nodes[tile.id] {
                         TreemapTileView(node: node, size: tile.rect.size)
                             .offset(x: tile.rect.minX, y: tile.rect.minY)
@@ -166,7 +166,7 @@ private struct TreemapTileView: View {
             .padding(1.5)
             .frame(width: size.width, height: size.height)
             .contentShape(.rect)
-            .onTapGesture { model.startOpeningSpaceNode(node) }
+            .onTapGesture { model.storageMap.startOpeningSpaceNode(node) }
             .help("\(PathMath.path(of: node.path)) · \(node.size.byteString)")
             .contextMenu { menu }
             .accessibilityElement(children: .ignore)
@@ -219,15 +219,15 @@ private struct TreemapTileView: View {
     @ViewBuilder
     private var menu: some View {
         if node.canOpen {
-            Button(loc("Open")) { model.startOpeningSpaceNode(node) }
+            Button(loc("Open")) { model.storageMap.startOpeningSpaceNode(node) }
         }
         if !isFolded {
-            Button(loc("Quick Look")) { model.quickLookSpaceNode(node) }
-            Button(loc("Reveal in Finder")) { model.revealSpaceNode(node) }
+            Button(loc("Quick Look")) { model.storageMap.quickLookSpaceNode(node) }
+            Button(loc("Reveal in Finder")) { model.storageMap.revealSpaceNode(node) }
             Divider()
-            Button(model.moveFilesActionTitle) { model.requestMoveSpaceNodeToTrash(node) }
-                .disabled(!model.canMoveSpaceNodeToTrash(node))
-            Button(loc("Add to Ignore List")) { model.ignoreSpaceNode(node) }
+            Button(model.moveFilesActionTitle) { model.storageMap.requestMoveSpaceNodeToTrash(node) }
+                .disabled(!model.storageMap.canMoveSpaceNodeToTrash(node))
+            Button(loc("Add to Ignore List")) { model.storageMap.ignoreSpaceNode(node) }
         }
     }
 }

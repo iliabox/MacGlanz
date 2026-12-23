@@ -72,11 +72,11 @@ final class FolderGrantsModelTests: XCTestCase {
 
     func testTheSpaceMapOffersOnlyTheChosenFolders() throws {
         let model = try model()
-        XCTAssertTrue(model.spaceMapTargets.isEmpty)
+        XCTAssertTrue(model.storageMap.spaceMapTargets.isEmpty)
 
         model.addFolder(FileManager.default.temporaryDirectory)
 
-        XCTAssertEqual(model.spaceMapTargets.map(\.symbol), ["folder"])
+        XCTAssertEqual(model.storageMap.spaceMapTargets.map(\.symbol), ["folder"])
     }
 }
 

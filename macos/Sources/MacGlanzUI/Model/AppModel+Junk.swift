@@ -82,7 +82,7 @@ extension AppModel {
     }
 
     /// The screens with their own models, told about removed and restored files.
-    var listings: [any ItemListingFeature] { [duplicates, similarPhotos, privacy] }
+    var listings: [any ItemListingFeature] { [storageMap, duplicates, similarPhotos, privacy] }
 
     public func startUndoingLastClean() {
         guard services != nil, !isScanning, !isCleaning else { return }
@@ -96,8 +96,6 @@ extension AppModel {
         cleanPhase = .undone(failures: results.filter { $0.error != nil }.count)
         loadHistory()
         await scan()
-        // What came back shows on the map again.
-        if spaceMap != nil { await buildSpaceMap() }
         if orphanPhase == .ready { await findOrphans() }
         for feature in listings { await feature.itemsRestored() }
     }
@@ -140,7 +138,6 @@ extension AppModel {
         let isGone = { (item: ScanItem) in gone.contains(PathMath.path(of: item.path)) }
         junkItems.removeAll(where: isGone)
         largeFileItems.removeAll(where: isGone)
-        removeFromSpaceMap(paths)
         removeUninstalledApps(paths)
         removeMovedOrphans(paths)
         for feature in listings { feature.itemsRemoved(paths) }

@@ -98,7 +98,7 @@ final class ScreenContentTests: XCTestCase {
         let builder = { StubSpaceMapBuilder([SpaceMap(root: root, warnings: [])]) }
         let empty = try JunkFixture(spaceMapBuilder: builder()).makeModel()
         let filled = try JunkFixture(spaceMapBuilder: builder()).makeModel()
-        await filled.buildSpaceMap()
+        await filled.storageMap.buildSpaceMap()
 
         try assertShows(SpaceMapView(), empty: empty, filled: filled)
     }

@@ -4,6 +4,7 @@
 import CoreGraphics
 import Foundation
 import MacGlanzCore
+import Observation
 
 /// A place the Space Map can start from: the home folder or a disk.
 public struct SpaceMapTarget: Identifiable, Equatable, Sendable {
@@ -19,23 +20,49 @@ public enum SpaceMapPhase: Equatable, Sendable {
     case ready
 }
 
-/// The Space Map (SPEC-005 REQ-STO-01/04/05). Owner decisions: it starts at the home folder
-/// with a menu of disks; a box offers Quick Look, Reveal in Finder, Add to Ignore List and
-/// Move to Trash (confirmed, through the Cleaner, with Undo); protected boxes are never moved.
-extension AppModel {
+/// The Space Map (SPEC-005): which disk, the built map and the folders opened in it.
+@MainActor
+@Observable
+public final class SpaceMapModel: ItemListingFeature {
+    struct Dependencies {
+        let builder: any SpaceMapBuilding
+        let volumes: any VolumeListing
+        /// Set in the App Store edition: only the chosen folders can be read (SPEC-023).
+        let grants: FolderGrantStore?
+        let homeDirectory: URL
+        let filePresenter: any FilePresenting
+        let ignoreStore: any IgnoreListStore
+    }
+
+    public internal(set) var spaceMapTargetID: SpaceMapTarget.ID?
+    public internal(set) var spaceMapPhase: SpaceMapPhase = .idle
+    public internal(set) var spaceMap: SpaceMap?
+    /// Folders opened below the map's root, outermost first.
+    public internal(set) var spaceMapTrail: [SpaceNode] = []
+    public internal(set) var spaceMapWarnings: [String] = []
+    /// Runs after a box was added to the ignore list: the other lists hide it too.
+    @ObservationIgnored var didIgnore: @MainActor () -> Void = {}
+    private let session: CleanSession
+    private let dependencies: Dependencies?
+
+    init(session: CleanSession, _ dependencies: Dependencies?) {
+        self.session = session
+        self.dependencies = dependencies
+    }
+
     static let homeTargetID = "home"
 
     public var spaceMapTargets: [SpaceMapTarget] {
-        guard let services else { return [] }
+        guard let dependencies else { return [] }
         // App Store edition: only the chosen folders can be read (SPEC-023).
-        if let grants = services.folderGrants {
+        if let grants = dependencies.grants {
             return grants.grants.compactMap { grant in
                 guard case .ready(let url) = grants.status(of: grant) else { return nil }
                 return SpaceMapTarget(id: "folder-\(grant.id)", title: grant.displayName, url: url, symbol: "folder")
             }
         }
-        let home = SpaceMapTarget(id: Self.homeTargetID, title: loc("Home"), url: services.homeDirectory, symbol: "house")
-        return [home] + services.volumes.mountedVolumes().map { volume in
+        let home = SpaceMapTarget(id: Self.homeTargetID, title: loc("Home"), url: dependencies.homeDirectory, symbol: "house")
+        return [home] + dependencies.volumes.mountedVolumes().map { volume in
             SpaceMapTarget(
                 id: volume.id, title: volume.name, url: volume.url,
                 symbol: volume.isStartup ? "internaldrive" : "externaldrive"
@@ -68,9 +95,9 @@ extension AppModel {
     }
 
     public func buildSpaceMap() async {
-        guard let services, let target = selectedSpaceMapTarget, spaceMapPhase != .building else { return }
+        guard let dependencies, let target = selectedSpaceMapTarget, spaceMapPhase != .building else { return }
         spaceMapPhase = .building
-        let map = await services.spaceMapBuilder.build(root: target.url)
+        let map = await dependencies.builder.build(root: target.url)
         spaceMap = map
         spaceMapTrail = []
         spaceMapWarnings = map.warnings
@@ -83,13 +110,13 @@ extension AppModel {
 
     /// Opens a folder. One below the map's detail depth has no children yet and is built now.
     public func openSpaceNode(_ node: SpaceNode) async {
-        guard let services, node.canOpen, spaceMapPhase == .ready else { return }
+        guard let dependencies, node.canOpen, spaceMapPhase == .ready else { return }
         guard node.children.isEmpty, node.size > 0 else {
             spaceMapTrail.append(node)
             return
         }
         spaceMapPhase = .building
-        let map = await services.spaceMapBuilder.build(root: node.path)
+        let map = await dependencies.builder.build(root: node.path)
         spaceMapWarnings += map.warnings
         spaceMapTrail.append(map.root)
         spaceMapPhase = .ready
@@ -107,57 +134,62 @@ extension AppModel {
 
     public func revealSpaceNode(_ node: SpaceNode) {
         guard !isFolded(node) else { return }
-        services?.filePresenter.reveal([node.path])
+        dependencies?.filePresenter.reveal([node.path])
     }
 
     public func quickLookSpaceNode(_ node: SpaceNode) {
         guard !isFolded(node) else { return }
-        services?.filePresenter.preview([node.path])
+        dependencies?.filePresenter.preview([node.path])
     }
 
     /// Adds the box to the ignore list and takes it off the map. Nothing happens to the files.
     public func ignoreSpaceNode(_ node: SpaceNode) {
-        guard let services, !isFolded(node), !isCleaning else { return }
+        guard let dependencies, !isFolded(node), !session.isCleaning else { return }
         do {
-            try services.ignoreStore.add(path: node.path)
+            try dependencies.ignoreStore.add(path: node.path)
         } catch {
-            scanWarnings.append(loc("The ignore list could not be saved."))
+            session.warnings.append(loc("The ignore list could not be saved."))
             return
         }
-        removeFromSpaceMap([node.path])
-        applyIgnoreList()
+        itemsRemoved([node.path])
+        didIgnore()
     }
 
     public func canMoveSpaceNodeToTrash(_ node: SpaceNode) -> Bool {
-        services != nil && !node.isProtected && !isFolded(node) && !isCleaning && !isScanning
+        session.canStart && !node.isProtected && !isFolded(node)
     }
 
     public func requestMoveSpaceNodeToTrash(_ node: SpaceNode) {
         guard canMoveSpaceNodeToTrash(node) else { return }
-        // A check moves nothing, so it needs no question.
-        if isDryRun { return startMovingSpaceItemToTrash(path: node.id) }
-        pendingConfirmation = PendingConfirmation(
-            kind: .moveSpaceItemToTrash(path: node.id),
-            title: loc("Move “\(node.name)” to the Trash?"),
-            message: loc("It will free \(node.size.byteString). You can put it back with Undo or from History."),
-            confirmTitle: loc("Move to Trash"),
-            isDestructive: false
-        )
+        session.ask({
+            PendingConfirmation(
+                kind: .moveSpaceItemToTrash(path: node.id),
+                title: loc("Move “\(node.name)” to the Trash?"),
+                message: loc("It will free \(node.size.byteString). You can put it back with Undo or from History."),
+                confirmTitle: loc("Move to Trash"),
+                isDestructive: false
+            )
+        }, unlessDryRun: { startMovingSpaceItemToTrash(path: node.id) })
     }
 
     public func startMovingSpaceItemToTrash(path: String) {
-        guard services != nil, !isScanning, !isCleaning else { return }
+        guard session.canStart else { return }
         Task { await moveSpaceItemToTrash(path: path) }
     }
 
     /// The user has confirmed; the Cleaner still checks every path (SPEC-001).
     public func moveSpaceItemToTrash(path: String) async {
-        guard let services, let node = spaceNode(id: path), canMoveSpaceNodeToTrash(node) else { return }
-        await moveToTrash([ScanItem(path: node.path, size: node.size, category: .other)], using: services)
+        guard let node = spaceNode(id: path), canMoveSpaceNodeToTrash(node) else { return }
+        await session.move([ScanItem(path: node.path, size: node.size, category: .other)])
     }
 
-    /// Called when a clean finishes: what went to the Trash leaves the map.
-    func removeFromSpaceMap(_ paths: [URL]) {
+    /// What came back shows on the map again.
+    func itemsRestored() async {
+        if spaceMap != nil { await buildSpaceMap() }
+    }
+
+    /// What went to the Trash leaves the map.
+    func itemsRemoved(_ paths: [URL]) {
         guard var map = spaceMap, !paths.isEmpty else { return }
         for path in paths {
             map = SpaceMap(root: map.root.removing(path), warnings: map.warnings)
