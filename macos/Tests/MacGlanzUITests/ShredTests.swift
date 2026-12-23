@@ -54,6 +54,33 @@ final class ShredTests: XCTestCase {
         XCTAssertFalse(model.files.contains { $0.name == "old.mov" })
     }
 
+    private struct StubFinder: SimilarPhotoFinding {
+        let result: SimilarPhotoResult
+        func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult { result }
+    }
+
+    /// SPEC-024 SOL-T03: the file is gone for good, so no screen keeps listing it.
+    func testShreddedFileLeavesEveryList() async throws {
+        let path = "/Users/test/Movies/old.mov"
+        let junk = JunkFixture.item(path, 900, "xcode.archives")
+        let photo = { (path: String) in
+            SimilarPhoto(path: URL(filePath: path).path, size: 900, width: 10, height: 10, hash: "h", iCloudPlaceholder: false)
+        }
+        let group = SimilarPhotoGroup(hash: "h", photos: [photo(path), photo("/Users/test/Movies/other.mov")])
+        let fixture = JunkFixture(
+            items: [junk, Self.video], similarPhotoFinder: StubFinder(result: SimilarPhotoResult(groups: [group]))
+        )
+        let model = try await model(fixture, enabled: true)
+        await model.findSimilarPhotos()
+        XCTAssertEqual(model.totalJunkSize, 900)
+
+        await model.shredFile(path: path)
+
+        XCTAssertEqual(model.junkItems, [])
+        XCTAssertEqual(model.totalJunkSize, 0)
+        XCTAssertEqual(model.similarPhotoGroups, [], "one photo left is not a group")
+    }
+
     func testNotInDryRunAndNotOnAProtectedPath() async throws {
         let system = ScanItem(path: URL(filePath: "/System/Library/big.bin"), size: 900, category: .largeOldFiles)
         let fixture = JunkFixture(items: [Self.video, system], preferences: InMemoryPreferencesStore(dryRun: true))

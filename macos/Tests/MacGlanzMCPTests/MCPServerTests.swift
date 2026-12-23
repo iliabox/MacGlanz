@@ -27,6 +27,17 @@ final class MCPServerTests: XCTestCase {
         XCTAssertEqual(names, ["scan", "health", "duplicates", "apps", "leftovers", "rules", "history", "plan_clean", "clean", "undo"])
     }
 
+    /// SPEC-024 SOL-T05: what `tools/list` names, `tools/call` knows.
+    func testEveryListedToolAnswersACall() async {
+        let harness = MCPTestHarness(items: [])
+        for tool in MCPServer.toolCatalog {
+            guard case .string(let name)? = tool["name"] else { return XCTFail("a tool without a name") }
+            let reply = await harness.callTool(name)
+            XCTAssertNotEqual(reply["error"]?["code"], .int(Int64(JSONRPC.methodNotFound)), name)
+            XCTAssertFalse("\(reply)".contains("UNKNOWN_TOOL"), name)
+        }
+    }
+
     func testNotificationsGetNoReply() async {
         let harness = MCPTestHarness(items: [])
         let reply = try? await harness.server.handle(Data("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}".utf8))

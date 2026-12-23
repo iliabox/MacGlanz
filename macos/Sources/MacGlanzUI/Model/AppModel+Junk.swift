@@ -136,25 +136,31 @@ extension AppModel {
     }
 
     private func finishCleaning(_ operation: CleanOperation) {
-        let moved = Set(operation.movedResults.map(\.itemID))
-        // The same path can be in both lists (large junk); once it is in the Trash it leaves both.
-        let movedPaths = Set(operation.movedResults.map { PathMath.path(of: $0.originalPath) })
-        let isMoved = { (item: ScanItem) in moved.contains(item.id) || movedPaths.contains(PathMath.path(of: item.path)) }
-        junkItems.removeAll(where: isMoved)
-        largeFileItems.removeAll(where: isMoved)
-        excludedJunkItems.subtract(moved)
-        removeFromSpaceMap(operation.movedResults.map(\.originalPath))
-        removeFromDuplicates(operation.movedResults.map(\.originalPath))
-        removeFromSimilarPhotos(operation.movedResults.map(\.originalPath))
-        removeUninstalledApps(operation.movedResults.map(\.originalPath))
-        removeMovedOrphans(operation.movedResults.map(\.originalPath))
-        removeClearedBrowserData(operation.movedResults.map(\.originalPath))
-        refreshFiles()
-        recomputeJunkSizes()
+        removeFromLists(operation.movedResults.map(\.originalPath))
+        excludedJunkItems.subtract(operation.movedResults.map(\.itemID))
+        // A clean from any screen leaves Smart Scan showing what is left, even before a scan.
         scanPhase = .finished(reclaimable: totalJunkSize)
         cleanPhase = .finished(operation)
         loadHistory()
         Task { await refreshDiskUsage() }
+    }
+
+    /// Files that are no longer where they were leave every screen's list, however they went.
+    func removeFromLists(_ paths: [URL]) {
+        // The same path can be in several lists (large junk); it leaves all of them.
+        let gone = Set(paths.map { PathMath.path(of: $0) })
+        let isGone = { (item: ScanItem) in gone.contains(PathMath.path(of: item.path)) }
+        junkItems.removeAll(where: isGone)
+        largeFileItems.removeAll(where: isGone)
+        removeFromSpaceMap(paths)
+        removeFromDuplicates(paths)
+        removeFromSimilarPhotos(paths)
+        removeUninstalledApps(paths)
+        removeMovedOrphans(paths)
+        removeClearedBrowserData(paths)
+        refreshFiles()
+        recomputeJunkSizes()
+        if case .finished = scanPhase { scanPhase = .finished(reclaimable: totalJunkSize) }
     }
 
     /// A category's size counts only the items that will be cleaned (checked in the review).

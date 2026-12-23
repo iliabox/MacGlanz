@@ -59,11 +59,8 @@ extension AppModel {
         do {
             try await Task.detached { try shredder.shred(url) }.value
             logEvent(.itemShredded, ["path": PathMath.path(of: url), "size": "\(item.size)"])
-            largeFileItems.removeAll { $0.id == item.id }
             fileSelection.remove(LargeFile.id(for: item))
-            refreshFiles()
-            removeFromSpaceMap([url])
-            removeFromDuplicates([url])
+            removeFromLists([url])
         } catch {
             shredError = loc("“\(url.lastPathComponent)” could not be shredded: \(Self.shredFailureReason(error))")
         }
