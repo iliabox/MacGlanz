@@ -71,6 +71,7 @@ public final class AppModel {
     public let session: CleanSession
     public let activityLog: ActivityModel
     public let privacy: PrivacyModel
+    public let performance: PerformanceModel
     public internal(set) var cleanPhase: CleanPhase {
         get { session.phase }
         set { session.phase = newValue }
@@ -146,14 +147,6 @@ public final class AppModel {
     var checkedOrphanPaths: Set<String> = []
     /// Login items (REQ-APP-05), read when the tab opens.
     public internal(set) var loginItems: [LoginItem] = []
-    /// The last health reading (SPEC-008), nil until the screen asks.
-    public internal(set) var health: HealthStatus?
-    /// Maintenance (SPEC-008): the task running now and the last result of each.
-    public internal(set) var runningMaintenance: MaintenanceTaskID?
-    public internal(set) var maintenanceResults: [MaintenanceTaskID: MaintenanceResult] = [:]
-    public internal(set) var copiedMaintenanceCommand: MaintenanceTaskID?
-    /// The last look at the running processes (SPEC-008 REQ-PRF-04).
-    public internal(set) var runningProcesses: [RunningProcess] = []
     /// The menu bar item (SPEC-010): shown only when turned on; the last processor reading.
     public internal(set) var showsMenuBarItem = false
     public internal(set) var cpuPercent: Double?
@@ -215,6 +208,12 @@ public final class AppModel {
         self.privacy = PrivacyModel(session: session, events: events, services.map {
             PrivacyModel.Dependencies(
                 browserData: $0.browserData, runningApps: $0.runningApps, recentItems: $0.recentItems, permissions: $0.permissions
+            )
+        })
+        self.performance = PerformanceModel(session: session, events: events, services.map {
+            PerformanceModel.Dependencies(
+                health: $0.health, maintenance: $0.maintenance, clipboard: $0.clipboard, processes: $0.processes,
+                appQuitter: $0.appQuitter
             )
         })
         self.activityLog = ActivityModel(services.map {
@@ -384,7 +383,7 @@ public final class AppModel {
         case .moveDuplicatesToTrash: startMovingDuplicatesToTrash()
         case .moveSimilarPhotosToTrash: startMovingSimilarPhotosToTrash()
         case .moveOrphansToTrash: startMovingOrphansToTrash()
-        case .quitProcess(let pid): quitProcess(pid: pid)
+        case .quitProcess(let pid): performance.quitProcess(pid: pid)
         case .clearBrowserData: privacy.startClearingBrowserData()
         case .clearRecentItems: privacy.clearRecentItems()
         case let .shredFile(path, confirmedOnce): confirmShred(path: path, confirmedOnce: confirmedOnce)

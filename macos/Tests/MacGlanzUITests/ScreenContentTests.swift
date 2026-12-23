@@ -148,9 +148,9 @@ final class ScreenContentTests: XCTestCase {
             memory: MemoryStatus(total: 16, used: 12, pressure: .warning), battery: nil
         )
         let empty = try JunkFixture().makeModel()
-        await empty.refreshHealth()
+        await empty.performance.refreshHealth()
         let filled = try JunkFixture(health: StubHealth(status)).makeModel()
-        await filled.refreshHealth()
+        await filled.performance.refreshHealth()
 
         try assertShows(HealthView(), empty: empty, filled: filled)
     }
@@ -159,7 +159,7 @@ final class ScreenContentTests: XCTestCase {
         let empty = try JunkFixture().makeModel()
         let filled = try JunkFixture().makeModel()
         let task = try XCTUnwrap(MaintenanceTaskID.allCases.first(where: \.runsInMacGlanz))
-        await filled.runMaintenance(task)
+        await filled.performance.runMaintenance(task)
 
         try assertShows(MaintenanceView(), empty: empty, filled: filled)
     }
@@ -168,7 +168,7 @@ final class ScreenContentTests: XCTestCase {
         let editor = RunningProcess(pid: 10, name: "Editor", cpuPercent: 80, memory: 2_000, canQuit: true)
         let empty = try JunkFixture().makeModel()
         let filled = try JunkFixture(processes: StubProcesses([editor])).makeModel()
-        await filled.refreshProcesses()
+        await filled.performance.refreshProcesses()
 
         try assertShows(ProcessesView(), empty: empty, filled: filled)
     }

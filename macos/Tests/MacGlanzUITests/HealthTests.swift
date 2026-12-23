@@ -19,19 +19,19 @@ final class HealthTests: XCTestCase {
     func testNothingIsReadUntilTheScreenAsks() async throws {
         let fixture = JunkFixture(health: StubHealth(Self.status))
         let model = try fixture.makeModel()
-        XCTAssertNil(model.health)
+        XCTAssertNil(model.performance.health)
 
-        await model.refreshHealth()
+        await model.performance.refreshHealth()
 
-        XCTAssertEqual(model.health, Self.status)
+        XCTAssertEqual(model.performance.health, Self.status)
         XCTAssertEqual(fixture.health.calls, 1)
     }
 
     func testAdviceFollowsTheReadings() async throws {
         let model = try JunkFixture(health: StubHealth(Self.status)).makeModel()
-        await model.refreshHealth()
+        await model.performance.refreshHealth()
 
-        XCTAssertEqual(model.healthAdvice, [.lowDiskSpace, .memoryPressure, .batteryService])
+        XCTAssertEqual(model.performance.healthAdvice, [.lowDiskSpace, .memoryPressure, .batteryService])
     }
 
     func testAHealthyMacNeedsNoAdvice() async throws {
@@ -40,7 +40,7 @@ final class HealthTests: XCTestCase {
             memory: MemoryStatus(total: 16, used: 8, pressure: .normal), battery: nil
         )
         let model = try JunkFixture(health: StubHealth(healthy)).makeModel()
-        await model.refreshHealth()
-        XCTAssertEqual(model.healthAdvice, [])
+        await model.performance.refreshHealth()
+        XCTAssertEqual(model.performance.healthAdvice, [])
     }
 }

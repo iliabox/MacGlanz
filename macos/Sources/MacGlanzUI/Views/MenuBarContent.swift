@@ -27,7 +27,7 @@ public struct MenuBarContent: View {
             reading(loc("Memory"), symbol: "memorychip", value: memory)
             reading(loc("Network"), symbol: "network", value: network)
             reading(loc("Startup Disk"), symbol: "internaldrive", value: freeSpace)
-            if let battery = model.health?.battery {
+            if let battery = model.performance.health?.battery {
                 reading(loc("Battery"), symbol: battery.isCharging ? "battery.100.bolt" : "battery.75",
                         value: (Double(battery.chargePercent) / 100).formatted(.percent))
             }
@@ -122,11 +122,11 @@ public struct MenuBarContent: View {
     }
 
     private var freeSpace: String? {
-        model.health?.disk.map { loc("\($0.available.byteString) available") }
+        model.performance.health?.disk.map { loc("\($0.available.byteString) available") }
     }
 
     private var memory: String? {
-        model.health?.memory.map { loc("\($0.used.byteString) of \($0.total.byteString) used") }
+        model.performance.health?.memory.map { loc("\($0.used.byteString) of \($0.total.byteString) used") }
     }
 
     private var network: String? {

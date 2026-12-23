@@ -17,25 +17,25 @@ struct ProcessesView: View {
                 title: loc("Processes"),
                 subtitle: loc("What uses the processor and memory right now. Only regular apps can be quit, the normal way.")
             )
-            if let memory = model.health?.memory {
+            if let memory = model.performance.health?.memory {
                 Label(pressureText(memory), systemImage: "memorychip")
                     .font(.callout)
                     .foregroundStyle(memory.pressure == .normal ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
             }
             HStack(alignment: .top, spacing: 16) {
-                ProcessList(title: loc("Processor"), processes: model.topProcessesByCPU) { process in
+                ProcessList(title: loc("Processor"), processes: model.performance.topProcessesByCPU) { process in
                     Text((process.cpuPercent / 100).formatted(.percent.precision(.fractionLength(1))))
                 }
-                ProcessList(title: loc("Memory"), processes: model.topProcessesByMemory) { process in
+                ProcessList(title: loc("Memory"), processes: model.performance.topProcessesByMemory) { process in
                     Text(process.memory.byteString)
                 }
             }
         }
         .padding(24)
         .task {
-            await model.refreshHealth()
+            await model.performance.refreshHealth()
             while !Task.isCancelled {
-                await model.refreshProcesses()
+                await model.performance.refreshProcesses()
                 try? await Task.sleep(for: Self.refreshInterval)
             }
         }
@@ -72,7 +72,7 @@ private struct ProcessList<Value: View>: View {
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                     if process.canQuit {
-                        Button(loc("Quit")) { model.requestQuitProcess(process) }
+                        Button(loc("Quit")) { model.performance.requestQuitProcess(process) }
                             .buttonStyle(.borderless)
                             .font(.caption)
                     }

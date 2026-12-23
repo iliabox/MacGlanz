@@ -35,7 +35,7 @@ final class MenuBarTests: XCTestCase {
         await model.refreshMenuBar()
 
         XCTAssertEqual(model.cpuPercent, 12.5)
-        XCTAssertEqual(model.health, Self.health)
+        XCTAssertEqual(model.performance.health, Self.health)
         XCTAssertEqual(model.trashSize, 2_048)
     }
 

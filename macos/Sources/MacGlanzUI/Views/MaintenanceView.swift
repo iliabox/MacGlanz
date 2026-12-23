@@ -87,7 +87,7 @@ private struct MaintenanceRow: View {
                         .background(.quaternary, in: .rect(cornerRadius: 8))
                 }
             }
-            if let result = model.maintenanceResults[task] {
+            if let result = model.performance.maintenanceResults[task] {
                 ResultText(result: result)
             }
         }
@@ -97,16 +97,17 @@ private struct MaintenanceRow: View {
     @ViewBuilder
     private var action: some View {
         if task.runsInMacGlanz {
-            if model.runningMaintenance == task {
+            if model.performance.runningMaintenance == task {
                 ProgressView().controlSize(.small)
             } else {
-                Button(loc("Run")) { model.startMaintenance(task) }
+                Button(loc("Run")) { model.performance.startMaintenance(task) }
                     .buttonStyle(.glass)
-                    .disabled(model.runningMaintenance != nil)
+                    .disabled(model.performance.runningMaintenance != nil)
             }
         } else {
-            Button(model.copiedMaintenanceCommand == task ? loc("Copied") : loc("Copy Command"), systemImage: "doc.on.clipboard") {
-                model.copyAdministratorCommand(task)
+            let copied = model.performance.copiedMaintenanceCommand == task
+            Button(copied ? loc("Copied") : loc("Copy Command"), systemImage: "doc.on.clipboard") {
+                model.performance.copyAdministratorCommand(task)
             }
             .buttonStyle(.glass)
         }

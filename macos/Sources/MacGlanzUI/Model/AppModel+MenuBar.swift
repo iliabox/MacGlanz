@@ -59,7 +59,7 @@ extension AppModel {
         if let network = services.networkActivity {
             networkBytesPerSecond = await Task.detached { network.bytesPerSecond() }.value ?? networkBytesPerSecond
         }
-        await refreshHealth()
+        await performance.refreshHealth()
         await refreshTrashSize()
         await refreshDiskUsage()
     }
@@ -68,9 +68,9 @@ extension AppModel {
     public func agentStatus(appRunning: Bool = true) -> AgentStatus {
         AgentStatus(
             cpuPercent: cpuPercent,
-            ramUsedBytes: health?.memory?.used ?? 0,
-            freeDiskBytes: health?.disk?.available ?? diskInfo?.available ?? 0,
-            batteryPercent: health?.battery?.chargePercent,
+            ramUsedBytes: performance.health?.memory?.used ?? 0,
+            freeDiskBytes: performance.health?.disk?.available ?? diskInfo?.available ?? 0,
+            batteryPercent: performance.health?.battery?.chargePercent,
             trashBytes: trashSize ?? 0,
             networkBytesPerSecond: networkBytesPerSecond,
             appRunning: appRunning

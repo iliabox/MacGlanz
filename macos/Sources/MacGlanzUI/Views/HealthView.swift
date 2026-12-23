@@ -18,10 +18,10 @@ struct HealthView: View {
                     title: loc("Health"),
                     subtitle: loc("Real readings from this Mac. Nothing here changes anything.")
                 ) {
-                    Button(loc("Refresh"), systemImage: "arrow.clockwise") { model.startRefreshingHealth() }
+                    Button(loc("Refresh"), systemImage: "arrow.clockwise") { model.performance.startRefreshingHealth() }
                         .buttonStyle(.glass)
                 }
-                if let health = model.health {
+                if let health = model.performance.health {
                     LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
                         macCard(health)
                         diskCard(health.disk)
@@ -29,7 +29,7 @@ struct HealthView: View {
                         memoryCard(health.memory)
                         batteryCard(health.battery)
                     }
-                    ForEach(model.healthAdvice, id: \.self) { advice in
+                    ForEach(model.performance.healthAdvice, id: \.self) { advice in
                         Label(text(for: advice), systemImage: "lightbulb")
                             .font(.callout)
                             .padding(12)
@@ -43,7 +43,7 @@ struct HealthView: View {
             }
             .padding(24)
         }
-        .task { await model.refreshHealth() }
+        .task { await model.performance.refreshHealth() }
     }
 
     private func macCard(_ health: HealthStatus) -> some View {

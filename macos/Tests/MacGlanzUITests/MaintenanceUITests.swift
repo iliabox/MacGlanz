@@ -19,11 +19,11 @@ final class MaintenanceUITests: XCTestCase {
         let fixture = fixture([.listSnapshots: .success(.snapshots(["com.apple.TimeMachine.1.local"]))])
         let model = try fixture.makeModel()
 
-        await model.runMaintenance(.listSnapshots)
+        await model.performance.runMaintenance(.listSnapshots)
 
         XCTAssertEqual(fixture.maintenance.ran, [.listSnapshots])
-        XCTAssertEqual(model.maintenanceResults[.listSnapshots], .finished(.snapshots(["com.apple.TimeMachine.1.local"])))
-        XCTAssertNil(model.runningMaintenance)
+        XCTAssertEqual(model.performance.maintenanceResults[.listSnapshots], .finished(.snapshots(["com.apple.TimeMachine.1.local"])))
+        XCTAssertNil(model.performance.runningMaintenance)
     }
 
     func testAFailureIsShownAndOtherTasksStillRun() async throws {
@@ -32,42 +32,42 @@ final class MaintenanceUITests: XCTestCase {
         ])
         let model = try fixture.makeModel()
 
-        await model.runMaintenance(.verifyDisk)
-        await model.runMaintenance(.purgeableSpace)
+        await model.performance.runMaintenance(.verifyDisk)
+        await model.performance.runMaintenance(.purgeableSpace)
 
-        XCTAssertEqual(model.maintenanceResults[.verifyDisk], .failed(exitCode: 1))
-        XCTAssertEqual(model.maintenanceResults[.purgeableSpace], .finished(.purgeable(10)))
+        XCTAssertEqual(model.performance.maintenanceResults[.verifyDisk], .failed(exitCode: 1))
+        XCTAssertEqual(model.performance.maintenanceResults[.purgeableSpace], .finished(.purgeable(10)))
     }
 
     func testAdministratorTasksAreNeverRunOnlyCopied() async throws {
         let fixture = fixture([:])
         let model = try fixture.makeModel()
 
-        await model.runMaintenance(.rebuildSpotlight)
-        model.copyAdministratorCommand(.rebuildSpotlight)
-        model.copyAdministratorCommand(.verifyDisk)
+        await model.performance.runMaintenance(.rebuildSpotlight)
+        model.performance.copyAdministratorCommand(.rebuildSpotlight)
+        model.performance.copyAdministratorCommand(.verifyDisk)
 
         XCTAssertEqual(fixture.maintenance.ran, [])
         XCTAssertEqual(fixture.clipboard.copied, ["sudo mdutil -E /"])
-        XCTAssertEqual(model.copiedMaintenanceCommand, .rebuildSpotlight)
+        XCTAssertEqual(model.performance.copiedMaintenanceCommand, .rebuildSpotlight)
     }
 
     func testAnUnexpectedMaintenanceErrorShowsAsAFailureWithoutACode() async throws {
         let fixture = fixture([:])
         let model = try fixture.makeModel()
 
-        await model.runMaintenance(.verifyDisk)
+        await model.performance.runMaintenance(.verifyDisk)
 
-        XCTAssertEqual(model.maintenanceResults[.verifyDisk], .failed(exitCode: nil))
-        XCTAssertNil(model.runningMaintenance)
+        XCTAssertEqual(model.performance.maintenanceResults[.verifyDisk], .failed(exitCode: nil))
+        XCTAssertNil(model.performance.runningMaintenance)
     }
 
     func testOnlyOneTaskRunsAtATime() async throws {
         let fixture = fixture([.purgeableSpace: .success(.purgeable(1))])
         let model = try fixture.makeModel()
-        model.runningMaintenance = .verifyDisk
+        model.performance.runningMaintenance = .verifyDisk
 
-        await model.runMaintenance(.purgeableSpace)
+        await model.performance.runMaintenance(.purgeableSpace)
 
         XCTAssertEqual(fixture.maintenance.ran, [])
     }

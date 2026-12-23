@@ -34,10 +34,10 @@ final class ActivityTests: XCTestCase {
         let model = try fixture.makeModel()
         await model.scan()
         model.setAllowsShredding(true)
-        await model.refreshProcesses()
+        await model.performance.refreshProcesses()
 
         await model.shredFile(path: "/Users/test/Movies/old.mov")
-        model.quitProcess(pid: 10)
+        model.performance.quitProcess(pid: 10)
 
         let shred = fixture.audit.recorded.first { $0.type == .itemShredded }
         XCTAssertEqual(shred?.details["path"], "/Users/test/Movies/old.mov")
