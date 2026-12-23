@@ -52,15 +52,15 @@ struct RecentItemsView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 560, alignment: .leading)
-            if let error = model.recentItemsError {
+            if let error = model.privacy.recentItemsError {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
                     .font(.callout)
             }
             HStack {
-                Button(loc("Clear Recent Items"), role: .destructive) { model.requestClearRecentItems() }
+                Button(loc("Clear Recent Items"), role: .destructive) { model.privacy.requestClearRecentItems() }
                     .buttonStyle(.glass)
-                    .disabled(!model.canClearRecentItems)
+                    .disabled(!model.privacy.canClearRecentItems)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -73,7 +73,7 @@ struct BrowserDataView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let data = model.browserData {
+            if let data = model.privacy.browserData {
                 if data.isEmpty {
                     ContentUnavailableView(loc("No supported browser is installed."), systemImage: "globe")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -90,22 +90,25 @@ struct BrowserDataView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .task { await model.loadBrowserData() }
+        .task { await model.privacy.loadBrowserData() }
     }
 
     private var footer: some View {
         HStack {
-            if !model.runningBrowsersWithCheckedData.isEmpty {
+            if !model.privacy.runningBrowsersWithCheckedData.isEmpty {
                 Label(loc("Quit the browser first: its files are in use while it runs."), systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
                     .font(.callout)
             }
             Spacer(minLength: 12)
-            Button(model.cleanActionTitle(dryRun: model.isDryRun) + " " + model.browserDataToClearSize.byteString) {
-                model.requestClearBrowserData()
+            Button(model.cleanActionTitle(dryRun: model.isDryRun) + " " + model.privacy.browserDataToClearSize.byteString) {
+                model.privacy.requestClearBrowserData()
             }
             .buttonStyle(.glassProminent)
-            .disabled(model.browserDataToClearSize == 0 || !model.runningBrowsersWithCheckedData.isEmpty || model.isCleaning)
+            .disabled(
+                model.privacy.browserDataToClearSize == 0 || !model.privacy.runningBrowsersWithCheckedData.isEmpty
+                    || model.isCleaning
+            )
         }
     }
 }
@@ -125,8 +128,8 @@ private struct BrowserCard: View {
                 Text(verbatim: data.browser.name).font(.headline)
                 Spacer()
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
-                    if model.isBrowserRunning(data.browser) {
-                        Button(loc("Quit \(data.browser.name)")) { model.quitBrowser(data.browser) }
+                    if model.privacy.isBrowserRunning(data.browser) {
+                        Button(loc("Quit \(data.browser.name)")) { model.privacy.quitBrowser(data.browser) }
                             .buttonStyle(.glass)
                     }
                 }
@@ -147,8 +150,8 @@ private struct BrowserCard: View {
     private func row(_ item: BrowserDataItem) -> some View {
         HStack {
             Toggle(isOn: Binding(
-                get: { model.isBrowserDataChecked(data.browser, item.kind) },
-                set: { _ in model.toggleBrowserData(data.browser, item.kind) }
+                get: { model.privacy.isBrowserDataChecked(data.browser, item.kind) },
+                set: { _ in model.privacy.toggleBrowserData(data.browser, item.kind) }
             )) {
                 Text(title(item.kind))
             }

@@ -70,6 +70,7 @@ public final class AppModel {
     /// The shared way to the Trash; the properties below show it to the screens.
     public let session: CleanSession
     public let activityLog: ActivityModel
+    public let privacy: PrivacyModel
     public internal(set) var cleanPhase: CleanPhase {
         get { session.phase }
         set { session.phase = newValue }
@@ -161,15 +162,9 @@ public final class AppModel {
     /// The agent's start-at-login switch (REQ-MBA-05) and its last activation error, if any.
     public internal(set) var agentStartsAtLogin = false
     public internal(set) var agentLoginItemError: String?
-    /// Browser data (SPEC-009): nil until read; the checked browser and kind pairs.
-    public internal(set) var browserData: [BrowserData]?
-    var checkedBrowserData: Set<BrowserDataChoice> = []
-    /// The last permissions audit; nil until read.
-    public internal(set) var permissionAudit: PermissionAudit?
     /// The Shredder is shown only when turned on in Settings; the last shred's error, if any.
     public internal(set) var allowsShredding = false
     public internal(set) var shredError: String?
-    public internal(set) var recentItemsError: String?
     /// The schedule as stored; a postponed run is logged once (SPEC-013).
     public internal(set) var schedule = ScheduleSettings()
     var loggedPostponedRun = false
@@ -214,12 +209,19 @@ public final class AppModel {
     ) {
         let junk = junk ?? services.map { JunkCategory.categories(for: $0.junkRules) } ?? PreviewData.junk
         self.services = services
+        let events = EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
+        let session = CleanSession(cleaner: services?.cleaner, isDryRun: services?.preferences.dryRun ?? false)
+        self.session = session
+        self.privacy = PrivacyModel(session: session, events: events, services.map {
+            PrivacyModel.Dependencies(
+                browserData: $0.browserData, runningApps: $0.runningApps, recentItems: $0.recentItems, permissions: $0.permissions
+            )
+        })
         self.activityLog = ActivityModel(services.map {
             ActivityModel.Dependencies(
                 audit: $0.audit, renderer: $0.auditRenderer, appVersion: $0.appVersion, rules: $0.junkRules, clock: $0.clock
             )
         })
-        self.session = CleanSession(cleaner: services?.cleaner, isDryRun: services?.preferences.dryRun ?? false)
         self.folderRows = services?.folderGrants.map(Self.rows(of:)) ?? []
         let language = services?.preferences.language ?? .system
         self.launchLanguage = language
@@ -383,8 +385,8 @@ public final class AppModel {
         case .moveSimilarPhotosToTrash: startMovingSimilarPhotosToTrash()
         case .moveOrphansToTrash: startMovingOrphansToTrash()
         case .quitProcess(let pid): quitProcess(pid: pid)
-        case .clearBrowserData: startClearingBrowserData()
-        case .clearRecentItems: clearRecentItems()
+        case .clearBrowserData: privacy.startClearingBrowserData()
+        case .clearRecentItems: privacy.clearRecentItems()
         case let .shredFile(path, confirmedOnce): confirmShred(path: path, confirmedOnce: confirmedOnce)
         case .uninstall: startUninstallingSelectedApp()
         }

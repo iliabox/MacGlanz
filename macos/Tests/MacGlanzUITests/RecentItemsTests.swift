@@ -16,7 +16,7 @@ final class RecentItemsTests: XCTestCase {
         let fixture = JunkFixture(recentItems: clearer)
         let model = try fixture.makeModel()
 
-        model.requestClearRecentItems()
+        model.privacy.requestClearRecentItems()
         guard let confirmation = model.pendingConfirmation else {
             return XCTFail("clearing recent items must ask first")
         }
@@ -28,7 +28,7 @@ final class RecentItemsTests: XCTestCase {
         model.confirm(confirmation)
 
         XCTAssertEqual(clearer.calls, 1)
-        XCTAssertNil(model.recentItemsError)
+        XCTAssertNil(model.privacy.recentItemsError)
         let event = fixture.audit.recorded.first { $0.type == .recentItemsCleared }
         XCTAssertEqual(event?.details["result"], "done")
         XCTAssertEqual(event?.details["domains"], "com.apple.recentapps")
@@ -39,11 +39,11 @@ final class RecentItemsTests: XCTestCase {
         let fixture = JunkFixture(recentItems: clearer)
         let model = try fixture.makeModel()
 
-        model.requestClearRecentItems()
+        model.privacy.requestClearRecentItems()
         model.confirm(model.pendingConfirmation!)
 
         XCTAssertEqual(clearer.calls, 1)
-        XCTAssertNotNil(model.recentItemsError)
+        XCTAssertNotNil(model.privacy.recentItemsError)
         let event = fixture.audit.recorded.first { $0.type == .recentItemsCleared }
         XCTAssertEqual(event?.details["result"], "failed")
     }
@@ -51,8 +51,8 @@ final class RecentItemsTests: XCTestCase {
     func testWithoutThePortThereIsNoButtonAndNoConfirmation() {
         let model = AppModel(services: nil) // previews have no services
 
-        XCTAssertFalse(model.canClearRecentItems)
-        model.requestClearRecentItems()
+        XCTAssertFalse(model.privacy.canClearRecentItems)
+        model.privacy.requestClearRecentItems()
         XCTAssertNil(model.pendingConfirmation)
     }
 }

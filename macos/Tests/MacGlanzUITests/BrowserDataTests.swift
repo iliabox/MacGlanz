@@ -31,43 +31,43 @@ final class BrowserDataTests: XCTestCase {
     func testOnlyTheCacheIsCheckedAtFirst() async throws {
         let model = try fixture().makeModel()
 
-        await model.loadBrowserData()
+        await model.privacy.loadBrowserData()
 
-        XCTAssertEqual(model.browserData, [Self.chrome])
-        XCTAssertTrue(model.isBrowserDataChecked(.chrome, .cache))
-        XCTAssertFalse(model.isBrowserDataChecked(.chrome, .history))
-        XCTAssertFalse(model.isBrowserDataChecked(.chrome, .cookies))
-        XCTAssertEqual(model.browserDataToClearSize, 100)
+        XCTAssertEqual(model.privacy.browserData, [Self.chrome])
+        XCTAssertTrue(model.privacy.isBrowserDataChecked(.chrome, .cache))
+        XCTAssertFalse(model.privacy.isBrowserDataChecked(.chrome, .history))
+        XCTAssertFalse(model.privacy.isBrowserDataChecked(.chrome, .cookies))
+        XCTAssertEqual(model.privacy.browserDataToClearSize, 100)
     }
 
     func testARunningBrowserMustBeQuitFirst() async throws {
         let fixture = fixture(running: ["com.google.Chrome"])
         let model = try fixture.makeModel()
-        await model.loadBrowserData()
+        await model.privacy.loadBrowserData()
 
-        XCTAssertTrue(model.isBrowserRunning(.chrome))
-        model.requestClearBrowserData()
+        XCTAssertTrue(model.privacy.isBrowserRunning(.chrome))
+        model.privacy.requestClearBrowserData()
         XCTAssertNil(model.pendingConfirmation, "nothing is cleared while it runs")
-        await model.clearBrowserData()
+        await model.privacy.clearBrowserData()
         XCTAssertEqual(fixture.trash.calls.moved, [])
 
-        model.quitBrowser(.chrome)
+        model.privacy.quitBrowser(.chrome)
         XCTAssertEqual(fixture.runningApps.quitRequests, ["com.google.Chrome"])
     }
 
     func testCheckedFilesGoToTheTrashAfterConfirming() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        await model.loadBrowserData()
-        model.toggleBrowserData(.chrome, .cookies)
+        await model.privacy.loadBrowserData()
+        model.privacy.toggleBrowserData(.chrome, .cookies)
 
-        model.requestClearBrowserData()
+        model.privacy.requestClearBrowserData()
         XCTAssertEqual(model.pendingConfirmation?.kind, .clearBrowserData)
         XCTAssertEqual(fixture.trash.calls.moved, [], "asking moves nothing")
-        await model.clearBrowserData()
+        await model.privacy.clearBrowserData()
 
         XCTAssertEqual(Set(fixture.trash.calls.moved), [Self.cache.path, Self.cookies.path])
-        let left = model.browserData?.first?.items.filter { !$0.files.isEmpty }.map(\.kind)
+        let left = model.privacy.browserData?.first?.items.filter { !$0.files.isEmpty }.map(\.kind)
         XCTAssertEqual(left, [.history])
     }
 }

@@ -82,7 +82,7 @@ extension AppModel {
     }
 
     /// The screens with their own models, told about removed and restored files.
-    var listings: [any ItemListingFeature] { [] }
+    var listings: [any ItemListingFeature] { [privacy] }
 
     public func startUndoingLastClean() {
         guard services != nil, !isScanning, !isCleaning else { return }
@@ -100,7 +100,6 @@ extension AppModel {
         if spaceMap != nil { await buildSpaceMap() }
         if duplicatePhase == .ready { await findDuplicates() }
         if orphanPhase == .ready { await findOrphans() }
-        if browserData != nil { await loadBrowserData() }
         for feature in listings { await feature.itemsRestored() }
     }
 
@@ -147,7 +146,6 @@ extension AppModel {
         removeFromSimilarPhotos(paths)
         removeUninstalledApps(paths)
         removeMovedOrphans(paths)
-        removeClearedBrowserData(paths)
         for feature in listings { feature.itemsRemoved(paths) }
         refreshFiles()
         recomputeJunkSizes()

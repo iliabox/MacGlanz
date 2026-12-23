@@ -14,10 +14,10 @@ final class PermissionsTests: XCTestCase {
         let grant = PermissionGrant(client: "com.example.Atlas", name: "Atlas", permissions: [.camera])
         let audit = PermissionAudit(grants: [grant], isComplete: true)
         let model = try JunkFixture(permissions: StubPermissions(audit)).makeModel()
-        XCTAssertNil(model.permissionAudit)
+        XCTAssertNil(model.privacy.permissionAudit)
 
-        await model.loadPermissions()
+        await model.privacy.loadPermissions()
 
-        XCTAssertEqual(model.permissionAudit, audit)
+        XCTAssertEqual(model.privacy.permissionAudit, audit)
     }
 }

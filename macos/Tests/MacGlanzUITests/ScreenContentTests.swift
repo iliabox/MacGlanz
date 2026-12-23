@@ -178,9 +178,9 @@ final class ScreenContentTests: XCTestCase {
             BrowserDataItem(kind: .cache, files: [leftover("/Users/test/Library/Caches/Google/Chrome", 100)])
         ])
         let empty = try JunkFixture().makeModel()
-        await empty.loadBrowserData()
+        await empty.privacy.loadBrowserData()
         let filled = try JunkFixture(browserData: StubBrowserData([chrome])).makeModel()
-        await filled.loadBrowserData()
+        await filled.privacy.loadBrowserData()
 
         try assertShows(BrowserDataView(), empty: empty, filled: filled)
     }
@@ -188,7 +188,7 @@ final class ScreenContentTests: XCTestCase {
     func testRecentItemsShowsAFailure() throws {
         let empty = try JunkFixture().makeModel()
         let filled = try JunkFixture(recentItems: StubRecentItemsClearer(fail: true)).makeModel()
-        filled.clearRecentItems()
+        filled.privacy.clearRecentItems()
 
         try assertShows(RecentItemsView(), empty: empty, filled: filled)
     }
@@ -196,9 +196,9 @@ final class ScreenContentTests: XCTestCase {
     func testPermissionsShowsTheAudit() async throws {
         let audit = PermissionAudit(grants: [], isComplete: false) // the default stub reports a complete audit
         let empty = try JunkFixture().makeModel()
-        await empty.loadPermissions()
+        await empty.privacy.loadPermissions()
         let filled = try JunkFixture(permissions: StubPermissions(audit)).makeModel()
-        await filled.loadPermissions()
+        await filled.privacy.loadPermissions()
 
         try assertShows(PermissionsView(), empty: empty, filled: filled)
     }

@@ -26,11 +26,11 @@ struct PermissionsView: View {
                 }
             }
         }
-        .task { await model.loadPermissions() }
+        .task { await model.privacy.loadPermissions() }
     }
 
     @ViewBuilder private var content: some View {
-        if let audit = model.permissionAudit {
+        if let audit = model.privacy.permissionAudit {
             if let grants = audit.grants {
                 if grants.isEmpty {
                     ContentUnavailableView(loc("No app holds these permissions."), systemImage: "hand.raised")
