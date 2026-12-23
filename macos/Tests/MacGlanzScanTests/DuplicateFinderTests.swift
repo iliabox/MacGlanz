@@ -201,4 +201,8 @@ private struct VanishingFolderFileSystem: FileSystemProviding {
     }
 
     func data(contentsOf url: URL) throws -> Data { try base.data(contentsOf: url) }
+    func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        try base.readChunks(of: url, size: size, body)
+    }
+    func identity(of url: URL) throws -> FileIdentity? { try base.identity(of: url) }
 }

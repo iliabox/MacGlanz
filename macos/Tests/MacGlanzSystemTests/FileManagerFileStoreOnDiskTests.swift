@@ -100,16 +100,4 @@ final class FileManagerFileStoreOnDiskTests: XCTestCase {
             XCTAssertEqual((error as? POSIXError)?.code, .EWOULDBLOCK)
         }
     }
-
-    func testOverwriteKeepsTheSizeAndChangesTheBytes() throws {
-        let file = folder.appending(component: "secret.bin")
-        let original = Data(repeating: 0, count: 4_096)
-        try store.write(original, to: file)
-
-        try store.overwriteWithRandomData(at: file, size: 4_096, passes: 1)
-
-        let after = try store.data(contentsOf: file)
-        XCTAssertEqual(after.count, 4_096)
-        XCTAssertNotEqual(after, original)
-    }
 }

@@ -116,6 +116,10 @@ private final class FailingMoveStore: FileStore {
     func attributes(of url: URL) throws -> FileAttributes { try base.attributes(of: url) }
     func contentsOfDirectory(at url: URL) throws -> [URL] { try base.contentsOfDirectory(at: url) }
     func data(contentsOf url: URL) throws -> Data { try base.data(contentsOf: url) }
+    func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        try base.readChunks(of: url, size: size, body)
+    }
+    func identity(of url: URL) throws -> FileIdentity? { try base.identity(of: url) }
     func exists(_ url: URL) -> Bool { base.exists(url) }
     func createDirectory(at url: URL) throws { try base.createDirectory(at: url) }
     func createFileIfMissing(at url: URL) throws { try base.createFileIfMissing(at: url) }
@@ -126,8 +130,8 @@ private final class FailingMoveStore: FileStore {
         throw CocoaError(.fileWriteUnknown)
     }
     func trashItem(at path: URL) throws -> URL { try base.trashItem(at: path) }
-    func overwriteWithRandomData(at url: URL, size: Int64, passes: Int) throws {
-        try base.overwriteWithRandomData(at: url, size: size, passes: passes)
+    func shred(at url: URL, passes: Int, isAllowed: (URL) -> Bool) throws {
+        try base.shred(at: url, passes: passes, isAllowed: isAllowed)
     }
     func withExclusiveAccess<Value>(to url: URL, _ body: () throws -> Value) throws -> Value { try body() }
 

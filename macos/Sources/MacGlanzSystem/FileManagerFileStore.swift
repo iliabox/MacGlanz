@@ -158,27 +158,4 @@ public struct FileManagerFileStore: FileStore {
             if fcntl(descriptor, F_FULLFSYNC) != 0 { fsync(descriptor) }
         }
     }
-
-    public func overwriteWithRandomData(at url: URL, size: Int64, passes: Int) throws {
-        let handle = try FileHandle(forWritingTo: url)
-        do {
-            var generator = SystemRandomNumberGenerator()
-            for _ in 0..<max(passes, 1) {
-                try handle.seek(toOffset: 0)
-                var remaining = Int(size)
-                while remaining > 0 {
-                    let count = min(remaining, 1 << 20)
-                    let words = (0..<(count + 7) / 8).map { _ in generator.next() }
-                    let bytes = words.withUnsafeBytes { Data($0.prefix(count)) }
-                    try handle.write(contentsOf: bytes)
-                    remaining -= count
-                }
-                try handle.synchronize()
-            }
-            try handle.close()
-        } catch {
-            try? handle.close()
-            throw error
-        }
-    }
 }

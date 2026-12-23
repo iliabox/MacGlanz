@@ -39,6 +39,8 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         var overwritten: [OverwriteCall] = []
         var failWrites = false
         var identities: [String: FileIdentity] = [:]
+        var hardLinked: Set<String> = []
+        var sparse: Set<String> = []
     }
 
     private let state = Mutex(State())
@@ -82,6 +84,18 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         add(path, .symbolicLink)
     }
 
+    /// A file with a second name, which `shred` must leave alone (test setup).
+    public func addHardLinkedFile(_ path: String, size: Int64) {
+        addFile(path, size: size)
+        _ = state.withLock { $0.hardLinked.insert(PathMath.normalized(path)) }
+    }
+
+    /// A file far larger than the disk space it takes (test setup).
+    public func addSparseFile(_ path: String, size: Int64) {
+        addFile(path, size: size)
+        _ = state.withLock { $0.sparse.insert(PathMath.normalized(path)) }
+    }
+
     // MARK: - FileSystemProviding
 
     public func attributes(of url: URL) throws -> FileAttributes {
@@ -119,6 +133,13 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         case .file: throw CocoaError(.fileReadUnknown)
         case .directory, .unreadableDirectory, .symbolicLink: throw CocoaError(.fileReadUnknown)
         case nil: throw MacGlanzError.notFound(url)
+        }
+    }
+
+    public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        let data = try data(contentsOf: url)
+        for start in stride(from: 0, to: data.count, by: size) {
+            try body(data.subdata(in: start..<min(start + size, data.count)))
         }
     }
 
@@ -241,12 +262,18 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         }
     }
 
-    public func overwriteWithRandomData(at url: URL, size: Int64, passes: Int) throws {
+    /// The real store's refusals in the same order (SPEC-024 REQ-SOL-03); nothing is overwritten,
+    /// the call is recorded.
+    public func shred(at url: URL, passes: Int, isAllowed: (URL) -> Bool) throws {
         let path = PathMath.normalized(PathMath.path(of: url))
-        try state.withLock { state in
-            guard case .fileData = state.nodes[path] else { throw MacGlanzError.notRegularFile(url) }
-            state.overwritten.append(OverwriteCall(url: url, size: size, passes: passes))
-        }
+        let attributes = try attributes(of: url)
+        guard attributes.kind == .file else { throw MacGlanzError.notRegularFile(url) }
+        let flags = state.withLock { (linked: $0.hardLinked.contains(path), sparse: $0.sparse.contains(path)) }
+        guard !flags.linked else { throw MacGlanzError.hardLinked(url) }
+        guard !flags.sparse else { throw MacGlanzError.sparseFile(url) }
+        guard isAllowed(url) else { throw MacGlanzError.protectedPath(url) }
+        state.withLock { $0.overwritten.append(OverwriteCall(url: url, size: attributes.size, passes: passes)) }
+        try removeItem(at: url)
     }
 
     /// One process only: nobody else can hold the lock.

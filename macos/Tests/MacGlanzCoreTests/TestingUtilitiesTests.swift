@@ -30,7 +30,7 @@ final class TestingUtilitiesTests: XCTestCase {
         XCTAssertThrowsError(try store.write(Data("x".utf8), to: URL(filePath: "/a/file.txt/child")))
         XCTAssertThrowsError(try store.moveItem(at: URL(filePath: "/a/missing"), to: URL(filePath: "/a/other")))
         XCTAssertThrowsError(try store.trashItem(at: URL(filePath: "/a/missing")))
-        XCTAssertThrowsError(try store.overwriteWithRandomData(at: URL(filePath: "/a"), size: 0, passes: 1))
+        XCTAssertThrowsError(try store.shred(at: URL(filePath: "/a"), passes: 1, isAllowed: { _ in true }))
         XCTAssertThrowsError(try store.attributes(of: URL(filePath: "/a/missing")))
     }
 
@@ -53,7 +53,7 @@ final class TestingUtilitiesTests: XCTestCase {
         XCTAssertEqual(store.trashed, [URL(filePath: "/a/y")])
 
         store.addFileData("/a/z", Data("z".utf8))
-        try store.overwriteWithRandomData(at: URL(filePath: "/a/z"), size: 1, passes: 3)
+        try store.shred(at: URL(filePath: "/a/z"), passes: 3, isAllowed: { _ in true })
         XCTAssertEqual(store.overwritten, [MockFileStore.OverwriteCall(url: URL(filePath: "/a/z"), size: 1, passes: 3)])
     }
 
