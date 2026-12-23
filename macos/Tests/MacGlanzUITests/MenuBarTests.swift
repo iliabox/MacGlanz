@@ -85,6 +85,23 @@ final class MenuBarTests: XCTestCase {
 
     }
 
+    /// macOS writes the menu bar item's state back on its own; only a real change is one (SPEC-014).
+    func testSettingTheMenuBarItemToWhatItIsIsNotLogged() throws {
+        let fixture = JunkFixture()
+        let model = try fixture.makeModel()
+        let shown = model.settings.showsMenuBarItem
+
+        model.settings.setShowsMenuBarItem(shown)
+        XCTAssertFalse(fixture.audit.recorded.contains { $0.type == .settingsChanged })
+
+        model.settings.setShowsMenuBarItem(!shown)
+        model.settings.setShowsMenuBarItem(!shown)
+        XCTAssertEqual(
+            fixture.audit.recorded.filter { $0.type == .settingsChanged }.map(\.details),
+            [["setting": "menuBarItem", "value": "\(!shown)"]]
+        )
+    }
+
     func testAFailedRegistrationIsShownAndTheSwitchStaysOff() throws {
         let fixture = JunkFixture(agentLoginItem: StubAgentLoginItem(error: CocoaError(.fileWriteUnknown)))
         let model = try fixture.makeModel()

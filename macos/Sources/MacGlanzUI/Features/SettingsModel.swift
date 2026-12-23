@@ -107,6 +107,8 @@ public final class SettingsModel {
     }
 
     public func setShowsMenuBarItem(_ shows: Bool) {
+        // The menu bar extra writes its state back on its own; that is not a change.
+        guard shows != showsMenuBarItem else { return }
         dependencies?.preferences.setShowsMenuBarItem(shows)
         showsMenuBarItem = shows
         events.record(.settingsChanged, ["setting": "menuBarItem", "value": "\(shows)"])
