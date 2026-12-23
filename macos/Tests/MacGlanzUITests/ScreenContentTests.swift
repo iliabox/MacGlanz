@@ -210,7 +210,7 @@ final class ScreenContentTests: XCTestCase {
         )])
         let empty = try JunkFixture(cloudAnalyzer: StubCloudAnalyzer(report)).makeModel()
         let filled = try JunkFixture(cloudAnalyzer: StubCloudAnalyzer(report)).makeModel()
-        await filled.runCloudStorageAnalysis()
+        await filled.cloud.runCloudStorageAnalysis()
 
         try assertShows(CloudStorageView(), empty: empty, filled: filled)
     }

@@ -72,6 +72,7 @@ public final class AppModel {
     public let activityLog: ActivityModel
     public let privacy: PrivacyModel
     public let performance: PerformanceModel
+    public let cloud: CloudModel
     public internal(set) var cleanPhase: CleanPhase {
         get { session.phase }
         set { session.phase = newValue }
@@ -121,8 +122,6 @@ public final class AppModel {
         get { session.warnings }
         set { session.warnings = newValue }
     }
-    /// Cloud-storage analysis state (SPEC-018); the accessors live in AppModel+CloudStorage.swift.
-    var cloudState = CloudState()
     /// Similar-photos state (SPEC-017); the accessors live in AppModel+SimilarPhotos.swift.
     var similarPhotosState = SimilarPhotosState()
     /// Past clean operations, newest first (History screen).
@@ -215,6 +214,9 @@ public final class AppModel {
                 health: $0.health, maintenance: $0.maintenance, clipboard: $0.clipboard, processes: $0.processes,
                 appQuitter: $0.appQuitter
             )
+        })
+        self.cloud = CloudModel(events: events, services.map {
+            CloudModel.Dependencies(analyzer: $0.cloudAnalyzer, evictor: $0.cloudEvictor, homeDirectory: $0.homeDirectory)
         })
         self.activityLog = ActivityModel(services.map {
             ActivityModel.Dependencies(

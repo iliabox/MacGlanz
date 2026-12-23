@@ -53,9 +53,9 @@ final class CloudStorageUITests: XCTestCase {
     func testAnalysisIsReadOnlyAndLoadsIntoTheModel() async throws {
         let evictor = SpyEvictor()
         let (model, _) = try makeModel(report: sampleReport(), evictor: evictor)
-        await model.runCloudStorageAnalysis()
-        XCTAssertEqual(model.cloudReport?.folders.count, 1)
-        XCTAssertEqual(model.cloudReport?.folders.first?.localBytes, 3_000)
+        await model.cloud.runCloudStorageAnalysis()
+        XCTAssertEqual(model.cloud.cloudReport?.folders.count, 1)
+        XCTAssertEqual(model.cloud.cloudReport?.folders.first?.localBytes, 3_000)
         XCTAssertEqual(evictor.evicted, []) // the analysis never evicts
     }
 
@@ -63,28 +63,28 @@ final class CloudStorageUITests: XCTestCase {
         let evictor = SpyEvictor()
         let (model, audit) = try makeModel(report: sampleReport(), evictor: evictor)
         let item = CloudItem(path: "/Users/test/Library/Mobile Documents/com~apple~CloudDocs/a.pdf", size: 2_000, onlineOnly: false)
-        model.evictCloudItem(item)
+        model.cloud.evictCloudItem(item)
         XCTAssertEqual(evictor.evicted, [URL(filePath: item.path)])
         let events = audit.recorded.filter { $0.type == .cloudItemEvicted }
         XCTAssertEqual(events.count, 1)
         XCTAssertEqual(events.first?.details["path"], item.path)
-        XCTAssertNil(model.cloudEvictError)
+        XCTAssertNil(model.cloud.cloudEvictError)
     }
 
     func testEvictRefusalIsShownAndLoggedButDoesNotTouchOthers() throws {
         let evictor = SpyEvictor()
         evictor.fail = true
         let (model, audit) = try makeModel(report: sampleReport(), evictor: evictor)
-        model.evictCloudItem(CloudItem(path: "/Users/test/x.pdf", size: 1, onlineOnly: false))
+        model.cloud.evictCloudItem(CloudItem(path: "/Users/test/x.pdf", size: 1, onlineOnly: false))
         XCTAssertEqual(evictor.evicted, []) // the OS refused; nothing else was evicted either
-        XCTAssertNotNil(model.cloudEvictError)
+        XCTAssertNotNil(model.cloud.cloudEvictError)
         XCTAssertEqual(audit.recorded.filter { $0.type == .cloudItemEvicted }.first?.details["result"], "failed")
     }
 
     func testEmptyReportMeansTheEmptyState() async throws {
         let evictor = SpyEvictor()
         let (model, _) = try makeModel(report: CloudStorageReport(), evictor: evictor)
-        await model.runCloudStorageAnalysis()
-        XCTAssertTrue(model.cloudReport?.folders.isEmpty == true)
+        await model.cloud.runCloudStorageAnalysis()
+        XCTAssertTrue(model.cloud.cloudReport?.folders.isEmpty == true)
     }
 }
