@@ -45,7 +45,7 @@ targetTemplates:
         buildPhase: resources
     dependencies:
       - package: MacGlanzPackage
-        products: [MacGlanzCore, MacGlanzScan, MacGlanzClean, MacGlanzSystem, MacGlanzUI]
+        products: [MacGlanzCore, MacGlanzScan, MacGlanzClean, MacGlanzSystem, MacGlanzRuntime, MacGlanzUI]
     settings:
       base:
         INFOPLIST_FILE: xcode/App-Info.plist
@@ -125,6 +125,7 @@ schemes:
         - package: MacGlanzPackage/MacGlanzScanTests
         - package: MacGlanzPackage/MacGlanzCleanTests
         - package: MacGlanzPackage/MacGlanzSystemTests
+        - package: MacGlanzPackage/MacGlanzRuntimeTests
         - package: MacGlanzPackage/MacGlanzCLITests
         - package: MacGlanzPackage/MacGlanzUITests
         - package: MacGlanzPackage/MacGlanzMCPTests

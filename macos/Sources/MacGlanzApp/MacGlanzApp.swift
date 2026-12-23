@@ -4,6 +4,7 @@
 import AppKit
 import MacGlanzClean
 import MacGlanzCore
+import MacGlanzRuntime
 import MacGlanzScan
 import MacGlanzSystem
 import MacGlanzUI
@@ -166,28 +167,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// Builds the real object graph once (docs/05 §3: constructor injection, no singletons).
 @MainActor
 enum CompositionRoot {
-    /// The shared infrastructure the services are built from.
+    /// The shared engine and what only the app adds to it.
     private struct Infra {
-        let fileSystem: FileManagerFileSystem
-        let store: FileManagerFileStore
-        let home: URL
+        let engine: Engine
         /// Only the App Store edition has chosen folders (SPEC-023).
         let grants: FolderGrantStore?
-        let index: DiskIndex
-        let ignore: UnionIgnoreListStore
-        let managed: ManagedConfig?
-        let rules: RuleSet
-        let rulePlugins: [PluginInfo]
         let smartScan: any Scanning
-        let history: FileHistoryStore
-        let snapshots: FileSnapshotStore
-        let audit: FileAuditLog
-        let cleaner: Cleaner
+        let rules: RuleSet
     }
 
     private static func makeInfra() -> Infra {
-        let fileSystem = FileManagerFileSystem()
-        let store = FileManagerFileStore()
         // In the sandbox the home is the container, so the real one comes from the account database.
         let home = UserHome.current()
         let grants = BuildFlavor.isMAS ? FolderGrantStore(
@@ -195,40 +184,11 @@ enum CompositionRoot {
             resolver: SecurityScopedBookmarks()
         ) : nil
         let chosenRoots: (@Sendable () -> [URL])? = grants.map { store in { @Sendable in store.readyFolders } }
-        let index = DiskIndex(fileSystem: fileSystem)
-        DiskIndex.removeObsoleteCache(store: store)
-        // SPEC-020: managed config (never written by the app) overlays user defaults; its
-        // ignorePaths are read-only additions to the ignore list.
-        let managedReader = FileManagedConfigReader(store: store)
-        let managed = managedReader.managedConfig()
-        let ignore = FileIgnoreListStore.withManagedPaths(managed, store: store, homeDirectory: home)
-        let audit = FileAuditLog(fileURL: FileAuditLog.defaultLocation(), store: store)
-        audit.removeEvents(olderThan: FileAuditLog.retention, now: SystemClock().now())
-        // Bundled rules merged with the plugin rules.d directories (SPEC-019); loaded once,
-        // logged once, shared by the catalog and the Settings → Rules list.
-        let ruleLoad = AppRules.loadAll(fileSystem: fileSystem, homeDirectory: home, audit: audit)
-        let catalog = ScanModuleCatalog(
-            fileSystem: fileSystem, ignore: ignore, homeDirectory: home,
-            workerLimit: ScanEngine.defaultWorkerLimit(cores: ProcessInfo.processInfo.activeProcessorCount),
-            loadRules: { _ in ruleLoad.ruleSet.smartScanRules() },
-            diskIndex: index,
-            openFiles: LsofOpenFileChecker(runner: FoundationProcessRunner()),
-            chosenRoots: chosenRoots
-        )
-        let (rules, smartScan) = smartScan(fileSystem: fileSystem, catalog: catalog, home: home, ruleSet: ruleLoad.ruleSet)
-        let history = FileHistoryStore(fileURL: FileHistoryStore.defaultLocation(), store: store)
-        let snapshots = FileSnapshotStore(folderURL: FileSnapshotStore.defaultLocation(), store: store)
-        let cleaner = Cleaner(
-            trash: FileManagerTrashService(store: store, homeDirectory: home), history: history,
-            fileSystem: fileSystem, ignore: ignore, homeDirectory: home, audit: audit,
-            restrictions: CleanRestrictions(managed: managed),
-            openFiles: LsofOpenFileChecker(runner: FoundationProcessRunner())
-        )
-        return Infra(
-            fileSystem: fileSystem, store: store, home: home, grants: grants, index: index, ignore: ignore, managed: managed,
-            rules: rules, rulePlugins: ruleLoad.plugins, smartScan: smartScan, history: history, snapshots: snapshots,
-            audit: audit, cleaner: cleaner
-        )
+        // Rules are loaded once, logged once, and shared by the catalog and the Settings → Rules list.
+        let engine = Engine(environment: RuntimeEnvironment(
+            homeDirectory: home, chosenRoots: chosenRoots, ruleLoading: .once, auditRetention: FileAuditLog.retention
+        ))
+        return Infra(engine: engine, grants: grants, smartScan: smartScan(engine), rules: engine.smartScanRules())
     }
 
     /// Kept for the app's lifetime: without an owner the agent's channel closes at once.
@@ -245,28 +205,27 @@ enum CompositionRoot {
 
     /// The real `AppServices` for the app's model, built from the shared infrastructure.
     private static func makeServices(_ infra: Infra) -> AppServices {
-        let fileSystem = infra.fileSystem
-        let store = infra.store
-        let home = infra.home
-        let index = infra.index
-        let ignore = infra.ignore
-        let history = infra.history
-        let snapshots = infra.snapshots
-        let audit = infra.audit
+        let engine = infra.engine
+        let fileSystem = engine.fileSystem
+        let store = engine.store
+        let home = engine.homeDirectory
+        let index = engine.diskIndex
+        let ignore = engine.ignore
+        let audit = engine.audit
         return AppServices(
-            smartScanner: infra.smartScan, cleaner: infra.cleaner, junkRules: infra.rules, history: history,
+            smartScanner: infra.smartScan, cleaner: engine.cleaner, junkRules: infra.rules, history: engine.history,
             trashInspector: UserTrashInspector(fileSystem: fileSystem, index: index, homeDirectory: home),
             trashOpener: FinderTrashOpener(),
             homeDirectory: home,
             filePresenter: FinderFilePresenter(),
             ignoreStore: ignore,
-            preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore(), managed: infra.managed),
+            preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore(), managed: engine.managed),
             relauncher: ProcessRelauncher(),
             spaceMapBuilder: SpaceMapBuilder(fileSystem: fileSystem, ignore: ignore, homeDirectory: home),
             volumes: MountedVolumes(),
-            duplicateFinder: Self.makeDuplicateFinder(fileSystem: fileSystem, ignore: ignore, home: home),
-            appIndex: appIndex(fileSystem: fileSystem, index: index, home: home),
-            leftoverLocator: LeftoverLocator(fileSystem: fileSystem, diskIndex: index, homeDirectory: home),
+            duplicateFinder: engine.duplicateFinder,
+            appIndex: engine.appIndex,
+            leftoverLocator: engine.leftoverLocator,
             runningApps: WorkspaceRunningApps(),
             orphanFinder: orphanFinder(fileSystem: fileSystem, index: index, home: home),
             loginItems: loginItems(fileSystem: fileSystem, home: home),
@@ -285,10 +244,10 @@ enum CompositionRoot {
             audit: audit,
             power: SystemPowerState(), notifier: QuietNotifier(),
             diskIndex: index,
-            approvals: FileAgentApprovalBridge.default(store: store),
+            approvals: engine.approvals,
             recentItems: RecentItemsClearer(),
-            restrictions: CleanRestrictions(managed: infra.managed),
-            snapshotStore: snapshots,
+            restrictions: engine.restrictions,
+            snapshotStore: FileSnapshotStore(folderURL: FileSnapshotStore.defaultLocation(), store: store),
             snapshotCapturer: DiskSnapshotBuilder(fileSystem: fileSystem, ignore: ignore),
             appVersion: AppMetadata.ofRunningApp().version,
             auditRenderer: PDFKitAuditReportRenderer(),
@@ -296,7 +255,7 @@ enum CompositionRoot {
             networkActivity: NetworkThroughput(reading: SystemNetworkBytes(), clock: SystemClock()),
             agentLoginItem: BuildFlavor.isMAS ? nil : SMAppServiceRegistrar(),
             // SPEC-019: the loaded plugin rule files, listed in Settings → Rules.
-            rulePlugins: infra.rulePlugins,
+            rulePlugins: engine.loadedRules?.plugins ?? [],
             // SPEC-018: read-only cloud-storage analysis + OS eviction per selected item.
             cloudAnalyzer: CloudStorageAnalyzer(fileSystem: fileSystem, flags: URLResourceFileFlags()),
             cloudEvictor: BrctlEvictor(),
@@ -309,26 +268,11 @@ enum CompositionRoot {
         )
     }
 
-    /// The duplicate finder over the home folder, excluding ~/Library (SPEC-006).
-    private static func makeDuplicateFinder(
-        fileSystem: FileManagerFileSystem, ignore: any IgnoreListProviding, home: URL
-    ) -> DuplicateFinder {
-        DuplicateFinder(
-            fileSystem: fileSystem, hasher: SHA256Hasher(fileSystem: fileSystem), roots: [home],
-            excluding: [home.appending(component: "Library", directoryHint: .isDirectory)],
-            ignore: ignore, homeDirectory: home, minSize: DuplicateFinder.appMinimumSize
-        )
-    }
-
-    /// The merged rules (bundled + plugins) and the smart-scan engine; a broken bundled rules
-    /// copy must fail loudly (REQ-RUL-04).
-    private static func smartScan(
-        fileSystem: FileManagerFileSystem, catalog: ScanModuleCatalog, home: URL, ruleSet: RuleSet
-    ) -> (rules: RuleSet, scanner: any Scanning) {
+    /// The smart-scan engine; a broken bundled rules copy must fail loudly (REQ-RUL-04).
+    private static func smartScan(_ engine: Engine) -> any Scanning {
         do {
-            _ = try ScanModuleCatalog.bundledSmartScanRules(fileSystem: fileSystem, homeDirectory: home)
-            let scanner = try catalog.scanner(for: ScanModuleCatalog.smartScan, root: nil) ?? ScanEngine(scanners: [], workerLimit: 1)
-            return (ruleSet.smartScanRules(), scanner)
+            _ = try ScanModuleCatalog.bundledSmartScanRules(fileSystem: engine.fileSystem, homeDirectory: engine.homeDirectory)
+            return try engine.catalog.scanner(for: ScanModuleCatalog.smartScan, root: nil) ?? ScanEngine(scanners: [], workerLimit: 1)
         } catch {
             fatalError("MacGlanz could not load its bundled rules: \(error)")
         }
@@ -346,17 +290,6 @@ enum CompositionRoot {
     private static func browserData(fileSystem: FileManagerFileSystem, index: any DiskIndexing, home: URL) -> BrowserDataLocator {
         BrowserDataLocator(
             fileSystem: fileSystem, diskIndex: index, installed: WorkspaceRunningApps(), homeDirectory: home
-        )
-    }
-
-    /// Apps in /Applications and ~/Applications (SPEC-007 REQ-APP-01).
-    private static func appIndex(fileSystem: FileManagerFileSystem, index: any DiskIndexing, home: URL) -> AppIndex {
-        AppIndex(
-            fileSystem: fileSystem,
-            metadata: BundleMetadataReader(fileSystem: fileSystem, lastUsed: SpotlightLastUsed()),
-            diskIndex: index,
-            roots: [URL(filePath: "/Applications", directoryHint: .isDirectory),
-                    home.appending(component: "Applications", directoryHint: .isDirectory)]
         )
     }
 

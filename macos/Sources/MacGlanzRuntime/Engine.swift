@@ -96,19 +96,33 @@ public struct Engine: Sendable {
         policies = FileAgentPolicyStore(fileURL: file(FileAgentPolicyStore.defaultLocation()), store: store)
         let bridge = FileAgentApprovalBridge.defaultLocations()
         approvals = FileAgentApprovalBridge(pendingURL: file(bridge.pending), decisionsURL: file(bridge.decisions), store: store)
-        duplicateFinder = DuplicateFinder(
-            fileSystem: fileSystem, hasher: SHA256Hasher(fileSystem: fileSystem), roots: [home],
-            excluding: [home.appending(component: "Library", directoryHint: .isDirectory)],
-            ignore: ignore, homeDirectory: home, minSize: DuplicateFinder.appMinimumSize
-        )
-        appIndex = AppIndex(
-            fileSystem: fileSystem,
-            metadata: BundleMetadataReader(fileSystem: fileSystem, lastUsed: SpotlightLastUsed()),
-            diskIndex: index,
-            roots: [URL(filePath: "/Applications", directoryHint: .isDirectory),
-                    home.appending(component: "Applications", directoryHint: .isDirectory)]
-        )
-        leftoverLocator = LeftoverLocator(fileSystem: fileSystem, diskIndex: index, homeDirectory: home)
+        let finders = Finders(fileSystem: fileSystem, index: index, ignore: ignore, home: home)
+        duplicateFinder = finders.duplicates
+        appIndex = finders.apps
+        leftoverLocator = finders.leftovers
+    }
+
+    /// Duplicates (SPEC-006: the home folder without ~/Library), installed apps and their leftovers.
+    private struct Finders {
+        let duplicates: DuplicateFinder
+        let apps: AppIndex
+        let leftovers: LeftoverLocator
+
+        init(fileSystem: FileManagerFileSystem, index: DiskIndex, ignore: any IgnoreListProviding, home: URL) {
+            duplicates = DuplicateFinder(
+                fileSystem: fileSystem, hasher: SHA256Hasher(fileSystem: fileSystem), roots: [home],
+                excluding: [home.appending(component: "Library", directoryHint: .isDirectory)],
+                ignore: ignore, homeDirectory: home, minSize: DuplicateFinder.appMinimumSize
+            )
+            apps = AppIndex(
+                fileSystem: fileSystem,
+                metadata: BundleMetadataReader(fileSystem: fileSystem, lastUsed: SpotlightLastUsed()),
+                diskIndex: index,
+                roots: [URL(filePath: "/Applications", directoryHint: .isDirectory),
+                        home.appending(component: "Applications", directoryHint: .isDirectory)]
+            )
+            leftovers = LeftoverLocator(fileSystem: fileSystem, diskIndex: index, homeDirectory: home)
+        }
     }
 
     /// The junk rules an agent policy or the app judges by: the same ones the scans use (SPEC-019).
