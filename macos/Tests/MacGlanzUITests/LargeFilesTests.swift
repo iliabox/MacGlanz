@@ -68,7 +68,7 @@ final class LargeFilesTests: XCTestCase {
         XCTAssertEqual(fixture.trash.calls.moved.map(\.lastPathComponent), ["Holiday.mov"])
         XCTAssertEqual(model.files.map(\.name), ["backup.zip"])
         XCTAssertTrue(model.fileSelection.isEmpty)
-        XCTAssertEqual(model.history.first?.freedBytes, 2_000_000_000)
+        XCTAssertEqual(model.pastCleans.history.first?.freedBytes, 2_000_000_000)
         guard case .finished = model.cleanPhase else { return XCTFail("expected a result with Undo") }
     }
 

@@ -36,13 +36,13 @@ final class MenuBarTests: XCTestCase {
 
         XCTAssertEqual(model.menuBar.cpuPercent, 12.5)
         XCTAssertEqual(model.performance.health, Self.health)
-        XCTAssertEqual(model.trashSize, 2_048)
+        XCTAssertEqual(model.trash.trashSize, 2_048)
     }
 
     func testOpenTrashOnlyOpensIt() throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
-        model.openTrash()
+        model.trash.openTrash()
         XCTAssertEqual(fixture.trashOpener.openCount, 1)
         XCTAssertEqual(fixture.trash.calls.moved, [])
     }

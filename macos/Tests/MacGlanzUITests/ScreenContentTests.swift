@@ -232,9 +232,9 @@ final class ScreenContentTests: XCTestCase {
         let older = DiskSnapshot(takenAt: now - 86_400, entries: [])
         let newer = DiskSnapshot(takenAt: now, entries: [PathSize(path: "/Users/test/Downloads/big.dmg", size: 5_000)])
         let empty = try JunkFixture(snapshotStore: InMemorySnapshotStore()).makeModel()
-        empty.loadDiskHistory()
+        empty.diskHistory.loadDiskHistory()
         let filled = try JunkFixture(snapshotStore: InMemorySnapshotStore([newer, older])).makeModel()
-        filled.loadDiskHistory()
+        filled.diskHistory.loadDiskHistory()
 
         try assertShows(ChangesView(), empty: empty, filled: filled)
     }

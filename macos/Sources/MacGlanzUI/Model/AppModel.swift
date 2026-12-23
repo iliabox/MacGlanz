@@ -71,6 +71,9 @@ public final class AppModel {
     public let session: CleanSession
     public let activityLog: ActivityModel
     public let agentRequests: AgentRequestsModel
+    public let trash: TrashModel
+    public let pastCleans: HistoryModel
+    public let diskHistory: DiskHistoryModel
     public let settings: SettingsModel
     public let folders: FoldersModel
     public let scheduler: ScheduleModel
@@ -110,15 +113,6 @@ public final class AppModel {
         get { session.warnings }
         set { session.warnings = newValue }
     }
-    /// Past clean operations, newest first (History screen).
-    public internal(set) var history: [CleanOperation] = []
-    /// Bytes in the Trash; nil until measured or when it cannot be read.
-    public internal(set) var trashSize: Int64?
-    /// Bumped on every Trash re-check, so views re-evaluate `canUndo` even when the Trash
-    /// was emptied outside the app (e.g. in Finder while MacGlanz stayed open).
-    public internal(set) var trashRevision = 0
-    /// App-activation observer; stored on the class because extensions cannot hold stored properties.
-    var activationObserver: NSObjectProtocol?
     public internal(set) var files: [LargeFile]
     /// Why the last shred failed.
     public internal(set) var shredError: String?
@@ -128,12 +122,6 @@ public final class AppModel {
     public internal(set) var diskInfo: DiskCapacity?
     /// Real per-category sizes measured after a scan; nil until then.
     public internal(set) var storageCategories: [StorageSegment]?
-    /// Disk snapshots, newest first (SPEC-015); empty until the first snapshot is stored.
-    public internal(set) var diskSnapshots: [DiskSnapshot] = []
-    /// Which two snapshots the Changes view diffs, as indices into `diskSnapshots` (older, newer).
-    public var changesOlderIndex = 1
-    public var changesNewerIndex = 0
-
     let services: AppServices?
     /// The running scan started by `startScan()`, so it can be stopped.
     var scanTask: Task<Void, Never>?
@@ -161,6 +149,9 @@ public final class AppModel {
         self.applications = screens.applications
         self.activityLog = screens.activityLog
         self.agentRequests = screens.agentRequests
+        self.trash = screens.trash
+        self.pastCleans = screens.pastCleans
+        self.diskHistory = screens.diskHistory
         self.settings = screens.settings
         self.folders = screens.folders
         self.scheduler = screens.scheduler
@@ -177,9 +168,11 @@ public final class AppModel {
             await self?.scan(actor: .schedule)
             return self?.junkItems ?? []
         }
+        trash.didReturn = { [weak self] in await self?.refreshDiskUsage() }
+        pastCleans.didUndo = { [weak self] id, failures in await self?.didUndo(id, failures: failures) }
         session.didClean = { [weak self] operation in
             self?.finishCleaning(operation)
-            await self?.refreshTrashSize()
+            await self?.trash.refreshTrashSize()
         }
     }
 

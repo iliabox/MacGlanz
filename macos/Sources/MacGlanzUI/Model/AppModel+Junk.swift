@@ -39,13 +39,13 @@ extension AppModel {
             return
         }
         apply(report)
-        await refreshTrashSize()
+        await trash.refreshTrashSize()
         logEvent(.scanFinished, actor: actor, [
             "items": "\(report.items.count)", "bytes": "\(report.items.reduce(0) { $0 + $1.size })",
             "warnings": "\(report.warnings.count)"
         ])
         // SPEC-015 REQ-HST-01: every completed scan, manual or scheduled, stores a snapshot.
-        await captureSnapshot(actor: actor)
+        await diskHistory.captureSnapshot(actor: actor)
         // The Applications tile counts unused apps. These three are independent; the storage
         // bar must not wait for the (slow) app-index walk, so they run concurrently.
         let apps = Task { await applications.loadApps() }
@@ -94,9 +94,20 @@ extension AppModel {
         guard let services, case .finished(let operation) = cleanPhase else { return }
         let results = await services.cleaner.undo(operation)
         cleanPhase = .undone(failures: results.filter { $0.error != nil }.count)
-        loadHistory()
+        pastCleans.loadHistory()
         await scan()
         for feature in listings { await feature.itemsRestored() }
+    }
+
+    /// A clean undone from History: the banner that showed it says so, and a shown scan runs again.
+    func didUndo(_ operationID: CleanOperation.ID, failures: Int) async {
+        if case .finished(let shown) = cleanPhase, shown.id == operationID {
+            cleanPhase = .undone(failures: failures)
+        }
+        if case .finished = scanPhase {
+            await scan()
+        }
+        await refreshDiskUsage()
     }
 
     public func dismissCleanResult() {
@@ -126,7 +137,7 @@ extension AppModel {
         // A clean from any screen leaves Smart Scan showing what is left, even before a scan.
         scanPhase = .finished(reclaimable: totalJunkSize)
         cleanPhase = .finished(operation)
-        loadHistory()
+        pastCleans.loadHistory()
         Task { await refreshDiskUsage() }
     }
 

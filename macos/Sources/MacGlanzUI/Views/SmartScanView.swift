@@ -11,7 +11,7 @@ struct SmartScanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ScanHeroCard()
-                if model.changesSummary != nil {
+                if model.diskHistory.changesSummary != nil {
                     ChangesSummaryLine()
                         .font(.callout)
                         .foregroundStyle(.secondary)

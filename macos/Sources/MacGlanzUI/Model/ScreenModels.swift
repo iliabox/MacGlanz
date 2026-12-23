@@ -22,6 +22,9 @@ struct ScreenModels {
     let applications: ApplicationsModel
     let activityLog: ActivityModel
     let agentRequests: AgentRequestsModel
+    let trash: TrashModel
+    let pastCleans: HistoryModel
+    let diskHistory: DiskHistoryModel
 
     init(services: AppServices?, sampleApps: [InstalledApp]) {
         let events = EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
@@ -41,6 +44,10 @@ struct ScreenModels {
         storageMap = SpaceMapModel(session: session, services.map { .init($0) })
         applications = ApplicationsModel(session: session, events: events, samples: sampleApps, services.map { .init($0) })
         activityLog = ActivityModel(services.map { .init($0) })
+        let trash = TrashModel(services.map { .init($0) })
+        self.trash = trash
+        pastCleans = HistoryModel(session: session, trash: trash, services.map { .init($0) })
+        diskHistory = DiskHistoryModel(events: events, services.map { .init($0) })
         agentRequests = AgentRequestsModel(events: events, services.map { .init($0) })
     }
 }

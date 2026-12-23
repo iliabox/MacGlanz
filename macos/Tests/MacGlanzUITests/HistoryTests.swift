@@ -27,10 +27,10 @@ final class HistoryTests: XCTestCase {
         try fixture.history.record(operation(at: 2_000, size: 20))
         let model = try fixture.makeModel()
 
-        model.loadHistory()
+        model.pastCleans.loadHistory()
 
-        XCTAssertEqual(model.history.map(\.freedBytes), [30, 20, 10])
-        XCTAssertTrue(model.history.allSatisfy(model.canUndo))
+        XCTAssertEqual(model.pastCleans.history.map(\.freedBytes), [30, 20, 10])
+        XCTAssertTrue(model.pastCleans.history.allSatisfy(model.pastCleans.canUndo))
     }
 
     func testACleanAppearsInHistory() async throws {
@@ -39,8 +39,8 @@ final class HistoryTests: XCTestCase {
 
         await model.cleanSelectedJunk()
 
-        XCTAssertEqual(model.history.count, 1)
-        XCTAssertEqual(model.history.first?.freedBytes, 4_000)
+        XCTAssertEqual(model.pastCleans.history.count, 1)
+        XCTAssertEqual(model.pastCleans.history.first?.freedBytes, 4_000)
     }
 
     func testUndoFromHistoryRestoresAndCannotBeRepeated() async throws {
@@ -48,14 +48,14 @@ final class HistoryTests: XCTestCase {
         let model = try fixture.makeModel()
         await model.scan()
         await model.cleanSelectedJunk()
-        let cleaned = try XCTUnwrap(model.history.first)
+        let cleaned = try XCTUnwrap(model.pastCleans.history.first)
 
-        await model.undo(cleaned.id)
-        await model.undo(cleaned.id)
+        await model.pastCleans.undo(cleaned.id)
+        await model.pastCleans.undo(cleaned.id)
 
         XCTAssertEqual(fixture.trash.calls.restored.count, 2, "both items of the one clean, once")
-        XCTAssertNotNil(model.history.first?.undoneAt)
-        XCTAssertFalse(model.canUndo(try XCTUnwrap(model.history.first)))
+        XCTAssertNotNil(model.pastCleans.history.first?.undoneAt)
+        XCTAssertFalse(model.pastCleans.canUndo(try XCTUnwrap(model.pastCleans.history.first)))
     }
 
     func testBannerUndoMarksTheHistoryEntryUndone() async throws {
@@ -65,7 +65,7 @@ final class HistoryTests: XCTestCase {
 
         await model.undoLastClean()
 
-        XCTAssertNotNil(model.history.first?.undoneAt)
+        XCTAssertNotNil(model.pastCleans.history.first?.undoneAt)
     }
 
     func testAnOperationThatMovedNothingCannotBeUndone() throws {
@@ -75,33 +75,33 @@ final class HistoryTests: XCTestCase {
             dryRun: false, results: []
         )
 
-        XCTAssertFalse(model.canUndo(empty))
+        XCTAssertFalse(model.pastCleans.canUndo(empty))
     }
 
     func testUndoDisappearsOnceTheTrashIsEmptied() throws {
         let fixture = JunkFixture()
         try fixture.history.record(operation(at: 1_000, size: 10))
         let model = try fixture.makeModel()
-        model.loadHistory()
-        let recorded = try XCTUnwrap(model.history.first)
+        model.pastCleans.loadHistory()
+        let recorded = try XCTUnwrap(model.pastCleans.history.first)
 
-        XCTAssertTrue(model.canUndo(recorded))
+        XCTAssertTrue(model.pastCleans.canUndo(recorded))
         fixture.trashInspector.empty()
-        XCTAssertFalse(model.canUndo(recorded), "an emptied Trash leaves nothing to put back")
+        XCTAssertFalse(model.pastCleans.canUndo(recorded), "an emptied Trash leaves nothing to put back")
     }
 
     func testRecheckTrashBumpsTheRevisionSoViewsReevaluate() throws {
         let fixture = JunkFixture()
         try fixture.history.record(operation(at: 1_000, size: 10))
         let model = try fixture.makeModel()
-        model.loadHistory()
-        let revision = model.trashRevision
+        model.pastCleans.loadHistory()
+        let revision = model.trash.trashRevision
 
         fixture.trashInspector.empty()
-        model.recheckTrash()
+        model.trash.recheckTrash()
 
-        XCTAssertGreaterThan(model.trashRevision, revision)
-        XCTAssertFalse(model.canUndo(try XCTUnwrap(model.history.first)))
+        XCTAssertGreaterThan(model.trash.trashRevision, revision)
+        XCTAssertFalse(model.pastCleans.canUndo(try XCTUnwrap(model.pastCleans.history.first)))
     }
 
     func testActivationNotificationRefreshesDiskUsageAndTrash() async throws {
@@ -110,9 +110,9 @@ final class HistoryTests: XCTestCase {
         ))
         let fixture = JunkFixture(health: health)
         let model = try fixture.makeModel()
-        model.startActivationWatcher()
+        model.trash.startActivationWatcher()
         XCTAssertNil(model.diskInfo)
-        let revision = model.trashRevision
+        let revision = model.trash.trashRevision
 
         NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
 
@@ -122,7 +122,7 @@ final class HistoryTests: XCTestCase {
         }
 
         XCTAssertEqual(model.diskInfo, DiskCapacity(total: 1000, available: 400), "activation re-reads the disk")
-        XCTAssertGreaterThan(model.trashRevision, revision, "activation re-checks the Trash")
+        XCTAssertGreaterThan(model.trash.trashRevision, revision, "activation re-checks the Trash")
         XCTAssertGreaterThan(health.calls, 0)
     }
 }

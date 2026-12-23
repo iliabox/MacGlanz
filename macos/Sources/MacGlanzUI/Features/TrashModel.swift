@@ -2,16 +2,41 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import AppKit
-import Foundation
 import MacGlanzCore
+import Observation
 
-/// The Trash on System Junk (SPEC-004 REQ-JNK-05, owner decision): MacGlanz shows how much the
-/// Trash holds and opens it in Finder. It never empties the Trash; macOS does.
-extension AppModel {
+/// How much is in the Trash, and the way to it. MacGlanz never empties it (REQ-JNK-05).
+@MainActor
+@Observable
+public final class TrashModel {
+    struct Dependencies {
+        let inspector: any TrashInspecting
+        let opener: any TrashOpening
+    }
+
+    /// Bytes in the Trash; nil until measured or when it cannot be read.
+    public internal(set) var trashSize: Int64?
+    /// Bumped on every Trash re-check, so views re-evaluate `canUndo` even when the Trash
+    /// was emptied outside the app (e.g. in Finder while MacGlanz stayed open).
+    public internal(set) var trashRevision = 0
+    var activationObserver: NSObjectProtocol?
+    /// Runs when the app comes to the front again: the disk may have changed meanwhile.
+    @ObservationIgnored var didReturn: @MainActor () async -> Void = {}
+    private let dependencies: Dependencies?
+
+    init(_ dependencies: Dependencies?) {
+        self.dependencies = dependencies
+    }
+
+    /// Whether this moved item can still be put back; unknown (previews) counts as yes.
+    func contains(_ url: URL) -> Bool {
+        dependencies?.inspector.contains(url) ?? true
+    }
+
     /// Measures the Trash again, after a scan and after a clean (undo ends with a scan).
     /// Off the main thread: a Trash with many files takes a while, and the menu bar asks every few seconds.
     public func refreshTrashSize() async {
-        guard let inspector = services?.trashInspector else { return }
+        guard let inspector = dependencies?.inspector else { return }
         trashSize = await Task.detached { inspector.trashSize() }.value
     }
 
@@ -31,12 +56,12 @@ extension AppModel {
         ) { [weak self] _ in
             Task { @MainActor in
                 self?.recheckTrash()
-                await self?.refreshDiskUsage()
+                await self?.didReturn()
             }
         }
     }
 
     public func openTrash() {
-        services?.trashOpener.openTrash()
+        dependencies?.opener.openTrash()
     }
 }

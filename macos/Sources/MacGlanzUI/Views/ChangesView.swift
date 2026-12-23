@@ -15,16 +15,16 @@ struct ChangesView: View {
                 title: loc("Changes"),
                 subtitle: loc("What grew, shrank, appeared or disappeared between two scans.")
             ) {
-                if model.diskSnapshots.count >= 2 {
+                if model.diskHistory.diskSnapshots.count >= 2 {
                     HStack(spacing: 12) {
                         Picker(loc("Older snapshot"), selection: indexBinding(older: true)) {
-                            ForEach(Array(model.diskSnapshots.enumerated()), id: \.offset) { index, snapshot in
+                            ForEach(Array(model.diskHistory.diskSnapshots.enumerated()), id: \.offset) { index, snapshot in
                                 Text(snapshot.takenAt.formatted(date: .abbreviated, time: .shortened))
                                     .tag(index)
                             }
                         }
                         Picker(loc("Newer snapshot"), selection: indexBinding(older: false)) {
-                            ForEach(Array(model.diskSnapshots.enumerated()), id: \.offset) { index, snapshot in
+                            ForEach(Array(model.diskHistory.diskSnapshots.enumerated()), id: \.offset) { index, snapshot in
                                 Text(snapshot.takenAt.formatted(date: .abbreviated, time: .shortened))
                                     .tag(index)
                             }
@@ -33,7 +33,7 @@ struct ChangesView: View {
                     .labelsHidden()
                 }
             }
-            if let summary = model.changesSummary {
+            if let summary = model.diskHistory.changesSummary {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(loc("Total: \(Self.signed(summary.totalDelta))"))
@@ -56,7 +56,7 @@ struct ChangesView: View {
             }
         }
         .padding(24)
-        .onAppear { model.loadDiskHistory() }
+        .onAppear { model.diskHistory.loadDiskHistory() }
     }
 
     /// "+2.0 GB" / "-1.5 GB".
@@ -67,8 +67,8 @@ struct ChangesView: View {
     /// @Environment gives no projected value, so the pickers bind explicitly.
     private func indexBinding(older: Bool) -> Binding<Int> {
         Binding(
-            get: { older ? model.changesOlderIndex : model.changesNewerIndex },
-            set: { if older { model.changesOlderIndex = $0 } else { model.changesNewerIndex = $0 } }
+            get: { older ? model.diskHistory.changesOlderIndex : model.diskHistory.changesNewerIndex },
+            set: { if older { model.diskHistory.changesOlderIndex = $0 } else { model.diskHistory.changesNewerIndex = $0 } }
         )
     }
 }
@@ -109,7 +109,7 @@ struct ChangesSummaryLine: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        if let summary = model.changesSummary {
+        if let summary = model.diskHistory.changesSummary {
             let top = summary.folders.prefix(2)
                 .map { "\($0.folder) \(ChangesView.signed($0.delta))" }
                 .joined(separator: ", ")

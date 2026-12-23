@@ -19,7 +19,7 @@ extension AppModel {
         guard services != nil else { return }
         await menuBar.readLoad()
         await performance.refreshHealth()
-        await refreshTrashSize()
+        await trash.refreshTrashSize()
         await refreshDiskUsage()
     }
 
@@ -30,7 +30,7 @@ extension AppModel {
             ramUsedBytes: performance.health?.memory?.used ?? 0,
             freeDiskBytes: performance.health?.disk?.available ?? diskInfo?.available ?? 0,
             batteryPercent: performance.health?.battery?.chargePercent,
-            trashBytes: trashSize ?? 0,
+            trashBytes: trash.trashSize ?? 0,
             networkBytesPerSecond: menuBar.networkBytesPerSecond,
             appRunning: appRunning
         )

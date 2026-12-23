@@ -22,8 +22,8 @@ struct TrashCard: View {
             Text(sizeText)
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
-                .help(model.trashSize == nil ? loc("The Trash size can be read with Full Disk Access.") : "")
-            Button(loc("Open Trash in Finder")) { model.openTrash() }
+                .help(model.trash.trashSize == nil ? loc("The Trash size can be read with Full Disk Access.") : "")
+            Button(loc("Open Trash in Finder")) { model.trash.openTrash() }
                 .buttonStyle(.glass)
                 .disabled(model.services == nil)
         }
@@ -31,6 +31,6 @@ struct TrashCard: View {
     }
 
     private var sizeText: String {
-        model.trashSize?.byteString ?? "—"
+        model.trash.trashSize?.byteString ?? "—"
     }
 }

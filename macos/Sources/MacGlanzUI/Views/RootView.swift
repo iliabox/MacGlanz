@@ -61,14 +61,14 @@ public struct RootView: View {
             if !didShowOnboarding { showsOnboarding = true }
             // SPEC-013: the schedule's timer runs while the window or the menu bar item does.
             model.scheduler.startSchedule()
-            model.startActivationWatcher()
+            model.trash.startActivationWatcher()
             Task { await model.refreshDiskUsage() }
         }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(30))
                 await model.refreshDiskUsage()
-                model.recheckTrash()
+                model.trash.recheckTrash()
             }
         }
     }

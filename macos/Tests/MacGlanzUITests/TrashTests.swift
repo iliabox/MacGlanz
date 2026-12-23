@@ -14,11 +14,11 @@ final class TrashTests: XCTestCase {
     func testScanShowsTheTrashSize() async throws {
         let fixture = JunkFixture(trashSize: 7_000)
         let model = try fixture.makeModel()
-        XCTAssertNil(model.trashSize, "unknown before the first scan")
+        XCTAssertNil(model.trash.trashSize, "unknown before the first scan")
 
         await model.scan()
 
-        XCTAssertEqual(model.trashSize, 7_000)
+        XCTAssertEqual(model.trash.trashSize, 7_000)
     }
 
     func testCleaningUpdatesTheTrashSize() async throws {
@@ -29,7 +29,7 @@ final class TrashTests: XCTestCase {
 
         await model.cleanSelectedJunk()
 
-        XCTAssertEqual(model.trashSize, 4_000)
+        XCTAssertEqual(model.trash.trashSize, 4_000)
     }
 
     func testAnUnreadableTrashShowsNoSize() async throws {
@@ -37,14 +37,14 @@ final class TrashTests: XCTestCase {
 
         await model.scan()
 
-        XCTAssertNil(model.trashSize)
+        XCTAssertNil(model.trash.trashSize)
     }
 
     func testOpenTrashOnlyOpensItInFinder() throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
 
-        model.openTrash()
+        model.trash.openTrash()
 
         XCTAssertEqual(fixture.trashOpener.openCount, 1)
         XCTAssertTrue(fixture.trash.calls.moved.isEmpty && fixture.trash.calls.restored.isEmpty, "nothing is moved or restored")

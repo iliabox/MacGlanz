@@ -31,7 +31,7 @@ public struct MenuBarContent: View {
                 reading(loc("Battery"), symbol: battery.isCharging ? "battery.100.bolt" : "battery.75",
                         value: (Double(battery.chargePercent) / 100).formatted(.percent))
             }
-            reading(loc("Trash"), symbol: "trash", value: model.trashSize.map(\.byteString))
+            reading(loc("Trash"), symbol: "trash", value: model.trash.trashSize.map(\.byteString))
             if let request = model.agentRequests.pendingAgentRequest {
                 Divider()
                 agentRequestCard(request)
@@ -40,7 +40,7 @@ public struct MenuBarContent: View {
             Button(loc("Open MacGlanz")) {
                 if !showMainWindow() { openWindow(id: "main") }
             }
-            Button(loc("Open Trash")) { model.openTrash() }
+            Button(loc("Open Trash")) { model.trash.openTrash() }
             Divider()
             Button(loc("Quit MacGlanz")) { quitApp() }
         }
@@ -50,7 +50,7 @@ public struct MenuBarContent: View {
         .task {
             model.scheduler.startSchedule()
             // Even if the main window was never opened, activation still re-reads disk and Trash.
-            model.startActivationWatcher()
+            model.trash.startActivationWatcher()
             while !Task.isCancelled {
                 await model.refreshMenuBar()
                 await model.agentRequests.refreshAgentApproval()

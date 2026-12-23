@@ -103,7 +103,7 @@ struct CleanResultBanner: View {
             }
         case .finished(let operation):
             banner(symbol: "checkmark.circle.fill", tint: .green, text: finishedText(operation)) {
-                if model.canUndo(operation) {
+                if model.pastCleans.canUndo(operation) {
                     Button(loc("Undo")) { model.startUndoingLastClean() }
                         .buttonStyle(.glass)
                 }

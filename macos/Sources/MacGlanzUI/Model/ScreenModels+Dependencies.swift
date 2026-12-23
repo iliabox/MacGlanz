@@ -99,3 +99,24 @@ extension AgentRequestsModel.Dependencies {
         self.init(approvals: services.approvals, notifier: services.notifier, clock: services.clock)
     }
 }
+
+extension TrashModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(inspector: services.trashInspector, opener: services.trashOpener)
+    }
+}
+
+extension HistoryModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(history: services.history, cleaner: services.cleaner)
+    }
+}
+
+extension DiskHistoryModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(
+            store: services.snapshotStore, capturer: services.snapshotCapturer, homeDirectory: services.homeDirectory,
+            clock: services.clock
+        )
+    }
+}

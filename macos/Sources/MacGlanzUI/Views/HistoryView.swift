@@ -45,7 +45,7 @@ struct HistoryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if model.history.isEmpty {
+                if model.pastCleans.history.isEmpty {
                     ContentUnavailableView {
                         Label(loc("No cleans yet"), systemImage: AppSection.history.symbol)
                     } description: {
@@ -60,9 +60,9 @@ struct HistoryView: View {
                     .card()
                 } else {
                     VStack(spacing: 0) {
-                        ForEach(model.history) { operation in
+                        ForEach(model.pastCleans.history) { operation in
                             HistoryRow(operation: operation)
-                            if operation.id != model.history.last?.id {
+                            if operation.id != model.pastCleans.history.last?.id {
                                 Divider().padding(.leading, 66)
                             }
                         }
@@ -71,7 +71,7 @@ struct HistoryView: View {
                 }
             }
         }
-        .onAppear { model.loadHistory() }
+        .onAppear { model.pastCleans.loadHistory() }
     }
 }
 
@@ -96,8 +96,8 @@ struct HistoryRow: View {
             Text(operation.freedBytes.byteString)
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
-            if model.canUndo(operation) {
-                Button(loc("Undo")) { model.startUndo(operation.id) }
+            if model.pastCleans.canUndo(operation) {
+                Button(loc("Undo")) { model.pastCleans.startUndo(operation.id) }
                     .buttonStyle(.glass)
             }
         }
