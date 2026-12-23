@@ -37,7 +37,7 @@ final class HistoryTests: XCTestCase {
         let model = try JunkFixture().makeModel()
         await model.scan()
 
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         XCTAssertEqual(model.pastCleans.history.count, 1)
         XCTAssertEqual(model.pastCleans.history.first?.freedBytes, 4_000)
@@ -47,7 +47,7 @@ final class HistoryTests: XCTestCase {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
         await model.scan()
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
         let cleaned = try XCTUnwrap(model.pastCleans.history.first)
 
         await model.pastCleans.undo(cleaned.id)
@@ -61,7 +61,7 @@ final class HistoryTests: XCTestCase {
     func testBannerUndoMarksTheHistoryEntryUndone() async throws {
         let model = try JunkFixture().makeModel()
         await model.scan()
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         await model.undoLastClean()
 

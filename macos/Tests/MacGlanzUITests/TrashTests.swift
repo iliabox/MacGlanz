@@ -27,7 +27,7 @@ final class TrashTests: XCTestCase {
         await model.scan()
         fixture.trashInspector.size = 4_000
 
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         XCTAssertEqual(model.trash.trashSize, 4_000)
     }

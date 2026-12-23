@@ -15,7 +15,7 @@ final class JunkReviewTests: XCTestCase {
         let model = try JunkFixture().makeModel()
         await model.scan()
 
-        let review = model.reviewItems(in: "xcode")
+        let review = model.cleanup.reviewItems(in: "xcode")
 
         XCTAssertEqual(review.map(\.displayPath), [
             "~/Library/Developer/Xcode/DerivedData/App-abc",
@@ -30,49 +30,49 @@ final class JunkReviewTests: XCTestCase {
     func testUncheckedItemIsLeftOutOfTheSizes() async throws {
         let model = try JunkFixture().makeModel()
         await model.scan()
-        let archive = try XCTUnwrap(model.reviewItems(in: "xcode").last)
+        let archive = try XCTUnwrap(model.cleanup.reviewItems(in: "xcode").last)
 
-        model.setJunkItem(archive.id, included: false)
+        model.cleanup.setJunkItem(archive.id, included: false)
 
-        XCTAssertFalse(model.isJunkItemIncluded(archive.id))
-        XCTAssertEqual(model.junk.first { $0.id == "xcode" }?.size, 3_000)
-        XCTAssertEqual(model.selectedJunkSize, 3_000)
-        XCTAssertEqual(model.reviewItems(in: "xcode").map(\.isIncluded), [true, false], "unchecked items stay listed")
+        XCTAssertFalse(model.cleanup.isJunkItemIncluded(archive.id))
+        XCTAssertEqual(model.cleanup.junk.first { $0.id == "xcode" }?.size, 3_000)
+        XCTAssertEqual(model.cleanup.selectedJunkSize, 3_000)
+        XCTAssertEqual(model.cleanup.reviewItems(in: "xcode").map(\.isIncluded), [true, false], "unchecked items stay listed")
     }
 
     func testCleanMovesOnlyCheckedItems() async throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
         await model.scan()
-        let archive = try XCTUnwrap(model.reviewItems(in: "xcode").last)
-        model.setJunkItem(archive.id, included: false)
+        let archive = try XCTUnwrap(model.cleanup.reviewItems(in: "xcode").last)
+        model.cleanup.setJunkItem(archive.id, included: false)
 
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         XCTAssertEqual(fixture.trash.calls.moved.map(\.lastPathComponent), ["App-abc"])
-        XCTAssertEqual(model.reviewItems(in: "xcode").map(\.displayPath), ["~/Library/Developer/Xcode/Archives/Old.xcarchive"])
+        XCTAssertEqual(model.cleanup.reviewItems(in: "xcode").map(\.displayPath), ["~/Library/Developer/Xcode/Archives/Old.xcarchive"])
     }
 
     func testCheckingAnItemAgainPutsItBack() async throws {
         let model = try JunkFixture().makeModel()
         await model.scan()
-        let archive = try XCTUnwrap(model.reviewItems(in: "xcode").last)
-        model.setJunkItem(archive.id, included: false)
+        let archive = try XCTUnwrap(model.cleanup.reviewItems(in: "xcode").last)
+        model.cleanup.setJunkItem(archive.id, included: false)
 
-        model.setJunkItem(archive.id, included: true)
+        model.cleanup.setJunkItem(archive.id, included: true)
 
-        XCTAssertEqual(model.selectedJunkSize, 4_000)
+        XCTAssertEqual(model.cleanup.selectedJunkSize, 4_000)
     }
 
     func testANewScanStartsWithEveryItemChecked() async throws {
         let model = try JunkFixture().makeModel()
         await model.scan()
-        model.setJunkItem(try XCTUnwrap(model.reviewItems(in: "xcode").last).id, included: false)
+        model.cleanup.setJunkItem(try XCTUnwrap(model.cleanup.reviewItems(in: "xcode").last).id, included: false)
 
         await model.scan()
 
-        XCTAssertTrue(model.reviewItems(in: "xcode").allSatisfy(\.isIncluded))
-        XCTAssertEqual(model.selectedJunkSize, 4_000)
+        XCTAssertTrue(model.cleanup.reviewItems(in: "xcode").allSatisfy(\.isIncluded))
+        XCTAssertEqual(model.cleanup.selectedJunkSize, 4_000)
     }
 
     /// SPEC-021 REQ-TMP-04/05: a tmp item the scan marked in use is listed with its skip
@@ -83,16 +83,16 @@ final class JunkReviewTests: XCTestCase {
         let model = try JunkFixture(items: [lock], trash: trash).makeModel()
         await model.scan()
 
-        let review = model.reviewItems(in: "tmp")
+        let review = model.cleanup.reviewItems(in: "tmp")
         XCTAssertEqual(review.count, 1)
         XCTAssertEqual(review.first?.skipReason, .inUse)
         XCTAssertFalse(review.first?.isIncluded ?? true, "skipped items start unchecked")
 
-        model.setJunkItem(review[0].id, included: true)
-        XCTAssertFalse(model.isJunkItemIncluded(review[0].id), "a skipped item can never be checked")
-        XCTAssertEqual(model.junk.first { $0.id == "tmp" }?.size, 0, "skipped files do not count as reclaimable")
+        model.cleanup.setJunkItem(review[0].id, included: true)
+        XCTAssertFalse(model.cleanup.isJunkItemIncluded(review[0].id), "a skipped item can never be checked")
+        XCTAssertEqual(model.cleanup.junk.first { $0.id == "tmp" }?.size, 0, "skipped files do not count as reclaimable")
 
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
         XCTAssertTrue(trash.calls.moved.isEmpty, "an in-use file must never reach the Trash")
     }
 
@@ -103,11 +103,11 @@ final class JunkReviewTests: XCTestCase {
         let model = try JunkFixture(items: [free], trash: trash).makeModel()
         await model.scan()
 
-        let review = model.reviewItems(in: "tmp")
+        let review = model.cleanup.reviewItems(in: "tmp")
         XCTAssertEqual(review.first?.skipReason, nil)
         XCTAssertTrue(review.first?.isIncluded ?? false)
 
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         XCTAssertEqual(trash.calls.moved.map(\.lastPathComponent), ["free"])
     }

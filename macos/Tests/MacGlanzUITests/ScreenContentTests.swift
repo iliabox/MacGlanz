@@ -71,7 +71,7 @@ final class ScreenContentTests: XCTestCase {
         let empty = try JunkFixture().makeModel()
         let filled = try JunkFixture().makeModel()
         await filled.scan()
-        await filled.cleanSelectedJunk()
+        await filled.cleanup.cleanSelectedJunk()
 
         try assertShows(HistoryScreen(), empty: empty, filled: filled)
     }

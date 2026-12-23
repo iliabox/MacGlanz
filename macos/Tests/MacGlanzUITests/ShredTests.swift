@@ -22,7 +22,7 @@ final class ShredTests: XCTestCase {
     }
 
     private func fileID(_ model: AppModel) throws -> String {
-        try XCTUnwrap(model.files.first { $0.name == "old.mov" }?.id)
+        try XCTUnwrap(model.largeFiles.files.first { $0.name == "old.mov" }?.id)
     }
 
     func testOffByDefault() async throws {
@@ -30,7 +30,7 @@ final class ShredTests: XCTestCase {
         let model = try await model(fixture, enabled: false)
         XCTAssertFalse(model.settings.allowsShredding)
 
-        model.requestShred(fileID: try fileID(model))
+        model.largeFiles.requestShred(fileID: try fileID(model))
 
         XCTAssertNil(model.pendingConfirmation)
     }
@@ -39,7 +39,7 @@ final class ShredTests: XCTestCase {
         let fixture = JunkFixture(items: [Self.video])
         let model = try await model(fixture, enabled: true)
 
-        model.requestShred(fileID: try fileID(model))
+        model.largeFiles.requestShred(fileID: try fileID(model))
         let first = try XCTUnwrap(model.pendingConfirmation)
         XCTAssertEqual(first.kind, .shredFile(path: "/Users/test/Movies/old.mov", confirmedOnce: false))
         model.confirm(first)
@@ -48,10 +48,10 @@ final class ShredTests: XCTestCase {
         XCTAssertTrue(second.isDestructive)
         XCTAssertEqual(fixture.shredder.shredded, [], "nothing happens before the second yes")
 
-        await model.shredFile(path: "/Users/test/Movies/old.mov")
+        await model.largeFiles.shredFile(path: "/Users/test/Movies/old.mov")
 
         XCTAssertEqual(fixture.shredder.shredded, [Self.video.path])
-        XCTAssertFalse(model.files.contains { $0.name == "old.mov" })
+        XCTAssertFalse(model.largeFiles.files.contains { $0.name == "old.mov" })
     }
 
     private struct StubFinder: SimilarPhotoFinding {
@@ -72,12 +72,12 @@ final class ShredTests: XCTestCase {
         )
         let model = try await model(fixture, enabled: true)
         await model.similarPhotos.findSimilarPhotos()
-        XCTAssertEqual(model.totalJunkSize, 900)
+        XCTAssertEqual(model.cleanup.totalJunkSize, 900)
 
-        await model.shredFile(path: path)
+        await model.largeFiles.shredFile(path: path)
 
-        XCTAssertEqual(model.junkItems, [])
-        XCTAssertEqual(model.totalJunkSize, 0)
+        XCTAssertEqual(model.cleanup.junkItems, [])
+        XCTAssertEqual(model.cleanup.totalJunkSize, 0)
         XCTAssertEqual(model.similarPhotos.similarPhotoGroups, [], "one photo left is not a group")
     }
 
@@ -86,11 +86,11 @@ final class ShredTests: XCTestCase {
         let fixture = JunkFixture(items: [Self.video, system], preferences: InMemoryPreferencesStore(dryRun: true))
         let model = try await model(fixture, enabled: true)
 
-        model.requestShred(fileID: try fileID(model))
+        model.largeFiles.requestShred(fileID: try fileID(model))
         XCTAssertNil(model.pendingConfirmation, "a dry run removes nothing")
 
         model.settings.setDryRun(false)
-        await model.shredFile(path: "/System/Library/big.bin")
+        await model.largeFiles.shredFile(path: "/System/Library/big.bin")
         XCTAssertEqual(fixture.shredder.shredded, [])
     }
 
@@ -98,10 +98,10 @@ final class ShredTests: XCTestCase {
     func testShredRefusalsBecomePlainSentences() {
         let path = URL(filePath: "/Users/test/Movies/old.mov")
 
-        XCTAssertTrue(AppModel.shredFailureReason(MacGlanzError.hardLinked(path)).contains("another name"))
-        XCTAssertTrue(AppModel.shredFailureReason(MacGlanzError.sparseFile(path)).contains("larger than the space"))
-        XCTAssertTrue(AppModel.shredFailureReason(MacGlanzError.changedSinceCheck(path)).contains("changed"))
-        XCTAssertFalse(AppModel.shredFailureReason(NSError(domain: "test", code: 1)).isEmpty,
+        XCTAssertTrue(LargeFilesModel.shredFailureReason(MacGlanzError.hardLinked(path)).contains("another name"))
+        XCTAssertTrue(LargeFilesModel.shredFailureReason(MacGlanzError.sparseFile(path)).contains("larger than the space"))
+        XCTAssertTrue(LargeFilesModel.shredFailureReason(MacGlanzError.changedSinceCheck(path)).contains("changed"))
+        XCTAssertFalse(LargeFilesModel.shredFailureReason(NSError(domain: "test", code: 1)).isEmpty,
                        "other errors keep the system's words")
     }
 }

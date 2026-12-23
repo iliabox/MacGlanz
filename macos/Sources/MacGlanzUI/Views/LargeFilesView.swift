@@ -10,14 +10,14 @@ struct LargeFilesView: View {
     @State private var sortOrder = [KeyPathComparator(\LargeFile.size, order: .reverse)]
 
     var body: some View {
-        @Bindable var model = model
+        @Bindable var largeFiles = model.largeFiles
         ZStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 16) {
                 PageHeader(
                     title: loc("Large and Old Files"),
                     subtitle: loc("Files of 100 MB or more, or unchanged for a year and 10 MB or more.")
                 ) {
-                    Picker(loc("Filter"), selection: $model.fileFilter) {
+                    Picker(loc("Filter"), selection: $largeFiles.fileFilter) {
                         ForEach(FileFilter.allCases) { filter in
                             Text(filter.title).tag(filter)
                         }
@@ -27,12 +27,12 @@ struct LargeFilesView: View {
                     .fixedSize()
                 }
                 CleanResultBanner()
-                if let shredError = model.shredError {
+                if let shredError = model.largeFiles.shredError {
                     Label(shredError, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                         .font(.callout)
                 }
-                if model.files.isEmpty {
+                if model.largeFiles.files.isEmpty {
                     ContentUnavailableView {
                         Label(loc("No large or old files yet"), systemImage: AppSection.storage.symbol)
                     } description: {
@@ -55,16 +55,16 @@ struct LargeFilesView: View {
             ActionBar(
                 summary: summary,
                 buttonTitle: model.moveFilesActionTitle,
-                isEnabled: !model.fileSelection.isEmpty && !model.isCleaning && !model.isScanning
+                isEnabled: !model.largeFiles.fileSelection.isEmpty && !model.isCleaning && !model.isScanning
             ) {
-                model.requestMoveFilesToTrash()
+                model.largeFiles.requestMoveFilesToTrash()
             }
         }
     }
 
     private var filesTable: some View {
-        @Bindable var model = model
-        let rows = model.visibleFiles.sorted(using: sortOrder)
+        @Bindable var largeFiles = model.largeFiles
+        let rows = model.largeFiles.visibleFiles.sorted(using: sortOrder)
         return Table(rows, selection: fileSelectionBinding, sortOrder: sortOrderBinding) {
             TableColumn(loc("Name"), value: \.name) { file in
                 HStack(spacing: 10) {
@@ -98,17 +98,17 @@ struct LargeFilesView: View {
             .width(min: 70, ideal: 90)
         }
         .contextMenu(forSelectionType: LargeFile.ID.self) { ids in
-            Button(loc("Reveal in Finder")) { model.revealFiles(ids) }
-            Button(loc("Quick Look")) { model.quickLookFiles(ids) }
+            Button(loc("Reveal in Finder")) { model.largeFiles.revealFiles(ids) }
+            Button(loc("Quick Look")) { model.largeFiles.quickLookFiles(ids) }
             Divider()
             Button(loc("Move to Trash")) {
-                model.fileSelection = ids
-                model.requestMoveFilesToTrash()
+                model.largeFiles.fileSelection = ids
+                model.largeFiles.requestMoveFilesToTrash()
             }
-            Button(loc("Add to Ignore List")) { model.ignoreFiles(ids) }
-            if ids.count == 1, let id = ids.first, model.canShred(fileID: id) {
+            Button(loc("Add to Ignore List")) { model.largeFiles.ignoreFiles(ids) }
+            if ids.count == 1, let id = ids.first, model.largeFiles.canShred(fileID: id) {
                 Divider()
-                Button(loc("Shred…")) { model.requestShred(fileID: id) }
+                Button(loc("Shred…")) { model.largeFiles.requestShred(fileID: id) }
             }
         }
         .clipShape(.rect(cornerRadius: 16, style: .continuous))
@@ -119,8 +119,8 @@ struct LargeFilesView: View {
     /// write is deferred to the next runloop turn.
     private var fileSelectionBinding: Binding<Set<LargeFile.ID>> {
         Binding(
-            get: { model.fileSelection },
-            set: { newSelection in DispatchQueue.main.async { model.fileSelection = newSelection } }
+            get: { model.largeFiles.fileSelection },
+            set: { newSelection in DispatchQueue.main.async { model.largeFiles.fileSelection = newSelection } }
         )
     }
 
@@ -134,9 +134,9 @@ struct LargeFilesView: View {
     }
 
     private var summary: String {
-        if model.fileSelection.isEmpty {
+        if model.largeFiles.fileSelection.isEmpty {
             return loc("Select files you no longer need")
         }
-        return loc("Selected \(model.fileSelection.count) · \(model.selectedFilesSize.byteString)")
+        return loc("Selected \(model.largeFiles.fileSelection.count) · \(model.largeFiles.selectedFilesSize.byteString)")
     }
 }

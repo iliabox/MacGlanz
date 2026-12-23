@@ -53,78 +53,39 @@ public enum CleanPhase: Equatable, Sendable {
     case undone(failures: Int)
 }
 
-/// UI state for the whole window. With `services` the System Junk flow is real (SPEC-004);
-/// the other modules still show `PreviewData` and name the spec that will fill them in.
+/// The window's coordinator (SPEC-024 REQ-SOL-06): which section shows, the scan, and what one
+/// screen's action means for the others. Each screen's state is in its own model. Without
+/// `services` (previews) the screens show `PreviewData`.
 @MainActor
 @Observable
 public final class AppModel {
+    /// What the coordinator itself uses.
+    struct Dependencies {
+        let scanner: any Scanning
+        let cleaner: any Cleaning
+        let health: any HealthChecking
+        let diskIndex: any DiskIndexing
+        let ignoreStore: any IgnoreListStore
+        let filePresenter: any FilePresenting
+        let homeDirectory: URL
+    }
+
     public var selection: AppSection? = .smartScan
-
-    /// The one way the sidebar and the ⌘1–⌘9 shortcuts switch sections (REQ-UI-10).
-    public func select(_ section: AppSection) {
-        selection = section
-    }
     public internal(set) var scanPhase: ScanPhase = .idle {
-        didSet { session.isScanning = isScanning }
+        didSet { screens.session.isScanning = isScanning }
     }
-    /// The shared way to the Trash; the properties below show it to the screens.
-    public let session: CleanSession
-    public let activityLog: ActivityModel
-    public let agentRequests: AgentRequestsModel
-    public let trash: TrashModel
-    public let pastCleans: HistoryModel
-    public let diskHistory: DiskHistoryModel
-    public let settings: SettingsModel
-    public let folders: FoldersModel
-    public let scheduler: ScheduleModel
-    public let menuBar: MenuBarModel
-    public let privacy: PrivacyModel
-    public let performance: PerformanceModel
-    public let cloud: CloudModel
-    public let similarPhotos: SimilarPhotosModel
-    public let duplicates: DuplicatesModel
-    public let storageMap: SpaceMapModel
-    public let applications: ApplicationsModel
-    public internal(set) var cleanPhase: CleanPhase {
-        get { session.phase }
-        set { session.phase = newValue }
-    }
-    public var junkSelection: Set<JunkCategory.ID>
-    public var fileSelection: Set<LargeFile.ID> = []
-    public var fileFilter: FileFilter = .all
-    public var pendingConfirmation: PendingConfirmation? {
-        get { session.pendingConfirmation }
-        set { session.pendingConfirmation = newValue }
-    }
-    /// Set in Settings; the screens show Check instead of Clean while it is on.
-    public internal(set) var isDryRun: Bool {
-        get { session.isDryRun }
-        set { session.isDryRun = newValue }
-    }
-
-    public internal(set) var junk: [JunkCategory]
-    /// Items found by the last scan; each belongs to the category whose rules found it.
-    public internal(set) var junkItems: [ScanItem] = []
-    /// Items the user unchecked in the review table; they stay where they are.
-    public internal(set) var excludedJunkItems: Set<ScanItem.ID> = []
-    /// Large & old files found by the last scan (SPEC-005); `files` shows them.
-    public internal(set) var largeFileItems: [ScanItem] = []
-    public internal(set) var scanWarnings: [String] {
-        get { session.warnings }
-        set { session.warnings = newValue }
-    }
-    public internal(set) var files: [LargeFile]
-    /// Why the last shred failed.
-    public internal(set) var shredError: String?
+    /// The running scan started by `startScan()`, so it can be stopped.
+    var scanTask: Task<Void, Never>?
+    /// Every screen's model; `AppModel+Screens.swift` names them.
+    let screens: ScreenModels
     public let storage: [StorageSegment]
     public let capacity: Int64
     /// Real startup-disk reading; nil until read or in previews.
     public internal(set) var diskInfo: DiskCapacity?
     /// Real per-category sizes measured after a scan; nil until then.
     public internal(set) var storageCategories: [StorageSegment]?
-    let services: AppServices?
-    /// The running scan started by `startScan()`, so it can be stopped.
-    var scanTask: Task<Void, Never>?
+    let dependencies: Dependencies?
+    let events: EventLog
 
     /// Real app: `AppModel(services:)` takes its junk categories from the rules.
     /// Previews and tests: no services, sample data.
@@ -136,37 +97,32 @@ public final class AppModel {
         storage: [StorageSegment] = PreviewData.storage,
         capacity: Int64 = PreviewData.capacity
     ) {
-        let junk = junk ?? services.map { JunkCategory.categories(for: $0.junkRules) } ?? PreviewData.junk
-        self.services = services
-        let screens = ScreenModels(services: services, sampleApps: apps)
-        self.session = screens.session
-        self.privacy = screens.privacy
-        self.performance = screens.performance
-        self.cloud = screens.cloud
-        self.similarPhotos = screens.similarPhotos
-        self.duplicates = screens.duplicates
-        self.storageMap = screens.storageMap
-        self.applications = screens.applications
-        self.activityLog = screens.activityLog
-        self.agentRequests = screens.agentRequests
-        self.trash = screens.trash
-        self.pastCleans = screens.pastCleans
-        self.diskHistory = screens.diskHistory
-        self.settings = screens.settings
-        self.folders = screens.folders
-        self.scheduler = screens.scheduler
-        self.menuBar = screens.menuBar
-        self.junk = junk
-        // The real app shows only what the scan finds; previews show sample files.
-        self.files = services == nil ? files : []
+        dependencies = services.map { .init($0) }
+        events = EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
+        screens = ScreenModels(
+            services: services,
+            junk: junk ?? services.map { JunkCategory.categories(for: $0.junkRules) } ?? PreviewData.junk,
+            sampleFiles: files, sampleApps: apps
+        )
         self.storage = storage
         self.capacity = capacity
-        self.junkSelection = Set(junk.filter(\.selectedByDefault).map(\.id))
+        connectScreens()
+    }
+
+    /// The one way the sidebar and the ⌘1–⌘9 shortcuts switch sections (REQ-UI-10).
+    public func select(_ section: AppSection) {
+        selection = section
+    }
+
+    /// What one screen's action means for the others.
+    private func connectScreens() {
         storageMap.didIgnore = { [weak self] in self?.applyIgnoreList() }
-        folders.didChange = { [weak self] in self?.dropFileResults() }
+        largeFiles.didIgnore = { [weak self] in self?.applyIgnoreList() }
+        largeFiles.didShred = { [weak self] urls in self?.removeFromLists(urls) }
+        folders.didChange = { [weak self] in self?.largeFiles.clear() }
         scheduler.scan = { [weak self] in
             await self?.scan(actor: .schedule)
-            return self?.junkItems ?? []
+            return self?.cleanup.junkItems ?? []
         }
         trash.didReturn = { [weak self] in await self?.refreshDiskUsage() }
         pastCleans.didUndo = { [weak self] id, failures in await self?.didUndo(id, failures: failures) }
@@ -176,15 +132,7 @@ public final class AppModel {
         }
     }
 
-    // MARK: - Derived values
-
-    public var totalJunkSize: Int64 { junk.reduce(0) { $0 + $1.size } }
-
-    public var selectedJunkSize: Int64 {
-        junk.filter { junkSelection.contains($0.id) }.reduce(0) { $0 + $1.size }
-    }
-
-    public var allJunkSelected: Bool { junkSelection.count == junk.count }
+    // MARK: - Disk usage
 
     /// Real used space when the disk was read; otherwise the sample segments.
     public var usedSpace: Int64 {
@@ -206,8 +154,8 @@ public final class AppModel {
 
     /// Reads the real startup-disk usage off the main thread.
     public func refreshDiskUsage() async {
-        guard let services else { return }
-        diskInfo = await Task.detached { services.health.status().disk }.value
+        guard let health = dependencies?.health else { return }
+        diskInfo = await Task.detached { health.status().disk }.value
     }
 
     /// The storage segments to show: real categories after a scan; before it, the preview
@@ -225,9 +173,9 @@ public final class AppModel {
     /// Measures the well-known top-level categories of the startup volume, off the main thread.
     /// Called after a scan so the Smart Scan storage bar shows real numbers.
     public func computeStorageCategories() async {
-        guard let services else { return }
-        let home = services.homeDirectory
-        let index = services.diskIndex
+        guard let dependencies else { return }
+        let home = dependencies.homeDirectory
+        let index = dependencies.diskIndex
         let categories = await Task.detached {
             StorageMeasurer.measureCategories(home: home, index: index)
         }.value
@@ -239,73 +187,24 @@ public final class AppModel {
         StorageMeasurer.categoryFolders(home: home)
     }
 
-    public var visibleFiles: [LargeFile] { files.filter(fileFilter.includes) }
-
-    public var selectedFiles: [LargeFile] { files.filter { fileSelection.contains($0.id) } }
-
-    public var selectedFilesSize: Int64 { selectedFiles.reduce(0) { $0 + $1.size } }
-
-    public var totalFilesSize: Int64 { files.reduce(0) { $0 + $1.size } }
-
     /// Small trailing text for a sidebar row, if any.
     public func badge(for section: AppSection) -> String? {
         switch section {
-        case .cleanup: totalJunkSize.byteString
-        case .storage: "\(files.count)"
+        case .cleanup: cleanup.totalJunkSize.byteString
+        case .storage: "\(largeFiles.files.count)"
         case .applications: "\(applications.apps.count)"
         default: nil
         }
     }
 
-    // MARK: - Selection
-
-    public func isJunkSelected(_ id: JunkCategory.ID) -> Bool { junkSelection.contains(id) }
-
-    public func setJunk(_ id: JunkCategory.ID, selected: Bool) {
-        if selected {
-            junkSelection.insert(id)
-        } else {
-            junkSelection.remove(id)
-        }
-    }
-
-    public func toggleAllJunk() {
-        junkSelection = allJunkSelected ? [] : Set(junk.map(\.id))
-    }
-
-    // MARK: - Actions
-
-    public func requestCleanJunk() {
-        guard selectedJunkSize > 0, !isCleaning else { return }
-        // A check moves nothing, so it needs no question.
-        if isDryRun { return startCleaningSelectedJunk() }
-        pendingConfirmation = PendingConfirmation(
-            kind: .cleanJunk,
-            title: loc("Clean \(selectedJunkSize.byteString)?"),
-            message: loc("Selected items will be moved to the Trash. You can restore them from History."),
-            confirmTitle: loc("Move to Trash"),
-            isDestructive: false
-        )
-    }
-
-    public func requestMoveFilesToTrash() {
-        guard !fileSelection.isEmpty else { return }
-        if isDryRun { return startMovingSelectedFilesToTrash() }
-        pendingConfirmation = PendingConfirmation(
-            kind: .moveFilesToTrash,
-            title: loc("Move \(fileSelection.count) items to the Trash?"),
-            message: loc("They will free \(selectedFilesSize.byteString). You can put them back from the Trash."),
-            confirmTitle: loc("Move to Trash"),
-            isDestructive: false
-        )
-    }
+    // MARK: - Confirmation
 
     /// Performs the confirmed action.
     public func confirm(_ confirmation: PendingConfirmation) {
         pendingConfirmation = nil
         switch confirmation.kind {
-        case .cleanJunk: startCleaningSelectedJunk()
-        case .moveFilesToTrash: startMovingSelectedFilesToTrash()
+        case .cleanJunk: cleanup.startCleaningSelectedJunk()
+        case .moveFilesToTrash: largeFiles.startMovingSelectedFilesToTrash()
         case .moveSpaceItemToTrash(let path): storageMap.startMovingSpaceItemToTrash(path: path)
         case .moveDuplicatesToTrash: duplicates.startMovingDuplicatesToTrash()
         case .moveSimilarPhotosToTrash: similarPhotos.startMovingSimilarPhotosToTrash()
@@ -313,16 +212,9 @@ public final class AppModel {
         case .quitProcess(let pid): performance.quitProcess(pid: pid)
         case .clearBrowserData: privacy.startClearingBrowserData()
         case .clearRecentItems: privacy.clearRecentItems()
-        case let .shredFile(path, confirmedOnce): confirmShred(path: path, confirmedOnce: confirmedOnce)
+        case let .shredFile(path, confirmedOnce): largeFiles.confirmShred(path: path, confirmedOnce: confirmedOnce)
         case .uninstall: applications.startUninstallingSelectedApp()
         }
-    }
-
-    /// Results that may come from a folder that is no longer chosen (REQ-MAS-05).
-    private func dropFileResults() {
-        largeFileItems = []
-        files = []
-        fileSelection = []
     }
 
     public func cancelConfirmation() {

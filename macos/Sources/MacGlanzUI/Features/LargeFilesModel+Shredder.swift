@@ -2,23 +2,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import Foundation
+import MacGlanzClean
 import MacGlanzCore
 
-/// The Shredder (SPEC-001 REQ-SAF-06, SPEC-009 REQ-PRV-05, owner decision 4A): off until turned
-/// on in Settings; then one selected large file can be removed permanently after two
-/// confirmations that say the overwrite cannot be guaranteed on SSDs and APFS. Never a protected
-/// path, never in dry-run mode, never undoable.
-extension AppModel {
+/// The opt-in Shredder (SPEC-001 REQ-SAF-06), offered for files of this list only.
+extension LargeFilesModel {
     /// Whether the Shredder may be offered for a file in the list.
     public func canShred(fileID: String) -> Bool {
-        guard let services, settings.allowsShredding, !isDryRun, !isCleaning, let item = largeFileItem(fileID: fileID) else { return false }
-        return !ProtectedPaths.isProtected(item.path, homeDirectory: services.homeDirectory)
+        guard let dependencies, dependencies.allowsShredding(), !session.isDryRun, !session.isCleaning,
+              let item = largeFileItem(fileID: fileID)
+        else { return false }
+        return !ProtectedPaths.isProtected(item.path, homeDirectory: dependencies.homeDirectory)
     }
 
     public func requestShred(fileID: String) {
         guard canShred(fileID: fileID), let item = largeFileItem(fileID: fileID) else { return }
         shredError = nil
-        pendingConfirmation = PendingConfirmation(
+        session.pendingConfirmation = PendingConfirmation(
             kind: .shredFile(path: PathMath.path(of: item.path), confirmedOnce: false),
             title: loc("Shred “\(item.path.lastPathComponent)”?"),
             message: loc("Shredding overwrites the file and deletes it without the Trash.") + " "
@@ -31,7 +31,7 @@ extension AppModel {
     /// The first yes asks again; the second shreds.
     func confirmShred(path: String, confirmedOnce: Bool) {
         guard confirmedOnce else {
-            pendingConfirmation = PendingConfirmation(
+            session.pendingConfirmation = PendingConfirmation(
                 kind: .shredFile(path: path, confirmedOnce: true),
                 title: loc("Delete “\(URL(filePath: path).lastPathComponent)” permanently?"),
                 message: loc("This cannot be undone. The file will not be in the Trash or in History."),
@@ -45,16 +45,16 @@ extension AppModel {
 
     /// Shreds one file from the large-files list off the main thread.
     public func shredFile(path: String) async {
-        guard let services, let item = largeFileItems.first(where: { PathMath.path(of: $0.path) == path }),
+        guard let dependencies, let item = largeFileItems.first(where: { PathMath.path(of: $0.path) == path }),
               canShred(fileID: LargeFile.id(for: item))
         else { return }
-        let shredder = services.shredder
+        let shredder = dependencies.shredder
         let url = item.path
         do {
             try await Task.detached { try shredder.shred(url) }.value
-            logEvent(.itemShredded, ["path": PathMath.path(of: url), "size": "\(item.size)"])
+            events.record(.itemShredded, ["path": PathMath.path(of: url), "size": "\(item.size)"])
             fileSelection.remove(LargeFile.id(for: item))
-            removeFromLists([url])
+            didShred([url])
         } catch {
             shredError = loc("“\(url.lastPathComponent)” could not be shredded: \(Self.shredFailureReason(error))")
         }

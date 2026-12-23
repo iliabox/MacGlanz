@@ -48,15 +48,15 @@ final class DryRunTests: XCTestCase {
         let fixture = fixture()
         let model = try fixture.makeModel()
         await model.scan()
-        let found = model.junkItems
+        let found = model.cleanup.junkItems
 
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
         XCTAssertNil(model.pendingConfirmation, "a check changes nothing, so it needs no question")
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         XCTAssertEqual(fixture.trash.calls.moved, [])
         XCTAssertEqual(try fixture.history.operations(), [])
-        XCTAssertEqual(model.junkItems, found)
+        XCTAssertEqual(model.cleanup.junkItems, found)
         guard case .finished(let operation) = model.cleanPhase else { return XCTFail("expected a check result") }
         XCTAssertTrue(operation.dryRun)
         XCTAssertFalse(operation.isUndoable)
@@ -67,14 +67,14 @@ final class DryRunTests: XCTestCase {
         let fixture = fixture()
         let model = try fixture.makeModel()
         await model.scan()
-        model.fileSelection = [try XCTUnwrap(model.files.first { $0.name == "Holiday.mov" }).id]
+        model.largeFiles.fileSelection = [try XCTUnwrap(model.largeFiles.files.first { $0.name == "Holiday.mov" }).id]
 
-        model.requestMoveFilesToTrash()
+        model.largeFiles.requestMoveFilesToTrash()
         XCTAssertNil(model.pendingConfirmation)
-        await model.moveSelectedFilesToTrash()
+        await model.largeFiles.moveSelectedFilesToTrash()
 
         XCTAssertEqual(fixture.trash.calls.moved, [])
-        XCTAssertEqual(model.files.map(\.name), ["Holiday.mov"])
+        XCTAssertEqual(model.largeFiles.files.map(\.name), ["Holiday.mov"])
         guard case .finished(let operation) = model.cleanPhase else { return XCTFail("expected a check result") }
         XCTAssertTrue(operation.dryRun)
     }
@@ -85,9 +85,9 @@ final class DryRunTests: XCTestCase {
         await model.scan()
         model.settings.setDryRun(false)
 
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
         XCTAssertNotNil(model.pendingConfirmation)
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         XCTAssertFalse(fixture.trash.calls.moved.isEmpty)
     }

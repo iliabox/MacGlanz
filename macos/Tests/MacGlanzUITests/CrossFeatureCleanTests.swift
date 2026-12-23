@@ -34,8 +34,8 @@ final class CrossFeatureCleanTests: XCTestCase {
     }
 
     private func moveSharedFile(_ model: AppModel) async throws {
-        model.fileSelection = [try XCTUnwrap(model.files.first?.id)]
-        await model.moveSelectedFilesToTrash()
+        model.largeFiles.fileSelection = [try XCTUnwrap(model.largeFiles.files.first?.id)]
+        await model.largeFiles.moveSelectedFilesToTrash()
     }
 
     func testCleanRemovesMovedPathsFromEveryList() async throws {
@@ -43,7 +43,7 @@ final class CrossFeatureCleanTests: XCTestCase {
 
         try await moveSharedFile(model)
 
-        XCTAssertEqual(model.files, [])
+        XCTAssertEqual(model.largeFiles.files, [])
         XCTAssertEqual(model.duplicates.duplicateGroups.first?.copies, [Self.third])
         XCTAssertEqual(model.applications.orphans, [])
     }

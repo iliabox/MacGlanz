@@ -16,7 +16,7 @@ extension AppModel {
 
     /// Reads processor load, network throughput, health and the Trash size off the main thread.
     public func refreshMenuBar() async {
-        guard services != nil else { return }
+        guard dependencies != nil else { return }
         await menuBar.readLoad()
         await performance.refreshHealth()
         await trash.refreshTrashSize()

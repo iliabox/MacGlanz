@@ -42,7 +42,7 @@ struct ScanHeroCard: View {
                     .frame(maxWidth: 480, alignment: .leading)
                 if case let .finished(reclaimable) = model.scanPhase, reclaimable > 0 {
                     HStack(spacing: 10) {
-                        Button(cleanTitle) { model.requestCleanJunk() }
+                        Button(cleanTitle) { model.cleanup.requestCleanJunk() }
                             .buttonStyle(.glassProminent)
                         Button(loc("Review Details")) { model.selection = .cleanup }
                             .buttonStyle(.glass)
@@ -59,7 +59,7 @@ struct ScanHeroCard: View {
 
     /// "Clean 4 GB", or "Check 4 GB" in dry-run mode.
     private var cleanTitle: String {
-        let size = model.selectedJunkSize.byteString
+        let size = model.cleanup.selectedJunkSize.byteString
         return model.isDryRun ? loc("Check \(size)") : loc("Clean \(size)")
     }
 
@@ -162,8 +162,9 @@ struct SummaryTiles: View {
     var body: some View {
         Grid(horizontalSpacing: 18) {
             GridRow {
-                tile(.cleanup, value: model.totalJunkSize.byteString, caption: loc("Caches, logs and leftover updates"))
-                tile(.storage, value: model.totalFilesSize.byteString, caption: loc("\(model.files.count) files to review"))
+                tile(.cleanup, value: model.cleanup.totalJunkSize.byteString, caption: loc("Caches, logs and leftover updates"))
+                let files = model.largeFiles.files.count
+                tile(.storage, value: model.largeFiles.totalFilesSize.byteString, caption: loc("\(files) files to review"))
                 tile(.applications, value: loc("\(model.applications.unusedAppsCount) of \(model.applications.apps.count)"),
                      caption: loc("not opened for 3+ months"))
             }

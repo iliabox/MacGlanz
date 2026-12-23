@@ -24,7 +24,7 @@ final class ScanCancellationTests: XCTestCase {
 
         XCTAssertTrue(blocking.sawCancellation)
         XCTAssertEqual(model.scanPhase, .idle)
-        XCTAssertTrue(model.junkItems.isEmpty)
+        XCTAssertTrue(model.cleanup.junkItems.isEmpty)
         XCTAssertTrue(model.scanWarnings.isEmpty, "a stop the user asked for is not a warning")
     }
 

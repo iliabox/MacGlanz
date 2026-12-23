@@ -9,6 +9,8 @@ import MacGlanzCore
 @MainActor
 struct ScreenModels {
     let session: CleanSession
+    let cleanup: CleanupModel
+    let largeFiles: LargeFilesModel
     let folders: FoldersModel
     let settings: SettingsModel
     let scheduler: ScheduleModel
@@ -26,14 +28,19 @@ struct ScreenModels {
     let pastCleans: HistoryModel
     let diskHistory: DiskHistoryModel
 
-    init(services: AppServices?, sampleApps: [InstalledApp]) {
+    init(services: AppServices?, junk: [JunkCategory], sampleFiles: [LargeFile], sampleApps: [InstalledApp]) {
         let events = EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
         let session = CleanSession(cleaner: services?.cleaner, isDryRun: services?.preferences.dryRun ?? false)
         let folders = FoldersModel(grants: services?.folderGrants)
         let chosen: @MainActor () -> [URL] = { folders.chosenFolders }
         self.session = session
         self.folders = folders
-        settings = SettingsModel(session: session, events: events, services.map { .init($0) })
+        let settings = SettingsModel(session: session, events: events, services.map { .init($0) })
+        self.settings = settings
+        cleanup = CleanupModel(session: session, junk: junk, services.map { .init($0) })
+        largeFiles = LargeFilesModel(session: session, events: events, samples: sampleFiles, services.map {
+            .init($0, allowsShredding: { settings.allowsShredding })
+        })
         scheduler = ScheduleModel(session: session, events: events, services.map { .init($0) })
         menuBar = MenuBarModel(services.map { .init($0) })
         privacy = PrivacyModel(session: session, events: events, services.map { .init($0) })

@@ -11,7 +11,7 @@ struct JunkReviewList: View {
     let categoryID: JunkCategory.ID
 
     var body: some View {
-        let items = model.reviewItems(in: categoryID)
+        let items = model.cleanup.reviewItems(in: categoryID)
         VStack(alignment: .leading, spacing: 0) {
             if items.isEmpty {
                 Text(loc("Nothing found here. Run a scan to see the items."))
@@ -85,7 +85,7 @@ struct JunkReviewRow: View {
     private var isOn: Binding<Bool> {
         Binding(
             get: { item.isIncluded },
-            set: { model.setJunkItem(item.id, included: $0) }
+            set: { model.cleanup.setJunkItem(item.id, included: $0) }
         )
     }
 }

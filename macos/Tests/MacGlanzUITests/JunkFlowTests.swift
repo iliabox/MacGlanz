@@ -19,32 +19,32 @@ final class JunkFlowTests: XCTestCase {
 
     func testCategoriesComeFromRuleFilesAndBrowserCachesStartUnchecked() throws {
         let model = try makeModel(trash: SpyTrashService())
-        XCTAssertEqual(model.junk.map(\.id), ["xcode", "browsers", "tmp"])
-        XCTAssertEqual(model.junkSelection, ["xcode", "tmp"])
-        XCTAssertEqual(model.totalJunkSize, 0, "nothing is known before the scan")
+        XCTAssertEqual(model.cleanup.junk.map(\.id), ["xcode", "browsers", "tmp"])
+        XCTAssertEqual(model.cleanup.junkSelection, ["xcode", "tmp"])
+        XCTAssertEqual(model.cleanup.totalJunkSize, 0, "nothing is known before the scan")
     }
 
     func testScanFillsCategorySizes() async throws {
         let model = try makeModel(trash: SpyTrashService())
         await model.scan()
-        XCTAssertEqual(model.junk.map(\.size), [3_000, 500, 0])
+        XCTAssertEqual(model.cleanup.junk.map(\.size), [3_000, 500, 0])
         XCTAssertEqual(model.scanPhase, .finished(reclaimable: 3_500))
-        XCTAssertEqual(model.selectedJunkSize, 3_000)
+        XCTAssertEqual(model.cleanup.selectedJunkSize, 3_000)
     }
 
     func testCleanMovesOnlySelectedCategoriesAfterConfirmation() async throws {
         let trash = SpyTrashService()
         let model = try makeModel(trash: trash)
         await model.scan()
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
         XCTAssertTrue(trash.calls.moved.isEmpty, "asking for confirmation moves nothing")
 
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         XCTAssertEqual(trash.calls.moved.map(\.lastPathComponent), ["App-abc"])
         guard case .finished(let operation) = model.cleanPhase else { return XCTFail("expected a clean result") }
         XCTAssertEqual(operation.freedBytes, 3_000)
-        XCTAssertEqual(model.junk.map(\.size), [0, 500, 0])
+        XCTAssertEqual(model.cleanup.junk.map(\.size), [0, 500, 0])
 
         model.dismissCleanResult()
         XCTAssertEqual(model.cleanPhase, .idle, "closing the result banner goes back to idle")
@@ -54,12 +54,12 @@ final class JunkFlowTests: XCTestCase {
         let trash = SpyTrashService()
         let model = try makeModel(trash: trash)
         await model.scan()
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
 
         await model.undoLastClean()
 
         XCTAssertEqual(trash.calls.restored.map(\.lastPathComponent), ["App-abc"])
         XCTAssertEqual(model.cleanPhase, .undone(failures: 0))
-        XCTAssertEqual(model.junk.map(\.size), [3_000, 500, 0])
+        XCTAssertEqual(model.cleanup.junk.map(\.size), [3_000, 500, 0])
     }
 }

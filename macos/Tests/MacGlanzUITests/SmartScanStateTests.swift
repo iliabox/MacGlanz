@@ -37,9 +37,9 @@ final class SmartScanStateTests: XCTestCase {
             return XCTFail("expected .finished after a scan")
         }
         XCTAssertEqual(reclaimable, 4500, "the header's reclaimable GB comes from the scan")
-        XCTAssertEqual(model.totalJunkSize, 4500)
-        XCTAssertEqual(model.selectedJunkSize, 4000, "the two default-checked categories, not Safari's")
-        XCTAssertTrue(model.junk.allSatisfy { !$0.title.isEmpty && $0.size >= 0 }, "every card has a title and a size")
+        XCTAssertEqual(model.cleanup.totalJunkSize, 4500)
+        XCTAssertEqual(model.cleanup.selectedJunkSize, 4000, "the two default-checked categories, not Safari's")
+        XCTAssertTrue(model.cleanup.junk.allSatisfy { !$0.title.isEmpty && $0.size >= 0 }, "every card has a title and a size")
     }
 
     func testTheBottomActionBarAsksBeforeCleaningAndChecksInDryRun() async throws {
@@ -47,13 +47,13 @@ final class SmartScanStateTests: XCTestCase {
         let model = try fixture.makeModel()
         await model.scan()
 
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
         guard let confirmation = model.pendingConfirmation else {
             return XCTFail("Clean must ask first (REQ-UI-06)")
         }
         XCTAssertEqual(confirmation.kind, .cleanJunk)
         XCTAssertFalse(confirmation.isDestructive, "moving to the Trash is undoable, not destructive")
-        XCTAssertTrue(confirmation.title.contains(model.selectedJunkSize.byteString))
+        XCTAssertTrue(confirmation.title.contains(model.cleanup.selectedJunkSize.byteString))
 
         model.confirm(confirmation)
         try await waitForCleanFinished(model)
@@ -63,7 +63,7 @@ final class SmartScanStateTests: XCTestCase {
         let dryModel = try dryFixture.makeModel()
         dryModel.settings.setDryRun(true)
         await dryModel.scan()
-        dryModel.requestCleanJunk()
+        dryModel.cleanup.requestCleanJunk()
         XCTAssertNil(dryModel.pendingConfirmation, "a check moves nothing, so it needs no question")
         try await waitForCleanFinished(dryModel)
         XCTAssertTrue(dryFixture.trash.calls.moved.isEmpty, "dry run moved nothing")
@@ -88,7 +88,7 @@ final class SmartScanStateTests: XCTestCase {
             return XCTFail("expected .finished")
         }
         XCTAssertEqual(reclaimable, 0)
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
         XCTAssertNil(model.pendingConfirmation, "nothing to clean, no action bar button")
     }
 

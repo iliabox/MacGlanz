@@ -30,19 +30,19 @@ struct CleanupView: View {
                             .buttonStyle(.glass)
                             .disabled(model.isCleaning)
                         }
-                        Button(model.allJunkSelected ? loc("Deselect All") : loc("Select All")) {
-                            model.toggleAllJunk()
+                        Button(model.cleanup.allJunkSelected ? loc("Deselect All") : loc("Select All")) {
+                            model.cleanup.toggleAllJunk()
                         }
                         .buttonStyle(.glass)
                     }
                     CleanResultBanner()
                     VStack(spacing: 0) {
-                        ForEach(model.junk) { item in
+                        ForEach(model.cleanup.junk) { item in
                             JunkRow(item: item, isExpanded: isExpanded(item.id))
                             if expanded.contains(item.id) {
                                 JunkReviewList(categoryID: item.id)
                             }
-                            if item.id != model.junk.last?.id {
+                            if item.id != model.cleanup.junk.last?.id {
                                 Divider().padding(.leading, 66)
                             }
                         }
@@ -56,9 +56,9 @@ struct CleanupView: View {
             ActionBar(
                 summary: actionSummary,
                 buttonTitle: model.cleanActionTitle,
-                isEnabled: model.selectedJunkSize > 0 && !model.isCleaning && !model.isScanning
+                isEnabled: model.cleanup.selectedJunkSize > 0 && !model.isCleaning && !model.isScanning
             ) {
-                model.requestCleanJunk()
+                model.cleanup.requestCleanJunk()
             }
         }
     }
@@ -80,7 +80,7 @@ struct CleanupView: View {
         if model.isCleaning {
             return model.isDryRun ? loc("Checking…") : loc("Moving to the Trash…")
         }
-        return loc("Selected \(model.selectedJunkSize.byteString) of \(model.totalJunkSize.byteString)")
+        return loc("Selected \(model.cleanup.selectedJunkSize.byteString) of \(model.cleanup.totalJunkSize.byteString)")
     }
 }
 
@@ -198,8 +198,8 @@ struct JunkRow: View {
 
     private var isOn: Binding<Bool> {
         Binding(
-            get: { model.isJunkSelected(item.id) },
-            set: { model.setJunk(item.id, selected: $0) }
+            get: { model.cleanup.isJunkSelected(item.id) },
+            set: { model.cleanup.setJunk(item.id, selected: $0) }
         )
     }
 }

@@ -25,10 +25,10 @@ final class FileActionsTests: XCTestCase {
     func testRevealAndQuickLookShowTheFilesAndChangeNothing() async throws {
         let fixture = JunkFixture(items: [movie])
         let model = try await scannedModel(fixture)
-        let ids = Set(model.files.map(\.id))
+        let ids = Set(model.largeFiles.files.map(\.id))
 
-        model.revealFiles(ids)
-        model.quickLookFiles(ids)
+        model.largeFiles.revealFiles(ids)
+        model.largeFiles.quickLookFiles(ids)
 
         XCTAssertEqual(fixture.filePresenter.revealed, [[movie.path]])
         XCTAssertEqual(fixture.filePresenter.previewed, [[movie.path]])
@@ -38,12 +38,12 @@ final class FileActionsTests: XCTestCase {
     func testIgnoringAFileHidesItAndKeepsItWhereItIs() async throws {
         let fixture = JunkFixture(items: [movie])
         let model = try await scannedModel(fixture)
-        model.fileSelection = Set(model.files.map(\.id))
+        model.largeFiles.fileSelection = Set(model.largeFiles.files.map(\.id))
 
-        model.ignoreFiles(Set(model.files.map(\.id)))
+        model.largeFiles.ignoreFiles(Set(model.largeFiles.files.map(\.id)))
 
-        XCTAssertTrue(model.files.isEmpty)
-        XCTAssertTrue(model.fileSelection.isEmpty)
+        XCTAssertTrue(model.largeFiles.files.isEmpty)
+        XCTAssertTrue(model.largeFiles.fileSelection.isEmpty)
         XCTAssertEqual(fixture.ignoreStore.current.paths, ["/Users/test/Movies/Holiday.mov"])
         XCTAssertEqual(model.settings.ignoredPaths, ["~/Movies/Holiday.mov"])
         XCTAssertTrue(fixture.trash.calls.moved.isEmpty, "ignoring never moves anything")
@@ -52,7 +52,7 @@ final class FileActionsTests: XCTestCase {
     func testAnIgnoredPathCanBeShownAgain() async throws {
         let fixture = JunkFixture(items: [movie])
         let model = try await scannedModel(fixture)
-        model.ignoreFiles(Set(model.files.map(\.id)))
+        model.largeFiles.ignoreFiles(Set(model.largeFiles.files.map(\.id)))
 
         model.settings.stopIgnoring("/Users/test/Movies/Holiday.mov")
 
@@ -64,9 +64,9 @@ final class FileActionsTests: XCTestCase {
         let fixture = JunkFixture(items: [movie], ignoreStore: InMemoryIgnoreListStore(failsToSave: true))
         let model = try await scannedModel(fixture)
 
-        model.ignoreFiles(Set(model.files.map(\.id)))
+        model.largeFiles.ignoreFiles(Set(model.largeFiles.files.map(\.id)))
 
-        XCTAssertEqual(model.files.count, 1, "nothing changes when the list was not saved")
+        XCTAssertEqual(model.largeFiles.files.count, 1, "nothing changes when the list was not saved")
         XCTAssertEqual(model.scanWarnings.count, 1)
     }
 }

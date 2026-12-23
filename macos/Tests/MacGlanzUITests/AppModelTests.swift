@@ -36,29 +36,29 @@ final class AppModelTests: XCTestCase {
 
     func testOptInJunkCategoriesStartUnchecked() {
         let model = makeModel()
-        XCTAssertEqual(model.junkSelection, ["caches"])
-        XCTAssertEqual(model.selectedJunkSize, 3 * .gigabyte)
-        XCTAssertEqual(model.totalJunkSize, 4 * .gigabyte)
+        XCTAssertEqual(model.cleanup.junkSelection, ["caches"])
+        XCTAssertEqual(model.cleanup.selectedJunkSize, 3 * .gigabyte)
+        XCTAssertEqual(model.cleanup.totalJunkSize, 4 * .gigabyte)
     }
 
     func testToggleAllJunkSelectsEverythingThenNothing() {
         let model = makeModel()
-        model.toggleAllJunk()
-        XCTAssertTrue(model.allJunkSelected)
-        model.toggleAllJunk()
-        XCTAssertTrue(model.junkSelection.isEmpty)
+        model.cleanup.toggleAllJunk()
+        XCTAssertTrue(model.cleanup.allJunkSelected)
+        model.cleanup.toggleAllJunk()
+        XCTAssertTrue(model.cleanup.junkSelection.isEmpty)
     }
 
     func testCleanWithNothingSelectedAsksNothing() {
         let model = makeModel()
-        model.setJunk("caches", selected: false)
-        model.requestCleanJunk()
+        model.cleanup.setJunk("caches", selected: false)
+        model.cleanup.requestCleanJunk()
         XCTAssertNil(model.pendingConfirmation)
     }
 
     func testCleanAsksForNonDestructiveTrashConfirmation() {
         let model = makeModel()
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
         XCTAssertEqual(model.pendingConfirmation?.kind, .cleanJunk)
         XCTAssertEqual(model.pendingConfirmation?.isDestructive, false)
     }
@@ -71,19 +71,19 @@ final class AppModelTests: XCTestCase {
 
     func testJunkSelectionCanBeSetAndRead() {
         let model = makeModel()
-        XCTAssertTrue(model.isJunkSelected("caches"))
+        XCTAssertTrue(model.cleanup.isJunkSelected("caches"))
 
-        model.setJunk("mail", selected: true)
-        model.setJunk("caches", selected: false)
+        model.cleanup.setJunk("mail", selected: true)
+        model.cleanup.setJunk("caches", selected: false)
 
-        XCTAssertTrue(model.isJunkSelected("mail"))
-        XCTAssertFalse(model.isJunkSelected("caches"))
+        XCTAssertTrue(model.cleanup.isJunkSelected("mail"))
+        XCTAssertFalse(model.cleanup.isJunkSelected("caches"))
     }
 
     func testSidebarBadgesShowTheSizeAndTheCounts() {
         let model = makeModel()
 
-        XCTAssertEqual(model.badge(for: .cleanup), model.totalJunkSize.byteString)
+        XCTAssertEqual(model.badge(for: .cleanup), model.cleanup.totalJunkSize.byteString)
         XCTAssertEqual(model.badge(for: .storage), "2")
         XCTAssertEqual(model.badge(for: .applications), "1")
         XCTAssertNil(model.badge(for: .settings), "a section without a badge shows none")
@@ -92,38 +92,38 @@ final class AppModelTests: XCTestCase {
     func testAConfirmationIsIdentifiedByItsTitle() {
         let model = makeModel()
 
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
 
         XCTAssertEqual(model.pendingConfirmation?.id, model.pendingConfirmation?.title)
     }
 
     func testConfirmAndCancelDismissTheConfirmation() {
         let model = makeModel()
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
         if let pending = model.pendingConfirmation { model.confirm(pending) }
         XCTAssertNil(model.pendingConfirmation)
-        model.requestCleanJunk()
+        model.cleanup.requestCleanJunk()
         model.cancelConfirmation()
         XCTAssertNil(model.pendingConfirmation)
     }
 
     func testFileFiltersNarrowTheList() {
         let model = makeModel()
-        XCTAssertEqual(model.visibleFiles.map(\.id), ["big-old", "small-new"])
-        model.fileFilter = .large
-        XCTAssertEqual(model.visibleFiles.map(\.id), ["big-old"])
-        model.fileFilter = .old
-        XCTAssertEqual(model.visibleFiles.map(\.id), ["big-old"])
+        XCTAssertEqual(model.largeFiles.visibleFiles.map(\.id), ["big-old", "small-new"])
+        model.largeFiles.fileFilter = .large
+        XCTAssertEqual(model.largeFiles.visibleFiles.map(\.id), ["big-old"])
+        model.largeFiles.fileFilter = .old
+        XCTAssertEqual(model.largeFiles.visibleFiles.map(\.id), ["big-old"])
     }
 
     func testMoveToTrashNeedsASelection() {
         let model = makeModel()
-        model.requestMoveFilesToTrash()
+        model.largeFiles.requestMoveFilesToTrash()
         XCTAssertNil(model.pendingConfirmation)
-        model.fileSelection = ["small-new"]
-        model.requestMoveFilesToTrash()
+        model.largeFiles.fileSelection = ["small-new"]
+        model.largeFiles.requestMoveFilesToTrash()
         XCTAssertEqual(model.pendingConfirmation?.kind, .moveFilesToTrash)
-        XCTAssertEqual(model.selectedFilesSize, 500 * .megabyte)
+        XCTAssertEqual(model.largeFiles.selectedFilesSize, 500 * .megabyte)
     }
 
     func testFreeSpaceIsCapacityMinusUsed() {
@@ -137,7 +137,7 @@ final class AppModelTests: XCTestCase {
         model.startScan()
         await model.scan()
         XCTAssertEqual(model.scanPhase, .idle, "previews have no scanner")
-        await model.cleanSelectedJunk()
+        await model.cleanup.cleanSelectedJunk()
         XCTAssertEqual(model.cleanPhase, .idle)
     }
 }

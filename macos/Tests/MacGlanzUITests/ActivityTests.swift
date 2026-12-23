@@ -36,7 +36,7 @@ final class ActivityTests: XCTestCase {
         model.settings.setAllowsShredding(true)
         await model.performance.refreshProcesses()
 
-        await model.shredFile(path: "/Users/test/Movies/old.mov")
+        await model.largeFiles.shredFile(path: "/Users/test/Movies/old.mov")
         model.performance.quitProcess(pid: 10)
 
         let shred = fixture.audit.recorded.first { $0.type == .itemShredded }

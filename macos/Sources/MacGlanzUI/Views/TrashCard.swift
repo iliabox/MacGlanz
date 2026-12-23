@@ -25,7 +25,7 @@ struct TrashCard: View {
                 .help(model.trash.trashSize == nil ? loc("The Trash size can be read with Full Disk Access.") : "")
             Button(loc("Open Trash in Finder")) { model.trash.openTrash() }
                 .buttonStyle(.glass)
-                .disabled(model.services == nil)
+                .disabled(model.dependencies == nil)
         }
         .card(padding: 14)
     }

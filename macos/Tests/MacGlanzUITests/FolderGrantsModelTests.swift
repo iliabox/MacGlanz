@@ -67,7 +67,7 @@ final class FolderGrantsModelTests: XCTestCase {
         model.folders.removeFolder(model.folders.folderRows[0].id)
 
         XCTAssertTrue(model.folders.needsFolderChoice)
-        XCTAssertTrue(model.largeFileItems.isEmpty)
+        XCTAssertTrue(model.largeFiles.largeFileItems.isEmpty)
     }
 
     func testTheSpaceMapOffersOnlyTheChosenFolders() throws {

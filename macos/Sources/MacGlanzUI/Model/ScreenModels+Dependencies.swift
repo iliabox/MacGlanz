@@ -120,3 +120,28 @@ extension DiskHistoryModel.Dependencies {
         )
     }
 }
+
+extension AppModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(
+            scanner: services.smartScanner, cleaner: services.cleaner, health: services.health,
+            diskIndex: services.diskIndex, ignoreStore: services.ignoreStore, filePresenter: services.filePresenter,
+            homeDirectory: services.homeDirectory
+        )
+    }
+}
+
+extension CleanupModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(rules: services.junkRules, homeDirectory: services.homeDirectory)
+    }
+}
+
+extension LargeFilesModel.Dependencies {
+    init(_ services: AppServices, allowsShredding: @escaping @MainActor () -> Bool) {
+        self.init(
+            clock: services.clock, homeDirectory: services.homeDirectory, filePresenter: services.filePresenter,
+            ignoreStore: services.ignoreStore, shredder: services.shredder, allowsShredding: allowsShredding
+        )
+    }
+}

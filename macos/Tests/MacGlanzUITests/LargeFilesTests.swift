@@ -27,22 +27,22 @@ final class LargeFilesTests: XCTestCase {
 
     func testScanFillsLargeFilesAndKeepsThemOutOfSystemJunk() async throws {
         let model = try fixture().makeModel()
-        XCTAssertTrue(model.files.isEmpty, "no sample data in the real app")
+        XCTAssertTrue(model.largeFiles.files.isEmpty, "no sample data in the real app")
 
         await model.scan()
 
-        XCTAssertEqual(model.files.map(\.name).sorted(), ["Holiday.mov", "backup.zip"])
-        XCTAssertEqual(model.totalFilesSize, 2_020_000_000)
-        XCTAssertFalse(model.junkItems.contains { $0.category == .largeOldFiles })
-        XCTAssertEqual(model.totalJunkSize, 4_500, "large files never count as junk")
+        XCTAssertEqual(model.largeFiles.files.map(\.name).sorted(), ["Holiday.mov", "backup.zip"])
+        XCTAssertEqual(model.largeFiles.totalFilesSize, 2_020_000_000)
+        XCTAssertFalse(model.cleanup.junkItems.contains { $0.category == .largeOldFiles })
+        XCTAssertEqual(model.cleanup.totalJunkSize, 4_500, "large files never count as junk")
     }
 
     func testAFileShowsItsFolderKindAndAge() async throws {
         let model = try fixture().makeModel()
         await model.scan()
 
-        let backup = try XCTUnwrap(model.files.first { $0.name == "backup.zip" })
-        let holiday = try XCTUnwrap(model.files.first { $0.name == "Holiday.mov" })
+        let backup = try XCTUnwrap(model.largeFiles.files.first { $0.name == "backup.zip" })
+        let holiday = try XCTUnwrap(model.largeFiles.files.first { $0.name == "Holiday.mov" })
 
         XCTAssertEqual(backup.location, "~/Documents/Old")
         XCTAssertEqual(backup.modifiedAt, Self.now - 800 * Self.day)
@@ -57,17 +57,17 @@ final class LargeFilesTests: XCTestCase {
         let fixture = fixture()
         let model = try fixture.makeModel()
         await model.scan()
-        model.fileSelection = [try XCTUnwrap(model.files.first { $0.name == "Holiday.mov" }).id]
+        model.largeFiles.fileSelection = [try XCTUnwrap(model.largeFiles.files.first { $0.name == "Holiday.mov" }).id]
 
-        model.requestMoveFilesToTrash()
+        model.largeFiles.requestMoveFilesToTrash()
         XCTAssertEqual(model.pendingConfirmation?.kind, .moveFilesToTrash)
         XCTAssertTrue(fixture.trash.calls.moved.isEmpty, "asking moves nothing")
 
-        await model.moveSelectedFilesToTrash()
+        await model.largeFiles.moveSelectedFilesToTrash()
 
         XCTAssertEqual(fixture.trash.calls.moved.map(\.lastPathComponent), ["Holiday.mov"])
-        XCTAssertEqual(model.files.map(\.name), ["backup.zip"])
-        XCTAssertTrue(model.fileSelection.isEmpty)
+        XCTAssertEqual(model.largeFiles.files.map(\.name), ["backup.zip"])
+        XCTAssertTrue(model.largeFiles.fileSelection.isEmpty)
         XCTAssertEqual(model.pastCleans.history.first?.freedBytes, 2_000_000_000)
         guard case .finished = model.cleanPhase else { return XCTFail("expected a result with Undo") }
     }
@@ -76,22 +76,22 @@ final class LargeFilesTests: XCTestCase {
         let fixture = fixture()
         let model = try fixture.makeModel()
         await model.scan()
-        model.fileSelection = Set(model.files.map(\.id))
-        await model.moveSelectedFilesToTrash()
+        model.largeFiles.fileSelection = Set(model.largeFiles.files.map(\.id))
+        await model.largeFiles.moveSelectedFilesToTrash()
 
         await model.undoLastClean()
 
         XCTAssertEqual(fixture.trash.calls.restored.count, 2)
-        XCTAssertEqual(model.files.count, 2, "the scan after Undo finds them again")
+        XCTAssertEqual(model.largeFiles.files.count, 2, "the scan after Undo finds them again")
     }
 
     func testANewScanClearsTheFileSelection() async throws {
         let model = try fixture().makeModel()
         await model.scan()
-        model.fileSelection = Set(model.files.map(\.id))
+        model.largeFiles.fileSelection = Set(model.largeFiles.files.map(\.id))
 
         await model.scan()
 
-        XCTAssertTrue(model.fileSelection.isEmpty)
+        XCTAssertTrue(model.largeFiles.fileSelection.isEmpty)
     }
 }
