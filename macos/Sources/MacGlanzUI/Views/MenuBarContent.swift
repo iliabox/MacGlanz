@@ -32,7 +32,7 @@ public struct MenuBarContent: View {
                         value: (Double(battery.chargePercent) / 100).formatted(.percent))
             }
             reading(loc("Trash"), symbol: "trash", value: model.trashSize.map(\.byteString))
-            if let request = model.pendingAgentRequest {
+            if let request = model.agentRequests.pendingAgentRequest {
                 Divider()
                 agentRequestCard(request)
             }
@@ -53,7 +53,7 @@ public struct MenuBarContent: View {
             model.startActivationWatcher()
             while !Task.isCancelled {
                 await model.refreshMenuBar()
-                await model.refreshAgentApproval()
+                await model.agentRequests.refreshAgentApproval()
                 try? await Task.sleep(for: Self.refreshInterval)
             }
         }
@@ -65,29 +65,29 @@ public struct MenuBarContent: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(loc("AI assistant request"), systemImage: "sparkles")
                 .font(.callout.bold())
-            Text(AppModel.question(for: request) + " " + request.totalBytes.byteString)
+            Text(AgentRequestsModel.question(for: request) + " " + request.totalBytes.byteString)
                 .font(.callout)
                 .foregroundStyle(.secondary)
             if let locations = request.locations, !locations.isEmpty {
                 AgentRequestLocations(locations: locations)
             }
-            if model.isAgentRequestApproved {
+            if model.agentRequests.isAgentRequestApproved {
                 approvedSteps(request)
             } else {
                 hint(loc("Nothing has changed yet. Check the request. If you agree, press Approve and MacGlanz will show you a code."))
             }
             HStack(spacing: 8) {
-                if !model.isAgentRequestApproved {
+                if !model.agentRequests.isAgentRequestApproved {
                     Button(loc("Approve"), role: .destructive) {
-                        model.approveAgentRequest(request)
+                        model.agentRequests.approveAgentRequest(request)
                     }
                 }
                 Button(loc("Cancel")) {
-                    model.cancelAgentRequest(request)
+                    model.agentRequests.cancelAgentRequest(request)
                 }
             }
             .buttonStyle(.bordered)
-            if let error = model.agentDecisionError {
+            if let error = model.agentRequests.agentDecisionError {
                 Text(error)
                     .font(.caption)
                     .foregroundStyle(.red)
@@ -107,7 +107,8 @@ public struct MenuBarContent: View {
             .font(.system(size: 22, weight: .bold, design: .monospaced))
             .textSelection(.enabled)
             .accessibilityLabel(loc("Approval code") + " " + request.code)
-        hint(loc("Nothing happens until you do. The code works once, only for this request, until \(AppModel.expiryTime(of: request))."))
+        let expiry = AgentRequestsModel.expiryTime(of: request)
+        hint(loc("Nothing happens until you do. The code works once, only for this request, until \(expiry)."))
     }
 
     private func hint(_ text: String) -> some View {

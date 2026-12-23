@@ -3,11 +3,33 @@
 
 import Foundation
 import MacGlanzCore
+import Observation
 
-/// AI agents (SPEC-016): the MCP server publishes destructive actions it wants to run on a local file
-/// channel; this watcher picks them up, shows them in the menu bar popover and posts one quiet
-/// notification, and the human cancels there or approves, and only then sees the code to type in the chat.
-extension AppModel {
+/// An AI agent's destructive action waiting for the human (SPEC-016 §5), shown in the menu bar.
+@MainActor
+@Observable
+public final class AgentRequestsModel {
+    struct Dependencies {
+        let approvals: any AgentApprovalBridging
+        let notifier: any RunNotifying
+        let clock: any Clock
+    }
+
+    public internal(set) var pendingAgentRequest: PendingAgentRequest?
+    /// True once the person approved it: only then its code is shown.
+    public internal(set) var isAgentRequestApproved = false
+    /// Why the last Approve or Cancel did not reach the agent.
+    public internal(set) var agentDecisionError: String?
+    @ObservationIgnored var agentApprovalTask: Task<Void, Never>?
+    @ObservationIgnored var lastNotifiedAgentCode: String?
+    private let events: EventLog
+    private let dependencies: Dependencies?
+
+    init(events: EventLog, _ dependencies: Dependencies?) {
+        self.events = events
+        self.dependencies = dependencies
+    }
+
     /// How often the watcher looks for a pending agent request.
     static let agentApprovalCheckInterval: Duration = .seconds(2)
 
@@ -28,15 +50,15 @@ extension AppModel {
     /// Reads the channel once: a new request appears in the UI and as a notification; an answered
     /// or expired one disappears.
     public func refreshAgentApproval() async {
-        guard let services else { return }
-        let request = (try? services.approvals.pending()).flatMap { request in
+        guard let dependencies else { return }
+        let request = (try? dependencies.approvals.pending()).flatMap { request in
             // The MCP token expires after 10 minutes; a stale request must not sit in the UI.
-            services.clock.now().timeIntervalSince(request.requestedAt) < Self.agentRequestMaxAge ? request : nil
+            dependencies.clock.now().timeIntervalSince(request.requestedAt) < Self.agentRequestMaxAge ? request : nil
         }
         let newCode = request?.code
         if newCode != nil, newCode != lastNotifiedAgentCode {
             lastNotifiedAgentCode = newCode
-            services.notifier.notify(
+            dependencies.notifier.notify(
                 title: loc("An AI assistant wants to clean"),
                 body: loc("Open the MacGlanz menu bar item to review the request and approve or cancel.")
             )
@@ -45,7 +67,7 @@ extension AppModel {
         if pendingAgentRequest?.code != newCode { agentDecisionError = nil }
         pendingAgentRequest = request
         isAgentRequestApproved = request.map { request in
-            guard let decision = services.approvals.decision(for: request.code) else { return false }
+            guard let decision = dependencies.approvals.decision(for: request.code) else { return false }
             return decision.approved && decision.answersRequest(from: request.requestedAt)
         } ?? false
     }
@@ -75,15 +97,16 @@ extension AppModel {
 
     /// An answer that was not saved never reaches the agent, so the request stays on the screen.
     private func answer(_ request: PendingAgentRequest, approved: Bool) {
-        guard let services else { return }
+        guard let dependencies else { return }
         do {
-            try services.approvals.decide(AgentDecision(code: request.code, approved: approved, decidedAt: services.clock.now()))
+            let decision = AgentDecision(code: request.code, approved: approved, decidedAt: dependencies.clock.now())
+            try dependencies.approvals.decide(decision)
         } catch {
             agentDecisionError = loc("Your answer could not be saved. Try again.")
             return
         }
         agentDecisionError = nil
-        logEvent(.agentDecision, [
+        events.record(.agentDecision, [
             "code": request.code, "decision": approved ? "approved" : "cancelled", "action": request.action.rawValue
         ])
         isAgentRequestApproved = approved

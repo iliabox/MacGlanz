@@ -26,10 +26,10 @@ final class AgentApprovalTests: XCTestCase {
         let model = try fixture.makeModel()
         try fixture.approvals.publish(request())
 
-        await model.refreshAgentApproval()
-        await model.refreshAgentApproval()
+        await model.agentRequests.refreshAgentApproval()
+        await model.agentRequests.refreshAgentApproval()
 
-        XCTAssertEqual(model.pendingAgentRequest, request())
+        XCTAssertEqual(model.agentRequests.pendingAgentRequest, request())
         XCTAssertEqual(fixture.notifier.sent.count, 1, "the watcher runs every 2 seconds; one request is one notification")
         XCTAssertFalse(fixture.notifier.sent.contains { $0.contains("GLZ-AAAA") }, "the code is never put in a notification")
         XCTAssertNil(fixture.approvals.decision(for: "GLZ-AAAA"), "showing a request never answers it")
@@ -39,13 +39,13 @@ final class AgentApprovalTests: XCTestCase {
         let fixture = JunkFixture(now: Self.now)
         let model = try fixture.makeModel()
 
-        try fixture.approvals.publish(request(age: AppModel.agentRequestMaxAge - 1))
-        await model.refreshAgentApproval()
-        XCTAssertNotNil(model.pendingAgentRequest)
+        try fixture.approvals.publish(request(age: AgentRequestsModel.agentRequestMaxAge - 1))
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertNotNil(model.agentRequests.pendingAgentRequest)
 
-        try fixture.approvals.publish(request("GLZ-BBBB", age: AppModel.agentRequestMaxAge))
-        await model.refreshAgentApproval()
-        XCTAssertNil(model.pendingAgentRequest, "a stale request must not be offered for approval")
+        try fixture.approvals.publish(request("GLZ-BBBB", age: AgentRequestsModel.agentRequestMaxAge))
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertNil(model.agentRequests.pendingAgentRequest, "a stale request must not be offered for approval")
         XCTAssertEqual(fixture.notifier.sent.count, 1, "an expired request is not announced")
     }
 
@@ -53,68 +53,68 @@ final class AgentApprovalTests: XCTestCase {
         let fixture = JunkFixture(now: Self.now)
         let model = try fixture.makeModel()
         try fixture.approvals.publish(request())
-        await model.refreshAgentApproval()
+        await model.agentRequests.refreshAgentApproval()
 
         try fixture.approvals.decide(AgentDecision(code: "GLZ-AAAA", approved: false))
-        await model.refreshAgentApproval()
-        XCTAssertNil(model.pendingAgentRequest)
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertNil(model.agentRequests.pendingAgentRequest)
 
         try fixture.approvals.publish(request("GLZ-BBBB"))
-        await model.refreshAgentApproval()
-        XCTAssertEqual(model.pendingAgentRequest?.code, "GLZ-BBBB")
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertEqual(model.agentRequests.pendingAgentRequest?.code, "GLZ-BBBB")
         XCTAssertEqual(fixture.notifier.sent.count, 2)
     }
 
     func testTheCodeIsShownOnlyAfterApproveAndUntilTheServerIsDone() async throws {
         let (fixture, model) = try await modelShowingARequest()
-        XCTAssertFalse(model.isAgentRequestApproved, "no code before Approve")
+        XCTAssertFalse(model.agentRequests.isAgentRequestApproved, "no code before Approve")
 
-        model.approveAgentRequest(request())
-        XCTAssertTrue(model.isAgentRequestApproved)
-        await model.refreshAgentApproval()
-        XCTAssertTrue(model.isAgentRequestApproved, "the watcher keeps the code on the screen")
-        XCTAssertEqual(model.pendingAgentRequest, request())
+        model.agentRequests.approveAgentRequest(request())
+        XCTAssertTrue(model.agentRequests.isAgentRequestApproved)
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertTrue(model.agentRequests.isAgentRequestApproved, "the watcher keeps the code on the screen")
+        XCTAssertEqual(model.agentRequests.pendingAgentRequest, request())
         XCTAssertEqual(fixture.notifier.sent.count, 1)
 
         try fixture.approvals.publish(request("GLZ-BBBB"))
-        await model.refreshAgentApproval()
-        XCTAssertFalse(model.isAgentRequestApproved, "the next request starts from the beginning")
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertFalse(model.agentRequests.isAgentRequestApproved, "the next request starts from the beginning")
 
         try fixture.approvals.publish(nil)
-        await model.refreshAgentApproval()
-        XCTAssertNil(model.pendingAgentRequest)
-        XCTAssertFalse(model.isAgentRequestApproved)
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertNil(model.agentRequests.pendingAgentRequest)
+        XCTAssertFalse(model.agentRequests.isAgentRequestApproved)
     }
 
     func testAnOldApprovalWithTheSameCodeDoesNotShowTheCode() async throws {
         let (fixture, model) = try await modelShowingARequest()
         try fixture.approvals.decide(AgentDecision(code: "GLZ-AAAA", approved: true, decidedAt: Self.now - 60))
 
-        await model.refreshAgentApproval()
+        await model.agentRequests.refreshAgentApproval()
 
-        XCTAssertFalse(model.isAgentRequestApproved)
+        XCTAssertFalse(model.agentRequests.isAgentRequestApproved)
     }
 
     func testAnApprovedRequestCanStillBeCancelled() async throws {
         let (fixture, model) = try await modelShowingARequest()
-        model.approveAgentRequest(request())
+        model.agentRequests.approveAgentRequest(request())
 
-        model.cancelAgentRequest(request())
+        model.agentRequests.cancelAgentRequest(request())
 
         XCTAssertEqual(fixture.approvals.decision(for: "GLZ-AAAA")?.approved, false)
-        XCTAssertNil(model.pendingAgentRequest)
-        XCTAssertFalse(model.isAgentRequestApproved)
+        XCTAssertNil(model.agentRequests.pendingAgentRequest)
+        XCTAssertFalse(model.agentRequests.isAgentRequestApproved)
     }
 
     func testTheCardNamesTheTimeTheCodeStopsWorking() {
         let expected = (Self.now + 600).formatted(date: .omitted, time: .shortened)
-        XCTAssertEqual(AppModel.expiryTime(of: request()), expected)
+        XCTAssertEqual(AgentRequestsModel.expiryTime(of: request()), expected)
     }
 
     func testApproveRecordsAndAuditsTheDecision() async throws {
         let (fixture, model) = try await modelShowingARequest()
 
-        model.approveAgentRequest(request())
+        model.agentRequests.approveAgentRequest(request())
 
         XCTAssertEqual(fixture.approvals.decision(for: "GLZ-AAAA")?.approved, true)
         XCTAssertEqual(decisions(in: fixture), [["code": "GLZ-AAAA", "decision": "approved", "action": "clean"]])
@@ -124,10 +124,10 @@ final class AgentApprovalTests: XCTestCase {
     func testCancelRecordsAndAuditsTheRefusal() async throws {
         let (fixture, model) = try await modelShowingARequest()
 
-        model.cancelAgentRequest(request())
+        model.agentRequests.cancelAgentRequest(request())
 
         XCTAssertEqual(fixture.approvals.decision(for: "GLZ-AAAA")?.approved, false)
-        XCTAssertNil(model.pendingAgentRequest)
+        XCTAssertNil(model.agentRequests.pendingAgentRequest)
         XCTAssertEqual(decisions(in: fixture), [["code": "GLZ-AAAA", "decision": "cancelled", "action": "clean"]])
     }
 
@@ -136,21 +136,21 @@ final class AgentApprovalTests: XCTestCase {
             let (fixture, model) = try await modelShowingARequest()
             fixture.approvals.failDecisions(with: CocoaError(.fileWriteOutOfSpace))
 
-            if approve { model.approveAgentRequest(request()) } else { model.cancelAgentRequest(request()) }
+            if approve { model.agentRequests.approveAgentRequest(request()) } else { model.agentRequests.cancelAgentRequest(request()) }
 
-            XCTAssertEqual(model.pendingAgentRequest, request(), "the agent got no answer, so the request still waits")
-            XCTAssertNotNil(model.agentDecisionError)
-            XCTAssertFalse(model.isAgentRequestApproved, "no code without a saved approval")
+            XCTAssertEqual(model.agentRequests.pendingAgentRequest, request(), "the agent got no answer, so the request still waits")
+            XCTAssertNotNil(model.agentRequests.agentDecisionError)
+            XCTAssertFalse(model.agentRequests.isAgentRequestApproved, "no code without a saved approval")
             XCTAssertEqual(decisions(in: fixture), [], "an answer nobody received is not audited")
 
-            await model.refreshAgentApproval()
-            XCTAssertNotNil(model.agentDecisionError, "the watcher does not wipe the message after 2 seconds")
+            await model.agentRequests.refreshAgentApproval()
+            XCTAssertNotNil(model.agentRequests.agentDecisionError, "the watcher does not wipe the message after 2 seconds")
 
             fixture.approvals.failDecisions(with: nil)
-            if approve { model.approveAgentRequest(request()) } else { model.cancelAgentRequest(request()) }
-            XCTAssertNil(model.agentDecisionError)
-            XCTAssertEqual(model.isAgentRequestApproved, approve)
-            XCTAssertEqual(model.pendingAgentRequest == nil, !approve)
+            if approve { model.agentRequests.approveAgentRequest(request()) } else { model.agentRequests.cancelAgentRequest(request()) }
+            XCTAssertNil(model.agentRequests.agentDecisionError)
+            XCTAssertEqual(model.agentRequests.isAgentRequestApproved, approve)
+            XCTAssertEqual(model.agentRequests.pendingAgentRequest == nil, !approve)
             XCTAssertEqual(decisions(in: fixture).count, 1)
         }
     }
@@ -158,20 +158,20 @@ final class AgentApprovalTests: XCTestCase {
     func testTheSaveErrorGoesAwayWithItsRequest() async throws {
         let (fixture, model) = try await modelShowingARequest()
         fixture.approvals.failDecisions(with: CocoaError(.fileWriteOutOfSpace))
-        model.approveAgentRequest(request())
+        model.agentRequests.approveAgentRequest(request())
 
         try fixture.approvals.publish(request("GLZ-BBBB"))
-        await model.refreshAgentApproval()
+        await model.agentRequests.refreshAgentApproval()
 
-        XCTAssertEqual(model.pendingAgentRequest?.code, "GLZ-BBBB")
-        XCTAssertNil(model.agentDecisionError)
+        XCTAssertEqual(model.agentRequests.pendingAgentRequest?.code, "GLZ-BBBB")
+        XCTAssertNil(model.agentRequests.agentDecisionError)
     }
 
     func testTheQuestionTellsCleanAndUndoApart() {
         let undo = PendingAgentRequest(code: "GLZ-AAAA", action: .undo, summary: "", itemCount: 2, totalBytes: 1)
 
-        XCTAssertTrue(AppModel.question(for: request()).contains("2"))
-        XCTAssertNotEqual(AppModel.question(for: request()), AppModel.question(for: undo))
+        XCTAssertTrue(AgentRequestsModel.question(for: request()).contains("2"))
+        XCTAssertNotEqual(AgentRequestsModel.question(for: request()), AgentRequestsModel.question(for: undo))
     }
 
     func testTheWatcherPicksUpARequestAndStartsOnce() async throws {
@@ -179,22 +179,22 @@ final class AgentApprovalTests: XCTestCase {
         let model = try fixture.makeModel()
         try fixture.approvals.publish(request())
 
-        model.startAgentApprovalWatcher()
-        let first = try XCTUnwrap(model.agentApprovalTask)
-        model.startAgentApprovalWatcher()
+        model.agentRequests.startAgentApprovalWatcher()
+        let first = try XCTUnwrap(model.agentRequests.agentApprovalTask)
+        model.agentRequests.startAgentApprovalWatcher()
         defer { first.cancel() }
 
-        XCTAssertEqual(model.agentApprovalTask, first, "a second start keeps the running watcher")
-        for _ in 0..<10_000 where model.pendingAgentRequest == nil { await Task.yield() }
-        XCTAssertEqual(model.pendingAgentRequest?.code, "GLZ-AAAA")
+        XCTAssertEqual(model.agentRequests.agentApprovalTask, first, "a second start keeps the running watcher")
+        for _ in 0..<10_000 where model.agentRequests.pendingAgentRequest == nil { await Task.yield() }
+        XCTAssertEqual(model.agentRequests.pendingAgentRequest?.code, "GLZ-AAAA")
     }
 
     private func modelShowingARequest() async throws -> (JunkFixture, AppModel) {
         let fixture = JunkFixture(now: Self.now)
         let model = try fixture.makeModel()
         try fixture.approvals.publish(request())
-        await model.refreshAgentApproval()
-        XCTAssertNotNil(model.pendingAgentRequest)
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertNotNil(model.agentRequests.pendingAgentRequest)
         return (fixture, model)
     }
 

@@ -256,7 +256,7 @@ final class ScreenContentTests: XCTestCase {
         ))
         let empty = try JunkFixture(now: now).makeModel()
         let filled = try fixture.makeModel()
-        await filled.refreshAgentApproval()
+        await filled.agentRequests.refreshAgentApproval()
 
         try assertShows(MenuBarContent(showMainWindow: { false }, quitApp: {}), empty: empty, filled: filled)
     }

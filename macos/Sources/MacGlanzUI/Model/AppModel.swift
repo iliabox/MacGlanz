@@ -70,6 +70,7 @@ public final class AppModel {
     /// The shared way to the Trash; the properties below show it to the screens.
     public let session: CleanSession
     public let activityLog: ActivityModel
+    public let agentRequests: AgentRequestsModel
     public let privacy: PrivacyModel
     public let performance: PerformanceModel
     public let cloud: CloudModel
@@ -135,14 +136,6 @@ public final class AppModel {
     /// True when the last scheduled run caught up a run missed while the Mac was asleep (§6).
     public internal(set) var lastScheduledRunWasCatchUp = false
     @ObservationIgnored var scheduleTask: Task<Void, Never>?
-    /// An AI agent's destructive action waiting for the human (SPEC-016 §5), shown in the menu bar.
-    public internal(set) var pendingAgentRequest: PendingAgentRequest?
-    /// True once the person approved it: only then its code is shown.
-    public internal(set) var isAgentRequestApproved = false
-    /// Why the last Approve or Cancel did not reach the agent.
-    public internal(set) var agentDecisionError: String?
-    @ObservationIgnored var agentApprovalTask: Task<Void, Never>?
-    @ObservationIgnored var lastNotifiedAgentCode: String?
     public let storage: [StorageSegment]
     public let capacity: Int64
     /// Real startup-disk reading; nil until read or in previews.
@@ -183,6 +176,7 @@ public final class AppModel {
         self.storageMap = screens.storageMap
         self.applications = screens.applications
         self.activityLog = screens.activityLog
+        self.agentRequests = screens.agentRequests
         self.folderRows = services?.folderGrants.map(Self.rows(of:)) ?? []
         let language = services?.preferences.language ?? .system
         self.launchLanguage = language

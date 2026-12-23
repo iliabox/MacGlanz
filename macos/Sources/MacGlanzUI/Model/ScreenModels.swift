@@ -16,6 +16,7 @@ struct ScreenModels {
     let storageMap: SpaceMapModel
     let applications: ApplicationsModel
     let activityLog: ActivityModel
+    let agentRequests: AgentRequestsModel
 
     init(services: AppServices?, sampleApps: [InstalledApp]) {
         let events = EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
@@ -53,6 +54,9 @@ struct ScreenModels {
                 orphanFinder: $0.orphanFinder, loginItems: $0.loginItems, loginItemSettings: $0.loginItemSettings,
                 filePresenter: $0.filePresenter, clock: $0.clock
             )
+        })
+        agentRequests = AgentRequestsModel(events: events, services.map {
+            AgentRequestsModel.Dependencies(approvals: $0.approvals, notifier: $0.notifier, clock: $0.clock)
         })
         activityLog = ActivityModel(services.map {
             ActivityModel.Dependencies(

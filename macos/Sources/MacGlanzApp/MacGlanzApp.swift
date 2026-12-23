@@ -20,7 +20,7 @@ struct MacGlanzApp: App {
         WindowGroup("MacGlanz", id: "main") {
             RootView()
                 .environment(model)
-                .task { model.startAgentApprovalWatcher() }
+                .task { model.agentRequests.startAgentApprovalWatcher() }
         }
         .defaultSize(width: 980, height: 640)
         .windowResizability(.contentMinSize)
