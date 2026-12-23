@@ -206,32 +206,78 @@ enum CompositionRoot {
     /// The real `AppServices` for the app's model, built from the shared infrastructure.
     private static func makeServices(_ infra: Infra) -> AppServices {
         let engine = infra.engine
+        let preferences = ManagedPreferencesStore(base: DefaultsPreferencesStore(), managed: engine.managed)
+        return AppServices(
+            cleaning: cleaning(infra, engine: engine),
+            storage: storage(infra, engine: engine),
+            applications: applications(engine: engine),
+            performance: performance(),
+            privacy: privacy(engine: engine),
+            settings: settings(engine: engine, preferences: preferences),
+            automation: automation(engine: engine),
+            records: records(engine: engine),
+            homeDirectory: engine.homeDirectory,
+            filePresenter: FinderFilePresenter()
+        )
+    }
+
+    private static func cleaning(_ infra: Infra, engine: Engine) -> CleaningModules {
         let fileSystem = engine.fileSystem
         let store = engine.store
         let home = engine.homeDirectory
         let index = engine.diskIndex
         let ignore = engine.ignore
-        let audit = engine.audit
-        let preferences = ManagedPreferencesStore(base: DefaultsPreferencesStore(), managed: engine.managed)
-        return AppServices(
-            smartScanner: infra.smartScan, cleaner: engine.cleaner, junkRules: infra.rules, history: engine.history,
-            trashInspector: UserTrashInspector(fileSystem: fileSystem, index: index, homeDirectory: home),
-            trashOpener: FinderTrashOpener(),
-            homeDirectory: home,
-            filePresenter: FinderFilePresenter(),
+        return CleaningModules(
+            smartScanner: infra.smartScan,
+            cleaner: engine.cleaner,
+            junkRules: infra.rules,
+            history: engine.history,
+            restrictions: engine.restrictions,
             ignoreStore: ignore,
-            preferences: preferences,
-            managedSettings: preferences,
-            relauncher: ProcessRelauncher(),
+            shredder: Shredder(store: store, homeDirectory: home),
+            trashInspector: UserTrashInspector(fileSystem: fileSystem, index: index, homeDirectory: home),
+            trashOpener: FinderTrashOpener()
+        )
+    }
+
+    private static func storage(_ infra: Infra, engine: Engine) -> StorageModules {
+        let fileSystem = engine.fileSystem
+        let home = engine.homeDirectory
+        let index = engine.diskIndex
+        let ignore = engine.ignore
+        return StorageModules(
+            diskIndex: index,
             spaceMapBuilder: SpaceMapBuilder(fileSystem: fileSystem, ignore: ignore, homeDirectory: home),
             volumes: MountedVolumes(),
             duplicateFinder: engine.duplicateFinder,
+            // SPEC-017: read-only similar-photos finder over ~/Pictures, without the Photos library.
+            similarPhotoFinder: SimilarPhotoFinder(
+                fileSystem: fileSystem, pixels: ImageIOPixelReader(), flags: URLResourceFileFlags(),
+                ignore: ignore, homeDirectory: home
+            ),
+            // SPEC-018: read-only cloud-storage analysis + OS eviction per selected item.
+            cloudAnalyzer: CloudStorageAnalyzer(fileSystem: fileSystem, flags: URLResourceFileFlags()),
+            cloudEvictor: BrctlEvictor(),
+            folderGrants: infra.grants
+        )
+    }
+
+    private static func applications(engine: Engine) -> ApplicationModules {
+        let fileSystem = engine.fileSystem
+        let home = engine.homeDirectory
+        let index = engine.diskIndex
+        return ApplicationModules(
             appIndex: engine.appIndex,
             leftoverLocator: engine.leftoverLocator,
             runningApps: WorkspaceRunningApps(),
             orphanFinder: orphanFinder(fileSystem: fileSystem, index: index, home: home),
             loginItems: loginItems(fileSystem: fileSystem, home: home),
-            loginItemSettings: LoginItemSettingsOpener(),
+            loginItemSettings: LoginItemSettingsOpener()
+        )
+    }
+
+    private static func performance() -> PerformanceModules {
+        PerformanceModules(
             health: HealthChecker(readings: SystemReadings()),
             maintenance: Maintenance(runner: FoundationProcessRunner(), space: SystemReadings()),
             clipboard: Pasteboard(),
@@ -240,33 +286,52 @@ enum CompositionRoot {
             ),
             appQuitter: WorkspaceRegularApps(),
             cpuLoad: CPULoad(sampler: HostCPUTicks()),
+            // SPEC-010 REQ-MBA-02/05: network throughput for the agent, and its start at login.
+            networkActivity: NetworkThroughput(reading: SystemNetworkBytes(), clock: SystemClock())
+        )
+    }
+
+    private static func privacy(engine: Engine) -> PrivacyModules {
+        let fileSystem = engine.fileSystem
+        let home = engine.homeDirectory
+        let index = engine.diskIndex
+        return PrivacyModules(
             browserData: browserData(fileSystem: fileSystem, index: index, home: home),
             permissions: PermissionAuditor.standard(names: WorkspaceRunningApps()),
-            shredder: Shredder(store: store, homeDirectory: home),
-            audit: audit,
-            power: SystemPowerState(), notifier: QuietNotifier(),
-            diskIndex: index,
-            approvals: engine.approvals,
-            recentItems: RecentItemsClearer(),
-            restrictions: engine.restrictions,
-            snapshotStore: FileSnapshotStore(folderURL: FileSnapshotStore.defaultLocation(), store: store),
-            snapshotCapturer: DiskSnapshotBuilder(fileSystem: fileSystem, ignore: ignore),
-            appVersion: AppMetadata.ofRunningApp().version,
-            auditRenderer: PDFKitAuditReportRenderer(),
-            // SPEC-010 REQ-MBA-02/05: network throughput for the agent, and its start at login.
-            networkActivity: NetworkThroughput(reading: SystemNetworkBytes(), clock: SystemClock()),
+            recentItems: RecentItemsClearer()
+        )
+    }
+
+    private static func settings(engine: Engine, preferences: ManagedPreferencesStore) -> SettingsModules {
+        SettingsModules(
+            preferences: preferences,
+            managedSettings: preferences,
+            relauncher: ProcessRelauncher(),
             agentLoginItem: BuildFlavor.isMAS ? nil : SMAppServiceRegistrar(),
             // SPEC-019: the loaded plugin rule files, listed in Settings → Rules.
-            rulePlugins: engine.loadedRules?.plugins ?? [],
-            // SPEC-018: read-only cloud-storage analysis + OS eviction per selected item.
-            cloudAnalyzer: CloudStorageAnalyzer(fileSystem: fileSystem, flags: URLResourceFileFlags()),
-            cloudEvictor: BrctlEvictor(),
-            // SPEC-017: read-only similar-photos finder over ~/Pictures, without the Photos library.
-            similarPhotoFinder: SimilarPhotoFinder(
-                fileSystem: fileSystem, pixels: ImageIOPixelReader(), flags: URLResourceFileFlags(),
-                ignore: ignore, homeDirectory: home
-            ),
-            folderGrants: infra.grants
+            rulePlugins: engine.loadedRules?.plugins ?? []
+        )
+    }
+
+    private static func automation(engine: Engine) -> AutomationModules {
+        AutomationModules(
+            power: SystemPowerState(),
+            notifier: QuietNotifier(),
+            approvals: engine.approvals
+        )
+    }
+
+    private static func records(engine: Engine) -> RecordModules {
+        let fileSystem = engine.fileSystem
+        let store = engine.store
+        let ignore = engine.ignore
+        let audit = engine.audit
+        return RecordModules(
+            audit: audit,
+            auditRenderer: PDFKitAuditReportRenderer(),
+            appVersion: AppMetadata.ofRunningApp().version,
+            snapshotStore: FileSnapshotStore(folderURL: FileSnapshotStore.defaultLocation(), store: store),
+            snapshotCapturer: DiskSnapshotBuilder(fileSystem: fileSystem, ignore: ignore)
         )
     }
 

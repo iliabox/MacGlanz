@@ -29,9 +29,9 @@ struct ScreenModels {
     let diskHistory: DiskHistoryModel
 
     init(services: AppServices?, junk: [JunkCategory], sampleFiles: [LargeFile], sampleApps: [InstalledApp]) {
-        let events = EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
-        let session = CleanSession(cleaner: services?.cleaner, isDryRun: services?.preferences.dryRun ?? false)
-        let folders = FoldersModel(grants: services?.folderGrants)
+        let events = EventLog(audit: services?.records.audit, clock: services?.clock ?? SystemClock())
+        let session = CleanSession(cleaner: services?.cleaning.cleaner, isDryRun: services?.settings.preferences.dryRun ?? false)
+        let folders = FoldersModel(grants: services?.storage.folderGrants)
         let chosen: @MainActor () -> [URL] = { folders.chosenFolders }
         self.session = session
         self.folders = folders

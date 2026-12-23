@@ -7,9 +7,11 @@ import MacGlanzCore
 extension SettingsModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            preferences: services.preferences, managedSettings: services.managedSettings, relauncher: services.relauncher,
-            agentLoginItem: services.agentLoginItem, ignoreStore: services.ignoreStore, rulePlugins: services.rulePlugins,
-            ruleCount: services.junkRules.all.count, homeDirectory: services.homeDirectory
+            preferences: services.settings.preferences, managedSettings: services.settings.managedSettings,
+            relauncher: services.settings.relauncher,
+            agentLoginItem: services.settings.agentLoginItem, ignoreStore: services.cleaning.ignoreStore,
+            rulePlugins: services.settings.rulePlugins,
+            ruleCount: services.cleaning.junkRules.all.count, homeDirectory: services.homeDirectory
         )
     }
 }
@@ -17,24 +19,26 @@ extension SettingsModel.Dependencies {
 extension ScheduleModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            preferences: services.preferences, managedSettings: services.managedSettings, power: services.power,
-            notifier: services.notifier, clock: services.clock, diskIndex: services.diskIndex,
-            restrictions: services.restrictions, rules: services.junkRules
+            preferences: services.settings.preferences, managedSettings: services.settings.managedSettings,
+            power: services.automation.power,
+            notifier: services.automation.notifier, clock: services.clock, diskIndex: services.storage.diskIndex,
+            restrictions: services.cleaning.restrictions, rules: services.cleaning.junkRules
         )
     }
 }
 
 extension MenuBarModel.Dependencies {
     init(_ services: AppServices) {
-        self.init(cpuLoad: services.cpuLoad, networkActivity: services.networkActivity)
+        self.init(cpuLoad: services.performance.cpuLoad, networkActivity: services.performance.networkActivity)
     }
 }
 
 extension PrivacyModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            browserData: services.browserData, runningApps: services.runningApps, recentItems: services.recentItems,
-            permissions: services.permissions
+            browserData: services.privacy.browserData, runningApps: services.applications.runningApps,
+            recentItems: services.privacy.recentItems,
+            permissions: services.privacy.permissions
         )
     }
 }
@@ -42,35 +46,35 @@ extension PrivacyModel.Dependencies {
 extension PerformanceModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            health: services.health, maintenance: services.maintenance, clipboard: services.clipboard,
-            processes: services.processes, appQuitter: services.appQuitter
+            health: services.performance.health, maintenance: services.performance.maintenance, clipboard: services.performance.clipboard,
+            processes: services.performance.processes, appQuitter: services.performance.appQuitter
         )
     }
 }
 
 extension CloudModel.Dependencies {
     init(_ services: AppServices) {
-        self.init(analyzer: services.cloudAnalyzer, evictor: services.cloudEvictor, homeDirectory: services.homeDirectory)
+        self.init(analyzer: services.storage.cloudAnalyzer, evictor: services.storage.cloudEvictor, homeDirectory: services.homeDirectory)
     }
 }
 
 extension SimilarPhotosModel.Dependencies {
     init(_ services: AppServices, chosenFolders: @escaping @MainActor () -> [URL]) {
-        self.init(finder: services.similarPhotoFinder, chosenFolders: chosenFolders)
+        self.init(finder: services.storage.similarPhotoFinder, chosenFolders: chosenFolders)
     }
 }
 
 extension DuplicatesModel.Dependencies {
     init(_ services: AppServices, chosenFolders: @escaping @MainActor () -> [URL]) {
-        self.init(finder: services.duplicateFinder, chosenFolders: chosenFolders, filePresenter: services.filePresenter)
+        self.init(finder: services.storage.duplicateFinder, chosenFolders: chosenFolders, filePresenter: services.filePresenter)
     }
 }
 
 extension SpaceMapModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            builder: services.spaceMapBuilder, volumes: services.volumes, grants: services.folderGrants,
-            homeDirectory: services.homeDirectory, filePresenter: services.filePresenter, ignoreStore: services.ignoreStore
+            builder: services.storage.spaceMapBuilder, volumes: services.storage.volumes, grants: services.storage.folderGrants,
+            homeDirectory: services.homeDirectory, filePresenter: services.filePresenter, ignoreStore: services.cleaning.ignoreStore
         )
     }
 }
@@ -78,9 +82,10 @@ extension SpaceMapModel.Dependencies {
 extension ApplicationsModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            appIndex: services.appIndex, leftoverLocator: services.leftoverLocator, runningApps: services.runningApps,
-            orphanFinder: services.orphanFinder, loginItems: services.loginItems,
-            loginItemSettings: services.loginItemSettings, filePresenter: services.filePresenter, clock: services.clock
+            appIndex: services.applications.appIndex, leftoverLocator: services.applications.leftoverLocator,
+            runningApps: services.applications.runningApps,
+            orphanFinder: services.applications.orphanFinder, loginItems: services.applications.loginItems,
+            loginItemSettings: services.applications.loginItemSettings, filePresenter: services.filePresenter, clock: services.clock
         )
     }
 }
@@ -88,34 +93,34 @@ extension ApplicationsModel.Dependencies {
 extension ActivityModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            audit: services.audit, renderer: services.auditRenderer, appVersion: services.appVersion,
-            rules: services.junkRules, clock: services.clock
+            audit: services.records.audit, renderer: services.records.auditRenderer, appVersion: services.records.appVersion,
+            rules: services.cleaning.junkRules, clock: services.clock
         )
     }
 }
 
 extension AgentRequestsModel.Dependencies {
     init(_ services: AppServices) {
-        self.init(approvals: services.approvals, notifier: services.notifier, clock: services.clock)
+        self.init(approvals: services.automation.approvals, notifier: services.automation.notifier, clock: services.clock)
     }
 }
 
 extension TrashModel.Dependencies {
     init(_ services: AppServices) {
-        self.init(inspector: services.trashInspector, opener: services.trashOpener)
+        self.init(inspector: services.cleaning.trashInspector, opener: services.cleaning.trashOpener)
     }
 }
 
 extension HistoryModel.Dependencies {
     init(_ services: AppServices) {
-        self.init(history: services.history, cleaner: services.cleaner)
+        self.init(history: services.cleaning.history, cleaner: services.cleaning.cleaner)
     }
 }
 
 extension DiskHistoryModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            store: services.snapshotStore, capturer: services.snapshotCapturer, homeDirectory: services.homeDirectory,
+            store: services.records.snapshotStore, capturer: services.records.snapshotCapturer, homeDirectory: services.homeDirectory,
             clock: services.clock
         )
     }
@@ -124,8 +129,8 @@ extension DiskHistoryModel.Dependencies {
 extension AppModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            scanner: services.smartScanner, cleaner: services.cleaner, health: services.health,
-            diskIndex: services.diskIndex, ignoreStore: services.ignoreStore, filePresenter: services.filePresenter,
+            scanner: services.cleaning.smartScanner, cleaner: services.cleaning.cleaner, health: services.performance.health,
+            diskIndex: services.storage.diskIndex, ignoreStore: services.cleaning.ignoreStore, filePresenter: services.filePresenter,
             homeDirectory: services.homeDirectory
         )
     }
@@ -133,7 +138,7 @@ extension AppModel.Dependencies {
 
 extension CleanupModel.Dependencies {
     init(_ services: AppServices) {
-        self.init(rules: services.junkRules, homeDirectory: services.homeDirectory)
+        self.init(rules: services.cleaning.junkRules, homeDirectory: services.homeDirectory)
     }
 }
 
@@ -141,7 +146,7 @@ extension LargeFilesModel.Dependencies {
     init(_ services: AppServices, allowsShredding: @escaping @MainActor () -> Bool) {
         self.init(
             clock: services.clock, homeDirectory: services.homeDirectory, filePresenter: services.filePresenter,
-            ignoreStore: services.ignoreStore, shredder: services.shredder, allowsShredding: allowsShredding
+            ignoreStore: services.cleaning.ignoreStore, shredder: services.cleaning.shredder, allowsShredding: allowsShredding
         )
     }
 }

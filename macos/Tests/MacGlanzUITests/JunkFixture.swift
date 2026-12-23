@@ -157,27 +157,103 @@ struct JunkFixture {
         )
         let settings = ManagedPreferencesStore(base: preferences, managed: managed)
         let services = AppServices(
-            smartScanner: scanner ?? StubScanner(items: items), cleaner: cleaner, junkRules: try rules(),
-            history: history, trashInspector: trashInspector, trashOpener: trashOpener, homeDirectory: Self.home,
-            filePresenter: filePresenter, ignoreStore: ignoreStore,
-            preferences: settings, managedSettings: settings,
-            relauncher: relauncher, spaceMapBuilder: spaceMapBuilder, volumes: volumes,
-            duplicateFinder: duplicateFinder, appIndex: appIndex, leftoverLocator: leftoverLocator,
-            runningApps: runningApps, orphanFinder: orphanFinder,
-            loginItems: loginItems, loginItemSettings: loginSettings,
-            health: health, maintenance: maintenance, clipboard: clipboard,
-            processes: processes, appQuitter: appQuitter, cpuLoad: cpuLoad,
-            browserData: browserData,
-            permissions: permissions, shredder: shredder, audit: audit,
-            power: power, notifier: notifier, clock: MockClock(now),
-            diskIndex: diskIndex, approvals: approvals, recentItems: recentItems,
-            restrictions: CleanRestrictions(managed: managed),
-            snapshotStore: snapshotStore, snapshotCapturer: snapshotCapturer,
-            appVersion: "9.9-test", auditRenderer: auditRenderer,
-            networkActivity: networkActivity, agentLoginItem: agentLoginItem,
-            cloudAnalyzer: cloudAnalyzer, cloudEvictor: cloudEvictor, similarPhotoFinder: similarPhotoFinder,
-            folderGrants: folderGrants
+            cleaning: try cleaningModules(cleaner: cleaner),
+            storage: storageModules(),
+            applications: applicationsModules(),
+            performance: performanceModules(),
+            privacy: privacyModules(),
+            settings: settingsModules(settings),
+            automation: automationModules(),
+            records: recordsModules(),
+            homeDirectory: Self.home,
+            clock: MockClock(now),
+            filePresenter: filePresenter
         )
         return AppModel(services: services)
+    }
+
+    private func cleaningModules(cleaner: any Cleaning) throws -> CleaningModules {
+        .init(
+            smartScanner: scanner ?? StubScanner(items: items),
+            cleaner: cleaner,
+            junkRules: try rules(),
+            history: history,
+            restrictions: CleanRestrictions(managed: managed),
+            ignoreStore: ignoreStore,
+            shredder: shredder,
+            trashInspector: trashInspector,
+            trashOpener: trashOpener
+        )
+    }
+
+    private func storageModules() -> StorageModules {
+        .init(
+            diskIndex: diskIndex,
+            spaceMapBuilder: spaceMapBuilder,
+            volumes: volumes,
+            duplicateFinder: duplicateFinder,
+            similarPhotoFinder: similarPhotoFinder,
+            cloudAnalyzer: cloudAnalyzer,
+            cloudEvictor: cloudEvictor,
+            folderGrants: folderGrants
+        )
+    }
+
+    private func applicationsModules() -> ApplicationModules {
+        .init(
+            appIndex: appIndex,
+            leftoverLocator: leftoverLocator,
+            runningApps: runningApps,
+            orphanFinder: orphanFinder,
+            loginItems: loginItems,
+            loginItemSettings: loginSettings
+        )
+    }
+
+    private func performanceModules() -> PerformanceModules {
+        .init(
+            health: health,
+            maintenance: maintenance,
+            clipboard: clipboard,
+            processes: processes,
+            appQuitter: appQuitter,
+            cpuLoad: cpuLoad,
+            networkActivity: networkActivity
+        )
+    }
+
+    private func privacyModules() -> PrivacyModules {
+        .init(
+            browserData: browserData,
+            permissions: permissions,
+            recentItems: recentItems
+        )
+    }
+
+    private func settingsModules(_ settings: ManagedPreferencesStore) -> SettingsModules {
+        .init(
+            preferences: settings,
+            managedSettings: settings,
+            relauncher: relauncher,
+            agentLoginItem: agentLoginItem
+        )
+    }
+
+    private func automationModules() -> AutomationModules {
+        .init(
+            power: power,
+            notifier: notifier,
+            approvals: approvals
+        )
+    }
+
+    private func recordsModules() -> RecordModules {
+        .init(
+            audit: audit,
+            auditRenderer: auditRenderer,
+            appVersion: "9.9-test",
+            snapshotStore: snapshotStore,
+            snapshotCapturer: snapshotCapturer
+        )
     }
 }

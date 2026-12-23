@@ -98,10 +98,10 @@ public final class AppModel {
         capacity: Int64 = PreviewData.capacity
     ) {
         dependencies = services.map { .init($0) }
-        events = EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
+        events = EventLog(audit: services?.records.audit, clock: services?.clock ?? SystemClock())
         screens = ScreenModels(
             services: services,
-            junk: junk ?? services.map { JunkCategory.categories(for: $0.junkRules) } ?? PreviewData.junk,
+            junk: junk ?? services.map { JunkCategory.categories(for: $0.cleaning.junkRules) } ?? PreviewData.junk,
             sampleFiles: files, sampleApps: apps
         )
         self.storage = storage
