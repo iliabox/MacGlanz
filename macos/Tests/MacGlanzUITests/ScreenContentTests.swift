@@ -84,7 +84,7 @@ final class ScreenContentTests: XCTestCase {
         let finder = { StubDuplicateFinder(DuplicateResult(groups: [group], warnings: [])) }
         let empty = try JunkFixture(duplicateFinder: finder()).makeModel()
         let filled = try JunkFixture(duplicateFinder: finder()).makeModel()
-        await filled.findDuplicates()
+        await filled.duplicates.findDuplicates()
 
         try assertShows(DuplicatesView(), empty: empty, filled: filled)
     }

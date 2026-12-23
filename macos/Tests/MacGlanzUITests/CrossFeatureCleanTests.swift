@@ -28,7 +28,7 @@ final class CrossFeatureCleanTests: XCTestCase {
         )
         let model = try fixture.makeModel()
         await model.scan()
-        await model.findDuplicates()
+        await model.duplicates.findDuplicates()
         await model.findOrphans()
         return (model, fixture)
     }
@@ -44,7 +44,7 @@ final class CrossFeatureCleanTests: XCTestCase {
         try await moveSharedFile(model)
 
         XCTAssertEqual(model.files, [])
-        XCTAssertEqual(model.duplicateGroups.first?.copies, [Self.third])
+        XCTAssertEqual(model.duplicates.duplicateGroups.first?.copies, [Self.third])
         XCTAssertEqual(model.orphans, [])
     }
 
@@ -56,7 +56,7 @@ final class CrossFeatureCleanTests: XCTestCase {
 
         XCTAssertEqual(fixture.duplicateFinder.calls, 2)
         XCTAssertEqual(fixture.orphanFinder.calls, 2)
-        XCTAssertEqual(model.duplicateGroups.first?.copies, [Self.shared, Self.third])
+        XCTAssertEqual(model.duplicates.duplicateGroups.first?.copies, [Self.shared, Self.third])
         XCTAssertEqual(model.orphans.count, 1)
     }
 }

@@ -15,6 +15,17 @@ extension AppModel {
         }
     }
 
+    /// A path with the home folder written as `~`.
+    public func displayPath(_ path: URL) -> String {
+        guard let services else { return PathMath.path(of: path) }
+        return PathMath.abbreviatingHome(path, homeDirectory: services.homeDirectory)
+    }
+
+    /// Shows any file of a list in Finder.
+    public func revealPath(_ path: URL) {
+        services?.filePresenter.reveal([path])
+    }
+
     public func revealFiles(_ ids: Set<LargeFile.ID>) {
         services?.filePresenter.reveal(urls(of: ids))
     }

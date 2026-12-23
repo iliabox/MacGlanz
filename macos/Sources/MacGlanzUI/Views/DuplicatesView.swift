@@ -16,18 +16,18 @@ struct DuplicatesView: View {
                 title: loc("Duplicates"),
                 subtitle: loc("Files with exactly the same content. One copy of each always stays.")
             ) {
-                Button(loc("Find Duplicates"), systemImage: "doc.on.doc") { model.startFindingDuplicates() }
+                Button(loc("Find Duplicates"), systemImage: "doc.on.doc") { model.duplicates.startFindingDuplicates() }
                     .buttonStyle(.glassProminent)
-                    .disabled(model.isFindingDuplicates || model.isCleaning)
+                    .disabled(model.duplicates.isFindingDuplicates || model.isCleaning)
             }
             CleanResultBanner()
             content
-            if !model.duplicateWarnings.isEmpty {
+            if !model.duplicates.duplicateWarnings.isEmpty {
                 Label(loc("Some files could not be read."), systemImage: "exclamationmark.triangle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            if model.duplicatePhase == .ready, !model.duplicateGroups.isEmpty {
+            if model.duplicates.duplicatePhase == .ready, !model.duplicates.duplicateGroups.isEmpty {
                 actionBar
             }
             Divider()
@@ -97,7 +97,7 @@ struct DuplicatesView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch model.duplicatePhase {
+        switch model.duplicates.duplicatePhase {
         case .idle:
             ContentUnavailableView {
                 Label(loc("Find duplicate files"), systemImage: "doc.on.doc")
@@ -109,12 +109,12 @@ struct DuplicatesView: View {
             ProgressView(value: progress) { Text(loc("Comparing files…")) }
                 .frame(maxWidth: 360)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .ready where model.duplicateGroups.isEmpty:
+        case .ready where model.duplicates.duplicateGroups.isEmpty:
             ContentUnavailableView(loc("No duplicates found."), systemImage: "checkmark.circle")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
             List {
-                ForEach(model.duplicateGroups) { group in
+                ForEach(model.duplicates.duplicateGroups) { group in
                     Section {
                         ForEach([group.original] + group.copies, id: \.self) { path in
                             DuplicateRow(group: group, path: path)
@@ -132,17 +132,20 @@ struct DuplicatesView: View {
 
     private var actionBar: some View {
         HStack {
-            Button(loc("Select All Except One Copy")) { model.selectAllDuplicatesExceptKeepers() }
-                .disabled(model.duplicatesToMoveCount == model.markableDuplicatesCount || model.isCleaning || model.isScanning)
-            Button(loc("Deselect All")) { model.deselectAllDuplicates() }
-                .disabled(model.duplicatesToMoveCount == 0 || model.isCleaning || model.isScanning)
-            Text(loc("\(model.duplicatesToMoveCount) marked · \(model.duplicatesToMoveSize.byteString)"))
+            Button(loc("Select All Except One Copy")) { model.duplicates.selectAllDuplicatesExceptKeepers() }
+                .disabled(
+                    model.duplicates.duplicatesToMoveCount == model.duplicates.markableDuplicatesCount
+                        || model.isCleaning || model.isScanning
+                )
+            Button(loc("Deselect All")) { model.duplicates.deselectAllDuplicates() }
+                .disabled(model.duplicates.duplicatesToMoveCount == 0 || model.isCleaning || model.isScanning)
+            Text(loc("\(model.duplicates.duplicatesToMoveCount) marked · \(model.duplicates.duplicatesToMoveSize.byteString)"))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
             Spacer()
-            Button(model.moveFilesActionTitle) { model.requestMoveDuplicatesToTrash() }
+            Button(model.moveFilesActionTitle) { model.duplicates.requestMoveDuplicatesToTrash() }
                 .buttonStyle(.glassProminent)
-                .disabled(model.duplicatesToMoveCount == 0 || model.isCleaning || model.isScanning)
+                .disabled(model.duplicates.duplicatesToMoveCount == 0 || model.isCleaning || model.isScanning)
         }
     }
 }
@@ -192,15 +195,15 @@ private struct DuplicateRow: View {
     let group: DuplicateGroup
     let path: URL
 
-    private var isKept: Bool { PathMath.path(of: model.duplicateKeeper(of: group)) == PathMath.path(of: path) }
+    private var isKept: Bool { PathMath.path(of: model.duplicates.duplicateKeeper(of: group)) == PathMath.path(of: path) }
 
     var body: some View {
         HStack(spacing: 10) {
             Toggle(
                 loc("Move to Trash"),
                 isOn: Binding(
-                    get: { model.isDuplicateMarked(path, in: group) },
-                    set: { _ in model.toggleDuplicate(path, in: group) }
+                    get: { model.duplicates.isDuplicateMarked(path, in: group) },
+                    set: { _ in model.duplicates.toggleDuplicate(path, in: group) }
                 )
             )
             .toggleStyle(.checkbox)
@@ -215,14 +218,14 @@ private struct DuplicateRow: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.green)
             } else {
-                Button(loc("Keep This")) { model.keepDuplicate(path, in: group) }
+                Button(loc("Keep This")) { model.duplicates.keepDuplicate(path, in: group) }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }
         }
         .contextMenu {
-            Button(loc("Quick Look")) { model.quickLookDuplicate(path) }
-            Button(loc("Reveal in Finder")) { model.revealDuplicate(path) }
+            Button(loc("Quick Look")) { model.duplicates.quickLookDuplicate(path) }
+            Button(loc("Reveal in Finder")) { model.duplicates.revealDuplicate(path) }
         }
     }
 }

@@ -74,6 +74,7 @@ public final class AppModel {
     public let performance: PerformanceModel
     public let cloud: CloudModel
     public let similarPhotos: SimilarPhotosModel
+    public let duplicates: DuplicatesModel
     public internal(set) var cleanPhase: CleanPhase {
         get { session.phase }
         set { session.phase = newValue }
@@ -100,16 +101,6 @@ public final class AppModel {
     /// Folders opened below the map's root, outermost first.
     public internal(set) var spaceMapTrail: [SpaceNode] = []
     public internal(set) var spaceMapWarnings: [String] = []
-    /// Duplicates (SPEC-006): the groups found, the copy kept in each and the copies marked for
-    /// the Trash. Nothing is marked until the person marks it.
-    public internal(set) var duplicatePhase: DuplicatePhase = .idle
-    public internal(set) var duplicateGroups: [DuplicateGroup] = []
-    public internal(set) var duplicateWarnings: [String] = []
-    /// Group id → path of the copy kept, when it is not the group's first.
-    var duplicateKeepers: [String: String] = [:]
-    /// Copies the person marked, by path. Empty right after a search.
-    var markedDuplicates: Set<String> = []
-
     public internal(set) var junk: [JunkCategory]
     /// Items found by the last scan; each belongs to the category whose rules found it.
     public internal(set) var junkItems: [ScanItem] = []
@@ -219,6 +210,9 @@ public final class AppModel {
         })
         self.similarPhotos = SimilarPhotosModel(session: session, services.map {
             SimilarPhotosModel.Dependencies(finder: $0.similarPhotoFinder, grants: $0.folderGrants)
+        })
+        self.duplicates = DuplicatesModel(session: session, services.map {
+            DuplicatesModel.Dependencies(finder: $0.duplicateFinder, grants: $0.folderGrants, filePresenter: $0.filePresenter)
         })
         self.activityLog = ActivityModel(services.map {
             ActivityModel.Dependencies(
@@ -384,7 +378,7 @@ public final class AppModel {
         case .cleanJunk: startCleaningSelectedJunk()
         case .moveFilesToTrash: startMovingSelectedFilesToTrash()
         case .moveSpaceItemToTrash(let path): startMovingSpaceItemToTrash(path: path)
-        case .moveDuplicatesToTrash: startMovingDuplicatesToTrash()
+        case .moveDuplicatesToTrash: duplicates.startMovingDuplicatesToTrash()
         case .moveSimilarPhotosToTrash: similarPhotos.startMovingSimilarPhotosToTrash()
         case .moveOrphansToTrash: startMovingOrphansToTrash()
         case .quitProcess(let pid): performance.quitProcess(pid: pid)

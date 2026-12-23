@@ -35,7 +35,7 @@ final class DuplicatesTests: XCTestCase {
     private func found(dryRun: Bool = false) async throws -> (AppModel, JunkFixture) {
         let fixture = fixture(dryRun: dryRun)
         let model = try fixture.makeModel()
-        await model.findDuplicates()
+        await model.duplicates.findDuplicates()
         return (model, fixture)
     }
 
@@ -46,30 +46,30 @@ final class DuplicatesTests: XCTestCase {
     func testNothingIsSearchedUntilAsked() throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        XCTAssertEqual(model.duplicatePhase, .idle)
+        XCTAssertEqual(model.duplicates.duplicatePhase, .idle)
         XCTAssertEqual(fixture.duplicateFinder.calls, 0)
-        XCTAssertEqual(model.duplicateGroups, [])
+        XCTAssertEqual(model.duplicates.duplicateGroups, [])
     }
 
     func testFindingShowsTheGroupsAndMarksNothingByDefault() async throws {
         let (model, fixture) = try await found()
 
         XCTAssertEqual(fixture.duplicateFinder.calls, 1)
-        XCTAssertEqual(model.duplicatePhase, .ready)
-        XCTAssertEqual(model.duplicateGroups.map(\.id), ["v", "p"])
-        XCTAssertEqual(model.duplicateWarnings, ["w"])
-        XCTAssertEqual(model.duplicateKeeper(of: Self.photos), Self.photos.original)
-        XCTAssertFalse(model.isDuplicateMarked(Self.photos.original, in: Self.photos))
-        XCTAssertFalse(model.isDuplicateMarked(Self.photos.copies[0], in: Self.photos))
-        XCTAssertFalse(model.isDuplicateMarked(Self.video.copies[0], in: Self.video))
-        XCTAssertEqual(model.duplicatesToMoveCount, 0)
-        XCTAssertEqual(model.duplicatesToMoveSize, 0)
+        XCTAssertEqual(model.duplicates.duplicatePhase, .ready)
+        XCTAssertEqual(model.duplicates.duplicateGroups.map(\.id), ["v", "p"])
+        XCTAssertEqual(model.duplicates.duplicateWarnings, ["w"])
+        XCTAssertEqual(model.duplicates.duplicateKeeper(of: Self.photos), Self.photos.original)
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.photos.original, in: Self.photos))
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.photos.copies[0], in: Self.photos))
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.video.copies[0], in: Self.video))
+        XCTAssertEqual(model.duplicates.duplicatesToMoveCount, 0)
+        XCTAssertEqual(model.duplicates.duplicatesToMoveSize, 0)
     }
 
     func testEveryCopyButAKeeperCanBeMarked() async throws {
         let (model, _) = try await found()
 
-        XCTAssertEqual(model.markableDuplicatesCount, Self.video.copies.count + Self.photos.copies.count)
+        XCTAssertEqual(model.duplicates.markableDuplicatesCount, Self.video.copies.count + Self.photos.copies.count)
     }
 
     func testAHomePathIsShownWithATilde() async throws {
@@ -81,125 +81,125 @@ final class DuplicatesTests: XCTestCase {
     func testAnotherCopyCanBeKeptInstead() async throws {
         let (model, _) = try await found()
 
-        model.keepDuplicate(Self.photos.copies[1], in: Self.photos)
+        model.duplicates.keepDuplicate(Self.photos.copies[1], in: Self.photos)
 
-        XCTAssertEqual(model.duplicateKeeper(of: Self.photos), Self.photos.copies[1])
-        XCTAssertFalse(model.isDuplicateMarked(Self.photos.original, in: Self.photos))
-        XCTAssertFalse(model.isDuplicateMarked(Self.photos.copies[1], in: Self.photos))
+        XCTAssertEqual(model.duplicates.duplicateKeeper(of: Self.photos), Self.photos.copies[1])
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.photos.original, in: Self.photos))
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.photos.copies[1], in: Self.photos))
     }
 
     func testTheKeptCopyCanNeverBeMarked() async throws {
         let (model, _) = try await found()
 
-        model.toggleDuplicate(Self.photos.original, in: Self.photos)
-        model.toggleDuplicate(Self.photos.copies[0], in: Self.photos)
+        model.duplicates.toggleDuplicate(Self.photos.original, in: Self.photos)
+        model.duplicates.toggleDuplicate(Self.photos.copies[0], in: Self.photos)
 
-        XCTAssertFalse(model.isDuplicateMarked(Self.photos.original, in: Self.photos))
-        XCTAssertTrue(model.isDuplicateMarked(Self.photos.copies[0], in: Self.photos))
-        XCTAssertEqual(model.duplicatesToMoveSize, 1_000)
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.photos.original, in: Self.photos))
+        XCTAssertTrue(model.duplicates.isDuplicateMarked(Self.photos.copies[0], in: Self.photos))
+        XCTAssertEqual(model.duplicates.duplicatesToMoveSize, 1_000)
     }
 
     func testSelectAllMarksEveryCopyExceptTheKeeper() async throws {
         let (model, _) = try await found()
 
-        model.selectAllDuplicatesExceptKeepers()
+        model.duplicates.selectAllDuplicatesExceptKeepers()
 
-        XCTAssertTrue(model.isDuplicateMarked(Self.photos.copies[0], in: Self.photos))
-        XCTAssertTrue(model.isDuplicateMarked(Self.photos.copies[1], in: Self.photos))
-        XCTAssertTrue(model.isDuplicateMarked(Self.video.copies[0], in: Self.video))
-        XCTAssertFalse(model.isDuplicateMarked(Self.photos.original, in: Self.photos))
-        XCTAssertFalse(model.isDuplicateMarked(Self.video.original, in: Self.video))
-        XCTAssertEqual(model.duplicatesToMoveCount, 3)
-        XCTAssertEqual(model.duplicatesToMoveSize, 2_000 + 5_000)
+        XCTAssertTrue(model.duplicates.isDuplicateMarked(Self.photos.copies[0], in: Self.photos))
+        XCTAssertTrue(model.duplicates.isDuplicateMarked(Self.photos.copies[1], in: Self.photos))
+        XCTAssertTrue(model.duplicates.isDuplicateMarked(Self.video.copies[0], in: Self.video))
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.photos.original, in: Self.photos))
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.video.original, in: Self.video))
+        XCTAssertEqual(model.duplicates.duplicatesToMoveCount, 3)
+        XCTAssertEqual(model.duplicates.duplicatesToMoveSize, 2_000 + 5_000)
     }
 
     func testSelectAllRespectsACustomKeeper() async throws {
         let (model, _) = try await found()
-        model.keepDuplicate(Self.photos.copies[1], in: Self.photos)
+        model.duplicates.keepDuplicate(Self.photos.copies[1], in: Self.photos)
 
-        model.selectAllDuplicatesExceptKeepers()
+        model.duplicates.selectAllDuplicatesExceptKeepers()
 
-        XCTAssertTrue(model.isDuplicateMarked(Self.photos.original, in: Self.photos))
-        XCTAssertFalse(model.isDuplicateMarked(Self.photos.copies[1], in: Self.photos))
-        XCTAssertEqual(model.duplicatesToMoveCount, 3)
+        XCTAssertTrue(model.duplicates.isDuplicateMarked(Self.photos.original, in: Self.photos))
+        XCTAssertFalse(model.duplicates.isDuplicateMarked(Self.photos.copies[1], in: Self.photos))
+        XCTAssertEqual(model.duplicates.duplicatesToMoveCount, 3)
     }
 
     func testDeselectAllClearsEveryMark() async throws {
         let (model, _) = try await found()
-        model.selectAllDuplicatesExceptKeepers()
+        model.duplicates.selectAllDuplicatesExceptKeepers()
 
-        model.deselectAllDuplicates()
+        model.duplicates.deselectAllDuplicates()
 
-        XCTAssertEqual(model.duplicatesToMoveCount, 0)
-        XCTAssertEqual(model.duplicatesToMoveSize, 0)
+        XCTAssertEqual(model.duplicates.duplicatesToMoveCount, 0)
+        XCTAssertEqual(model.duplicates.duplicatesToMoveSize, 0)
     }
 
     func testMovingAsksFirstThenMovesEveryMarkedCopyButNeverAKeeper() async throws {
         let (model, fixture) = try await found()
-        model.keepDuplicate(Self.video.copies[0], in: Self.video)
-        model.selectAllDuplicatesExceptKeepers()
+        model.duplicates.keepDuplicate(Self.video.copies[0], in: Self.video)
+        model.duplicates.selectAllDuplicatesExceptKeepers()
 
-        model.requestMoveDuplicatesToTrash()
+        model.duplicates.requestMoveDuplicatesToTrash()
         XCTAssertEqual(model.pendingConfirmation?.kind, .moveDuplicatesToTrash)
         XCTAssertEqual(moved(fixture), [], "asking moves nothing")
-        await model.moveDuplicatesToTrash()
+        await model.duplicates.moveDuplicatesToTrash()
 
         XCTAssertEqual(moved(fixture), ["/Users/test/a/clip.mov", "/Users/test/b/photo.jpg", "/Users/test/c/photo.jpg"])
         XCTAssertEqual(try fixture.history.operations().count, 1)
-        XCTAssertEqual(model.duplicateGroups, [], "a group with one file left is no longer a group")
+        XCTAssertEqual(model.duplicates.duplicateGroups, [], "a group with one file left is no longer a group")
         guard case .finished = model.cleanPhase else { return XCTFail("expected the result banner with Undo") }
     }
 
     func testAGroupWithCopiesLeftStays() async throws {
         let (model, _) = try await found()
-        model.selectAllDuplicatesExceptKeepers()
-        model.toggleDuplicate(Self.photos.copies[1], in: Self.photos)
+        model.duplicates.selectAllDuplicatesExceptKeepers()
+        model.duplicates.toggleDuplicate(Self.photos.copies[1], in: Self.photos)
 
-        await model.moveDuplicatesToTrash()
+        await model.duplicates.moveDuplicatesToTrash()
 
-        XCTAssertEqual(model.duplicateGroups.map(\.id), ["p"])
-        XCTAssertEqual(model.duplicateGroups.first?.copies, [Self.photos.copies[1]])
-        XCTAssertEqual(model.duplicatesToMoveSize, 0, "what was left unmarked stays unmarked")
+        XCTAssertEqual(model.duplicates.duplicateGroups.map(\.id), ["p"])
+        XCTAssertEqual(model.duplicates.duplicateGroups.first?.copies, [Self.photos.copies[1]])
+        XCTAssertEqual(model.duplicates.duplicatesToMoveSize, 0, "what was left unmarked stays unmarked")
     }
 
     func testNothingMarkedNothingAsked() async throws {
         let (model, _) = try await found()
-        model.requestMoveDuplicatesToTrash()
+        model.duplicates.requestMoveDuplicatesToTrash()
         XCTAssertNil(model.pendingConfirmation, "a fresh search marks nothing")
-        model.selectAllDuplicatesExceptKeepers()
-        model.deselectAllDuplicates()
-        model.requestMoveDuplicatesToTrash()
+        model.duplicates.selectAllDuplicatesExceptKeepers()
+        model.duplicates.deselectAllDuplicates()
+        model.duplicates.requestMoveDuplicatesToTrash()
         XCTAssertNil(model.pendingConfirmation)
     }
 
     func testUndoPutsThemBackAndSearchesAgain() async throws {
         let (model, fixture) = try await found()
-        model.selectAllDuplicatesExceptKeepers()
-        await model.moveDuplicatesToTrash()
+        model.duplicates.selectAllDuplicatesExceptKeepers()
+        await model.duplicates.moveDuplicatesToTrash()
 
         await model.undoLastClean()
 
         XCTAssertEqual(fixture.trash.calls.restored.count, 3)
         XCTAssertEqual(fixture.duplicateFinder.calls, 2)
-        XCTAssertEqual(model.duplicateGroups.count, 2)
+        XCTAssertEqual(model.duplicates.duplicateGroups.count, 2)
     }
 
     func testInDryRunModeItOnlyChecks() async throws {
         let (model, fixture) = try await found(dryRun: true)
-        model.selectAllDuplicatesExceptKeepers()
+        model.duplicates.selectAllDuplicatesExceptKeepers()
 
-        model.requestMoveDuplicatesToTrash()
+        model.duplicates.requestMoveDuplicatesToTrash()
         XCTAssertNil(model.pendingConfirmation)
-        await model.moveDuplicatesToTrash()
+        await model.duplicates.moveDuplicatesToTrash()
 
         XCTAssertEqual(moved(fixture), [])
-        XCTAssertEqual(model.duplicateGroups.count, 2)
+        XCTAssertEqual(model.duplicates.duplicateGroups.count, 2)
     }
 
     func testRevealAndQuickLook() async throws {
         let (model, fixture) = try await found()
-        model.revealDuplicate(Self.photos.original)
-        model.quickLookDuplicate(Self.photos.original)
+        model.duplicates.revealDuplicate(Self.photos.original)
+        model.duplicates.quickLookDuplicate(Self.photos.original)
         XCTAssertEqual(fixture.filePresenter.revealed, [[Self.photos.original]])
         XCTAssertEqual(fixture.filePresenter.previewed, [[Self.photos.original]])
     }

@@ -3,6 +3,7 @@
 
 import Foundation
 import MacGlanzCore
+import Observation
 
 public enum DuplicatePhase: Equatable, Sendable {
     case idle
@@ -10,12 +11,33 @@ public enum DuplicatePhase: Equatable, Sendable {
     case ready
 }
 
-/// Duplicates (SPEC-006). Owner decisions: a separate Find Duplicates button; in every group
-/// exactly one copy is kept (the first by path unless another is chosen) and can never be
-/// marked; nothing is marked after a search — the person marks copies by hand, or with
-/// Select All (except the kept copy) / Deselect All; marked copies go to the Trash through the
-/// Cleaner, confirmed, with History and Undo.
-extension AppModel {
+/// Duplicates (SPEC-006): the groups found, the copy kept in each and the copies marked for the
+/// Trash. Nothing is marked until the person marks it.
+@MainActor
+@Observable
+public final class DuplicatesModel: ItemListingFeature {
+    struct Dependencies {
+        let finder: any DuplicateFinding
+        /// Set in the App Store edition: only the chosen folders are looked at.
+        let grants: FolderGrantStore?
+        let filePresenter: any FilePresenting
+    }
+
+    public internal(set) var duplicatePhase: DuplicatePhase = .idle
+    public internal(set) var duplicateGroups: [DuplicateGroup] = []
+    public internal(set) var duplicateWarnings: [String] = []
+    /// Group id → path of the copy kept, when it is not the group's first.
+    var duplicateKeepers: [String: String] = [:]
+    /// Copies the person marked, by path. Empty right after a search.
+    var markedDuplicates: Set<String> = []
+    private let session: CleanSession
+    private let dependencies: Dependencies?
+
+    init(session: CleanSession, _ dependencies: Dependencies?) {
+        self.session = session
+        self.dependencies = dependencies
+    }
+
     public var isFindingDuplicates: Bool {
         if case .searching = duplicatePhase { return true }
         return false
@@ -27,9 +49,10 @@ extension AppModel {
     }
 
     public func findDuplicates() async {
-        guard let services, !isFindingDuplicates else { return }
+        guard let dependencies, !isFindingDuplicates else { return }
         duplicatePhase = .searching(progress: 0)
-        let result = await services.duplicateFinder.findDuplicates(ScanContext(roots: chosenFolders)) { [weak self] fraction in
+        let context = ScanContext(roots: dependencies.grants?.readyFolders ?? [])
+        let result = await dependencies.finder.findDuplicates(context) { [weak self] fraction in
             Task { @MainActor in self?.updateDuplicateProgress(fraction) }
         }
         duplicateGroups = result.groups
@@ -98,52 +121,45 @@ extension AppModel {
     public var duplicatesToMoveSize: Int64 { duplicatesToMove.reduce(0) { $0 + $1.size } }
 
     public func requestMoveDuplicatesToTrash() {
-        guard services != nil, !duplicatesToMove.isEmpty, !isCleaning, !isScanning else { return }
-        // A check moves nothing, so it needs no question.
-        if isDryRun { return startMovingDuplicatesToTrash() }
+        guard session.canStart, !duplicatesToMove.isEmpty else { return }
         let size = duplicatesToMoveSize.byteString
-        pendingConfirmation = PendingConfirmation(
-            kind: .moveDuplicatesToTrash,
-            title: loc("Move \(duplicatesToMoveCount) duplicates to the Trash?"),
-            message: loc("They will free \(size). One copy of each file stays. You can put them back with Undo or from History."),
-            confirmTitle: loc("Move to Trash"),
-            isDestructive: false
-        )
+        session.ask({
+            PendingConfirmation(
+                kind: .moveDuplicatesToTrash,
+                title: loc("Move \(duplicatesToMoveCount) duplicates to the Trash?"),
+                message: loc("They will free \(size). One copy of each file stays. You can put them back with Undo or from History."),
+                confirmTitle: loc("Move to Trash"),
+                isDestructive: false
+            )
+        }, unlessDryRun: startMovingDuplicatesToTrash)
     }
 
     public func startMovingDuplicatesToTrash() {
-        guard services != nil, !isScanning, !isCleaning else { return }
+        guard session.canStart else { return }
         Task { await moveDuplicatesToTrash() }
     }
 
     /// The person has confirmed; the Cleaner still checks every path (SPEC-001).
     public func moveDuplicatesToTrash() async {
-        guard let services, !isScanning, !isCleaning else { return }
-        await moveToTrash(duplicatesToMove, using: services)
-    }
-
-    /// A path with the home folder written as `~`.
-    public func displayPath(_ path: URL) -> String {
-        guard let services else { return PathMath.path(of: path) }
-        return PathMath.abbreviatingHome(path, homeDirectory: services.homeDirectory)
+        guard session.canStart else { return }
+        await session.move(duplicatesToMove)
     }
 
     public func revealDuplicate(_ path: URL) {
-        revealPath(path)
-    }
-
-    /// Shows any file of a list in Finder.
-    public func revealPath(_ path: URL) {
-        services?.filePresenter.reveal([path])
+        dependencies?.filePresenter.reveal([path])
     }
 
     public func quickLookDuplicate(_ path: URL) {
-        services?.filePresenter.preview([path])
+        dependencies?.filePresenter.preview([path])
+    }
+
+    func itemsRestored() async {
+        if duplicatePhase == .ready { await findDuplicates() }
     }
 
     /// Called when a clean finishes: moved files leave their group, and a group with one file
     /// left is no longer a group.
-    func removeFromDuplicates(_ paths: [URL]) {
+    func itemsRemoved(_ paths: [URL]) {
         let moved = Set(paths.map { PathMath.path(of: $0) })
         guard !moved.isEmpty, duplicatePhase == .ready else { return }
         duplicateGroups = duplicateGroups.compactMap { group in
