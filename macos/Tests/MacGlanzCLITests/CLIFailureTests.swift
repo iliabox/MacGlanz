@@ -46,7 +46,7 @@ final class CLIFailureTests: XCTestCase {
         let app = "/Users/test/Applications/Example.app"
         let files = MockFileStore()
         files.addFile(app, size: 5_000)
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: trash, history: InMemoryHistoryStore(), fileSystem: files, ignore: ignore, homeDirectory: CLIHarness.home
         )
         let tool = CommandLineTool(services: CLIServices(
@@ -55,7 +55,7 @@ final class CLIFailureTests: XCTestCase {
             policies: stores ?? StubAgentPolicyStore(), approvals: stores ?? StubApprovalBridge(),
             appIndex: StubAppIndex([AppInfo(bundleID: "com.example.App", name: "Example", path: URL(filePath: app), size: 5_000)]),
             leftoverLocator: StubLeftoverLocator([:]), runningApps: SpyRunningApps(), health: health.map { StubHealth($0) },
-            reportStore: stores, homeDirectory: CLIHarness.home, currentDirectory: CLIHarness.cwd
+            reportStore: stores, restrictions: .none, homeDirectory: CLIHarness.home, currentDirectory: CLIHarness.cwd
         ))
         let code = await tool.run(arguments, currentDirectory: CLIHarness.cwd, homeDirectory: CLIHarness.home)
         return Run(code: code, console: console, audit: audit, trash: trash)

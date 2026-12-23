@@ -22,7 +22,7 @@ final class CleanerAuditTests: XCTestCase {
         let fileSystem = MockFileStore()
         for path in paths { fileSystem.addFile(path, size: 10) }
         let audit = SpyAuditLog()
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: SpyTrashService(), history: InMemoryHistoryStore(), fileSystem: fileSystem, homeDirectory: Self.home, audit: audit
         )
         let items = paths.map { ScanItem(path: URL(filePath: $0), size: 10, category: .systemJunk, ruleID: "caches.user") }

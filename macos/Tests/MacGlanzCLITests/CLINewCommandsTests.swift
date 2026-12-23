@@ -62,7 +62,7 @@ final class CLINewCommandsTests: XCTestCase {
             let fileSystem = MockFileStore()
             fileSystem.addFile("/Users/test/Applications/Example.app", size: 5000)
             fileSystem.addFile("/Users/test/Library/Caches/com.example.App", size: 700)
-            let cleaner = Cleaner(trash: trash, history: history, fileSystem: fileSystem, homeDirectory: home)
+            let cleaner = Cleaner.testing(trash: trash, history: history, fileSystem: fileSystem, homeDirectory: home)
             tool = CommandLineTool(services: CLIServices(
                 modules: Modules(), cleaner: cleaner, history: history, console: console,
                 readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
@@ -78,7 +78,7 @@ final class CLINewCommandsTests: XCTestCase {
                 },
                 ruleFiles: {
                     [("good.json", Data(#"{"rules": []}"#.utf8)), ("bad.json", Data("not json".utf8))]
-                },
+                }, restrictions: .none,
                 homeDirectory: home, currentDirectory: cwd
             ))
         }
@@ -185,12 +185,12 @@ final class CLINewCommandsTests: XCTestCase {
         init() {
             let fileSystem = MockFileStore()
             fileSystem.addFile("/Users/test/x", size: 10)
-            let cleaner = Cleaner(trash: trash, history: history, fileSystem: fileSystem, homeDirectory: home)
+            let cleaner = Cleaner.testing(trash: trash, history: history, fileSystem: fileSystem, homeDirectory: home)
             tool = CommandLineTool(services: CLIServices(
                 modules: QuietModules(), cleaner: cleaner, history: history, console: console,
                 readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
                 audit: NoAuditLog(), policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
-                reportStore: reports, homeDirectory: home, currentDirectory: cwd
+                reportStore: reports, restrictions: .none, homeDirectory: home, currentDirectory: cwd
             ))
         }
 
@@ -216,14 +216,14 @@ final class CLINewCommandsTests: XCTestCase {
         loadRulesWithPlugins: (@Sendable () throws -> PluginLoadResult)? = nil
     ) -> (tool: CommandLineTool, console: SpyConsole) {
         let console = SpyConsole(answers: nil)
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: SpyTrashService(), history: InMemoryHistoryStore(), fileSystem: MockFileStore(), homeDirectory: Self.home
         )
         let tool = CommandLineTool(services: CLIServices(
             modules: Modules(), cleaner: cleaner, history: InMemoryHistoryStore(), console: console,
-            readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
+            readFile: { _ in throw CocoaError(.fileReadNoSuchFile) }, audit: NoAuditLog(),
             policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
-            loadRules: loadRules, ruleFiles: ruleFiles, loadRulesWithPlugins: loadRulesWithPlugins,
+            loadRules: loadRules, ruleFiles: ruleFiles, loadRulesWithPlugins: loadRulesWithPlugins, restrictions: .none,
             homeDirectory: Self.home, currentDirectory: Self.cwd
         ))
         return (tool, console)

@@ -22,7 +22,7 @@ final class ScanModuleCatalogTests: XCTestCase {
                     id: "test.cache", summary: "cache", safety: .safe, rootPath: "~/Library/Caches", pattern: "**",
                     homeDirectory: home
                 )])
-            }
+            }, openFiles: NoOpenFileChecking()
         )
     }
 
@@ -55,7 +55,7 @@ final class ScanModuleCatalogTests: XCTestCase {
         )])
         let catalog = ScanModuleCatalog(
             fileSystem: fileSystem, ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 4,
-            loadRules: { _ in tmpRules }
+            loadRules: { _ in tmpRules }, openFiles: NoOpenFileChecking()
         )
 
         let scanner = try XCTUnwrap(try catalog.scanner(for: "tmp", root: nil))
@@ -96,7 +96,7 @@ final class ScanModuleCatalogTests: XCTestCase {
             loadRules: { home in
                 asked.withLock { $0.append(PathMath.path(of: home)) }
                 return RuleSet(rules: [])
-            }
+            }, openFiles: NoOpenFileChecking()
         )
 
         _ = try catalog.scanner(for: "junk", root: URL(filePath: "/tmp/fake-home", directoryHint: .isDirectory))
@@ -128,7 +128,7 @@ final class ScanModuleCatalogTests: XCTestCase {
         fileSystem.addFile("/Users/test/Downloads/big", size: 200_000_000, modifiedAt: now)
         let chosen = ScanModuleCatalog(
             fileSystem: fileSystem, ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 4,
-            loadRules: { _ in RuleSet(rules: []) },
+            loadRules: { _ in RuleSet(rules: []) }, openFiles: NoOpenFileChecking(),
             chosenRoots: { [URL(filePath: "/Users/test/Downloads", directoryHint: .isDirectory)] }
         )
 
@@ -153,7 +153,7 @@ final class ScanModuleCatalogTests: XCTestCase {
     func testBrokenRulesAreReported() {
         let broken = ScanModuleCatalog(
             fileSystem: MockFileStore(), ignore: IgnoreList(), homeDirectory: home, workerLimit: 4,
-            loadRules: { _ in throw RuleError.invalidFile(source: "x.json", reason: "bad") }
+            loadRules: { _ in throw RuleError.invalidFile(source: "x.json", reason: "bad") }, openFiles: NoOpenFileChecking()
         )
         XCTAssertThrowsError(try broken.scanner(for: "junk", root: nil))
         XCTAssertNotNil(try broken.scanner(for: "large-old-files", root: nil))
@@ -171,7 +171,8 @@ final class ScanModuleCatalogTests: XCTestCase {
         )
         store.addFile("/tmp/extracache/junk.bin", size: 100)
         let full = ScanModuleCatalog(
-            fileSystem: store, ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 2
+            fileSystem: store, ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 2,
+            openFiles: NoOpenFileChecking()
         )
 
         XCTAssertEqual(full.moduleNames, ["junk", "large-old-files", "tmp", "smart-scan"])
@@ -184,7 +185,8 @@ final class ScanModuleCatalogTests: XCTestCase {
     /// The default `loadRules` really loads the bundled rules when the file system can serve them.
     func testTheFullInitLoadsTheBundledRulesForTheJunkModule() throws {
         let full = ScanModuleCatalog(
-            fileSystem: FileManagerFileSystem(), ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 2
+            fileSystem: FileManagerFileSystem(), ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 2,
+            openFiles: NoOpenFileChecking()
         )
 
         let scanner = try XCTUnwrap(try full.scanner(for: "junk", root: nil))

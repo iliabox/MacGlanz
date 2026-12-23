@@ -35,7 +35,7 @@ final class CLIAuditTests: XCTestCase {
             let fileSystem = MockFileStore()
             let box = WriteLog()
             log = box
-            let cleaner = Cleaner(
+            let cleaner = Cleaner.testing(
                 trash: SpyTrashService(), history: InMemoryHistoryStore(),
                 fileSystem: fileSystem, homeDirectory: CLIAuditTests.home
             )
@@ -48,7 +48,7 @@ final class CLIAuditTests: XCTestCase {
                 auditLog: withLog ? audit : nil,
                 reportRenderer: withRenderer ? renderer : nil,
                 writeFile: { data, url in box.append((data, url)) },
-                appVersion: "9.9-test",
+                appVersion: "9.9-test", restrictions: .none,
                 homeDirectory: CLIAuditTests.home, currentDirectory: CLIAuditTests.cwd
             ))
         }

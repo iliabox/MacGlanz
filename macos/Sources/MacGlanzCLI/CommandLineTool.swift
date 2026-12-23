@@ -73,7 +73,7 @@ public struct CLIServices: Sendable {
     public init(
         modules: any ScanModuleProviding, cleaner: any Cleaning, history: any HistoryStore, console: any Console,
         readFile: @escaping @Sendable (URL) throws -> Data,
-        audit: any AuditLogging = NoAuditLog(),
+        audit: any AuditLogging,
         policies: any AgentPolicyStoring, approvals: any AgentApprovalBridging,
         clock: any Clock = SystemClock(),
         duplicateFinder: (any DuplicateFinding)? = nil,
@@ -92,7 +92,7 @@ public struct CLIServices: Sendable {
         appVersion: String = "1.0",
         preferences: (any PreferencesStore)? = nil,
         managedConfig: (any ManagedConfigReading)? = nil,
-        restrictions: CleanRestrictions = .none,
+        restrictions: CleanRestrictions,
         launchdJobs: (any LaunchdJobManaging)? = nil,
         programPath: String = "/usr/local/bin/macglanz-cli",
         homeDirectory: URL = URL(filePath: "/"),

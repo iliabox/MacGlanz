@@ -25,14 +25,14 @@ final class CLIRulePluginTests: XCTestCase {
         init() {
             let bundled = #"{"rules":[{"id":"bundled.one","summary":"Bundled","safety":"safe","rootPath":"/tmp/x","pattern":"**"}]}"#
             store.addFileData("/bundled/rules/core.json", Data(bundled.utf8))
-            let cleaner = Cleaner(
+            let cleaner = Cleaner.testing(
                 trash: SpyTrashService(), history: InMemoryHistoryStore(), fileSystem: store, homeDirectory: CLIRulePluginTests.home
             )
             // A local copy so the @Sendable closures capture a Sendable value, not self.
             let fileStore = store
             tool = CommandLineTool(services: CLIServices(
                 modules: StubModules(), cleaner: cleaner, history: InMemoryHistoryStore(), console: console,
-                readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
+                readFile: { _ in throw CocoaError(.fileReadNoSuchFile) }, audit: NoAuditLog(),
                 policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
                 loadRules: { PluginRuleLoader.load(
                     bundledDirectory: CLIRulePluginTests.bundledDir, pluginDirectories: [CLIRulePluginTests.userDir],
@@ -41,7 +41,7 @@ final class CLIRulePluginTests: XCTestCase {
                 loadRulesWithPlugins: { PluginRuleLoader.load(
                     bundledDirectory: CLIRulePluginTests.bundledDir, pluginDirectories: [CLIRulePluginTests.userDir],
                     fileSystem: fileStore, homeDirectory: CLIRulePluginTests.home
-                ) },
+                ) }, restrictions: .none,
                 homeDirectory: CLIRulePluginTests.home, currentDirectory: CLIRulePluginTests.cwd
             ))
         }

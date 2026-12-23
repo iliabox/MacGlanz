@@ -60,21 +60,22 @@ final class CLIEndToEndTests: XCTestCase {
 
     private func tool(console: SpyConsole, files: [URL: Data]) -> CommandLineTool {
         let trash = StoreTrashService(store: store, homeDirectory: home)
-        let cleaner = Cleaner(trash: trash, history: history, fileSystem: store, homeDirectory: home)
+        let cleaner = Cleaner.testing(trash: trash, history: history, fileSystem: store, homeDirectory: home)
         let rules = RuleSet(rules: [
             // swiftlint:disable:next line_length
             (try? PathRule(id: "logs.app", summary: "App logs", safety: .safe, rootPath: "~/Library/Logs", pattern: "*.log", source: "test", homeDirectory: home))!
         ])
         return CommandLineTool(services: CLIServices(
             modules: ScanModuleCatalog(
-                fileSystem: store, ignore: IgnoreList(), homeDirectory: home, workerLimit: 4, loadRules: { _ in rules }
+                fileSystem: store, ignore: IgnoreList(), homeDirectory: home, workerLimit: 4, loadRules: { _ in rules },
+                openFiles: NoOpenFileChecking()
             ),
             cleaner: cleaner, history: history, console: console,
             readFile: { url in
                 guard let data = files[url] else { throw CocoaError(.fileReadNoSuchFile) }
                 return data
             },
-            audit: NoAuditLog(), policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
+            audit: NoAuditLog(), policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(), restrictions: .none,
             homeDirectory: home, currentDirectory: cwd
         ))
     }

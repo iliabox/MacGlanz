@@ -37,7 +37,7 @@ final class CLIConfigTests: XCTestCase {
         init(managed: ManagedConfig?, files: [String: Data] = [:]) {
             self.files = files
             let store = MockFileStore()
-            let cleaner = Cleaner(
+            let cleaner = Cleaner.testing(
                 trash: SpyTrashService(), history: InMemoryHistoryStore(), fileSystem: store, homeDirectory: CLITestsHome.home
             )
             let prefs = ManagedPreferencesStore(base: preferences, managed: managed)
@@ -46,10 +46,10 @@ final class CLIConfigTests: XCTestCase {
                 readFile: { url in
                     guard let data = files[url.path] else { throw CocoaError(.fileReadNoSuchFile) }
                     return data
-                },
+                }, audit: NoAuditLog(),
                 policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
                 preferences: prefs,
-                managedConfig: StubManagedConfig(managed),
+                managedConfig: StubManagedConfig(managed), restrictions: .none,
                 homeDirectory: CLITestsHome.home, currentDirectory: CLITestsHome.cwd
             ))
         }

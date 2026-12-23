@@ -85,7 +85,7 @@ final class MCPTestHarness: @unchecked Sendable {
         let fileSystem = MockFileStore()
         for item in items { fileSystem.addFile(PathMath.path(of: item.path), size: item.size) }
         let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
-        let engine = cleaner ?? Cleaner(
+        let engine = cleaner ?? Cleaner.testing(
             trash: trash, history: history, fileSystem: fileSystem, homeDirectory: home, audit: audit,
             restrictions: restrictions
         )

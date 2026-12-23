@@ -67,8 +67,8 @@ final class CLIPolicyTests: XCTestCase {
         let store = StubAgentPolicyStore()
         let tool = CommandLineTool(services: CLIServices(
             modules: harness.modules, cleaner: harness.cleaner, history: harness.history,
-            console: harness.console, readFile: { _ in Data() },
-            policies: store, approvals: StubApprovalBridge()
+            console: harness.console, readFile: { _ in Data() }, audit: NoAuditLog(),
+            policies: store, approvals: StubApprovalBridge(), restrictions: .none
         ))
         let allow = await tool.run(
             ["policy", "allow", "--rules", "safe", "--cap", "1GB", "--label", "nightly"],
@@ -90,8 +90,8 @@ final class CLIPolicyTests: XCTestCase {
         let bridge = StubApprovalBridge()
         let tool = CommandLineTool(services: CLIServices(
             modules: harness.modules, cleaner: harness.cleaner, history: harness.history,
-            console: harness.console, readFile: { _ in Data() },
-            policies: StubAgentPolicyStore(), approvals: bridge
+            console: harness.console, readFile: { _ in Data() }, audit: NoAuditLog(),
+            policies: StubAgentPolicyStore(), approvals: bridge, restrictions: .none
         ))
         let cancel = await tool.run(["cancel", "GLZ-ABCD"], currentDirectory: cwd, homeDirectory: CLIHarness.home)
         XCTAssertEqual(cancel, .success)

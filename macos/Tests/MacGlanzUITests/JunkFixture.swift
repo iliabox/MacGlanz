@@ -152,7 +152,7 @@ struct JunkFixture {
     func makeModel() throws -> AppModel {
         let fileSystem = MockFileStore()
         for item in items { fileSystem.addFile(PathMath.path(of: item.path), size: item.size) }
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: trash, history: history, fileSystem: fileSystem, ignore: ignoreStore, homeDirectory: Self.home, audit: audit
         )
         let services = AppServices(

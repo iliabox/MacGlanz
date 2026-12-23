@@ -29,10 +29,10 @@ final class CLIUninstallTests: XCTestCase {
         let history = InMemoryHistoryStore()
         let tool = CommandLineTool(services: CLIServices(
             modules: FakeModules(items: []),
-            cleaner: Cleaner(
+            cleaner: Cleaner.testing(
                 trash: trash, history: history, fileSystem: files, homeDirectory: CLIHarness.home, restrictions: restrictions
             ),
-            history: history, console: console, readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
+            history: history, console: console, readFile: { _ in throw CocoaError(.fileReadNoSuchFile) }, audit: NoAuditLog(),
             policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
             appIndex: StubAppIndex([app]), leftoverLocator: StubLeftoverLocator([:]), runningApps: running,
             restrictions: restrictions, homeDirectory: CLIHarness.home, currentDirectory: CLIHarness.cwd

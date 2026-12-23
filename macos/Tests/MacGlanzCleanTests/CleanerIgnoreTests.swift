@@ -14,7 +14,7 @@ final class CleanerIgnoreTests: XCTestCase {
         store.addFile("/Users/test/Library/Caches/app/keep.db", size: 10)
         store.addFile("/Users/test/Library/Caches/other/blob", size: 10)
         let trash = SpyTrashService()
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: trash, history: InMemoryHistoryStore(), fileSystem: store,
             ignore: IgnoreList(paths: [URL(filePath: "/Users/test/Library/Caches/app/keep.db")]),
             homeDirectory: URL(filePath: "/Users/test", directoryHint: .isDirectory)

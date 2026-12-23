@@ -84,7 +84,7 @@ struct CLIHarness {
         trash = SpyTrashService(failing: failing)
         history = InMemoryHistoryStore()
         modules = FakeModules(items: items)
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: trash, history: history, fileSystem: fileSystem, homeDirectory: URL(filePath: "/Users/test"),
             restrictions: restrictions
         )

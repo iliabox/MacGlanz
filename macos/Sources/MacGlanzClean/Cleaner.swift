@@ -23,12 +23,12 @@ public final class Cleaner: Cleaning {
         trash: any TrashService,
         history: any HistoryStore,
         fileSystem: any FileSystemProviding,
-        ignore: any IgnoreListProviding = IgnoreList(),
+        ignore: any IgnoreListProviding,
         homeDirectory: URL,
-        audit: any AuditLogging = NoAuditLog(),
+        audit: any AuditLogging,
         clock: any Clock = SystemClock(),
-        restrictions: CleanRestrictions = .none,
-        openFiles: any OpenFileChecking = NoOpenFileChecking()
+        restrictions: CleanRestrictions,
+        openFiles: any OpenFileChecking
     ) {
         self.openFiles = openFiles
         self.restrictions = restrictions

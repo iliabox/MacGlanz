@@ -25,7 +25,7 @@ final class CleanerRecheckTests: XCTestCase {
         let trash = SpyTrashService()
         let fileSystem = FileManagerFileSystem()
         let item = ScanItem(path: scanned.appending(path: "f"), size: 8, category: .systemJunk, ruleID: "x")
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: trash, history: InMemoryHistoryStore(), fileSystem: fileSystem,
             homeDirectory: URL(filePath: "/Users/nobody", directoryHint: .isDirectory)
         )
@@ -86,7 +86,7 @@ final class CleanerRecheckTests: XCTestCase {
     }
 
     private func tmpCleaner(_ fix: Fixture, trash: any TrashService, checker: any OpenFileChecking, now: Date) -> Cleaner {
-        Cleaner(
+        Cleaner.testing(
             trash: trash, history: fix.history, fileSystem: fix.store, homeDirectory: fix.home,
             clock: MockClock(now), openFiles: checker
         )

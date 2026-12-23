@@ -61,7 +61,7 @@ struct Fixture {
     let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
 
     func cleaner(trash: any TrashService, ignore: IgnoreList = IgnoreList()) -> Cleaner {
-        Cleaner(trash: trash, history: history, fileSystem: store, ignore: ignore, homeDirectory: home)
+        Cleaner.testing(trash: trash, history: history, fileSystem: store, ignore: ignore, homeDirectory: home)
     }
 
     func storeTrash() -> StoreTrashService {
@@ -180,7 +180,7 @@ final class CleanerTests: XCTestCase {
         let fix = Fixture()
         let file = fix.addFile("/Users/test/Library/Caches/test/a")
         let fileSystem = FailingAttributesFileSystem(base: fix.store, failing: "/Users/test/Library/Caches/test/a")
-        let cleaner = Cleaner(trash: fix.storeTrash(), history: fix.history, fileSystem: fileSystem,
+        let cleaner = Cleaner.testing(trash: fix.storeTrash(), history: fix.history, fileSystem: fileSystem,
                               ignore: IgnoreList(), homeDirectory: fix.home)
 
         let operation = await fix.run(cleaner, [fix.item(file)], dryRun: true)
@@ -205,7 +205,7 @@ final class CleanerTests: XCTestCase {
     func testHistoryFailureIsAWarningNotACrash() async throws {
         let fix = Fixture()
         let file = fix.addFile("/Users/test/Library/Caches/app/blob")
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: SpyTrashService(), history: InMemoryHistoryStore(failsToRecord: true),
             fileSystem: fix.store, homeDirectory: fix.home
         )
@@ -291,7 +291,7 @@ final class CleanerTests: XCTestCase {
         let file = fix.addFile("/Users/test/Movies/keep.mov")
         let trash = SpyTrashService()
         let ignoreStore = InMemoryIgnoreListStore()
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: trash, history: fix.history, fileSystem: fix.store, ignore: ignoreStore, homeDirectory: fix.home
         )
         try ignoreStore.add(path: file)
@@ -307,7 +307,7 @@ final class CleanerTests: XCTestCase {
         let fix = Fixture()
         let file = fix.addFile("/Users/test/Library/Caches/app/blob")
         let trash = SpyTrashService()
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: trash, history: fix.history, fileSystem: fix.store,
             ignore: InMemoryIgnoreListStore(isUnreadable: true), homeDirectory: fix.home
         )
@@ -352,7 +352,7 @@ final class CleanerTests: XCTestCase {
         let file = fix.addFile("/Users/test/Library/Caches/app/blob")
         let trash = fix.storeTrash()
         let audit = RecordingAuditLog()
-        let cleaner = Cleaner(
+        let cleaner = Cleaner.testing(
             trash: trash, history: fix.history, fileSystem: fix.store, homeDirectory: fix.home, audit: audit,
             restrictions: CleanRestrictions(forceDryRun: true, autoCleanCap: nil)
         )

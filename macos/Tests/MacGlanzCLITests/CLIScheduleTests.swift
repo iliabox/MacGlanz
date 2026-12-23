@@ -25,7 +25,7 @@ final class CLIScheduleTests: XCTestCase {
         init(withLaunchd: Bool = true, launchd: StubLaunchdJobManager = StubLaunchdJobManager()) {
             self.launchd = launchd
             let fileSystem = MockFileStore()
-            let cleaner = Cleaner(
+            let cleaner = Cleaner.testing(
                 trash: SpyTrashService(), history: InMemoryHistoryStore(),
                 fileSystem: fileSystem, homeDirectory: CLIScheduleTests.home
             )
@@ -35,7 +35,7 @@ final class CLIScheduleTests: XCTestCase {
                 readFile: { _ in throw CocoaError(.fileReadNoSuchFile) },
                 audit: audit, policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
                 clock: MockClock(Date(timeIntervalSince1970: 1_800_000_000)),
-                preferences: preferences,
+                preferences: preferences, restrictions: .none,
                 launchdJobs: withLaunchd ? launchd : nil,
                 programPath: "/usr/local/bin/macglanz-cli",
                 homeDirectory: CLIScheduleTests.home, currentDirectory: CLIScheduleTests.cwd

@@ -35,7 +35,7 @@ public struct ScanModuleCatalog: ScanModuleProviding {
         loadRules: (@Sendable (URL) throws -> RuleSet)? = nil,
         diskIndex: (any DiskIndexing)? = nil,
         audit: (any AuditLogging)? = nil,
-        openFiles: (any OpenFileChecking)? = nil,
+        openFiles: any OpenFileChecking,
         chosenRoots: (@Sendable () -> [URL])? = nil
     ) {
         self.chosenRoots = chosenRoots
@@ -49,7 +49,7 @@ public struct ScanModuleCatalog: ScanModuleProviding {
                 .ruleSet.smartScanRules()
         }
         self.diskIndex = diskIndex ?? DiskIndex(fileSystem: fileSystem)
-        self.openFiles = openFiles ?? NoOpenFileChecking()
+        self.openFiles = openFiles
     }
 
     public static func bundledSmartScanRules(fileSystem: any FileSystemProviding, homeDirectory: URL) throws -> RuleSet {
