@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import Foundation
-import MacGlanzClean
 import MacGlanzCore
 import Observation
 
@@ -15,9 +14,6 @@ public final class LargeFilesModel: ItemListingFeature {
         let homeDirectory: URL
         let filePresenter: any FilePresenting
         let ignoreStore: any IgnoreListStore
-        let shredder: any FileShredding
-        /// The Shredder's switch in Settings.
-        let allowsShredding: @MainActor () -> Bool
     }
 
     /// SPEC-005 default: a file not changed for a year counts as old.
@@ -28,20 +24,14 @@ public final class LargeFilesModel: ItemListingFeature {
     public internal(set) var files: [LargeFile]
     public var fileSelection: Set<LargeFile.ID> = []
     public var fileFilter: FileFilter = .all
-    /// Why the last shred failed.
-    public internal(set) var shredError: String?
     /// Runs after files were added to the ignore list: every list hides them.
     @ObservationIgnored var didIgnore: @MainActor () -> Void = {}
-    /// Runs after a file was shredded: it leaves every list.
-    @ObservationIgnored var didShred: @MainActor ([URL]) -> Void = { _ in }
-    let session: CleanSession
-    let events: EventLog
-    let dependencies: Dependencies?
+    private let session: CleanSession
+    private let dependencies: Dependencies?
 
     /// The real app shows only what the scan finds; previews, without dependencies, show `samples`.
-    init(session: CleanSession, events: EventLog, samples: [LargeFile], _ dependencies: Dependencies?) {
+    init(session: CleanSession, samples: [LargeFile], _ dependencies: Dependencies?) {
         self.session = session
-        self.events = events
         self.dependencies = dependencies
         files = dependencies == nil ? samples : []
     }
@@ -135,6 +125,11 @@ public final class LargeFilesModel: ItemListingFeature {
         guard let dependencies else { return }
         let oldBefore = dependencies.clock.now().addingTimeInterval(-Self.oldFileAge)
         files = largeFileItems.map { LargeFile(item: $0, homeDirectory: dependencies.homeDirectory, oldBefore: oldBefore) }
+    }
+
+    /// The scan item behind a row.
+    func item(fileID: String) -> ScanItem? {
+        largeFileItems.first { LargeFile.id(for: $0) == fileID }
     }
 
     private func urls(of ids: Set<LargeFile.ID>) -> [URL] {

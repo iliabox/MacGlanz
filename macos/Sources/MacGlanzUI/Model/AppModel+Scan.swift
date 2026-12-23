@@ -42,8 +42,8 @@ extension AppModel {
         // The Applications tile counts unused apps. These three are independent; the storage
         // bar must not wait for the (slow) app-index walk, so they run concurrently.
         let apps = Task { await applications.loadApps() }
-        await refreshDiskUsage()
-        await computeStorageCategories()
+        await disk.refreshDiskUsage()
+        await disk.computeStorageCategories()
         await apps.value
     }
 

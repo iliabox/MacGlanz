@@ -20,7 +20,7 @@ extension AppModel {
         await menuBar.readLoad()
         await performance.refreshHealth()
         await trash.refreshTrashSize()
-        await refreshDiskUsage()
+        await disk.refreshDiskUsage()
     }
 
     /// The status the agent shows over XPC (REQ-MBA-04, contract `MacGlanzAgent.v1`).
@@ -28,7 +28,7 @@ extension AppModel {
         AgentStatus(
             cpuPercent: menuBar.cpuPercent,
             ramUsedBytes: performance.health?.memory?.used ?? 0,
-            freeDiskBytes: performance.health?.disk?.available ?? diskInfo?.available ?? 0,
+            freeDiskBytes: performance.health?.disk?.available ?? disk.diskInfo?.available ?? 0,
             batteryPercent: performance.health?.battery?.chargePercent,
             trashBytes: trash.trashSize ?? 0,
             networkBytesPerSecond: menuBar.networkBytesPerSecond,

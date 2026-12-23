@@ -20,20 +20,20 @@ struct OrphansView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 12)
-                Button(loc("Find Leftovers"), systemImage: "magnifyingglass") { model.applications.startFindingOrphans() }
+                Button(loc("Find Leftovers"), systemImage: "magnifyingglass") { model.orphans.startFindingOrphans() }
                     .buttonStyle(.glass)
-                    .disabled(model.applications.orphanPhase == .searching || model.isCleaning)
+                    .disabled(model.orphans.orphanPhase == .searching || model.isCleaning)
             }
             content
-            if model.applications.orphanPhase == .ready, !model.applications.orphans.isEmpty {
+            if model.orphans.orphanPhase == .ready, !model.orphans.orphans.isEmpty {
                 HStack {
-                    Text(loc("\(model.applications.orphansToMoveCount) marked · \(model.applications.orphansToMoveSize.byteString)"))
+                    Text(loc("\(model.orphans.orphansToMoveCount) marked · \(model.orphans.orphansToMoveSize.byteString)"))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button(model.moveFilesActionTitle) { model.applications.requestMoveOrphansToTrash() }
+                    Button(model.moveFilesActionTitle) { model.orphans.requestMoveOrphansToTrash() }
                         .buttonStyle(.glassProminent)
-                        .disabled(model.applications.orphansToMoveCount == 0 || model.isCleaning || model.isScanning)
+                        .disabled(model.orphans.orphansToMoveCount == 0 || model.isCleaning || model.isScanning)
                 }
             }
         }
@@ -41,7 +41,7 @@ struct OrphansView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch model.applications.orphanPhase {
+        switch model.orphans.orphanPhase {
         case .idle:
             ContentUnavailableView {
                 Label(loc("Find leftovers of removed apps"), systemImage: "shippingbox")
@@ -52,12 +52,12 @@ struct OrphansView: View {
         case .searching:
             ProgressView(loc("Looking for leftovers…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .ready where model.applications.orphans.isEmpty:
+        case .ready where model.orphans.orphans.isEmpty:
             ContentUnavailableView(loc("No leftovers found."), systemImage: "checkmark.circle")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
             List {
-                ForEach(model.applications.orphans) { orphan in
+                ForEach(model.orphans.orphans) { orphan in
                     Section {
                         ForEach(orphan.leftovers) { leftover in
                             OrphanRow(leftover: leftover)
@@ -65,8 +65,8 @@ struct OrphansView: View {
                     } header: {
                         Toggle(
                             isOn: Binding(
-                                get: { model.applications.isOrphanChecked(orphan) },
-                                set: { _ in model.applications.toggleOrphan(orphan) }
+                                get: { model.orphans.isOrphanChecked(orphan) },
+                                set: { _ in model.orphans.toggleOrphan(orphan) }
                             )
                         ) {
                             Text(verbatim: "\(orphan.bundleID) · \(orphan.size.byteString)")
@@ -91,8 +91,8 @@ private struct OrphanRow: View {
             Toggle(
                 loc("Move to Trash"),
                 isOn: Binding(
-                    get: { model.applications.isOrphanLeftoverChecked(leftover) },
-                    set: { _ in model.applications.toggleOrphanLeftover(leftover) }
+                    get: { model.orphans.isOrphanLeftoverChecked(leftover) },
+                    set: { _ in model.orphans.toggleOrphanLeftover(leftover) }
                 )
             )
             .toggleStyle(.checkbox)

@@ -128,8 +128,8 @@ final class AppModelTests: XCTestCase {
 
     func testFreeSpaceIsCapacityMinusUsed() {
         let model = makeModel()
-        XCTAssertEqual(model.usedSpace, 100 * .gigabyte)
-        XCTAssertEqual(model.freeSpace, 412 * .gigabyte)
+        XCTAssertEqual(model.disk.usedSpace, 100 * .gigabyte)
+        XCTAssertEqual(model.disk.freeSpace, 412 * .gigabyte)
     }
 
     func testWithoutServicesScanAndCleanDoNothing() async {

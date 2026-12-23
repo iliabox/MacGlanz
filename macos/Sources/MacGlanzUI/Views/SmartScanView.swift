@@ -143,14 +143,14 @@ struct StorageCard: View {
                 Text(loc("Storage"))
                     .font(.headline)
                 Spacer()
-                Text(loc("\(model.usedSpace.byteString) used · \(model.freeSpace.byteString) available"))
+                Text(loc("\(model.disk.usedSpace.byteString) used · \(model.disk.freeSpace.byteString) available"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             // Real categories after a scan, the preview segments before it: the bar and the
             // legend are always shown, never a plain gray track.
-            StorageBar(segments: model.effectiveStorage, capacity: model.diskCapacity)
-            StorageLegend(segments: model.effectiveStorage, free: model.freeSpace)
+            StorageBar(segments: model.disk.effectiveStorage, capacity: model.disk.diskCapacity)
+            StorageLegend(segments: model.disk.effectiveStorage, free: model.disk.freeSpace)
         }
         .card(padding: 22)
     }

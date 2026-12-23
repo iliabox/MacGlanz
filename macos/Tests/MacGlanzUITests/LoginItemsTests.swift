@@ -26,21 +26,21 @@ final class LoginItemsTests: XCTestCase {
     func testTheListIsReadWhenAskedAndCountsWhatStartsAtLogin() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        XCTAssertEqual(model.applications.loginItems, [])
+        XCTAssertEqual(model.loginItems.loginItems, [])
 
-        await model.applications.loadLoginItems()
+        await model.loginItems.loadLoginItems()
 
-        XCTAssertEqual(model.applications.loginItems, [Self.sync, Self.manual])
-        XCTAssertEqual(model.applications.loginItemsStartingCount, 1)
+        XCTAssertEqual(model.loginItems.loginItems, [Self.sync, Self.manual])
+        XCTAssertEqual(model.loginItems.loginItemsStartingCount, 1)
     }
 
     func testRevealAndSettingsOnlyShowThings() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        await model.applications.loadLoginItems()
+        await model.loginItems.loadLoginItems()
 
-        model.applications.revealLoginItem(Self.sync)
-        model.applications.openLoginItemSettings()
+        model.loginItems.revealLoginItem(Self.sync)
+        model.loginItems.openLoginItemSettings()
 
         XCTAssertEqual(fixture.filePresenter.revealed, [[Self.sync.plist]])
         XCTAssertEqual(fixture.loginSettings.opened, 1)

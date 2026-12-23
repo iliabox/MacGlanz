@@ -83,10 +83,29 @@ extension ApplicationsModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
             appIndex: services.applications.appIndex, leftoverLocator: services.applications.leftoverLocator,
-            runningApps: services.applications.runningApps,
-            orphanFinder: services.applications.orphanFinder, loginItems: services.applications.loginItems,
-            loginItemSettings: services.applications.loginItemSettings, filePresenter: services.filePresenter, clock: services.clock
+            runningApps: services.applications.runningApps, clock: services.clock
         )
+    }
+}
+
+extension OrphansModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(orphanFinder: services.applications.orphanFinder)
+    }
+}
+
+extension LoginItemsModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(
+            loginItems: services.applications.loginItems, loginItemSettings: services.applications.loginItemSettings,
+            filePresenter: services.filePresenter
+        )
+    }
+}
+
+extension DiskUsageModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(health: services.performance.health, diskIndex: services.storage.diskIndex, homeDirectory: services.homeDirectory)
     }
 }
 
@@ -129,8 +148,8 @@ extension DiskHistoryModel.Dependencies {
 extension AppModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            scanner: services.cleaning.smartScanner, cleaner: services.cleaning.cleaner, health: services.performance.health,
-            diskIndex: services.storage.diskIndex, ignoreStore: services.cleaning.ignoreStore, filePresenter: services.filePresenter,
+            scanner: services.cleaning.smartScanner, cleaner: services.cleaning.cleaner,
+            ignoreStore: services.cleaning.ignoreStore, filePresenter: services.filePresenter,
             homeDirectory: services.homeDirectory
         )
     }
@@ -143,10 +162,16 @@ extension CleanupModel.Dependencies {
 }
 
 extension LargeFilesModel.Dependencies {
-    init(_ services: AppServices, allowsShredding: @escaping @MainActor () -> Bool) {
+    init(_ services: AppServices) {
         self.init(
             clock: services.clock, homeDirectory: services.homeDirectory, filePresenter: services.filePresenter,
-            ignoreStore: services.cleaning.ignoreStore, shredder: services.cleaning.shredder, allowsShredding: allowsShredding
+            ignoreStore: services.cleaning.ignoreStore
         )
+    }
+}
+
+extension ShredderModel.Dependencies {
+    init(_ services: AppServices, allowsShredding: @escaping @MainActor () -> Bool) {
+        self.init(shredder: services.cleaning.shredder, homeDirectory: services.homeDirectory, allowsShredding: allowsShredding)
     }
 }

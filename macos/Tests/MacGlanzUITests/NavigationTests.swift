@@ -85,30 +85,30 @@ final class NavigationTests: XCTestCase {
     func testDiskUsageFallsBackToSampleWhenNoRealReading() {
         let model = makeModel()
         // No services → diskInfo is nil → falls back to storage/capacity
-        XCTAssertNil(model.diskInfo)
-        XCTAssertEqual(model.diskCapacity, 512 * .gigabyte)
+        XCTAssertNil(model.disk.diskInfo)
+        XCTAssertEqual(model.disk.diskCapacity, 512 * .gigabyte)
     }
 
     func testDiskUsageUsesRealReadingWhenAvailable() {
         let model = makeModel()
-        model.diskInfo = DiskCapacity(total: 1000 * .gigabyte, available: 400 * .gigabyte)
-        XCTAssertEqual(model.diskCapacity, 1000 * .gigabyte)
-        XCTAssertEqual(model.freeSpace, 400 * .gigabyte)
-        XCTAssertEqual(model.usedSpace, 600 * .gigabyte)
+        model.disk.diskInfo = DiskCapacity(total: 1000 * .gigabyte, available: 400 * .gigabyte)
+        XCTAssertEqual(model.disk.diskCapacity, 1000 * .gigabyte)
+        XCTAssertEqual(model.disk.freeSpace, 400 * .gigabyte)
+        XCTAssertEqual(model.disk.usedSpace, 600 * .gigabyte)
     }
 
     func testStorageCategoriesAreNilBeforeScan() {
         let model = makeModel()
-        XCTAssertNil(model.storageCategories)
+        XCTAssertNil(model.disk.storageCategories)
         // Falls back to preview segments
-        XCTAssertEqual(model.effectiveStorage, model.storage)
+        XCTAssertEqual(model.disk.effectiveStorage, model.disk.storage)
     }
 
     func testPreviewSegmentsScaleToRealDiskBeforeScan() {
         let model = AppModel(junk: [], files: [], apps: [], storage: PreviewData.storage, capacity: 512 * .gigabyte)
-        model.diskInfo = DiskCapacity(total: 1000 * .gigabyte, available: 400 * .gigabyte)
+        model.disk.diskInfo = DiskCapacity(total: 1000 * .gigabyte, available: 400 * .gigabyte)
 
-        let scaled = model.effectiveStorage
+        let scaled = model.disk.effectiveStorage
 
         XCTAssertEqual(scaled.map(\.id), PreviewData.storage.map(\.id), "same categories, scaled")
         let total = scaled.reduce(0) { $0 + $1.size }
@@ -118,13 +118,13 @@ final class NavigationTests: XCTestCase {
     func testStorageCategoriesOverridePreviewWhenMeasured() {
         let model = makeModel()
         let real = [StorageSegment(id: "system", title: "System", size: 50 * .gigabyte, color: .gray)]
-        model.storageCategories = real
-        XCTAssertEqual(model.effectiveStorage, real)
+        model.disk.storageCategories = real
+        XCTAssertEqual(model.disk.effectiveStorage, real)
     }
 
     func testCategoryFoldersCoverMajorAreas() {
         let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
-        let folders = AppModel.categoryFolders(home: home)
+        let folders = DiskUsageModel.categoryFolders(home: home)
         let ids = folders.map(\.id)
         XCTAssertTrue(ids.contains("system"))
         XCTAssertTrue(ids.contains("apps"))
@@ -178,15 +178,15 @@ final class NavigationTests: XCTestCase {
             "/Applications": 10 * .gigabyte
         ]))
         let model = try fixture.makeModel()
-        XCTAssertNil(model.storageCategories)
+        XCTAssertNil(model.disk.storageCategories)
 
         await model.scan()
 
-        let categories = try XCTUnwrap(model.storageCategories, "scan must set storageCategories")
+        let categories = try XCTUnwrap(model.disk.storageCategories, "scan must set storageCategories")
         XCTAssertEqual(categories.first { $0.id == "system" }?.size, 20 * .gigabyte)
         XCTAssertEqual(categories.first { $0.id == "apps" }?.size, 10 * .gigabyte)
         XCTAssertEqual(categories.first { $0.id == "photos" }?.size, 0)
-        XCTAssertEqual(model.effectiveStorage, categories)
+        XCTAssertEqual(model.disk.effectiveStorage, categories)
     }
 }
 

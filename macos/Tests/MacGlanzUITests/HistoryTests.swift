@@ -111,17 +111,17 @@ final class HistoryTests: XCTestCase {
         let fixture = JunkFixture(health: health)
         let model = try fixture.makeModel()
         model.trash.startActivationWatcher()
-        XCTAssertNil(model.diskInfo)
+        XCTAssertNil(model.disk.diskInfo)
         let revision = model.trash.trashRevision
 
         NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
 
         for _ in 0..<500 {
-            if model.diskInfo != nil { break }
+            if model.disk.diskInfo != nil { break }
             try await Task.sleep(for: .milliseconds(10))
         }
 
-        XCTAssertEqual(model.diskInfo, DiskCapacity(total: 1000, available: 400), "activation re-reads the disk")
+        XCTAssertEqual(model.disk.diskInfo, DiskCapacity(total: 1000, available: 400), "activation re-reads the disk")
         XCTAssertGreaterThan(model.trash.trashRevision, revision, "activation re-checks the Trash")
         XCTAssertGreaterThan(health.calls, 0)
     }

@@ -25,6 +25,11 @@ extension AppModel {
     public var scheduler: ScheduleModel { screens.scheduler }
     public var menuBar: MenuBarModel { screens.menuBar }
 
+    public var shredder: ShredderModel { screens.shredder }
+    public var orphans: OrphansModel { screens.orphans }
+    public var loginItems: LoginItemsModel { screens.loginItems }
+    public var disk: DiskUsageModel { screens.disk }
+
     public var cleanPhase: CleanPhase { session.phase }
 
     public var pendingConfirmation: PendingConfirmation? {

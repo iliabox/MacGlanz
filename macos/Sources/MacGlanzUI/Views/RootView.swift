@@ -62,12 +62,12 @@ public struct RootView: View {
             // SPEC-013: the schedule's timer runs while the window or the menu bar item does.
             model.scheduler.startSchedule()
             model.trash.startActivationWatcher()
-            Task { await model.refreshDiskUsage() }
+            Task { await model.disk.refreshDiskUsage() }
         }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(30))
-                await model.refreshDiskUsage()
+                await model.disk.refreshDiskUsage()
                 model.trash.recheckTrash()
             }
         }
@@ -118,9 +118,9 @@ struct DiskUsageFooter: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Macintosh HD", systemImage: "internaldrive")
                 .font(.caption.weight(.semibold))
-            ProgressView(value: Double(model.usedSpace), total: Double(model.diskCapacity))
+            ProgressView(value: Double(model.disk.usedSpace), total: Double(model.disk.diskCapacity))
                 .progressViewStyle(.linear)
-            Text(loc("\(model.freeSpace.byteString) available of \(model.diskCapacity.byteString)"))
+            Text(loc("\(model.disk.freeSpace.byteString) available of \(model.disk.diskCapacity.byteString)"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

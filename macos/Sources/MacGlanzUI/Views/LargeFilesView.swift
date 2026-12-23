@@ -27,7 +27,7 @@ struct LargeFilesView: View {
                     .fixedSize()
                 }
                 CleanResultBanner()
-                if let shredError = model.largeFiles.shredError {
+                if let shredError = model.shredder.shredError {
                     Label(shredError, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                         .font(.callout)
@@ -106,9 +106,9 @@ struct LargeFilesView: View {
                 model.largeFiles.requestMoveFilesToTrash()
             }
             Button(loc("Add to Ignore List")) { model.largeFiles.ignoreFiles(ids) }
-            if ids.count == 1, let id = ids.first, model.largeFiles.canShred(fileID: id) {
+            if ids.count == 1, let id = ids.first, model.shredder.canShred(fileID: id) {
                 Divider()
-                Button(loc("Shred…")) { model.largeFiles.requestShred(fileID: id) }
+                Button(loc("Shred…")) { model.shredder.requestShred(fileID: id) }
             }
         }
         .clipShape(.rect(cornerRadius: 16, style: .continuous))

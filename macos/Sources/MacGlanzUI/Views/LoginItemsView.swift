@@ -16,25 +16,25 @@ struct LoginItemsView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 12)
-                Button(loc("Open Login Items Settings"), systemImage: "gear") { model.applications.openLoginItemSettings() }
+                Button(loc("Open Login Items Settings"), systemImage: "gear") { model.loginItems.openLoginItemSettings() }
                     .buttonStyle(.glass)
             }
-            if model.applications.loginItems.isEmpty {
+            if model.loginItems.loginItems.isEmpty {
                 ContentUnavailableView(loc("No launch agents found."), systemImage: "power")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(model.applications.loginItems) { item in
+                List(model.loginItems.loginItems) { item in
                     LoginItemRow(item: item)
                 }
                 .listStyle(.inset)
                 .scrollContentBackground(.hidden)
                 .card(padding: 6)
-                Text(loc("\(model.applications.loginItemsStartingCount) of \(model.applications.loginItems.count) start at login"))
+                Text(loc("\(model.loginItems.loginItemsStartingCount) of \(model.loginItems.loginItems.count) start at login"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
-        .task { await model.applications.loadLoginItems() }
+        .task { await model.loginItems.loadLoginItems() }
     }
 }
 
@@ -61,14 +61,14 @@ private struct LoginItemRow: View {
             Text(item.scope == .currentUser ? loc("This user") : loc("All users"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button(loc("Reveal in Finder"), systemImage: "folder") { model.applications.revealLoginItem(item) }
+            Button(loc("Reveal in Finder"), systemImage: "folder") { model.loginItems.revealLoginItem(item) }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .help(loc("Reveal in Finder"))
         }
         .padding(.vertical, 2)
         .contextMenu {
-            Button(loc("Reveal in Finder")) { model.applications.revealLoginItem(item) }
+            Button(loc("Reveal in Finder")) { model.loginItems.revealLoginItem(item) }
         }
     }
 }

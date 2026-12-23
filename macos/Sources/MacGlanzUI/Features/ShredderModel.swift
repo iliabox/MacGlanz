@@ -4,19 +4,45 @@
 import Foundation
 import MacGlanzClean
 import MacGlanzCore
+import Observation
 
-/// The opt-in Shredder (SPEC-001 REQ-SAF-06), offered for files of this list only.
-extension LargeFilesModel {
+/// The opt-in Shredder (SPEC-001 REQ-SAF-06), offered for files of the large-files list only.
+@MainActor
+@Observable
+public final class ShredderModel {
+    struct Dependencies {
+        let shredder: any FileShredding
+        let homeDirectory: URL
+        /// The Shredder's switch in Settings.
+        let allowsShredding: @MainActor () -> Bool
+    }
+
+    /// Why the last shred failed.
+    public internal(set) var shredError: String?
+    /// Runs after a file was shredded: it leaves every list.
+    @ObservationIgnored var didShred: @MainActor ([URL]) -> Void = { _ in }
+    private let session: CleanSession
+    private let events: EventLog
+    private let files: LargeFilesModel
+    private let dependencies: Dependencies?
+
+    init(session: CleanSession, events: EventLog, files: LargeFilesModel, _ dependencies: Dependencies?) {
+        self.session = session
+        self.events = events
+        self.files = files
+        self.dependencies = dependencies
+    }
+
     /// Whether the Shredder may be offered for a file in the list.
     public func canShred(fileID: String) -> Bool {
         guard let dependencies, dependencies.allowsShredding(), !session.isDryRun, !session.isCleaning,
-              let item = largeFileItem(fileID: fileID)
+              let item = files.item(fileID: fileID)
         else { return false }
         return !ProtectedPaths.isProtected(item.path, homeDirectory: dependencies.homeDirectory)
     }
 
     public func requestShred(fileID: String) {
-        guard canShred(fileID: fileID), let item = largeFileItem(fileID: fileID) else { return }
+        guard canShred(fileID: fileID), let item = files.item(fileID: fileID) else { return }
         shredError = nil
         session.pendingConfirmation = PendingConfirmation(
             kind: .shredFile(path: PathMath.path(of: item.path), confirmedOnce: false),
@@ -45,7 +71,7 @@ extension LargeFilesModel {
 
     /// Shreds one file from the large-files list off the main thread.
     public func shredFile(path: String) async {
-        guard let dependencies, let item = largeFileItems.first(where: { PathMath.path(of: $0.path) == path }),
+        guard let dependencies, let item = files.largeFileItems.first(where: { PathMath.path(of: $0.path) == path }),
               canShred(fileID: LargeFile.id(for: item))
         else { return }
         let shredder = dependencies.shredder
@@ -53,15 +79,11 @@ extension LargeFilesModel {
         do {
             try await Task.detached { try shredder.shred(url) }.value
             events.record(.itemShredded, ["path": PathMath.path(of: url), "size": "\(item.size)"])
-            fileSelection.remove(LargeFile.id(for: item))
+            files.fileSelection.remove(LargeFile.id(for: item))
             didShred([url])
         } catch {
             shredError = loc("“\(url.lastPathComponent)” could not be shredded: \(Self.shredFailureReason(error))")
         }
-    }
-
-    private func largeFileItem(fileID: String) -> ScanItem? {
-        largeFileItems.first { LargeFile.id(for: $0) == fileID }
     }
 
     /// A plain sentence for the refusals of SPEC-022 REQ-SEC-05; anything else keeps the system's words.

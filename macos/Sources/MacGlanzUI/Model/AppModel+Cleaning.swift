@@ -8,7 +8,7 @@ import MacGlanzCore
 extension AppModel {
     /// The screens that list files (SPEC-024 REQ-SOL-07): a new one is only added here.
     var listings: [any ItemListingFeature] {
-        [cleanup, largeFiles, storageMap, duplicates, similarPhotos, applications, privacy]
+        [cleanup, largeFiles, storageMap, duplicates, similarPhotos, applications, orphans, privacy]
     }
 
     public func startUndoingLastClean() {
@@ -34,7 +34,7 @@ extension AppModel {
         if case .finished = scanPhase {
             await scan()
         }
-        await refreshDiskUsage()
+        await disk.refreshDiskUsage()
     }
 
     public func dismissCleanResult() {
@@ -48,7 +48,7 @@ extension AppModel {
         scanPhase = .finished(reclaimable: cleanup.totalJunkSize)
         session.phase = .finished(operation)
         pastCleans.loadHistory()
-        Task { await refreshDiskUsage() }
+        Task { await disk.refreshDiskUsage() }
     }
 
     /// Files that are no longer where they were leave every screen's list, however they went.
