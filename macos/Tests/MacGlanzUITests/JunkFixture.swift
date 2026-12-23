@@ -14,7 +14,7 @@ struct JunkFixture {
     static let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
 
     let trash: SpyTrashService
-    let history = InMemoryHistoryStore()
+    let history: any HistoryStore
     let trashInspector: StubTrashInspector
     let trashOpener = SpyTrashOpener()
     let filePresenter = SpyFilePresenter()
@@ -77,7 +77,7 @@ struct JunkFixture {
         items: [ScanItem] = Self.defaultItems, trash: SpyTrashService = SpyTrashService(),
         trashSize: Int64? = 0, scanner: (any Scanning)? = nil, diskIndex: any DiskIndexing = StubDiskIndex(),
         now: Date = Date(timeIntervalSince1970: 1_800_000_000),
-        ignoreStore: InMemoryIgnoreListStore = InMemoryIgnoreListStore(),
+        ignoreStore: InMemoryIgnoreListStore = InMemoryIgnoreListStore(), history: any HistoryStore = InMemoryHistoryStore(),
         preferences: InMemoryPreferencesStore = InMemoryPreferencesStore(), managed: ManagedConfig? = nil,
         spaceMapBuilder: StubSpaceMapBuilder = StubSpaceMapBuilder([]), volumes: StubVolumes = StubVolumes(),
         duplicateFinder: StubDuplicateFinder = StubDuplicateFinder(DuplicateResult(groups: [], warnings: [])),
@@ -116,6 +116,7 @@ struct JunkFixture {
         self.spaceMapBuilder = spaceMapBuilder
         self.volumes = volumes
         self.ignoreStore = ignoreStore
+        self.history = history
         self.preferences = preferences
         self.managed = managed
         self.items = items
