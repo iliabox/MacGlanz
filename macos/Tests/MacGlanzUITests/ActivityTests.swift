@@ -53,25 +53,25 @@ final class ActivityTests: XCTestCase {
         fixture.audit.append(AuditEvent(time: base + 2, type: .itemMovedToTrash, actor: .user, details: ["path": "/Users/test/b.zip"]))
         let model = try fixture.makeModel()
 
-        await model.loadActivity()
-        XCTAssertEqual(model.activity.map(\.time), [base + 2, base + 1, base])
+        await model.activityLog.loadActivity()
+        XCTAssertEqual(model.activityLog.activity.map(\.time), [base + 2, base + 1, base])
 
-        model.activityFilter = .itemMovedToTrash
-        XCTAssertEqual(model.visibleActivity.count, 2)
-        model.activitySearch = "a.log"
-        XCTAssertEqual(model.visibleActivity.map(\.time), [base + 1])
+        model.activityLog.activityFilter = .itemMovedToTrash
+        XCTAssertEqual(model.activityLog.visibleActivity.count, 2)
+        model.activityLog.activitySearch = "a.log"
+        XCTAssertEqual(model.activityLog.visibleActivity.map(\.time), [base + 1])
     }
 
     func testTheLogCanBeCheckedAndExported() async throws {
         let fixture = JunkFixture()
         fixture.audit.append(AuditEvent(time: Date(timeIntervalSince1970: 0), type: .undo, actor: .user, details: ["restored": "2"]))
         let model = try fixture.makeModel()
-        await model.loadActivity()
+        await model.activityLog.loadActivity()
 
-        model.verifyActivityLog()
-        XCTAssertEqual(model.activityVerification, .valid(lines: 1))
+        model.activityLog.verifyActivityLog()
+        XCTAssertEqual(model.activityLog.activityVerification, .valid(lines: 1))
 
-        let exported = try JSONDecoder().decode([JSONValue].self, from: model.activityExport())
+        let exported = try JSONDecoder().decode([JSONValue].self, from: model.activityLog.activityExport())
         XCTAssertEqual(exported.first?["event"]?.stringValue, "undo")
         XCTAssertEqual(exported.first?["details"]?.objectValue?["restored"]?.stringValue, "2")
     }
@@ -80,9 +80,9 @@ final class ActivityTests: XCTestCase {
         let fixture = JunkFixture()
         fixture.audit.append(AuditEvent(time: Date(timeIntervalSince1970: 0), type: .undo, actor: .user, details: ["restored": "2"]))
         let model = try fixture.makeModel()
-        await model.loadActivity()
+        await model.activityLog.loadActivity()
 
-        let pdf = model.activityPDFExport()
+        let pdf = model.activityLog.activityPDFExport()
 
         XCTAssertEqual(pdf, fixture.auditRenderer.pdfBytes, "the model renders through the injected port")
         guard let document = fixture.auditRenderer.rendered.first else {

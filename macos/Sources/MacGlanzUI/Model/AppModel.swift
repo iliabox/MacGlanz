@@ -69,6 +69,7 @@ public final class AppModel {
     }
     /// The shared way to the Trash; the properties below show it to the screens.
     public let session: CleanSession
+    public let activityLog: ActivityModel
     public internal(set) var cleanPhase: CleanPhase {
         get { session.phase }
         set { session.phase = newValue }
@@ -169,11 +170,6 @@ public final class AppModel {
     public internal(set) var allowsShredding = false
     public internal(set) var shredError: String?
     public internal(set) var recentItemsError: String?
-    /// The Activity tab (SPEC-014 REQ-AUD-04): events newest first, filter, search, last check.
-    public internal(set) var activity: [AuditEvent] = []
-    public var activityFilter: AuditEventType?
-    public var activitySearch = ""
-    public internal(set) var activityVerification: AuditVerification?
     /// The schedule as stored; a postponed run is logged once (SPEC-013).
     public internal(set) var schedule = ScheduleSettings()
     var loggedPostponedRun = false
@@ -218,6 +214,11 @@ public final class AppModel {
     ) {
         let junk = junk ?? services.map { JunkCategory.categories(for: $0.junkRules) } ?? PreviewData.junk
         self.services = services
+        self.activityLog = ActivityModel(services.map {
+            ActivityModel.Dependencies(
+                audit: $0.audit, renderer: $0.auditRenderer, appVersion: $0.appVersion, rules: $0.junkRules, clock: $0.clock
+            )
+        })
         self.session = CleanSession(cleaner: services?.cleaner, isDryRun: services?.preferences.dryRun ?? false)
         self.folderRows = services?.folderGrants.map(Self.rows(of:)) ?? []
         let language = services?.preferences.language ?? .system

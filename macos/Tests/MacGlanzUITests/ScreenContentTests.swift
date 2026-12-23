@@ -222,7 +222,7 @@ final class ScreenContentTests: XCTestCase {
         fixture.audit.append(AuditEvent(time: Date(timeIntervalSince1970: 0), type: .undo, actor: .user))
         let empty = try JunkFixture().makeModel()
         let filled = try fixture.makeModel()
-        await filled.loadActivity()
+        await filled.activityLog.loadActivity()
 
         try assertShows(ActivityView(), empty: empty, filled: filled)
     }

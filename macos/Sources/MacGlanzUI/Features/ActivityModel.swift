@@ -3,15 +3,37 @@
 
 import Foundation
 import MacGlanzCore
+import Observation
 
 /// Activity (SPEC-014 REQ-AUD-04, owner decisions 6A, 7A, 9A): the audit log newest first, with a
 /// type filter and search, a check of the hash chain and a JSON export. The model also logs what
 /// the Cleaner does not see: scans, settings, shredding and app quits. The log stays on the Mac.
-extension AppModel {
+/// The Activity tab (SPEC-014 REQ-AUD-04): events newest first, filter, search, last check.
+@MainActor
+@Observable
+public final class ActivityModel {
+    struct Dependencies {
+        let audit: any AuditLogStore
+        let renderer: (any AuditReportRendering)?
+        let appVersion: String
+        /// Their fingerprint is printed into the report.
+        let rules: RuleSet
+        let clock: any Clock
+    }
+
+    public internal(set) var activity: [AuditEvent] = []
+    public var activityFilter: AuditEventType?
+    public var activitySearch = ""
+    public internal(set) var activityVerification: AuditVerification?
+    private let dependencies: Dependencies?
+
+    init(_ dependencies: Dependencies?) {
+        self.dependencies = dependencies
+    }
+
     /// Reads the log off the main thread.
     public func loadActivity() async {
-        guard let services else { return }
-        let log = services.audit
+        guard let log = dependencies?.audit else { return }
         let events = await Task.detached { (try? log.events()) ?? [] }.value
         activity = events.sorted { $0.time > $1.time }
     }
@@ -27,7 +49,7 @@ extension AppModel {
 
     /// Checks that no line was edited (REQ-AUD-07).
     public func verifyActivityLog() {
-        activityVerification = services?.audit.verify()
+        activityVerification = dependencies?.audit.verify()
     }
 
     /// The visible events as a JSON array, for support or records (REQ-AUD-04).
@@ -46,11 +68,11 @@ extension AppModel {
     /// The audit report as PDF bytes (REQ-AUD-05): app version, rules fingerprint and the visible
     /// events. Empty when no renderer is wired (previews, tests without a fake).
     public func activityPDFExport() -> Data {
-        guard let services, let renderer = services.auditRenderer else { return Data() }
+        guard let dependencies, let renderer = dependencies.renderer else { return Data() }
         let document = AuditReportDocument(
-            appName: "MacGlanz", appVersion: services.appVersion,
-            rulesSummary: Self.rulesSummary(services.junkRules),
-            generatedAt: services.clock.now(), events: visibleActivity
+            appName: "MacGlanz", appVersion: dependencies.appVersion,
+            rulesSummary: Self.rulesSummary(dependencies.rules),
+            generatedAt: dependencies.clock.now(), events: visibleActivity
         )
         return (try? renderer.renderPDF(document)) ?? Data()
     }
@@ -59,14 +81,6 @@ extension AppModel {
     static func rulesSummary(_ rules: RuleSet) -> String {
         let ids = rules.all.map(\.id).sorted()
         return "\(ids.count) rules (\(ids.joined(separator: ", ")))"
-    }
-
-    var events: EventLog {
-        EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
-    }
-
-    func logEvent(_ type: AuditEventType, actor: AuditActor = .user, _ details: [String: String] = [:]) {
-        events.record(type, actor: actor, details)
     }
 }
 
