@@ -155,11 +155,12 @@ struct JunkFixture {
         let cleaner = Cleaner.testing(
             trash: trash, history: history, fileSystem: fileSystem, ignore: ignoreStore, homeDirectory: Self.home, audit: audit
         )
+        let settings = ManagedPreferencesStore(base: preferences, managed: managed)
         let services = AppServices(
             smartScanner: scanner ?? StubScanner(items: items), cleaner: cleaner, junkRules: try rules(),
             history: history, trashInspector: trashInspector, trashOpener: trashOpener, homeDirectory: Self.home,
             filePresenter: filePresenter, ignoreStore: ignoreStore,
-            preferences: ManagedPreferencesStore(base: preferences, managed: managed),
+            preferences: settings, managedSettings: settings,
             relauncher: relauncher, spaceMapBuilder: spaceMapBuilder, volumes: volumes,
             duplicateFinder: duplicateFinder, appIndex: appIndex, leftoverLocator: leftoverLocator,
             runningApps: runningApps, orphanFinder: orphanFinder,

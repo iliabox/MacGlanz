@@ -22,6 +22,8 @@ public struct AppServices: Sendable {
     public let ignoreStore: any IgnoreListStore
     /// Language and dry-run settings.
     public let preferences: any PreferencesStore
+    /// Which settings are pinned by the managed config, so Settings can lock them.
+    public let managedSettings: any ManagedSettingsReporting
     /// Restarts MacGlanz so a new language applies.
     public let relauncher: any AppRelaunching
     /// Builds the Space Map (SPEC-005 REQ-STO-01).
@@ -96,7 +98,8 @@ public struct AppServices: Sendable {
         smartScanner: any Scanning, cleaner: any Cleaning, junkRules: RuleSet, history: any HistoryStore,
         trashInspector: any TrashInspecting, trashOpener: any TrashOpening, homeDirectory: URL,
         filePresenter: any FilePresenting, ignoreStore: any IgnoreListStore,
-        preferences: any PreferencesStore, relauncher: any AppRelaunching,
+        preferences: any PreferencesStore, managedSettings: any ManagedSettingsReporting,
+        relauncher: any AppRelaunching,
         spaceMapBuilder: any SpaceMapBuilding, volumes: any VolumeListing, duplicateFinder: any DuplicateFinding,
         appIndex: any AppIndexing, leftoverLocator: any LeftoverLocating, runningApps: any RunningAppControlling,
         orphanFinder: any OrphanFinding, loginItems: any LoginItemListing, loginItemSettings: any LoginItemSettingsOpening,
@@ -133,6 +136,7 @@ public struct AppServices: Sendable {
         self.filePresenter = filePresenter
         self.ignoreStore = ignoreStore
         self.preferences = preferences
+        self.managedSettings = managedSettings
         self.relauncher = relauncher
         self.spaceMapBuilder = spaceMapBuilder
         self.volumes = volumes

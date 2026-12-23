@@ -15,12 +15,18 @@ public enum ManagedSetting: String, CaseIterable, Sendable {
     case shredder
 }
 
+/// Which settings an administrator has pinned (SPEC-020 REQ-MDM-02).
+public protocol ManagedSettingsReporting: Sendable {
+    func isManaged(_ setting: ManagedSetting) -> Bool
+    var lockedSettings: [ManagedSetting] { get }
+}
+
 /// `PreferencesStore` with a managed config overlaid (SPEC-020 REQ-MDM-02/03): precedence
 /// managed-config.json > MDM managed preferences > user defaults. The MDM-profile layer lands in
 /// the app's own defaults domain, so the base store already carries it; this decorator adds
 /// the managed file on top. Managed keys are locked: getters return the managed value and
 /// setters ignore writes (the UI disables the controls, the CLI exits 1).
-public final class ManagedPreferencesStore: PreferencesStore {
+public final class ManagedPreferencesStore: PreferencesStore, ManagedSettingsReporting {
     private let base: any PreferencesStore
     private let managed: ManagedConfig?
 

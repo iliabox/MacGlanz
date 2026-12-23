@@ -212,6 +212,7 @@ enum CompositionRoot {
         let index = engine.diskIndex
         let ignore = engine.ignore
         let audit = engine.audit
+        let preferences = ManagedPreferencesStore(base: DefaultsPreferencesStore(), managed: engine.managed)
         return AppServices(
             smartScanner: infra.smartScan, cleaner: engine.cleaner, junkRules: infra.rules, history: engine.history,
             trashInspector: UserTrashInspector(fileSystem: fileSystem, index: index, homeDirectory: home),
@@ -219,7 +220,8 @@ enum CompositionRoot {
             homeDirectory: home,
             filePresenter: FinderFilePresenter(),
             ignoreStore: ignore,
-            preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore(), managed: engine.managed),
+            preferences: preferences,
+            managedSettings: preferences,
             relauncher: ProcessRelauncher(),
             spaceMapBuilder: SpaceMapBuilder(fileSystem: fileSystem, ignore: ignore, homeDirectory: home),
             volumes: MountedVolumes(),
