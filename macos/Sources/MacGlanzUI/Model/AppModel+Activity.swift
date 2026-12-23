@@ -61,14 +61,15 @@ extension AppModel {
         return "\(ids.count) rules (\(ids.joined(separator: ", ")))"
     }
 
+    var events: EventLog {
+        EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
+    }
+
     func logEvent(_ type: AuditEventType, actor: AuditActor = .user, _ details: [String: String] = [:]) {
-        if let services {
-            services.audit.append(AuditEvent(time: services.clock.now(), type: type, actor: actor, details: details))
-        }
+        events.record(type, actor: actor, details)
     }
 }
 
-/// One exported activity line (REQ-AUD-04): ISO 8601 time, event and actor names, details.
 private struct ActivityExportEntry: Encodable {
     let timestamp: String
     let event: String

@@ -64,18 +64,30 @@ public final class AppModel {
     public func select(_ section: AppSection) {
         selection = section
     }
-    public internal(set) var scanPhase: ScanPhase = .idle
-    public internal(set) var cleanPhase: CleanPhase = .idle
+    public internal(set) var scanPhase: ScanPhase = .idle {
+        didSet { session.isScanning = isScanning }
+    }
+    /// The shared way to the Trash; the properties below show it to the screens.
+    public let session: CleanSession
+    public internal(set) var cleanPhase: CleanPhase {
+        get { session.phase }
+        set { session.phase = newValue }
+    }
     public var junkSelection: Set<JunkCategory.ID>
     public var fileSelection: Set<LargeFile.ID> = []
     public var fileFilter: FileFilter = .all
     public var selectedAppID: InstalledApp.ID?
-    public var pendingConfirmation: PendingConfirmation?
+    public var pendingConfirmation: PendingConfirmation? {
+        get { session.pendingConfirmation }
+        set { session.pendingConfirmation = newValue }
+    }
     /// The language picked in Settings; `launchLanguage` is the one this run started with.
     public internal(set) var language: AppLanguage = .system
     let launchLanguage: AppLanguage
-    /// Settings → "Only show what would be cleaned": Clean becomes Check and moves nothing.
-    public internal(set) var isDryRun = false
+    public internal(set) var isDryRun: Bool {
+        get { session.isDryRun }
+        set { session.isDryRun = newValue }
+    }
     /// The Space Map (SPEC-005): which disk, the built map and the folders opened in it.
     public internal(set) var spaceMapTargetID: SpaceMapTarget.ID?
     public internal(set) var spaceMapPhase: SpaceMapPhase = .idle
@@ -102,7 +114,10 @@ public final class AppModel {
     public internal(set) var ignoredPaths: [String] = []
     /// Large & old files found by the last scan (SPEC-005); `files` shows them.
     public internal(set) var largeFileItems: [ScanItem] = []
-    public internal(set) var scanWarnings: [String] = []
+    public internal(set) var scanWarnings: [String] {
+        get { session.warnings }
+        set { session.warnings = newValue }
+    }
     /// Cloud-storage analysis state (SPEC-018); the accessors live in AppModel+CloudStorage.swift.
     var cloudState = CloudState()
     /// Similar-photos state (SPEC-017); the accessors live in AppModel+SimilarPhotos.swift.
@@ -203,11 +218,11 @@ public final class AppModel {
     ) {
         let junk = junk ?? services.map { JunkCategory.categories(for: $0.junkRules) } ?? PreviewData.junk
         self.services = services
+        self.session = CleanSession(cleaner: services?.cleaner, isDryRun: services?.preferences.dryRun ?? false)
         self.folderRows = services?.folderGrants.map(Self.rows(of:)) ?? []
         let language = services?.preferences.language ?? .system
         self.launchLanguage = language
         self.language = language
-        self.isDryRun = services?.preferences.dryRun ?? false
         self.showsMenuBarItem = services?.preferences.showsMenuBarItem ?? false
         self.agentStartsAtLogin = services?.preferences.agentStartsAtLogin ?? false
         self.allowsShredding = services?.preferences.allowsShredding ?? false
@@ -222,6 +237,10 @@ public final class AppModel {
         self.junkSelection = Set(junk.filter(\.selectedByDefault).map(\.id))
         self.selectedAppID = apps.first?.id
         refreshIgnoredPaths()
+        session.didClean = { [weak self] operation in
+            self?.finishCleaning(operation)
+            await self?.refreshTrashSize()
+        }
     }
 
     // MARK: - Derived values

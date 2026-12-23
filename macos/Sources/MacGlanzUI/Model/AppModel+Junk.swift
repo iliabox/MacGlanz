@@ -14,8 +14,7 @@ extension AppModel {
     }
 
     public var isCleaning: Bool {
-        if case .cleaning = cleanPhase { return true }
-        return false
+        return session.isCleaning
     }
 
     /// Runs the scan. Without services (previews) it does nothing.
@@ -77,23 +76,13 @@ extension AppModel {
         await moveToTrash(items, using: services)
     }
 
-    /// The one path to the Trash for every screen: the Cleaner moves, records History and
-    /// reports progress; the result banner offers Undo. In dry-run mode the Cleaner runs every
-    /// check and moves nothing, records nothing and leaves nothing to undo (REQ-SAF-04).
+    /// The screens not yet moved to their own models still come through here.
     func moveToTrash(_ items: [ScanItem], using services: AppServices, actor: AuditActor = .user) async {
-        guard !items.isEmpty else { return }
-        cleanPhase = .cleaning(progress: 0)
-        for await event in services.cleaner.clean(items, confirmed: true, dryRun: isDryRun, actor: actor) {
-            switch event {
-            case let .item(_, completed, total):
-                cleanPhase = .cleaning(progress: Double(completed) / Double(max(total, 1)))
-            case let .finished(operation, warnings):
-                scanWarnings += warnings
-                finishCleaning(operation)
-                await refreshTrashSize()
-            }
-        }
+        await session.move(items, actor: actor)
     }
+
+    /// The screens with their own models, told about removed and restored files.
+    var listings: [any ItemListingFeature] { [] }
 
     public func startUndoingLastClean() {
         guard services != nil, !isScanning, !isCleaning else { return }
@@ -112,6 +101,7 @@ extension AppModel {
         if duplicatePhase == .ready { await findDuplicates() }
         if orphanPhase == .ready { await findOrphans() }
         if browserData != nil { await loadBrowserData() }
+        for feature in listings { await feature.itemsRestored() }
     }
 
     public func dismissCleanResult() {
@@ -135,7 +125,7 @@ extension AppModel {
         scanPhase = .finished(reclaimable: totalJunkSize)
     }
 
-    private func finishCleaning(_ operation: CleanOperation) {
+    func finishCleaning(_ operation: CleanOperation) {
         removeFromLists(operation.movedResults.map(\.originalPath))
         excludedJunkItems.subtract(operation.movedResults.map(\.itemID))
         // A clean from any screen leaves Smart Scan showing what is left, even before a scan.
@@ -158,6 +148,7 @@ extension AppModel {
         removeUninstalledApps(paths)
         removeMovedOrphans(paths)
         removeClearedBrowserData(paths)
+        for feature in listings { feature.itemsRemoved(paths) }
         refreshFiles()
         recomputeJunkSizes()
         if case .finished = scanPhase { scanPhase = .finished(reclaimable: totalJunkSize) }

@@ -1,0 +1,56 @@
+// Copyright (c) 2026 Ilia Bulychov
+// SPDX-License-Identifier: GPL-3.0-only
+
+import MacGlanzCore
+import Observation
+
+/// What every screen shares to remove files (SPEC-024 REQ-SOL-06): the one path to the Trash,
+/// the question asked before it, dry run, progress and the warnings shown afterwards.
+@MainActor
+@Observable
+public final class CleanSession {
+    public internal(set) var phase: CleanPhase = .idle
+    public var pendingConfirmation: PendingConfirmation?
+    /// Settings → "Only show what would be cleaned": Clean becomes Check and moves nothing.
+    public internal(set) var isDryRun: Bool
+    public internal(set) var warnings: [String] = []
+    /// Set by the scan: nothing is moved while one runs.
+    var isScanning = false
+    /// Runs when the Cleaner has finished, before its last events are read.
+    @ObservationIgnored var didClean: @MainActor (CleanOperation) async -> Void = { _ in }
+    private let cleaner: (any Cleaning)?
+
+    init(cleaner: (any Cleaning)?, isDryRun: Bool) {
+        self.cleaner = cleaner
+        self.isDryRun = isDryRun
+    }
+
+    public var isCleaning: Bool {
+        if case .cleaning = phase { return true }
+        return false
+    }
+
+    var canStart: Bool { cleaner != nil && !isScanning && !isCleaning }
+
+    /// A check moves nothing, so in dry-run mode it runs without a question (REQ-SAF-04).
+    func ask(_ question: () -> PendingConfirmation, unlessDryRun check: () -> Void) {
+        if isDryRun { return check() }
+        pendingConfirmation = question()
+    }
+
+    /// The Cleaner moves, records History and reports progress; the result banner offers Undo.
+    /// The person has confirmed by now, so the Cleaner gets `confirmed: true`.
+    func move(_ items: [ScanItem], actor: AuditActor = .user) async {
+        guard let cleaner, !items.isEmpty else { return }
+        phase = .cleaning(progress: 0)
+        for await event in cleaner.clean(items, confirmed: true, dryRun: isDryRun, actor: actor) {
+            switch event {
+            case let .item(_, completed, total):
+                phase = .cleaning(progress: Double(completed) / Double(max(total, 1)))
+            case let .finished(operation, warnings):
+                self.warnings += warnings
+                await didClean(operation)
+            }
+        }
+    }
+}
