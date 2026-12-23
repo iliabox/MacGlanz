@@ -18,7 +18,7 @@ extension AppLanguage {
 @Observable
 public final class SettingsModel {
     struct Dependencies {
-        let preferences: any PreferencesStore
+        let preferences: any LanguagePreference & MenuBarPreferences & SafetyPreferences
         let managedSettings: any ManagedSettingsReporting
         let relauncher: any AppRelaunching
         /// Nil when this build has no agent inside.

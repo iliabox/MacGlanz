@@ -20,7 +20,7 @@ extension ScheduleFrequency {
 @Observable
 public final class ScheduleModel {
     struct Dependencies {
-        let preferences: any PreferencesStore
+        let preferences: any SchedulePreference
         let managedSettings: any ManagedSettingsReporting
         let power: any PowerStateReading
         let notifier: any RunNotifying

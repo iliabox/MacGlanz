@@ -34,27 +34,42 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable, Codable {
     }
 }
 
-/// The user's settings that change how MacGlanz behaves (docs/04 v0.1).
-public protocol PreferencesStore: Sendable {
+/// The language the app speaks.
+public protocol LanguagePreference: Sendable {
     /// The language picked in Settings; it applies from the next launch.
     var language: AppLanguage { get }
     func setLanguage(_ language: AppLanguage)
+}
+
+/// What protects files from a clean or a shred.
+public protocol SafetyPreferences: Sendable {
     /// When on, Clean only checks and shows what would go to the Trash (REQ-SAF-04).
     var dryRun: Bool { get }
     func setDryRun(_ dryRun: Bool)
-    /// The menu bar item (SPEC-010, owner decision 4A): off until the person turns it on.
-    var showsMenuBarItem: Bool { get }
-    func setShowsMenuBarItem(_ shows: Bool)
     /// The Shredder (SPEC-001 REQ-SAF-06, owner decision 4A): off until turned on in Settings.
     var allowsShredding: Bool { get }
     func setAllowsShredding(_ allows: Bool)
-    /// The schedule (SPEC-013).
-    var schedule: ScheduleSettings { get }
-    func setSchedule(_ schedule: ScheduleSettings)
+}
+
+/// The menu bar item and the agent behind it.
+public protocol MenuBarPreferences: Sendable {
+    /// The menu bar item (SPEC-010, owner decision 4A): off until the person turns it on.
+    var showsMenuBarItem: Bool { get }
+    func setShowsMenuBarItem(_ shows: Bool)
     /// The separate menu bar agent starts at login only when the person turned it on (REQ-MBA-05).
     var agentStartsAtLogin: Bool { get }
     func setAgentStartsAtLogin(_ starts: Bool)
 }
+
+/// The automatic scan.
+public protocol SchedulePreference: Sendable {
+    /// The schedule (SPEC-013).
+    var schedule: ScheduleSettings { get }
+    func setSchedule(_ schedule: ScheduleSettings)
+}
+
+/// The user's settings that change how MacGlanz behaves (docs/04 v0.1).
+public protocol PreferencesStore: LanguagePreference, MenuBarPreferences, SafetyPreferences, SchedulePreference {}
 
 /// Quits and starts MacGlanz again, so a new language takes effect.
 public protocol AppRelaunching: Sendable {
