@@ -30,7 +30,7 @@ final class AppModelTests: XCTestCase {
     func testStartsOnSmartScanWithFirstAppSelected() {
         let model = makeModel()
         XCTAssertEqual(model.selection, .smartScan)
-        XCTAssertEqual(model.selectedAppID, "one")
+        XCTAssertEqual(model.applications.selectedAppID, "one")
         XCTAssertEqual(model.scanPhase, .idle)
     }
 
@@ -65,7 +65,7 @@ final class AppModelTests: XCTestCase {
 
     func testSampleAppsCannotBeUninstalled() {
         let model = makeModel()
-        model.requestUninstall()
+        model.applications.requestUninstall()
         XCTAssertNil(model.pendingConfirmation, "previews have no real app to uninstall")
     }
 

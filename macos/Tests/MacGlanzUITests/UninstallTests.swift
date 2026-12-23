@@ -46,9 +46,9 @@ final class UninstallTests: XCTestCase {
     private func loaded(running: Set<String> = [], dryRun: Bool = false) async throws -> (AppModel, JunkFixture) {
         let fixture = fixture(running: running, dryRun: dryRun)
         let model = try fixture.makeModel()
-        await model.loadApps()
-        model.selectedAppID = Self.atlas.id
-        await model.loadSelectedAppLeftovers()
+        await model.applications.loadApps()
+        model.applications.selectedAppID = Self.atlas.id
+        await model.applications.loadSelectedAppLeftovers()
         return (model, fixture)
     }
 
@@ -59,56 +59,56 @@ final class UninstallTests: XCTestCase {
     func testTheRealAppShowsInstalledAppsNotSamples() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        XCTAssertEqual(model.apps, [])
+        XCTAssertEqual(model.applications.apps, [])
 
-        await model.loadApps()
+        await model.applications.loadApps()
 
-        XCTAssertEqual(model.apps.map(\.name), ["Atlas", "Lumen", "Pages", "Safari"])
-        let atlas = model.apps[0]
+        XCTAssertEqual(model.applications.apps.map(\.name), ["Atlas", "Lumen", "Pages", "Safari"])
+        let atlas = model.applications.apps[0]
         XCTAssertEqual(atlas.version, "2.0")
         XCTAssertEqual(atlas.size, 4_000)
         XCTAssertTrue(atlas.isUnused, "not opened for 180 days or more")
-        XCTAssertFalse(model.apps[1].isUnused)
-        XCTAssertFalse(model.apps[2].isUnused, "an unknown last use is not counted as unused")
-        XCTAssertEqual(model.apps.map(\.isReadOnly), [false, false, true, true])
-        XCTAssertEqual(model.unusedAppsCount, 1)
+        XCTAssertFalse(model.applications.apps[1].isUnused)
+        XCTAssertFalse(model.applications.apps[2].isUnused, "an unknown last use is not counted as unused")
+        XCTAssertEqual(model.applications.apps.map(\.isReadOnly), [false, false, true, true])
+        XCTAssertEqual(model.applications.unusedAppsCount, 1)
     }
 
     func testLeftoversAreListedAndAllChecked() async throws {
         let (model, _) = try await loaded()
 
-        XCTAssertEqual(model.selectedAppLeftovers.map(\.id), [Self.caches.id, Self.prefs.id])
-        XCTAssertTrue(model.isLeftoverChecked(Self.caches))
-        XCTAssertEqual(model.uninstallSize, 4_000 + 300 + 20)
+        XCTAssertEqual(model.applications.selectedAppLeftovers.map(\.id), [Self.caches.id, Self.prefs.id])
+        XCTAssertTrue(model.applications.isLeftoverChecked(Self.caches))
+        XCTAssertEqual(model.applications.uninstallSize, 4_000 + 300 + 20)
     }
 
     func testUninstallAsksFirstThenMovesTheAppAndCheckedLeftoversTogether() async throws {
         let (model, fixture) = try await loaded()
-        model.toggleLeftover(Self.prefs)
-        XCTAssertEqual(model.uninstallSize, 4_300)
+        model.applications.toggleLeftover(Self.prefs)
+        XCTAssertEqual(model.applications.uninstallSize, 4_300)
 
-        model.requestUninstall()
+        model.applications.requestUninstall()
         XCTAssertEqual(model.pendingConfirmation?.kind, .uninstall(appID: Self.atlas.id))
         XCTAssertEqual(model.pendingConfirmation?.isDestructive, true)
         XCTAssertTrue(model.pendingConfirmation?.title.contains("Atlas") ?? false)
         XCTAssertEqual(moved(fixture), [], "asking moves nothing")
-        await model.uninstallSelectedApp()
+        await model.applications.uninstallSelectedApp()
 
         XCTAssertEqual(moved(fixture), ["/Applications/Atlas.app", "/Users/test/Library/Caches/com.example.Atlas"])
         XCTAssertEqual(try fixture.history.operations().count, 1, "one operation, one Undo")
-        XCTAssertFalse(model.apps.contains { $0.id == Self.atlas.id })
+        XCTAssertFalse(model.applications.apps.contains { $0.id == Self.atlas.id })
         guard case .finished = model.cleanPhase else { return XCTFail("expected the result banner with Undo") }
     }
 
     func testAppleAndSystemAppsAreReadOnly() async throws {
         let (model, fixture) = try await loaded()
         for app in [Self.pages, Self.safari] {
-            model.selectedAppID = app.id
-            await model.loadSelectedAppLeftovers()
-            XCTAssertFalse(model.canUninstallSelectedApp)
-            model.requestUninstall()
+            model.applications.selectedAppID = app.id
+            await model.applications.loadSelectedAppLeftovers()
+            XCTAssertFalse(model.applications.canUninstallSelectedApp)
+            model.applications.requestUninstall()
             XCTAssertNil(model.pendingConfirmation)
-            await model.uninstallSelectedApp()
+            await model.applications.uninstallSelectedApp()
         }
         XCTAssertEqual(moved(fixture), [])
     }
@@ -116,57 +116,57 @@ final class UninstallTests: XCTestCase {
     func testARunningAppMustBeQuitFirst() async throws {
         let (model, fixture) = try await loaded(running: [Self.atlas.bundleID])
 
-        XCTAssertTrue(model.isSelectedAppRunning)
-        XCTAssertFalse(model.canUninstallSelectedApp)
-        model.requestUninstall()
+        XCTAssertTrue(model.applications.isSelectedAppRunning)
+        XCTAssertFalse(model.applications.canUninstallSelectedApp)
+        model.applications.requestUninstall()
         XCTAssertNil(model.pendingConfirmation)
 
-        model.quitSelectedApp()
+        model.applications.quitSelectedApp()
         XCTAssertEqual(fixture.runningApps.quitRequests, [Self.atlas.bundleID])
         fixture.runningApps.setRunning([])
-        XCTAssertTrue(model.canUninstallSelectedApp)
+        XCTAssertTrue(model.applications.canUninstallSelectedApp)
     }
 
     func testUndoPutsEverythingBackAndListsTheAppAgain() async throws {
         let (model, fixture) = try await loaded()
-        await model.uninstallSelectedApp()
+        await model.applications.uninstallSelectedApp()
 
         await model.undoLastClean()
 
         XCTAssertEqual(fixture.trash.calls.restored.count, 3)
-        XCTAssertTrue(model.apps.contains { $0.id == Self.atlas.id })
+        XCTAssertTrue(model.applications.apps.contains { $0.id == Self.atlas.id })
     }
 
     func testInDryRunModeItOnlyChecks() async throws {
         let (model, fixture) = try await loaded(dryRun: true)
 
-        model.requestUninstall()
+        model.applications.requestUninstall()
         XCTAssertNil(model.pendingConfirmation)
-        await model.uninstallSelectedApp()
+        await model.applications.uninstallSelectedApp()
 
         XCTAssertEqual(moved(fixture), [])
-        XCTAssertTrue(model.apps.contains { $0.id == Self.atlas.id })
+        XCTAssertTrue(model.applications.apps.contains { $0.id == Self.atlas.id })
     }
 
     func testWithoutASelectedAppThereAreNoLeftovers() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        await model.loadApps()
-        model.selectedAppID = nil
+        await model.applications.loadApps()
+        model.applications.selectedAppID = nil
 
-        await model.loadSelectedAppLeftovers()
+        await model.applications.loadSelectedAppLeftovers()
 
-        XCTAssertEqual(model.selectedAppLeftovers, [])
+        XCTAssertEqual(model.applications.selectedAppLeftovers, [])
     }
 
     func testALeftoverCanBeUncheckedAndCheckedAgain() async throws {
         let (model, _) = try await loaded()
 
-        model.toggleLeftover(Self.prefs)
-        XCTAssertFalse(model.isLeftoverChecked(Self.prefs))
+        model.applications.toggleLeftover(Self.prefs)
+        XCTAssertFalse(model.applications.isLeftoverChecked(Self.prefs))
 
-        model.toggleLeftover(Self.prefs)
-        XCTAssertTrue(model.isLeftoverChecked(Self.prefs))
+        model.applications.toggleLeftover(Self.prefs)
+        XCTAssertTrue(model.applications.isLeftoverChecked(Self.prefs))
     }
 }
 
@@ -182,7 +182,7 @@ final class SmartScanAppsTests: XCTestCase {
 
         await model.scan()
 
-        XCTAssertEqual(model.apps.count, 1)
-        XCTAssertEqual(model.unusedAppsCount, 1)
+        XCTAssertEqual(model.applications.apps.count, 1)
+        XCTAssertEqual(model.applications.unusedAppsCount, 1)
     }
 }

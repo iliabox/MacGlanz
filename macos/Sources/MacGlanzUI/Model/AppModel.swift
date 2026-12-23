@@ -76,6 +76,7 @@ public final class AppModel {
     public let similarPhotos: SimilarPhotosModel
     public let duplicates: DuplicatesModel
     public let storageMap: SpaceMapModel
+    public let applications: ApplicationsModel
     public internal(set) var cleanPhase: CleanPhase {
         get { session.phase }
         set { session.phase = newValue }
@@ -83,7 +84,6 @@ public final class AppModel {
     public var junkSelection: Set<JunkCategory.ID>
     public var fileSelection: Set<LargeFile.ID> = []
     public var fileFilter: FileFilter = .all
-    public var selectedAppID: InstalledApp.ID?
     public var pendingConfirmation: PendingConfirmation? {
         get { session.pendingConfirmation }
         set { session.pendingConfirmation = newValue }
@@ -118,18 +118,6 @@ public final class AppModel {
     /// App-activation observer; stored on the class because extensions cannot hold stored properties.
     var activationObserver: NSObjectProtocol?
     public internal(set) var files: [LargeFile]
-    public internal(set) var apps: [InstalledApp]
-    /// Applications (SPEC-007): what the index found, the selected app's leftovers and the ones unchecked.
-    var appInfos: [AppInfo] = []
-    public internal(set) var selectedAppLeftovers: [Leftover] = []
-    var uncheckedLeftovers: Set<String> = []
-    var hasLoadedApps = false
-    /// Leftovers of removed apps: found on request, nothing checked at first (owner decision 8A).
-    public internal(set) var orphanPhase: OrphanPhase = .idle
-    public internal(set) var orphans: [Orphan] = []
-    var checkedOrphanPaths: Set<String> = []
-    /// Login items (REQ-APP-05), read when the tab opens.
-    public internal(set) var loginItems: [LoginItem] = []
     /// The menu bar item (SPEC-010): shown only when turned on; the last processor reading.
     public internal(set) var showsMenuBarItem = false
     public internal(set) var cpuPercent: Double?
@@ -185,40 +173,16 @@ public final class AppModel {
     ) {
         let junk = junk ?? services.map { JunkCategory.categories(for: $0.junkRules) } ?? PreviewData.junk
         self.services = services
-        let events = EventLog(audit: services?.audit, clock: services?.clock ?? SystemClock())
-        let session = CleanSession(cleaner: services?.cleaner, isDryRun: services?.preferences.dryRun ?? false)
-        self.session = session
-        self.privacy = PrivacyModel(session: session, events: events, services.map {
-            PrivacyModel.Dependencies(
-                browserData: $0.browserData, runningApps: $0.runningApps, recentItems: $0.recentItems, permissions: $0.permissions
-            )
-        })
-        self.performance = PerformanceModel(session: session, events: events, services.map {
-            PerformanceModel.Dependencies(
-                health: $0.health, maintenance: $0.maintenance, clipboard: $0.clipboard, processes: $0.processes,
-                appQuitter: $0.appQuitter
-            )
-        })
-        self.cloud = CloudModel(events: events, services.map {
-            CloudModel.Dependencies(analyzer: $0.cloudAnalyzer, evictor: $0.cloudEvictor, homeDirectory: $0.homeDirectory)
-        })
-        self.similarPhotos = SimilarPhotosModel(session: session, services.map {
-            SimilarPhotosModel.Dependencies(finder: $0.similarPhotoFinder, grants: $0.folderGrants)
-        })
-        self.duplicates = DuplicatesModel(session: session, services.map {
-            DuplicatesModel.Dependencies(finder: $0.duplicateFinder, grants: $0.folderGrants, filePresenter: $0.filePresenter)
-        })
-        self.storageMap = SpaceMapModel(session: session, services.map {
-            SpaceMapModel.Dependencies(
-                builder: $0.spaceMapBuilder, volumes: $0.volumes, grants: $0.folderGrants,
-                homeDirectory: $0.homeDirectory, filePresenter: $0.filePresenter, ignoreStore: $0.ignoreStore
-            )
-        })
-        self.activityLog = ActivityModel(services.map {
-            ActivityModel.Dependencies(
-                audit: $0.audit, renderer: $0.auditRenderer, appVersion: $0.appVersion, rules: $0.junkRules, clock: $0.clock
-            )
-        })
+        let screens = ScreenModels(services: services, sampleApps: apps)
+        self.session = screens.session
+        self.privacy = screens.privacy
+        self.performance = screens.performance
+        self.cloud = screens.cloud
+        self.similarPhotos = screens.similarPhotos
+        self.duplicates = screens.duplicates
+        self.storageMap = screens.storageMap
+        self.applications = screens.applications
+        self.activityLog = screens.activityLog
         self.folderRows = services?.folderGrants.map(Self.rows(of:)) ?? []
         let language = services?.preferences.language ?? .system
         self.launchLanguage = language
@@ -230,12 +194,9 @@ public final class AppModel {
         self.junk = junk
         // The real app shows only what the scan finds; previews show sample files.
         self.files = services == nil ? files : []
-        // The real app lists what is installed; previews show sample apps.
-        self.apps = services == nil ? apps : []
         self.storage = storage
         self.capacity = capacity
         self.junkSelection = Set(junk.filter(\.selectedByDefault).map(\.id))
-        self.selectedAppID = apps.first?.id
         refreshIgnoredPaths()
         storageMap.didIgnore = { [weak self] in self?.applyIgnoreList() }
         session.didClean = { [weak self] operation in
@@ -315,16 +276,12 @@ public final class AppModel {
 
     public var totalFilesSize: Int64 { files.reduce(0) { $0 + $1.size } }
 
-    public var selectedApp: InstalledApp? { apps.first { $0.id == selectedAppID } }
-
-    public var unusedAppsCount: Int { apps.filter(\.isUnused).count }
-
     /// Small trailing text for a sidebar row, if any.
     public func badge(for section: AppSection) -> String? {
         switch section {
         case .cleanup: totalJunkSize.byteString
         case .storage: "\(files.count)"
-        case .applications: "\(apps.count)"
+        case .applications: "\(applications.apps.count)"
         default: nil
         }
     }
@@ -381,12 +338,12 @@ public final class AppModel {
         case .moveSpaceItemToTrash(let path): storageMap.startMovingSpaceItemToTrash(path: path)
         case .moveDuplicatesToTrash: duplicates.startMovingDuplicatesToTrash()
         case .moveSimilarPhotosToTrash: similarPhotos.startMovingSimilarPhotosToTrash()
-        case .moveOrphansToTrash: startMovingOrphansToTrash()
+        case .moveOrphansToTrash: applications.startMovingOrphansToTrash()
         case .quitProcess(let pid): performance.quitProcess(pid: pid)
         case .clearBrowserData: privacy.startClearingBrowserData()
         case .clearRecentItems: privacy.clearRecentItems()
         case let .shredFile(path, confirmedOnce): confirmShred(path: path, confirmedOnce: confirmedOnce)
-        case .uninstall: startUninstallingSelectedApp()
+        case .uninstall: applications.startUninstallingSelectedApp()
         }
     }
 

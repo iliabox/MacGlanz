@@ -45,12 +45,12 @@ private struct InstalledAppsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var model = model
+        @Bindable var applications = model.applications
         Group {
-            if !model.hasLoadedApps {
+            if !model.applications.hasLoadedApps {
                 ProgressView(loc("Reading installed apps…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if model.apps.isEmpty {
+            } else if model.applications.apps.isEmpty {
                 ContentUnavailableView {
                     Label(loc("No apps found"), systemImage: "square.grid.2x2")
                 } description: {
@@ -60,7 +60,7 @@ private struct InstalledAppsView: View {
             } else {
                 HStack(alignment: .top, spacing: 16) {
                     List(selection: appSelectionBinding) {
-                        ForEach(model.apps) { app in
+                        ForEach(model.applications.apps) { app in
                             AppRow(app: app)
                                 .tag(app.id)
                         }
@@ -68,15 +68,15 @@ private struct InstalledAppsView: View {
                     .listStyle(.inset)
                     .scrollContentBackground(.hidden)
                     .card(padding: 6)
-                    if let app = model.selectedApp {
+                    if let app = model.applications.selectedApp {
                         AppDetailPanel(app: app)
                             .frame(width: 300)
                     }
                 }
             }
         }
-        .task { await model.loadAppsIfNeeded() }
-        .task(id: model.selectedAppID) { await model.loadSelectedAppLeftovers() }
+        .task { await model.applications.loadAppsIfNeeded() }
+        .task(id: model.applications.selectedAppID) { await model.applications.loadSelectedAppLeftovers() }
     }
 
     /// Writing `selectedAppID` straight from the list's selection delegate reloads the list
@@ -84,8 +84,8 @@ private struct InstalledAppsView: View {
     /// write is deferred to the next runloop turn.
     private var appSelectionBinding: Binding<InstalledApp.ID?> {
         Binding(
-            get: { model.selectedAppID },
-            set: { newID in DispatchQueue.main.async { model.selectedAppID = newID } }
+            get: { model.applications.selectedAppID },
+            set: { newID in DispatchQueue.main.async { model.applications.selectedAppID = newID } }
         )
     }
 }
@@ -163,26 +163,26 @@ struct AppDetailPanel: View {
             // The running state is not observable, so it is read again every second.
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 VStack(spacing: 10) {
-                    if model.isSelectedAppRunning {
+                    if model.applications.isSelectedAppRunning {
                         Label(loc("Quit the app before uninstalling it."), systemImage: "exclamationmark.circle")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                         Button {
-                            model.quitSelectedApp()
+                            model.applications.quitSelectedApp()
                         } label: {
                             Text(loc("Quit App")).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.glass)
                     }
                     Button(role: .destructive) {
-                        model.requestUninstall()
+                        model.applications.requestUninstall()
                     } label: {
                         Text(model.isDryRun ? loc("Check") : loc("Uninstall")).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glassProminent)
                     .tint(.red)
                     .controlSize(.large)
-                    .disabled(app.path != nil && !model.canUninstallSelectedApp)
+                    .disabled(app.path != nil && !model.applications.canUninstallSelectedApp)
                 }
             }
         }
@@ -202,12 +202,15 @@ private struct RealParts: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.tint)
             }
-            ForEach(model.selectedAppLeftovers) { leftover in
+            ForEach(model.applications.selectedAppLeftovers) { leftover in
                 Divider()
                 row(title: leftover.path.lastPathComponent, detail: model.displayPath(leftover.path), size: leftover.size) {
                     Toggle(
                         loc("Move to Trash"),
-                        isOn: Binding(get: { model.isLeftoverChecked(leftover) }, set: { _ in model.toggleLeftover(leftover) })
+                        isOn: Binding(
+                            get: { model.applications.isLeftoverChecked(leftover) },
+                            set: { _ in model.applications.toggleLeftover(leftover) }
+                        )
                     )
                     .toggleStyle(.checkbox)
                     .labelsHidden()
@@ -221,7 +224,7 @@ private struct RealParts: View {
             HStack {
                 Text(loc("Total"))
                 Spacer()
-                Text(model.uninstallSize.byteString)
+                Text(model.applications.uninstallSize.byteString)
             }
             .font(.callout.bold())
             .padding(.top, 10)

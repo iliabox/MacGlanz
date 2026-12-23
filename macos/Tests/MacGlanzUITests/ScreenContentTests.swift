@@ -111,9 +111,9 @@ final class ScreenContentTests: XCTestCase {
             size: 4_000
         )
         let empty = try JunkFixture().makeModel()
-        await empty.loadApps()
+        await empty.applications.loadApps()
         let filled = try JunkFixture(appIndex: StubAppIndex([atlas])).makeModel()
-        await filled.loadApps()
+        await filled.applications.loadApps()
 
         try assertShows(ApplicationsView(), empty: empty, filled: filled)
     }
@@ -121,9 +121,9 @@ final class ScreenContentTests: XCTestCase {
     func testOrphansShowsTheLeftovers() async throws {
         let gone = Orphan(bundleID: "com.gone.Editor", leftovers: [leftover("/Users/test/Library/Caches/com.gone.Editor", 100)])
         let empty = try JunkFixture().makeModel()
-        await empty.findOrphans()
+        await empty.applications.findOrphans()
         let filled = try JunkFixture(orphanFinder: StubOrphanFinder([gone])).makeModel()
-        await filled.findOrphans()
+        await filled.applications.findOrphans()
 
         try assertShows(OrphansView(), empty: empty, filled: filled)
     }
@@ -135,7 +135,7 @@ final class ScreenContentTests: XCTestCase {
         )
         let empty = try JunkFixture().makeModel()
         let filled = try JunkFixture(loginItems: StubLoginItems([sync])).makeModel()
-        await filled.loadLoginItems()
+        await filled.applications.loadLoginItems()
 
         try assertShows(LoginItemsView(), empty: empty, filled: filled)
     }

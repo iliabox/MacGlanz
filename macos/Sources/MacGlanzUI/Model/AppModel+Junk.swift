@@ -48,7 +48,7 @@ extension AppModel {
         await captureSnapshot(actor: actor)
         // The Applications tile counts unused apps. These three are independent; the storage
         // bar must not wait for the (slow) app-index walk, so they run concurrently.
-        let apps = Task { await loadApps() }
+        let apps = Task { await applications.loadApps() }
         await refreshDiskUsage()
         await computeStorageCategories()
         await apps.value
@@ -82,7 +82,7 @@ extension AppModel {
     }
 
     /// The screens with their own models, told about removed and restored files.
-    var listings: [any ItemListingFeature] { [storageMap, duplicates, similarPhotos, privacy] }
+    var listings: [any ItemListingFeature] { [storageMap, duplicates, similarPhotos, applications, privacy] }
 
     public func startUndoingLastClean() {
         guard services != nil, !isScanning, !isCleaning else { return }
@@ -96,7 +96,6 @@ extension AppModel {
         cleanPhase = .undone(failures: results.filter { $0.error != nil }.count)
         loadHistory()
         await scan()
-        if orphanPhase == .ready { await findOrphans() }
         for feature in listings { await feature.itemsRestored() }
     }
 
@@ -138,8 +137,6 @@ extension AppModel {
         let isGone = { (item: ScanItem) in gone.contains(PathMath.path(of: item.path)) }
         junkItems.removeAll(where: isGone)
         largeFileItems.removeAll(where: isGone)
-        removeUninstalledApps(paths)
-        removeMovedOrphans(paths)
         for feature in listings { feature.itemsRemoved(paths) }
         refreshFiles()
         recomputeJunkSizes()

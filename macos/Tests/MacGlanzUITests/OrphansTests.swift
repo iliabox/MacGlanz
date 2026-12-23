@@ -31,7 +31,7 @@ final class OrphansTests: XCTestCase {
             preferences: InMemoryPreferencesStore(dryRun: dryRun), orphanFinder: StubOrphanFinder(Self.orphans)
         )
         let model = try fixture.makeModel()
-        await model.findOrphans()
+        await model.applications.findOrphans()
         return (model, fixture)
     }
 
@@ -42,73 +42,73 @@ final class OrphansTests: XCTestCase {
     func testNothingIsSearchedUntilAsked() throws {
         let fixture = JunkFixture(orphanFinder: StubOrphanFinder(Self.orphans))
         let model = try fixture.makeModel()
-        XCTAssertEqual(model.orphanPhase, .idle)
+        XCTAssertEqual(model.applications.orphanPhase, .idle)
         XCTAssertEqual(fixture.orphanFinder.calls, 0)
     }
 
     func testFoundLeftoversStartUnchecked() async throws {
         let (model, _) = try await found()
 
-        XCTAssertEqual(model.orphanPhase, .ready)
-        XCTAssertEqual(model.orphans.map(\.id), ["com.gone.Editor", "com.gone.Game"])
-        XCTAssertFalse(model.isOrphanLeftoverChecked(Self.editorCaches))
-        XCTAssertEqual(model.orphansToMoveSize, 0)
-        model.requestMoveOrphansToTrash()
+        XCTAssertEqual(model.applications.orphanPhase, .ready)
+        XCTAssertEqual(model.applications.orphans.map(\.id), ["com.gone.Editor", "com.gone.Game"])
+        XCTAssertFalse(model.applications.isOrphanLeftoverChecked(Self.editorCaches))
+        XCTAssertEqual(model.applications.orphansToMoveSize, 0)
+        model.applications.requestMoveOrphansToTrash()
         XCTAssertNil(model.pendingConfirmation, "nothing checked, nothing asked")
     }
 
     func testCheckingOneOrAWholeApp() async throws {
         let (model, _) = try await found()
 
-        model.toggleOrphan(Self.orphans[0])
-        XCTAssertTrue(model.isOrphanChecked(Self.orphans[0]))
-        XCTAssertEqual(model.orphansToMoveSize, 105)
-        model.toggleOrphanLeftover(Self.editorPrefs)
-        XCTAssertFalse(model.isOrphanChecked(Self.orphans[0]))
-        XCTAssertEqual(model.orphansToMoveSize, 100)
-        model.toggleOrphan(Self.orphans[0])
-        XCTAssertEqual(model.orphansToMoveSize, 105, "a partly checked app becomes fully checked")
-        model.toggleOrphan(Self.orphans[0])
-        XCTAssertEqual(model.orphansToMoveSize, 0)
+        model.applications.toggleOrphan(Self.orphans[0])
+        XCTAssertTrue(model.applications.isOrphanChecked(Self.orphans[0]))
+        XCTAssertEqual(model.applications.orphansToMoveSize, 105)
+        model.applications.toggleOrphanLeftover(Self.editorPrefs)
+        XCTAssertFalse(model.applications.isOrphanChecked(Self.orphans[0]))
+        XCTAssertEqual(model.applications.orphansToMoveSize, 100)
+        model.applications.toggleOrphan(Self.orphans[0])
+        XCTAssertEqual(model.applications.orphansToMoveSize, 105, "a partly checked app becomes fully checked")
+        model.applications.toggleOrphan(Self.orphans[0])
+        XCTAssertEqual(model.applications.orphansToMoveSize, 0)
     }
 
     func testMovingAsksFirstThenMovesOnlyTheCheckedOnes() async throws {
         let (model, fixture) = try await found()
-        model.toggleOrphanLeftover(Self.editorCaches)
-        model.toggleOrphan(Self.orphans[1])
+        model.applications.toggleOrphanLeftover(Self.editorCaches)
+        model.applications.toggleOrphan(Self.orphans[1])
 
-        model.requestMoveOrphansToTrash()
+        model.applications.requestMoveOrphansToTrash()
         XCTAssertEqual(model.pendingConfirmation?.kind, .moveOrphansToTrash)
         XCTAssertEqual(moved(fixture), [])
-        await model.moveOrphansToTrash()
+        await model.applications.moveOrphansToTrash()
 
         XCTAssertEqual(moved(fixture), [PathMath.path(of: Self.game.path), PathMath.path(of: Self.editorCaches.path)].sorted())
-        XCTAssertEqual(model.orphans.map(\.id), ["com.gone.Editor"])
-        XCTAssertEqual(model.orphans.first?.leftovers, [Self.editorPrefs])
-        XCTAssertEqual(model.orphansToMoveSize, 0)
+        XCTAssertEqual(model.applications.orphans.map(\.id), ["com.gone.Editor"])
+        XCTAssertEqual(model.applications.orphans.first?.leftovers, [Self.editorPrefs])
+        XCTAssertEqual(model.applications.orphansToMoveSize, 0)
     }
 
     func testUndoPutsThemBackAndSearchesAgain() async throws {
         let (model, fixture) = try await found()
-        model.toggleOrphan(Self.orphans[1])
-        await model.moveOrphansToTrash()
+        model.applications.toggleOrphan(Self.orphans[1])
+        await model.applications.moveOrphansToTrash()
 
         await model.undoLastClean()
 
         XCTAssertEqual(fixture.trash.calls.restored.count, 1)
         XCTAssertEqual(fixture.orphanFinder.calls, 2)
-        XCTAssertEqual(model.orphans.count, 2)
+        XCTAssertEqual(model.applications.orphans.count, 2)
     }
 
     func testInDryRunModeItOnlyChecks() async throws {
         let (model, fixture) = try await found(dryRun: true)
-        model.toggleOrphan(Self.orphans[1])
+        model.applications.toggleOrphan(Self.orphans[1])
 
-        model.requestMoveOrphansToTrash()
+        model.applications.requestMoveOrphansToTrash()
         XCTAssertNil(model.pendingConfirmation)
-        await model.moveOrphansToTrash()
+        await model.applications.moveOrphansToTrash()
 
         XCTAssertEqual(moved(fixture), [])
-        XCTAssertEqual(model.orphans.count, 2)
+        XCTAssertEqual(model.applications.orphans.count, 2)
     }
 }

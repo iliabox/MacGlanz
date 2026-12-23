@@ -29,7 +29,7 @@ final class CrossFeatureCleanTests: XCTestCase {
         let model = try fixture.makeModel()
         await model.scan()
         await model.duplicates.findDuplicates()
-        await model.findOrphans()
+        await model.applications.findOrphans()
         return (model, fixture)
     }
 
@@ -45,7 +45,7 @@ final class CrossFeatureCleanTests: XCTestCase {
 
         XCTAssertEqual(model.files, [])
         XCTAssertEqual(model.duplicates.duplicateGroups.first?.copies, [Self.third])
-        XCTAssertEqual(model.orphans, [])
+        XCTAssertEqual(model.applications.orphans, [])
     }
 
     func testUndoSearchesAgainWhereThePersonSearched() async throws {
@@ -57,6 +57,6 @@ final class CrossFeatureCleanTests: XCTestCase {
         XCTAssertEqual(fixture.duplicateFinder.calls, 2)
         XCTAssertEqual(fixture.orphanFinder.calls, 2)
         XCTAssertEqual(model.duplicates.duplicateGroups.first?.copies, [Self.shared, Self.third])
-        XCTAssertEqual(model.orphans.count, 1)
+        XCTAssertEqual(model.applications.orphans.count, 1)
     }
 }

@@ -164,7 +164,7 @@ struct SummaryTiles: View {
             GridRow {
                 tile(.cleanup, value: model.totalJunkSize.byteString, caption: loc("Caches, logs and leftover updates"))
                 tile(.storage, value: model.totalFilesSize.byteString, caption: loc("\(model.files.count) files to review"))
-                tile(.applications, value: loc("\(model.unusedAppsCount) of \(model.apps.count)"),
+                tile(.applications, value: loc("\(model.applications.unusedAppsCount) of \(model.applications.apps.count)"),
                      caption: loc("not opened for 3+ months"))
             }
         }
