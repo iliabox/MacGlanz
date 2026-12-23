@@ -7,36 +7,46 @@ import MacGlanzCore
 /// `macglanz-cli clean --report` (SPEC-011 REQ-CLI-03): the GUI's Cleaner, so every SPEC-001 check
 /// applies. Nothing moves without `--yes` or a "y" typed at the question; `--dry-run` never moves.
 struct CleanCommand {
-    let services: CLIServices
+    struct Dependencies {
+        let cleaner: any Cleaning
+        let console: any Console
+        let readFile: @Sendable (URL) throws -> Data
+        let reportStore: (any ReportStore)?
+        let restrictions: CleanRestrictions
+        let homeDirectory: URL
+        let currentDirectory: URL
+    }
+
+    let dependencies: Dependencies
 
     func run(_ options: CleanOptions) async throws -> ExitCode {
         let report = try readReport(options.report)
         guard !report.items.isEmpty else {
-            services.console.log("The report lists nothing to clean.\n")
+            dependencies.console.log("The report lists nothing to clean.\n")
             return .success
         }
         let confirmed = try confirmation(for: report, options)
-        if services.restrictions.forceDryRun && !options.dryRun {
-            services.console.log(CLIText.managedDryRun)
+        if dependencies.restrictions.forceDryRun && !options.dryRun {
+            dependencies.console.log(CLIText.managedDryRun)
             return .failure
         }
         if !confirmed && !options.dryRun {
-            services.console.log("Nothing was moved.\n")
+            dependencies.console.log("Nothing was moved.\n")
             return .failure
         }
         var finished: (operation: CleanOperation, warnings: [String])?
-        for await event in services.cleaner.clean(report.items, confirmed: confirmed, dryRun: options.dryRun) {
+        for await event in dependencies.cleaner.clean(report.items, confirmed: confirmed, dryRun: options.dryRun) {
             if case .finished(let operation, let warnings) = event { finished = (operation, warnings) }
         }
         guard let finished else { throw CommandFailure.runtime("Cleaning stopped before it finished.") }
-        CLIText.warnings(finished.warnings, to: services.console)
-        services.console.write(options.json ? try CLIJSON.encode(finished.operation) : summary(finished.operation))
-        return CLIText.exitCode(of: finished.operation, console: services.console)
+        CLIText.warnings(finished.warnings, to: dependencies.console)
+        dependencies.console.write(options.json ? try CLIJSON.encode(finished.operation) : summary(finished.operation))
+        return CLIText.exitCode(of: finished.operation, console: dependencies.console)
     }
 
     /// `--report` takes a report file or a stored report id (SPEC-011 §10).
     private func readReport(_ reference: String) throws -> ScanReport {
-        if let id = UUID(uuidString: reference), let reportStore = services.reportStore {
+        if let id = UUID(uuidString: reference), let reportStore = dependencies.reportStore {
             do {
                 if let report = try reportStore.report(id: id) { return report }
             } catch {
@@ -46,13 +56,13 @@ struct CleanCommand {
         let url: URL
         if reference == "~" || reference.hasPrefix("~/") {
             url = reference == "~"
-                ? services.homeDirectory
-                : services.homeDirectory.appending(path: String(reference.dropFirst(2)), directoryHint: .notDirectory)
+                ? dependencies.homeDirectory
+                : dependencies.homeDirectory.appending(path: String(reference.dropFirst(2)), directoryHint: .notDirectory)
         } else {
-            url = URL(filePath: reference, directoryHint: .notDirectory, relativeTo: services.currentDirectory).absoluteURL
+            url = URL(filePath: reference, directoryHint: .notDirectory, relativeTo: dependencies.currentDirectory).absoluteURL
         }
         do {
-            return try CLIJSON.decode(ScanReport.self, from: try services.readFile(url))
+            return try CLIJSON.decode(ScanReport.self, from: try dependencies.readFile(url))
         } catch {
             throw CommandFailure.runtime("Could not read the report \(CLIText.path(url)): \(String(describing: error))")
         }
@@ -63,7 +73,7 @@ struct CleanCommand {
         if options.dryRun { return false }
         if options.yes { return true }
         let question = "Move \(CLIText.count(report.items.count, "item")) (\(CLIText.size(report.totalBytes))) to the Trash? [y/N] "
-        guard let answer = services.console.ask(question) else {
+        guard let answer = dependencies.console.ask(question) else {
             throw CommandFailure.usage(
                 "Nobody can confirm here: add --yes to move the items to the Trash, or --dry-run to only check them."
             )

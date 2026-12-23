@@ -6,18 +6,24 @@ import MacGlanzCore
 
 /// `macglanz-cli duplicates` (SPEC-011 REQ-CLI-01): the app's duplicate finder (SPEC-006), read only.
 struct DuplicatesCommand {
-    let services: CLIServices
+    struct Dependencies {
+        let console: any Console
+        let duplicateFinder: (any DuplicateFinding)?
+        let homeDirectory: URL
+    }
+
+    let dependencies: Dependencies
 
     func run(_ options: DuplicatesOptions) async throws -> ExitCode {
-        guard let finder = services.duplicateFinder else {
+        guard let finder = dependencies.duplicateFinder else {
             throw CommandFailure.runtime("The duplicate finder is not available in this build.")
         }
-        let roots = options.root.map { [$0] } ?? [services.homeDirectory]
+        let roots = options.root.map { [$0] } ?? [dependencies.homeDirectory]
         let result = await finder.findDuplicates(
             ScanContext(roots: roots, minSize: options.minSize, trigger: .user)
         ) { _ in }
-        CLIText.warnings(result.warnings, to: services.console)
-        services.console.write(options.json ? try CLIJSON.encode(GroupsDTO(result)) : table(result))
+        CLIText.warnings(result.warnings, to: dependencies.console)
+        dependencies.console.write(options.json ? try CLIJSON.encode(GroupsDTO(result)) : table(result))
         return .success
     }
 

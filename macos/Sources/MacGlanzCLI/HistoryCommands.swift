@@ -6,21 +6,26 @@ import MacGlanzCore
 
 /// `macglanz-cli history` (SPEC-011 REQ-CLI-05): the same history as the app, newest first.
 struct HistoryCommand {
-    let services: CLIServices
+    struct Dependencies {
+        let history: any HistoryStore
+        let console: any Console
+    }
+
+    let dependencies: Dependencies
 
     func run(json: Bool) throws -> ExitCode {
         let operations: [CleanOperation]
         do {
-            operations = try services.history.operations().sorted { $0.startedAt > $1.startedAt }
+            operations = try dependencies.history.operations().sorted { $0.startedAt > $1.startedAt }
         } catch {
             throw CommandFailure.runtime("Could not read the history: \(String(describing: error))")
         }
         if json {
-            services.console.write(try CLIJSON.encode(operations))
+            dependencies.console.write(try CLIJSON.encode(operations))
         } else if operations.isEmpty {
-            services.console.log("No clean operations yet.\n")
+            dependencies.console.log("No clean operations yet.\n")
         } else {
-            services.console.write(operations.map { line(for: $0) + "\n" }.joined())
+            dependencies.console.write(operations.map { line(for: $0) + "\n" }.joined())
         }
         return .success
     }
@@ -36,12 +41,18 @@ struct HistoryCommand {
 
 /// `macglanz-cli undo <op-id>` (SPEC-011 REQ-CLI-05, SPEC-001 REQ-SAF-05): puts items back from the Trash.
 struct UndoCommand {
-    let services: CLIServices
+    struct Dependencies {
+        let cleaner: any Cleaning
+        let history: any HistoryStore
+        let console: any Console
+    }
+
+    let dependencies: Dependencies
 
     func run(_ id: UUID, json: Bool) async throws -> ExitCode {
         let found: CleanOperation?
         do {
-            found = try services.history.operation(id: id)
+            found = try dependencies.history.operation(id: id)
         } catch {
             throw CommandFailure.runtime("Could not read the history: \(String(describing: error))")
         }
@@ -53,8 +64,8 @@ struct UndoCommand {
                 "Operation \(id.uuidString) cannot be undone: it was undone already or moved nothing."
             )
         }
-        let results = await services.cleaner.undo(operation)
-        services.console.write(json ? try CLIJSON.encode(results) : summary(results))
+        let results = await dependencies.cleaner.undo(operation)
+        dependencies.console.write(json ? try CLIJSON.encode(results) : summary(results))
         let restoredAll = !results.isEmpty && results.allSatisfy { $0.restoredURL != nil }
         return restoredAll ? .success : .failure
     }

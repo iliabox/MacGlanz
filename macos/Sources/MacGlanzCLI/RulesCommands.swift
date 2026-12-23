@@ -7,7 +7,15 @@ import MacGlanzCore
 /// `macglanz-cli rules list` / `rules validate` (SPEC-011 REQ-CLI-06, SPEC-019 REQ-RUL-14):
 /// the bundled rule files plus the plugin directories.
 struct RulesCommand {
-    let services: CLIServices
+    struct Dependencies {
+        let console: any Console
+        let loadRules: (@Sendable () throws -> RuleSet)?
+        let ruleFiles: (@Sendable () throws -> [(name: String, data: Data)])?
+        let loadRulesWithPlugins: (@Sendable () throws -> PluginLoadResult)?
+        let homeDirectory: URL
+    }
+
+    let dependencies: Dependencies
 
     func run(_ action: RulesAction) throws -> ExitCode {
         switch action {
@@ -17,7 +25,7 @@ struct RulesCommand {
     }
 
     private func list(json: Bool) throws -> ExitCode {
-        if let loadRulesWithPlugins = services.loadRulesWithPlugins {
+        if let loadRulesWithPlugins = dependencies.loadRulesWithPlugins {
             let result: PluginLoadResult
             do {
                 result = try loadRulesWithPlugins()
@@ -31,16 +39,16 @@ struct RulesCommand {
                         source: rule.source, origin: result.origin(of: rule.id)
                     )
                 }
-                services.console.write(try CLIJSON.encode(rows))
+                dependencies.console.write(try CLIJSON.encode(rows))
             } else {
                 let lines = result.ruleSet.all.map { rule in
                     "\(rule.id)\t\(rule.summary)\t\(result.origin(of: rule.id))"
                 }
-                services.console.write(lines.joined(separator: "\n") + "\n")
+                dependencies.console.write(lines.joined(separator: "\n") + "\n")
             }
             return .success
         }
-        guard let loadRules = services.loadRules else {
+        guard let loadRules = dependencies.loadRules else {
             throw CommandFailure.runtime("The rules are not available in this build.")
         }
         let rules: [PathRule]
@@ -50,9 +58,9 @@ struct RulesCommand {
             throw CommandFailure.runtime("The rules could not be loaded: \(String(describing: error))")
         }
         if json {
-            services.console.write(try CLIJSON.encode(rules))
+            dependencies.console.write(try CLIJSON.encode(rules))
         } else {
-            services.console.write(rules.map { "\($0.id)\t\($0.summary)" }.joined(separator: "\n") + "\n")
+            dependencies.console.write(rules.map { "\($0.id)\t\($0.summary)" }.joined(separator: "\n") + "\n")
         }
         return .success
     }
@@ -60,7 +68,7 @@ struct RulesCommand {
     /// Checks every rule file, bundled and plugin (SPEC-019 REQ-RUL-12/14); prints one error per
     /// invalid file and exits 1.
     private func validate(json: Bool) throws -> ExitCode {
-        if let loadRulesWithPlugins = services.loadRulesWithPlugins {
+        if let loadRulesWithPlugins = dependencies.loadRulesWithPlugins {
             let result: PluginLoadResult
             do {
                 result = try loadRulesWithPlugins()
@@ -68,11 +76,11 @@ struct RulesCommand {
                 throw CommandFailure.runtime("The rules could not be loaded: \(String(describing: error))")
             }
             for warning in result.warnings {
-                services.console.log("warning: \(warning)\n")
+                dependencies.console.log("warning: \(warning)\n")
             }
             return try report(json: json, errors: result.errors, filesChecked: result.filesLoaded)
         }
-        guard let ruleFiles = services.ruleFiles else {
+        guard let ruleFiles = dependencies.ruleFiles else {
             throw CommandFailure.runtime("The rules are not available in this build.")
         }
         let files: [(name: String, data: Data)]
@@ -84,7 +92,7 @@ struct RulesCommand {
         var errors: [String] = []
         for file in files {
             do {
-                _ = try RuleSet(json: file.data, source: file.name, homeDirectory: services.homeDirectory)
+                _ = try RuleSet(json: file.data, source: file.name, homeDirectory: dependencies.homeDirectory)
             } catch {
                 errors.append("\(file.name): \(String(describing: error))")
             }
@@ -94,11 +102,11 @@ struct RulesCommand {
 
     private func report(json: Bool, errors: [String], filesChecked: Int) throws -> ExitCode {
         if json {
-            services.console.write(try CLIJSON.encode(ValidationDTO(valid: errors.isEmpty, errors: errors)))
+            dependencies.console.write(try CLIJSON.encode(ValidationDTO(valid: errors.isEmpty, errors: errors)))
         } else {
-            for error in errors { services.console.log("invalid: \(error)\n") }
+            for error in errors { dependencies.console.log("invalid: \(error)\n") }
             if errors.isEmpty {
-                services.console.write("All \(CLIText.count(filesChecked, "rule file")) are valid.\n")
+                dependencies.console.write("All \(CLIText.count(filesChecked, "rule file")) are valid.\n")
             }
         }
         return errors.isEmpty ? .success : .failure

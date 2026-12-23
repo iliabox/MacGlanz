@@ -9,11 +9,20 @@ import MacGlanzCore
 /// through the same Cleaner as `clean`, so every SPEC-001 check applies. As in the app, Apple and
 /// system apps stay (SPEC-007 5A) and a running app must be quit first (6A).
 struct UninstallCommand {
-    let services: CLIServices
+    struct Dependencies {
+        let cleaner: any Cleaning
+        let console: any Console
+        let appIndex: (any AppIndexing)?
+        let leftoverLocator: (any LeftoverLocating)?
+        let runningApps: (any RunningAppControlling)?
+        let restrictions: CleanRestrictions
+    }
+
+    let dependencies: Dependencies
 
     func run(_ options: UninstallOptions) async throws -> ExitCode {
-        guard let appIndex = services.appIndex, let leftoverLocator = services.leftoverLocator,
-              let runningApps = services.runningApps else {
+        guard let appIndex = dependencies.appIndex, let leftoverLocator = dependencies.leftoverLocator,
+              let runningApps = dependencies.runningApps else {
             throw CommandFailure.runtime("App uninstall is not available in this build.")
         }
         guard let app = appIndex.allApps().first(where: { $0.bundleID.caseInsensitiveCompare(options.bundleID) == .orderedSame }) else {
@@ -27,37 +36,37 @@ struct UninstallCommand {
         var items = [ScanItem(path: app.path, size: app.size, category: .appLeftovers, ruleID: nil)]
         items += leftovers.map { ScanItem(path: $0.path, size: $0.size, category: .appLeftovers, ruleID: nil) }
         let total = items.reduce(0) { $0 + $1.size }
-        services.console.log(
+        dependencies.console.log(
             "\(app.name) (\(app.bundleID)) at \(CLIText.path(app.path)), \(CLIText.size(app.size)); "
                 + "\(CLIText.count(leftovers.count, "leftover")):\n"
         )
         for leftover in leftovers {
-            services.console.log("  \(CLIText.row(leftover.size, leftover.path))\n")
+            dependencies.console.log("  \(CLIText.row(leftover.size, leftover.path))\n")
         }
-        if services.restrictions.forceDryRun {
-            services.console.log(CLIText.managedDryRun)
+        if dependencies.restrictions.forceDryRun {
+            dependencies.console.log(CLIText.managedDryRun)
             return .failure
         }
         if !options.yes {
             let question = "Move \(app.name) and its leftovers (\(CLIText.size(total))) to the Trash? [y/N] "
-            guard let answer = services.console.ask(question) else {
+            guard let answer = dependencies.console.ask(question) else {
                 throw CommandFailure.usage("Nobody can confirm here: add --yes to move the app to the Trash.")
             }
             guard ["y", "yes"].contains(answer.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) else {
-                services.console.log("Nothing was moved.\n")
+                dependencies.console.log("Nothing was moved.\n")
                 return .failure
             }
             // The app may have been opened while the question waited.
             try ensureNotRunning(app, runningApps)
         }
         var finished: (operation: CleanOperation, warnings: [String])?
-        for await event in services.cleaner.clean(items, confirmed: true, dryRun: false) {
+        for await event in dependencies.cleaner.clean(items, confirmed: true, dryRun: false) {
             if case .finished(let operation, let warnings) = event { finished = (operation, warnings) }
         }
         guard let finished else { throw CommandFailure.runtime("Uninstalling stopped before it finished.") }
-        CLIText.warnings(finished.warnings, to: services.console)
-        services.console.write(options.json ? try CLIJSON.encode(finished.operation) : summary(finished.operation))
-        return CLIText.exitCode(of: finished.operation, console: services.console)
+        CLIText.warnings(finished.warnings, to: dependencies.console)
+        dependencies.console.write(options.json ? try CLIJSON.encode(finished.operation) : summary(finished.operation))
+        return CLIText.exitCode(of: finished.operation, console: dependencies.console)
     }
 
     private func ensureNotRunning(_ app: AppInfo, _ runningApps: any RunningAppControlling) throws {

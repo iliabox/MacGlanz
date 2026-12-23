@@ -14,123 +14,6 @@ public protocol Console: Sendable {
     func ask(_ question: String) -> String?
 }
 
-/// What the commands work with; the `macglanz-cli` executable builds the real ones.
-public struct CLIServices: Sendable {
-    public let modules: any ScanModuleProviding
-    public let cleaner: any Cleaning
-    public let history: any HistoryStore
-    public let console: any Console
-    public let readFile: @Sendable (URL) throws -> Data
-    /// The audit log (SPEC-014): policy and approval changes are recorded there.
-    public let audit: any AuditLogging
-    /// Agent policies (SPEC-016 REQ-MCP-13) and the approval channel (SPEC-016 §5).
-    public let policies: any AgentPolicyStoring
-    public let approvals: any AgentApprovalBridging
-    public let clock: any Clock
-    /// The duplicate finder (SPEC-006) for `duplicates`; nil when not wired.
-    public let duplicateFinder: (any DuplicateFinding)?
-    /// Installed apps (SPEC-007) and their leftovers, for `uninstall`.
-    public let appIndex: (any AppIndexing)?
-    public let leftoverLocator: (any LeftoverLocating)?
-    /// Which apps are running: `uninstall` refuses them, and refuses everything when this is not wired.
-    public let runningApps: (any RunningAppControlling)?
-    /// The health check (SPEC-008) for `health`.
-    public let health: (any HealthChecking)?
-    /// Stored scan reports, so `clean --report <id>` works (SPEC-011 §10).
-    public let reportStore: (any ReportStore)?
-    /// The bundled rules, for `rules list` and the audit fingerprint.
-    public let loadRules: (@Sendable () throws -> RuleSet)?
-    /// The rule files as (name, JSON) pairs, for `rules validate`.
-    public let ruleFiles: (@Sendable () throws -> [(name: String, data: Data)])?
-    /// Bundled + plugin rules with their origins and per-file errors, for `rules list|validate`
-    /// (SPEC-019 REQ-RUL-14); nil when not wired.
-    public let loadRulesWithPlugins: (@Sendable () throws -> PluginLoadResult)?
-    /// The plugin rule files, for `rules validate` (SPEC-019); nil when not wired.
-    public let pluginRuleFiles: (@Sendable () throws -> [PluginRuleFile])?
-    /// The audit log read back, for `audit export` (SPEC-014 REQ-AUD-05); nil when not wired.
-    public let auditLog: (any AuditLogStore)?
-    /// Renders the audit report as PDF, for `audit export --pdf`; nil when not wired.
-    public let reportRenderer: (any AuditReportRendering)?
-    /// Writes bytes to a file, for `audit export --output`; nil when not wired.
-    public let writeFile: (@Sendable (Data, URL) throws -> Void)?
-    /// The app's version, printed into the audit report.
-    public let appVersion: String
-    /// The stored schedule, for `schedule set/remove` (SPEC-013); nil when not wired.
-    public let preferences: (any PreferencesStore)?
-    /// The managed config (SPEC-020): nil when not wired. In production `preferences` is the
-    /// `ManagedPreferencesStore` decorator over this reader.
-    public let managedConfig: (any ManagedConfigReading)?
-    /// What the managed config allows a clean to do (SPEC-022 REQ-SEC-07).
-    public let restrictions: CleanRestrictions
-    /// Installs/removes the per-user launchd job (SPEC-013 REQ-AUT-02); nil in the MAS build.
-    public let launchdJobs: (any LaunchdJobManaging)?
-    /// This executable's path, used as the launchd job's program.
-    public let programPath: String
-    public let homeDirectory: URL
-    /// Relative paths (e.g. `clean --report r.json`) start here, like a shell's.
-    public let currentDirectory: URL
-
-    public init(
-        modules: any ScanModuleProviding, cleaner: any Cleaning, history: any HistoryStore, console: any Console,
-        readFile: @escaping @Sendable (URL) throws -> Data,
-        audit: any AuditLogging,
-        policies: any AgentPolicyStoring, approvals: any AgentApprovalBridging,
-        clock: any Clock = SystemClock(),
-        duplicateFinder: (any DuplicateFinding)? = nil,
-        appIndex: (any AppIndexing)? = nil,
-        leftoverLocator: (any LeftoverLocating)? = nil,
-        runningApps: (any RunningAppControlling)? = nil,
-        health: (any HealthChecking)? = nil,
-        reportStore: (any ReportStore)? = nil,
-        loadRules: (@Sendable () throws -> RuleSet)? = nil,
-        ruleFiles: (@Sendable () throws -> [(name: String, data: Data)])? = nil,
-        loadRulesWithPlugins: (@Sendable () throws -> PluginLoadResult)? = nil,
-        pluginRuleFiles: (@Sendable () throws -> [PluginRuleFile])? = nil,
-        auditLog: (any AuditLogStore)? = nil,
-        reportRenderer: (any AuditReportRendering)? = nil,
-        writeFile: (@Sendable (Data, URL) throws -> Void)? = nil,
-        appVersion: String = "1.0",
-        preferences: (any PreferencesStore)? = nil,
-        managedConfig: (any ManagedConfigReading)? = nil,
-        restrictions: CleanRestrictions,
-        launchdJobs: (any LaunchdJobManaging)? = nil,
-        programPath: String = "/usr/local/bin/macglanz-cli",
-        homeDirectory: URL = URL(filePath: "/"),
-        currentDirectory: URL = URL(filePath: "/")
-    ) {
-        self.modules = modules
-        self.cleaner = cleaner
-        self.history = history
-        self.console = console
-        self.readFile = readFile
-        self.audit = audit
-        self.policies = policies
-        self.approvals = approvals
-        self.clock = clock
-        self.duplicateFinder = duplicateFinder
-        self.appIndex = appIndex
-        self.leftoverLocator = leftoverLocator
-        self.runningApps = runningApps
-        self.health = health
-        self.reportStore = reportStore
-        self.loadRules = loadRules
-        self.ruleFiles = ruleFiles
-        self.loadRulesWithPlugins = loadRulesWithPlugins
-        self.pluginRuleFiles = pluginRuleFiles
-        self.auditLog = auditLog
-        self.reportRenderer = reportRenderer
-        self.writeFile = writeFile
-        self.appVersion = appVersion
-        self.preferences = preferences
-        self.managedConfig = managedConfig
-        self.restrictions = restrictions
-        self.launchdJobs = launchdJobs
-        self.programPath = programPath
-        self.homeDirectory = homeDirectory
-        self.currentDirectory = currentDirectory
-    }
-}
-
 /// One plugin rule file as read for `rules validate` (SPEC-019): file name, full path, JSON.
 public struct PluginRuleFile: Sendable {
     public let name: String
@@ -177,17 +60,17 @@ public struct CommandLineTool: Sendable {
     private func execute(_ command: CLICommand) async throws -> ExitCode {
         switch command {
         case .help:
-            services.console.write(Usage.text(modules: services.modules.moduleNames))
+            services.console.write(Usage.text(modules: services.cleaning.modules.moduleNames))
             return .success
-        case .scan(let options): return try await ScanCommand(services: services).run(options)
-        case .clean(let options): return try await CleanCommand(services: services).run(options)
-        case .duplicates(let options): return try await DuplicatesCommand(services: services).run(options)
-        case .uninstall(let options): return try await UninstallCommand(services: services).run(options)
-        case .rules(let action): return try RulesCommand(services: services).run(action)
-        case .config(let action): return try ConfigCommand(services: services).run(action)
-        case .health(let json): return try HealthCommand(services: services).run(json: json)
-        case .history(let json): return try HistoryCommand(services: services).run(json: json)
-        case .undo(let id, let json): return try await UndoCommand(services: services).run(id, json: json)
+        case .scan(let options): return try await ScanCommand(dependencies: .init(services)).run(options)
+        case .clean(let options): return try await CleanCommand(dependencies: .init(services)).run(options)
+        case .duplicates(let options): return try await DuplicatesCommand(dependencies: .init(services)).run(options)
+        case .uninstall(let options): return try await UninstallCommand(dependencies: .init(services)).run(options)
+        case .rules(let action): return try RulesCommand(dependencies: .init(services)).run(action)
+        case .config(let action): return try ConfigCommand(dependencies: .init(services)).run(action)
+        case .health(let json): return try HealthCommand(dependencies: .init(services)).run(json: json)
+        case .history(let json): return try HistoryCommand(dependencies: .init(services)).run(json: json)
+        case .undo(let id, let json): return try await UndoCommand(dependencies: .init(services)).run(id, json: json)
         case .policy, .cancel, .audit, .schedule:
             return try await executeAgent(command)
         }
@@ -196,10 +79,10 @@ public struct CommandLineTool: Sendable {
     /// The agent-facing and audit commands, split out to keep `execute` simple.
     private func executeAgent(_ command: CLICommand) async throws -> ExitCode {
         switch command {
-        case .policy(let action): return try PolicyCommand(services: services).run(action)
-        case .cancel(let code): return try CancelCommand(services: services).run(code: code)
-        case .audit(let action): return try AuditCommand(services: services).run(action)
-        case .schedule(let action): return try ScheduleCommand(services: services).run(action)
+        case .policy(let action): return try PolicyCommand(dependencies: .init(services)).run(action)
+        case .cancel(let code): return try CancelCommand(dependencies: .init(services)).run(code: code)
+        case .audit(let action): return try AuditCommand(dependencies: .init(services)).run(action)
+        case .schedule(let action): return try ScheduleCommand(dependencies: .init(services)).run(action)
         default: return .success
         }
     }

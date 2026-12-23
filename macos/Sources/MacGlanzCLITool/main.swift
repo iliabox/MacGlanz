@@ -84,36 +84,52 @@ func makeTool() -> CommandLineTool {
     let reports = FileReportStore(folderURL: FileReportStore.defaultLocation(), store: engine.store)
     let rules = makeRuleSources(fileSystem: engine.fileSystem, audit: engine.audit, home: home)
     return CommandLineTool(services: CLIServices(
-        modules: engine.catalog,
-        cleaner: engine.cleaner, history: engine.history, console: TerminalConsole(),
-        readFile: { try Data(contentsOf: $0) },
-        audit: engine.audit,
-        policies: engine.policies,
-        approvals: engine.approvals,
-        duplicateFinder: engine.duplicateFinder,
-        appIndex: engine.appIndex,
-        leftoverLocator: engine.leftoverLocator,
-        runningApps: WorkspaceRunningApps(),
-        health: HealthChecker(readings: SystemReadings()),
-        reportStore: reports,
-        loadRules: rules.loadRules,
-        ruleFiles: rules.ruleFiles,
-        loadRulesWithPlugins: rules.loadRulesWithPlugins,
-        pluginRuleFiles: rules.pluginRuleFiles,
-        auditLog: engine.audit,
-        reportRenderer: PDFKitAuditReportRenderer(),
-        writeFile: { try $0.write(to: $1) },
-        appVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? AppConstants.version,
-        preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore.shared(), managed: engine.managed),
-        managedConfig: engine.managedReader,
-        restrictions: engine.restrictions,
-        // The MAS build cannot use launchd (sandbox): no job manager is wired there.
-        launchdJobs: launchdJobs(store: engine.store, home: home),
-        // The full path: launchd knows neither the shell's PATH nor its current folder. A symbolic link
-        // stays one, so a job keeps working after an update replaces what it points to.
-        programPath: (Bundle.main.executableURL?.standardizedFileURL.path(percentEncoded: false)) ?? "/usr/local/bin/macglanz-cli",
-        homeDirectory: home,
-        currentDirectory: URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory)
+        console: TerminalConsole(),
+        cleaning: .init(
+            modules: engine.catalog,
+            cleaner: engine.cleaner,
+            history: engine.history,
+            reportStore: reports,
+            restrictions: engine.restrictions
+        ),
+        agents: .init(
+            audit: engine.audit,
+            policies: engine.policies,
+            approvals: engine.approvals
+        ),
+        mac: .init(
+            duplicateFinder: engine.duplicateFinder,
+            appIndex: engine.appIndex,
+            leftoverLocator: engine.leftoverLocator,
+            runningApps: WorkspaceRunningApps(),
+            health: HealthChecker(readings: SystemReadings())
+        ),
+        rules: .init(
+            loadRules: rules.loadRules,
+            ruleFiles: rules.ruleFiles,
+            loadRulesWithPlugins: rules.loadRulesWithPlugins,
+            pluginRuleFiles: rules.pluginRuleFiles
+        ),
+        auditExport: .init(
+            auditLog: engine.audit,
+            reportRenderer: PDFKitAuditReportRenderer(),
+            appVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? AppConstants.version
+        ),
+        automation: .init(
+            preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore.shared(), managed: engine.managed),
+            managedConfig: engine.managedReader,
+            // The MAS build cannot use launchd (sandbox): no job manager is wired there.
+            launchdJobs: launchdJobs(store: engine.store, home: home),
+            // The full path: launchd knows neither the shell's PATH nor its current folder. A symbolic link
+            // stays one, so a job keeps working after an update replaces what it points to.
+            programPath: (Bundle.main.executableURL?.standardizedFileURL.path(percentEncoded: false)) ?? "/usr/local/bin/macglanz-cli"
+        ),
+        files: .init(
+            readFile: { try Data(contentsOf: $0) },
+            writeFile: { try $0.write(to: $1) },
+            homeDirectory: home,
+            currentDirectory: URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory)
+        )
     ))
 }
 

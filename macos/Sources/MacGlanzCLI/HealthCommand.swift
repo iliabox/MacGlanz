@@ -6,17 +6,22 @@ import MacGlanzCore
 
 /// `macglanz-cli health` (SPEC-011 REQ-CLI-01, SPEC-008): real readings, read only.
 struct HealthCommand {
-    let services: CLIServices
+    struct Dependencies {
+        let console: any Console
+        let health: (any HealthChecking)?
+    }
+
+    let dependencies: Dependencies
 
     func run(json: Bool) throws -> ExitCode {
-        guard let health = services.health else {
+        guard let health = dependencies.health else {
             throw CommandFailure.runtime("The health check is not available in this build.")
         }
         let status = health.status()
         if json {
-            services.console.write(try CLIJSON.encode(HealthDTO(status)))
+            dependencies.console.write(try CLIJSON.encode(HealthDTO(status)))
         } else {
-            services.console.write(text(status))
+            dependencies.console.write(text(status))
         }
         return .success
     }

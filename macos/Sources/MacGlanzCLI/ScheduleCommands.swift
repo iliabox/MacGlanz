@@ -11,25 +11,35 @@ struct ScheduleCommand {
     /// The launchd label of the scheduled scan.
     static let jobLabel = "dev.aistra.macglanz.scan"
 
-    let services: CLIServices
+    struct Dependencies {
+        let console: any Console
+        let audit: any AuditLogging
+        let clock: any Clock
+        let preferences: (any PreferencesStore)?
+        let managedConfig: (any ManagedConfigReading)?
+        let launchdJobs: (any LaunchdJobManaging)?
+        let programPath: String
+    }
+
+    let dependencies: Dependencies
 
     func run(_ action: ScheduleAction) throws -> ExitCode {
         switch action {
         case let .set(seconds, launchd, json):
             return try set(seconds, launchd: launchd, json: json)
         case let .remove(json):
-            try Self.ensureScheduleNotManaged(services)
-            if let preferences = services.preferences {
+            try Self.ensureScheduleNotManaged(dependencies)
+            if let preferences = dependencies.preferences {
                 var settings = preferences.schedule
                 settings.frequency = .off
                 preferences.setSchedule(settings)
             }
-            try? services.launchdJobs?.remove(label: Self.jobLabel)
-            services.audit.append(AuditEvent(
-                time: services.clock.now(), type: .settingsChanged, actor: .user,
+            try? dependencies.launchdJobs?.remove(label: Self.jobLabel)
+            dependencies.audit.append(AuditEvent(
+                time: dependencies.clock.now(), type: .settingsChanged, actor: .user,
                 details: ["setting": "schedule", "value": "off"]
             ))
-            if let job = services.launchdJobs?.status(label: Self.jobLabel), job.installed || job.loaded {
+            if let job = dependencies.launchdJobs?.status(label: Self.jobLabel), job.installed || job.loaded {
                 throw CommandFailure.runtime("The in-app schedule is off, but the launchd job \(Self.jobLabel) could not be removed.")
             }
             return try report(status(json: json), action: "remove", json: json)
@@ -41,34 +51,34 @@ struct ScheduleCommand {
     /// Reports success only for what really changed: an interval nothing can store is refused, and the
     /// stored schedule changes only after the launchd job is in place.
     private func set(_ seconds: Int, launchd: Bool, json: Bool) throws -> ExitCode {
-        try Self.ensureScheduleNotManaged(services)
+        try Self.ensureScheduleNotManaged(dependencies)
         let frequency = Self.frequency(seconds)
         if launchd {
-            guard let manager = services.launchdJobs else {
+            guard let manager = dependencies.launchdJobs else {
                 throw CommandFailure.runtime("launchd is not available in this build (the MAS build cannot use it).")
             }
             do {
                 try manager.install(LaunchdJob(
                     label: Self.jobLabel,
-                    programArguments: [services.programPath, "scan"],
+                    programArguments: [dependencies.programPath, "scan"],
                     startInterval: seconds
                 ))
             } catch {
                 throw CommandFailure.runtime("The launchd job was not installed: \(error.localizedDescription)")
             }
         } else if frequency == nil {
-            let hint = services.launchdJobs == nil ? "" : " For any other interval add --launchd."
+            let hint = dependencies.launchdJobs == nil ? "" : " For any other interval add --launchd."
             throw CommandFailure.usage("The in-app schedule runs only daily (1d) or weekly (7d); nothing was changed.\(hint)")
-        } else if services.preferences == nil {
+        } else if dependencies.preferences == nil {
             throw CommandFailure.runtime("The app settings are not available; the schedule was not stored.")
         }
-        if let frequency, let preferences = services.preferences {
+        if let frequency, let preferences = dependencies.preferences {
             var settings = preferences.schedule
             settings.frequency = frequency
             preferences.setSchedule(settings)
         }
-        services.audit.append(AuditEvent(
-            time: services.clock.now(), type: .settingsChanged, actor: .user,
+        dependencies.audit.append(AuditEvent(
+            time: dependencies.clock.now(), type: .settingsChanged, actor: .user,
             details: ["setting": "schedule", "value": "\(seconds)s"]
         ))
         let note = frequency == nil ? "The interval applies to the launchd job only; the in-app schedule is unchanged." : nil
@@ -76,8 +86,8 @@ struct ScheduleCommand {
     }
 
     /// A managed schedule is locked: `schedule set/remove` on it fails (SPEC-020 §6, REQ-MDM-02).
-    private static func ensureScheduleNotManaged(_ services: CLIServices) throws {
-        if services.managedConfig?.managedConfig()?.schedule != nil {
+    private static func ensureScheduleNotManaged(_ dependencies: Dependencies) throws {
+        if dependencies.managedConfig?.managedConfig()?.schedule != nil {
             throw CommandFailure.runtime("The schedule is managed by your organization (managed-config.json).")
         }
     }
@@ -92,7 +102,7 @@ struct ScheduleCommand {
     }
 
     private func status(json: Bool) -> (LaunchdJobStatus?, ScheduleSettings?) {
-        (services.launchdJobs?.status(label: Self.jobLabel), services.preferences?.schedule)
+        (dependencies.launchdJobs?.status(label: Self.jobLabel), dependencies.preferences?.schedule)
     }
 
     private func report(
@@ -100,7 +110,7 @@ struct ScheduleCommand {
     ) throws -> ExitCode {
         let (job, settings) = status
         if json {
-            services.console.write(try CLIJSON.encode(ScheduleDTO(
+            dependencies.console.write(try CLIJSON.encode(ScheduleDTO(
                 action: action, launchdInstalled: job?.installed, launchdLoaded: job?.loaded,
                 frequency: settings?.frequency.rawValue
             )))
@@ -116,7 +126,7 @@ struct ScheduleCommand {
             } else {
                 lines.append("launchd: not available in this build.")
             }
-            services.console.write(lines.joined(separator: "\n") + "\n")
+            dependencies.console.write(lines.joined(separator: "\n") + "\n")
         }
         return .success
     }

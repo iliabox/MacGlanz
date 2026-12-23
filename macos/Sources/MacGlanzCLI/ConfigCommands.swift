@@ -8,7 +8,14 @@ import MacGlanzCore
 /// the source of every key (managed file / MDM profile / user defaults), and strict validation
 /// of a config file — one invalid key exits 1 and names the key.
 struct ConfigCommand {
-    let services: CLIServices
+    struct Dependencies {
+        let console: any Console
+        let readFile: @Sendable (URL) throws -> Data
+        let preferences: (any PreferencesStore)?
+        let managedConfig: (any ManagedConfigReading)?
+    }
+
+    let dependencies: Dependencies
 
     func run(_ action: ConfigAction) throws -> ExitCode {
         switch action {
@@ -18,8 +25,8 @@ struct ConfigCommand {
     }
 
     private func show(json: Bool) throws -> ExitCode {
-        let managed = services.managedConfig?.managedConfig()
-        let preferences = services.preferences
+        let managed = dependencies.managedConfig?.managedConfig()
+        let preferences = dependencies.preferences
         var rows: [ConfigRowDTO] = []
         if let preferences {
             rows = [
@@ -43,10 +50,10 @@ struct ConfigCommand {
             ]
         }
         if json {
-            services.console.write(try CLIJSON.encode(rows))
+            dependencies.console.write(try CLIJSON.encode(rows))
         } else {
             let lines = rows.map { "\($0.key) = \($0.value) (\($0.source))" }
-            services.console.write(lines.joined(separator: "\n") + "\n")
+            dependencies.console.write(lines.joined(separator: "\n") + "\n")
         }
         return .success
     }
@@ -60,7 +67,7 @@ struct ConfigCommand {
         let url = file ?? ManagedConfig.defaultFileLocation()
         let data: Data
         do {
-            data = try services.readFile(url)
+            data = try dependencies.readFile(url)
         } catch {
             throw CommandFailure.runtime("Could not read \(url.path): \(String(describing: error))")
         }
@@ -69,16 +76,16 @@ struct ConfigCommand {
         } catch {
             let message = "\(url.path): \(Self.describe(error))"
             if json {
-                services.console.write(try CLIJSON.encode(ValidationDTO(valid: false, errors: [message])))
+                dependencies.console.write(try CLIJSON.encode(ValidationDTO(valid: false, errors: [message])))
             } else {
-                services.console.log("invalid: \(message)\n")
+                dependencies.console.log("invalid: \(message)\n")
             }
             return .failure
         }
         if json {
-            services.console.write(try CLIJSON.encode(ValidationDTO(valid: true, errors: [])))
+            dependencies.console.write(try CLIJSON.encode(ValidationDTO(valid: true, errors: [])))
         } else {
-            services.console.write("\(url.path) is valid.\n")
+            dependencies.console.write("\(url.path) is valid.\n")
         }
         return .success
     }
