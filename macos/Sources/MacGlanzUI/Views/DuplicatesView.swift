@@ -47,14 +47,14 @@ struct DuplicatesView: View {
                 )
             ) {
                 Button(loc("Find Similar Photos"), systemImage: "photo.on.rectangle.angled") {
-                    Task { await model.findSimilarPhotos() }
+                    Task { await model.similarPhotos.findSimilarPhotos() }
                 }
                 .buttonStyle(.glass)
-                .disabled(model.isFindingSimilarPhotos || model.isCleaning)
+                .disabled(model.similarPhotos.isFindingSimilarPhotos || model.isCleaning)
             }
-            if case .ready = model.similarPhotosState.phase, !model.similarPhotoGroups.isEmpty {
+            if case .ready = model.similarPhotos.state.phase, !model.similarPhotos.similarPhotoGroups.isEmpty {
                 List {
-                    ForEach(model.similarPhotoGroups) { group in
+                    ForEach(model.similarPhotos.similarPhotoGroups) { group in
                         Section {
                             ForEach(group.photos, id: \.path) { photo in
                                 SimilarPhotoRow(photo: photo)
@@ -69,24 +69,25 @@ struct DuplicatesView: View {
                 .card(padding: 6)
                 .frame(maxHeight: 320)
                 HStack {
-                    Text(loc("\(model.similarPhotosToMoveCount) marked"))
+                    Text(loc("\(model.similarPhotos.similarPhotosToMoveCount) marked"))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button(model.moveFilesActionTitle) { model.requestMoveSimilarPhotosToTrash() }
+                    Button(model.moveFilesActionTitle) { model.similarPhotos.requestMoveSimilarPhotosToTrash() }
                         .buttonStyle(.glassProminent)
-                        .disabled(model.similarPhotosToMoveCount == 0 || model.isCleaning || model.isScanning)
+                        .disabled(model.similarPhotos.similarPhotosToMoveCount == 0 || model.isCleaning || model.isScanning)
                 }
-            } else if case .ready = model.similarPhotosState.phase {
+            } else if case .ready = model.similarPhotos.state.phase {
                 ContentUnavailableView(loc("No similar photos found."), systemImage: "checkmark.circle")
             }
-            if !model.similarPhotoPlaceholders.isEmpty {
-                Label(loc("\(model.similarPhotoPlaceholders.count) iCloud-only photos were not downloaded and were not compared."),
+            if !model.similarPhotos.similarPhotoPlaceholders.isEmpty {
+                let skipped = model.similarPhotos.similarPhotoPlaceholders.count
+                Label(loc("\(skipped) iCloud-only photos were not downloaded and were not compared."),
                       systemImage: "icloud.and.arrow.down")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            if !model.similarPhotoWarnings.isEmpty {
+            if !model.similarPhotos.similarPhotoWarnings.isEmpty {
                 Label(loc("Some photos could not be read."), systemImage: "exclamationmark.triangle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -156,13 +157,13 @@ private struct SimilarPhotoRow: View {
             Toggle(
                 loc("Move to Trash"),
                 isOn: Binding(
-                    get: { model.isSimilarPhotoMarked(photo) },
-                    set: { _ in model.toggleSimilarPhotoMark(photo) }
+                    get: { model.similarPhotos.isSimilarPhotoMarked(photo) },
+                    set: { _ in model.similarPhotos.toggleSimilarPhotoMark(photo) }
                 )
             )
             .toggleStyle(.checkbox)
             .labelsHidden()
-            .disabled(photo.iCloudPlaceholder || model.isSimilarPhotoKept(photo))
+            .disabled(photo.iCloudPlaceholder || model.similarPhotos.isSimilarPhotoKept(photo))
             VStack(alignment: .leading, spacing: 2) {
                 Text(photo.path)
                     .font(.callout.monospaced())
@@ -173,7 +174,7 @@ private struct SimilarPhotoRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            if model.isSimilarPhotoKept(photo) {
+            if model.similarPhotos.isSimilarPhotoKept(photo) {
                 Spacer(minLength: 8)
                 Label(loc("Kept"), systemImage: "checkmark.seal.fill")
                     .font(.caption.weight(.semibold))

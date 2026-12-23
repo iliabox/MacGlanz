@@ -3,6 +3,7 @@
 
 import Foundation
 import MacGlanzCore
+import Observation
 
 /// The similar-photos state, kept out of the main model file (file-length limit).
 struct SimilarPhotosState {
@@ -12,41 +13,57 @@ struct SimilarPhotosState {
     var marked: Set<String> = []
 }
 
-/// Similar photos (SPEC-017): near-identical groups found read-only; the person marks the
-/// copies to remove, and only marked copies — with their Live Photo `.mov` companions — go to
-/// the Trash through the Cleaner, confirmed, with History, Undo and audit (REQ-PHO-03/04/06).
-extension AppModel {
+/// Similar photos (SPEC-017): the groups found and the copies the person marked.
+@MainActor
+@Observable
+public final class SimilarPhotosModel: ItemListingFeature {
+    struct Dependencies {
+        /// Nil in previews.
+        let finder: (any SimilarPhotoFinding)?
+        /// Set in the App Store edition: only the chosen folders are looked at.
+        let grants: FolderGrantStore?
+    }
+
+    var state = SimilarPhotosState()
+    private let session: CleanSession
+    private let dependencies: Dependencies?
+
+    init(session: CleanSession, _ dependencies: Dependencies?) {
+        self.session = session
+        self.dependencies = dependencies
+    }
+
     public var isFindingSimilarPhotos: Bool {
-        if case .searching = similarPhotosState.phase { return true }
+        if case .searching = state.phase { return true }
         return false
     }
 
-    public var similarPhotoGroups: [SimilarPhotoGroup] { similarPhotosState.result?.groups ?? [] }
-    public var similarPhotoPlaceholders: [SimilarPhoto] { similarPhotosState.result?.placeholders ?? [] }
-    public var similarPhotoWarnings: [String] { similarPhotosState.result?.warnings ?? [] }
+    public var similarPhotoGroups: [SimilarPhotoGroup] { state.result?.groups ?? [] }
+    public var similarPhotoPlaceholders: [SimilarPhoto] { state.result?.placeholders ?? [] }
+    public var similarPhotoWarnings: [String] { state.result?.warnings ?? [] }
 
     /// The smallest photo checked, so thumbnails and icons do not flood the list.
     public static let minSimilarPhotoSize: Int64 = 512 * 1024
 
     public func findSimilarPhotos() async {
-        guard let finder = services?.similarPhotoFinder, !isFindingSimilarPhotos else { return }
-        similarPhotosState.phase = .searching(progress: 0)
-        let result = await finder.find(roots: chosenFolders, minSize: Self.minSimilarPhotoSize)
-        similarPhotosState = SimilarPhotosState(phase: .ready, result: result, marked: [])
+        guard let finder = dependencies?.finder, !isFindingSimilarPhotos else { return }
+        state.phase = .searching(progress: 0)
+        let result = await finder.find(roots: dependencies?.grants?.readyFolders ?? [], minSize: Self.minSimilarPhotoSize)
+        state = SimilarPhotosState(phase: .ready, result: result, marked: [])
     }
 
     /// Marks/unmarks a copy. Placeholders are never markable: they are not downloaded (REQ-PHO-07).
     /// The last unmarked photo of a group is not markable either: one photo always stays.
     public func toggleSimilarPhotoMark(_ photo: SimilarPhoto) {
-        if similarPhotosState.marked.contains(photo.path) {
-            similarPhotosState.marked.remove(photo.path)
+        if state.marked.contains(photo.path) {
+            state.marked.remove(photo.path)
         } else if !photo.iCloudPlaceholder, let group = similarPhotoGroup(of: photo), !isKept(photo, in: group) {
-            similarPhotosState.marked.insert(photo.path)
+            state.marked.insert(photo.path)
         }
     }
 
     public func isSimilarPhotoMarked(_ photo: SimilarPhoto) -> Bool {
-        similarPhotosState.marked.contains(photo.path)
+        state.marked.contains(photo.path)
     }
 
     /// True for the one photo left unmarked in its group; unmark another photo to free it.
@@ -77,43 +94,46 @@ extension AppModel {
         return items
     }
 
+    /// The photos are not looked for again after an undo.
+    func itemsRestored() async {}
+
     /// Called when a clean finishes: moved photos leave their group, and one photo is not a group.
-    func removeFromSimilarPhotos(_ paths: [URL]) {
+    func itemsRemoved(_ paths: [URL]) {
         let moved = Set(paths.map { PathMath.path(of: $0) })
-        guard !moved.isEmpty, let result = similarPhotosState.result else { return }
+        guard !moved.isEmpty, let result = state.result else { return }
         let groups = result.groups.compactMap { group in
             let left = group.photos.filter { !moved.contains($0.path) }
             return left.count > 1 ? SimilarPhotoGroup(hash: group.hash, photos: left) : nil
         }
-        similarPhotosState.result = SimilarPhotoResult(
+        state.result = SimilarPhotoResult(
             groups: groups, placeholders: result.placeholders.filter { !moved.contains($0.path) }, warnings: result.warnings
         )
-        similarPhotosState.marked.formIntersection(groups.flatMap(\.photos).map(\.path))
+        state.marked.formIntersection(groups.flatMap(\.photos).map(\.path))
     }
 
     public var similarPhotosToMoveCount: Int { similarPhotosToMove.count }
 
     public func requestMoveSimilarPhotosToTrash() {
-        guard services != nil, !similarPhotosToMove.isEmpty, !isCleaning, !isScanning else { return }
-        // A check moves nothing, so it needs no question.
-        if isDryRun { return startMovingSimilarPhotosToTrash() }
-        pendingConfirmation = PendingConfirmation(
-            kind: .moveSimilarPhotosToTrash,
-            title: loc("Move \(similarPhotosToMoveCount) photos to the Trash?"),
-            message: loc("The kept copy of each group stays. You can put the moved photos back with Undo or from History."),
-            confirmTitle: loc("Move to Trash"),
-            isDestructive: false
-        )
+        guard session.canStart, !similarPhotosToMove.isEmpty else { return }
+        session.ask({
+            PendingConfirmation(
+                kind: .moveSimilarPhotosToTrash,
+                title: loc("Move \(similarPhotosToMoveCount) photos to the Trash?"),
+                message: loc("The kept copy of each group stays. You can put the moved photos back with Undo or from History."),
+                confirmTitle: loc("Move to Trash"),
+                isDestructive: false
+            )
+        }, unlessDryRun: startMovingSimilarPhotosToTrash)
     }
 
     public func startMovingSimilarPhotosToTrash() {
-        guard services != nil, !isScanning, !isCleaning else { return }
+        guard session.canStart else { return }
         Task { await moveSimilarPhotosToTrash() }
     }
 
     /// The person has confirmed; the Cleaner still checks every path (SPEC-001).
     public func moveSimilarPhotosToTrash() async {
-        guard let services, !isScanning, !isCleaning else { return }
-        await moveToTrash(similarPhotosToMove, using: services)
+        guard session.canStart else { return }
+        await session.move(similarPhotosToMove)
     }
 }

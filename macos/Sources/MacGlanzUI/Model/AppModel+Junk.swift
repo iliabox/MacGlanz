@@ -82,7 +82,7 @@ extension AppModel {
     }
 
     /// The screens with their own models, told about removed and restored files.
-    var listings: [any ItemListingFeature] { [privacy] }
+    var listings: [any ItemListingFeature] { [similarPhotos, privacy] }
 
     public func startUndoingLastClean() {
         guard services != nil, !isScanning, !isCleaning else { return }
@@ -143,7 +143,6 @@ extension AppModel {
         largeFileItems.removeAll(where: isGone)
         removeFromSpaceMap(paths)
         removeFromDuplicates(paths)
-        removeFromSimilarPhotos(paths)
         removeUninstalledApps(paths)
         removeMovedOrphans(paths)
         for feature in listings { feature.itemsRemoved(paths) }

@@ -71,14 +71,14 @@ final class ShredTests: XCTestCase {
             items: [junk, Self.video], similarPhotoFinder: StubFinder(result: SimilarPhotoResult(groups: [group]))
         )
         let model = try await model(fixture, enabled: true)
-        await model.findSimilarPhotos()
+        await model.similarPhotos.findSimilarPhotos()
         XCTAssertEqual(model.totalJunkSize, 900)
 
         await model.shredFile(path: path)
 
         XCTAssertEqual(model.junkItems, [])
         XCTAssertEqual(model.totalJunkSize, 0)
-        XCTAssertEqual(model.similarPhotoGroups, [], "one photo left is not a group")
+        XCTAssertEqual(model.similarPhotos.similarPhotoGroups, [], "one photo left is not a group")
     }
 
     func testNotInDryRunAndNotOnAProtectedPath() async throws {

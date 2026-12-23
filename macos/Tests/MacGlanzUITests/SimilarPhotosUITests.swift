@@ -40,45 +40,45 @@ final class SimilarPhotosUITests: XCTestCase {
 
     func testNothingIsMarkedAfterAFind() async throws {
         let (model, _) = try makeModel()
-        await model.findSimilarPhotos()
-        XCTAssertEqual(model.similarPhotoGroups.count, 1)
-        XCTAssertTrue(model.similarPhotosToMove.isEmpty, "the person marks copies by hand (REQ-PHO-03)")
+        await model.similarPhotos.findSimilarPhotos()
+        XCTAssertEqual(model.similarPhotos.similarPhotoGroups.count, 1)
+        XCTAssertTrue(model.similarPhotos.similarPhotosToMove.isEmpty, "the person marks copies by hand (REQ-PHO-03)")
     }
 
     func testMarkedCopiesGoToTrashWithCompanionHistoryAndAudit() async throws {
         let (model, fixture) = try makeModel()
-        await model.findSimilarPhotos()
-        let copy = try XCTUnwrap(model.similarPhotoGroups.first?.photos.first)
-        model.toggleSimilarPhotoMark(copy)
-        XCTAssertTrue(model.isSimilarPhotoMarked(copy), "the mark must stick")
+        await model.similarPhotos.findSimilarPhotos()
+        let copy = try XCTUnwrap(model.similarPhotos.similarPhotoGroups.first?.photos.first)
+        model.similarPhotos.toggleSimilarPhotoMark(copy)
+        XCTAssertTrue(model.similarPhotos.isSimilarPhotoMarked(copy), "the mark must stick")
         let pair = ["/Users/test/Pictures/IMG_1.heic", "/Users/test/Pictures/IMG_1.mov"]
-        XCTAssertEqual(model.similarPhotosToMove.map { PathMath.path(of: $0.path) }.sorted(), pair)
+        XCTAssertEqual(model.similarPhotos.similarPhotosToMove.map { PathMath.path(of: $0.path) }.sorted(), pair)
 
-        await model.moveSimilarPhotosToTrash()
+        await model.similarPhotos.moveSimilarPhotosToTrash()
 
         XCTAssertEqual(fixture.trash.calls.moved.map { $0.path }.sorted(), pair)
         XCTAssertEqual(try fixture.history.operations().count, 1, "one History entry (REQ-PHO-04)")
         XCTAssertTrue(fixture.audit.recorded.contains { $0.type == .itemMovedToTrash })
-        XCTAssertEqual(model.similarPhotoGroups, [], "the one photo left is not a group")
-        XCTAssertEqual(model.similarPhotosToMoveCount, 0)
+        XCTAssertEqual(model.similarPhotos.similarPhotoGroups, [], "the one photo left is not a group")
+        XCTAssertEqual(model.similarPhotos.similarPhotosToMoveCount, 0)
     }
 
     func testOnePhotoOfAGroupAlwaysStays() async throws {
         let (model, _) = try makeModel()
-        await model.findSimilarPhotos()
-        let photos = try XCTUnwrap(model.similarPhotoGroups.first?.photos)
-        XCTAssertFalse(photos.contains { model.isSimilarPhotoKept($0) }, "nothing is decided before the first mark")
+        await model.similarPhotos.findSimilarPhotos()
+        let photos = try XCTUnwrap(model.similarPhotos.similarPhotoGroups.first?.photos)
+        XCTAssertFalse(photos.contains { model.similarPhotos.isSimilarPhotoKept($0) }, "nothing is decided before the first mark")
 
-        model.toggleSimilarPhotoMark(photos[0])
-        model.toggleSimilarPhotoMark(photos[1])
-        XCTAssertFalse(model.isSimilarPhotoMarked(photos[1]))
-        XCTAssertTrue(model.isSimilarPhotoKept(photos[1]))
+        model.similarPhotos.toggleSimilarPhotoMark(photos[0])
+        model.similarPhotos.toggleSimilarPhotoMark(photos[1])
+        XCTAssertFalse(model.similarPhotos.isSimilarPhotoMarked(photos[1]))
+        XCTAssertTrue(model.similarPhotos.isSimilarPhotoKept(photos[1]))
 
         // The person can still choose the other one.
-        model.toggleSimilarPhotoMark(photos[0])
-        model.toggleSimilarPhotoMark(photos[1])
-        XCTAssertTrue(model.isSimilarPhotoMarked(photos[1]))
-        XCTAssertTrue(model.isSimilarPhotoKept(photos[0]))
+        model.similarPhotos.toggleSimilarPhotoMark(photos[0])
+        model.similarPhotos.toggleSimilarPhotoMark(photos[1])
+        XCTAssertTrue(model.similarPhotos.isSimilarPhotoMarked(photos[1]))
+        XCTAssertTrue(model.similarPhotos.isSimilarPhotoKept(photos[0]))
     }
 
     func testMovedPhotosLeaveTheirGroupAndTheRestStays() async throws {
@@ -88,13 +88,13 @@ final class SimilarPhotosUITests: XCTestCase {
             similarPhotoFinder: StubFinder(SimilarPhotoResult(groups: [SimilarPhotoGroup(hash: "abc", photos: photos)]))
         )
         let model = try fixture.makeModel()
-        await model.findSimilarPhotos()
-        model.toggleSimilarPhotoMark(photos[0])
+        await model.similarPhotos.findSimilarPhotos()
+        model.similarPhotos.toggleSimilarPhotoMark(photos[0])
 
-        await model.moveSimilarPhotosToTrash()
+        await model.similarPhotos.moveSimilarPhotosToTrash()
 
-        XCTAssertEqual(model.similarPhotoGroups.map(\.photos), [[photos[1], photos[2]]])
-        XCTAssertFalse(model.isSimilarPhotoMarked(photos[0]))
+        XCTAssertEqual(model.similarPhotos.similarPhotoGroups.map(\.photos), [[photos[1], photos[2]]])
+        XCTAssertFalse(model.similarPhotos.isSimilarPhotoMarked(photos[0]))
     }
 
     func testAMovieSharedWithTheKeptPhotoStays() async throws {
@@ -103,11 +103,11 @@ final class SimilarPhotosUITests: XCTestCase {
         let model = try JunkFixture(
             similarPhotoFinder: StubFinder(SimilarPhotoResult(groups: [SimilarPhotoGroup(hash: "abc", photos: photos)]))
         ).makeModel()
-        await model.findSimilarPhotos()
+        await model.similarPhotos.findSimilarPhotos()
 
-        model.toggleSimilarPhotoMark(photos[1])
+        model.similarPhotos.toggleSimilarPhotoMark(photos[1])
 
-        XCTAssertEqual(model.similarPhotosToMove.map { PathMath.path(of: $0.path) }, [photos[1].path])
+        XCTAssertEqual(model.similarPhotos.similarPhotosToMove.map { PathMath.path(of: $0.path) }, [photos[1].path])
     }
 
     private func photo(_ path: String, movie: String? = nil) -> SimilarPhoto {
@@ -117,13 +117,13 @@ final class SimilarPhotosUITests: XCTestCase {
 
     func testNothingMovesUntilThePersonConfirms() async throws {
         let (model, fixture) = try makeModel()
-        await model.findSimilarPhotos()
-        model.requestMoveSimilarPhotosToTrash()
+        await model.similarPhotos.findSimilarPhotos()
+        model.similarPhotos.requestMoveSimilarPhotosToTrash()
         XCTAssertNil(model.pendingConfirmation, "nothing is marked, so there is nothing to ask")
 
-        let copy = try XCTUnwrap(model.similarPhotoGroups.first?.photos.last)
-        model.toggleSimilarPhotoMark(copy)
-        model.requestMoveSimilarPhotosToTrash()
+        let copy = try XCTUnwrap(model.similarPhotos.similarPhotoGroups.first?.photos.last)
+        model.similarPhotos.toggleSimilarPhotoMark(copy)
+        model.similarPhotos.requestMoveSimilarPhotosToTrash()
 
         let question = try XCTUnwrap(model.pendingConfirmation)
         XCTAssertEqual(question.kind, .moveSimilarPhotosToTrash)
@@ -136,22 +136,22 @@ final class SimilarPhotosUITests: XCTestCase {
 
     func testUnmarkingACopyKeepsIt() async throws {
         let (model, _) = try makeModel()
-        await model.findSimilarPhotos()
-        let copy = try XCTUnwrap(model.similarPhotoGroups.first?.photos.last)
-        model.toggleSimilarPhotoMark(copy)
-        XCTAssertEqual(model.similarPhotosToMoveCount, 1)
+        await model.similarPhotos.findSimilarPhotos()
+        let copy = try XCTUnwrap(model.similarPhotos.similarPhotoGroups.first?.photos.last)
+        model.similarPhotos.toggleSimilarPhotoMark(copy)
+        XCTAssertEqual(model.similarPhotos.similarPhotosToMoveCount, 1)
 
-        model.toggleSimilarPhotoMark(copy)
+        model.similarPhotos.toggleSimilarPhotoMark(copy)
 
-        XCTAssertFalse(model.isSimilarPhotoMarked(copy))
-        XCTAssertEqual(model.similarPhotosToMoveCount, 0)
+        XCTAssertFalse(model.similarPhotos.isSimilarPhotoMarked(copy))
+        XCTAssertEqual(model.similarPhotos.similarPhotosToMoveCount, 0)
     }
 
     func testPlaceholderPhotosAreNeverMarkable() async throws {
         let placeholder = SimilarPhoto(path: "/Users/test/Pictures/IMG_9.heic", size: 4096, width: 0, height: 0,
                                        hash: "", iCloudPlaceholder: true)
         let (model, _) = try makeModel()
-        model.toggleSimilarPhotoMark(placeholder)
-        XCTAssertFalse(model.isSimilarPhotoMarked(placeholder))
+        model.similarPhotos.toggleSimilarPhotoMark(placeholder)
+        XCTAssertFalse(model.similarPhotos.isSimilarPhotoMarked(placeholder))
     }
 }
