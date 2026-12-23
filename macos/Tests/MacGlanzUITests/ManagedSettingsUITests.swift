@@ -12,22 +12,22 @@ import XCTest
 final class ManagedSettingsUITests: XCTestCase {
     func testPreviewModelHasNothingManaged() {
         let model = AppModel()
-        XCTAssertTrue(model.managedSettings.isEmpty)
-        XCTAssertFalse(model.isSettingManaged(.dryRun))
-        XCTAssertFalse(model.isSettingManaged(.schedule))
-        XCTAssertFalse(model.isSettingManaged(.language))
-        XCTAssertFalse(model.isSettingManaged(.shredder))
+        XCTAssertTrue(model.settings.managedSettings.isEmpty)
+        XCTAssertFalse(model.settings.isSettingManaged(.dryRun))
+        XCTAssertFalse(model.settings.isSettingManaged(.schedule))
+        XCTAssertFalse(model.settings.isSettingManaged(.language))
+        XCTAssertFalse(model.settings.isSettingManaged(.shredder))
     }
 
     func testAManagedConfigLocksItsSettings() throws {
         let fixture = JunkFixture(managed: ManagedConfig(dryRun: true, language: .ukrainian))
         let model = try fixture.makeModel()
 
-        XCTAssertTrue(model.isSettingManaged(.dryRun))
-        XCTAssertTrue(model.isSettingManaged(.language))
-        XCTAssertFalse(model.isSettingManaged(.shredder))
-        XCTAssertEqual(model.managedSettings.count, 2)
-        XCTAssertTrue(model.managedSettings.contains(.dryRun))
-        XCTAssertTrue(model.managedSettings.contains(.language))
+        XCTAssertTrue(model.settings.isSettingManaged(.dryRun))
+        XCTAssertTrue(model.settings.isSettingManaged(.language))
+        XCTAssertFalse(model.settings.isSettingManaged(.shredder))
+        XCTAssertEqual(model.settings.managedSettings.count, 2)
+        XCTAssertTrue(model.settings.managedSettings.contains(.dryRun))
+        XCTAssertTrue(model.settings.managedSettings.contains(.language))
     }
 }

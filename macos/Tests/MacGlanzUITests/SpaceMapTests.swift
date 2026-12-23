@@ -141,7 +141,7 @@ final class SpaceMapTests: XCTestCase {
         XCTAssertTrue(fixture.ignoreStore.current.isIgnored(path: Self.movies.path))
         XCTAssertEqual(model.storageMap.currentSpaceNode?.children.map(\.name), ["Projects", "login.keychain-db"])
         XCTAssertEqual(model.storageMap.currentSpaceNode?.size, 350)
-        XCTAssertEqual(model.ignoredPaths, ["~/Movies"])
+        XCTAssertEqual(model.settings.ignoredPaths, ["~/Movies"])
     }
 
     func testMovingToTheTrashAsksFirstThenUsesTheCleaner() async throws {

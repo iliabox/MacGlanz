@@ -60,7 +60,7 @@ public struct RootView: View {
         .onAppear {
             if !didShowOnboarding { showsOnboarding = true }
             // SPEC-013: the schedule's timer runs while the window or the menu bar item does.
-            model.startSchedule()
+            model.scheduler.startSchedule()
             model.startActivationWatcher()
             Task { await model.refreshDiskUsage() }
         }
@@ -137,7 +137,7 @@ struct DetailView: View {
 
     var body: some View {
         Group {
-            if model.needsFolderChoice && section != .settings {
+            if model.folders.needsFolderChoice && section != .settings {
                 FolderWelcomeView()
             } else {
                 sectionView

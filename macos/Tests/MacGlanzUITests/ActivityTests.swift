@@ -17,7 +17,7 @@ final class ActivityTests: XCTestCase {
         let model = try fixture.makeModel()
 
         await model.scan()
-        model.setDryRun(true)
+        model.settings.setDryRun(true)
 
         let types = fixture.audit.recorded.map(\.type)
         XCTAssertEqual(Array(types.prefix(2)), [.scanStarted, .scanFinished])
@@ -33,7 +33,7 @@ final class ActivityTests: XCTestCase {
         let fixture = JunkFixture(items: [video], processes: StubProcesses([editor]))
         let model = try fixture.makeModel()
         await model.scan()
-        model.setAllowsShredding(true)
+        model.settings.setAllowsShredding(true)
         await model.performance.refreshProcesses()
 
         await model.shredFile(path: "/Users/test/Movies/old.mov")

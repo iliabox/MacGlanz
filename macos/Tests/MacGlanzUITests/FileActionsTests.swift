@@ -45,7 +45,7 @@ final class FileActionsTests: XCTestCase {
         XCTAssertTrue(model.files.isEmpty)
         XCTAssertTrue(model.fileSelection.isEmpty)
         XCTAssertEqual(fixture.ignoreStore.current.paths, ["/Users/test/Movies/Holiday.mov"])
-        XCTAssertEqual(model.ignoredPaths, ["~/Movies/Holiday.mov"])
+        XCTAssertEqual(model.settings.ignoredPaths, ["~/Movies/Holiday.mov"])
         XCTAssertTrue(fixture.trash.calls.moved.isEmpty, "ignoring never moves anything")
     }
 
@@ -54,10 +54,10 @@ final class FileActionsTests: XCTestCase {
         let model = try await scannedModel(fixture)
         model.ignoreFiles(Set(model.files.map(\.id)))
 
-        model.stopIgnoring("/Users/test/Movies/Holiday.mov")
+        model.settings.stopIgnoring("/Users/test/Movies/Holiday.mov")
 
         XCTAssertTrue(fixture.ignoreStore.current.paths.isEmpty)
-        XCTAssertTrue(model.ignoredPaths.isEmpty)
+        XCTAssertTrue(model.settings.ignoredPaths.isEmpty)
     }
 
     func testAnIgnoreListThatCannotBeSavedIsAWarning() async throws {

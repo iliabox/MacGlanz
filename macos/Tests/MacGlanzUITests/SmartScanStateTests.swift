@@ -61,7 +61,7 @@ final class SmartScanStateTests: XCTestCase {
 
         let dryFixture = JunkFixture()
         let dryModel = try dryFixture.makeModel()
-        dryModel.setDryRun(true)
+        dryModel.settings.setDryRun(true)
         await dryModel.scan()
         dryModel.requestCleanJunk()
         XCTAssertNil(dryModel.pendingConfirmation, "a check moves nothing, so it needs no question")

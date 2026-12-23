@@ -46,38 +46,38 @@ public struct SettingsView: View {
             Section(loc("Notifications")) {
                 Toggle(loc("Notify me when a scan finishes"), isOn: $notifyWhenDone)
             }
-            if model.hasFolderGrants { FolderSettingsSection() }
+            if model.folders.hasFolderGrants { FolderSettingsSection() }
             Section(loc("Safety")) {
-                Toggle(isOn: Binding(get: { model.isDryRun }, set: { model.setDryRun($0) })) {
+                Toggle(isOn: Binding(get: { model.isDryRun }, set: { model.settings.setDryRun($0) })) {
                     Text(loc("Only show what would be cleaned"))
                     Text(loc("Clean becomes Check: it shows what would go to the Trash and moves nothing."))
                 }
-                .disabled(model.isSettingManaged(.dryRun))
+                .disabled(model.settings.isSettingManaged(.dryRun))
                 managedNote(.dryRun)
                 LabeledContent(loc("Cleaned files go to")) {
                     Text(loc("Trash"))
                 }
-                Toggle(isOn: Binding(get: { model.allowsShredding }, set: { model.setAllowsShredding($0) })) {
+                Toggle(isOn: Binding(get: { model.settings.allowsShredding }, set: { model.settings.setAllowsShredding($0) })) {
                     Text(loc("Allow shredding single files"))
                     Text(shredderExplanation)
                 }
-                .disabled(model.isSettingManaged(.shredder))
+                .disabled(model.settings.isSettingManaged(.shredder))
                 managedNote(.shredder)
             }
             Section(loc("Schedule")) {
                 Picker(loc("Scan automatically"), selection: Binding(
-                    get: { model.schedule.frequency }, set: { model.setScheduleFrequency($0) }
+                    get: { model.scheduler.schedule.frequency }, set: { model.scheduler.setScheduleFrequency($0) }
                 )) {
                     ForEach(ScheduleFrequency.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
-                .disabled(model.schedule.frequency == .off || model.isSettingManaged(.schedule))
-                Toggle(isOn: Binding(get: { model.schedule.autoClean }, set: { model.setAutoClean($0) })) {
+                .disabled(model.scheduler.schedule.frequency == .off || model.settings.isSettingManaged(.schedule))
+                Toggle(isOn: Binding(get: { model.scheduler.schedule.autoClean }, set: { model.scheduler.setAutoClean($0) })) {
                     Text(loc("Also clean safe items"))
                     Text(loc("Only items of safe rules, up to 10 GB per run, go to the Trash. You can undo it in History."))
                 }
-                .disabled(model.schedule.frequency == .off || model.isSettingManaged(.schedule))
+                .disabled(model.scheduler.schedule.frequency == .off || model.settings.isSettingManaged(.schedule))
                 managedNote(.schedule)
-                if model.lastScheduledRunWasCatchUp {
+                if model.scheduler.lastScheduledRunWasCatchUp {
                     Text(loc("The last run caught up a scan missed while the Mac was asleep."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -87,32 +87,32 @@ public struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
             Section(loc("Menu Bar")) {
-                Toggle(isOn: Binding(get: { model.showsMenuBarItem }, set: { model.setShowsMenuBarItem($0) })) {
+                Toggle(isOn: Binding(get: { model.settings.showsMenuBarItem }, set: { model.settings.setShowsMenuBarItem($0) })) {
                     Text(loc("Show MacGlanz in the menu bar"))
                     Text(menuBarExplanation)
                 }
-                .disabled(model.isSettingManaged(.menuBarItem))
+                .disabled(model.settings.isSettingManaged(.menuBarItem))
                 managedNote(.menuBarItem)
-                if model.canStartAgentAtLogin {
-                    Toggle(isOn: Binding(get: { model.agentStartsAtLogin }, set: { model.setAgentStartsAtLogin($0) })) {
+                if model.settings.canStartAgentAtLogin {
+                    Toggle(isOn: Binding(get: { model.settings.agentStartsAtLogin }, set: { model.settings.setAgentStartsAtLogin($0) })) {
                         Text(loc("Start the menu bar agent at login"))
                         Text(loc("Only when you turn it on; MacGlanz never registers itself silently (REQ-MBA-05)."))
                     }
-                    .disabled(model.isSettingManaged(.agentStartsAtLogin))
+                    .disabled(model.settings.isSettingManaged(.agentStartsAtLogin))
                     managedNote(.agentStartsAtLogin)
                 }
-                if let error = model.agentLoginItemError {
+                if let error = model.settings.agentLoginItemError {
                     Text(error).foregroundStyle(.red).font(.caption)
                 }
             }
             Section(loc("Ignored Items")) {
-                if model.ignoredPaths.isEmpty {
+                if model.settings.ignoredPaths.isEmpty {
                     Text(loc("Nothing is ignored. Use Add to Ignore List on a file to keep it out of scans."))
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(model.ignoredPaths, id: \.self) { path in
+                    ForEach(model.settings.ignoredPaths, id: \.self) { path in
                         LabeledContent {
-                            Button(loc("Stop Ignoring")) { model.stopIgnoring(path) }
+                            Button(loc("Stop Ignoring")) { model.settings.stopIgnoring(path) }
                         } label: {
                             Text(path)
                                 .font(.callout.monospaced())
@@ -131,7 +131,7 @@ public struct SettingsView: View {
     /// SPEC-020 REQ-MDM-02: the lock note under a managed (pinned) setting.
     private func managedNote(_ setting: ManagedSetting) -> some View {
         Group {
-            if model.isSettingManaged(setting) {
+            if model.settings.isSettingManaged(setting) {
                 Label(loc("Managed by your organization"), systemImage: "lock.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -143,14 +143,14 @@ public struct SettingsView: View {
     private var rulesSection: some View {
         Section(loc("Rules")) {
             LabeledContent(loc("Bundled cleaning rules")) {
-                Text("\(model.junkRuleCount)")
+                Text("\(model.settings.junkRuleCount)")
             }
-            if model.loadedPluginRules.isEmpty {
+            if model.settings.loadedPluginRules.isEmpty {
                 Text(String(format: loc("No plugin rules installed. Add data-only JSON rule files to %@."),
-                            model.userPluginDirectoryPath))
+                            model.settings.userPluginDirectoryPath))
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(model.loadedPluginRules, id: \.sourcePath) { plugin in
+                ForEach(model.settings.loadedPluginRules, id: \.sourcePath) { plugin in
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(plugin.name) \(plugin.version)")
                         if !plugin.author.isEmpty {
@@ -170,16 +170,16 @@ public struct SettingsView: View {
     /// Owner decision: "Same as System" or one of the 7 languages, applied after a restart.
     private var languageSection: some View {
         Section(loc("Language")) {
-            Picker(loc("Language"), selection: Binding(get: { model.language }, set: { model.setLanguage($0) })) {
+            Picker(loc("Language"), selection: Binding(get: { model.settings.language }, set: { model.settings.setLanguage($0) })) {
                 ForEach(AppLanguage.allCases) { language in
                     Text(language.title).tag(language)
                 }
             }
-            .disabled(model.isSettingManaged(.language))
+            .disabled(model.settings.isSettingManaged(.language))
             managedNote(.language)
-            if model.languageNeedsRestart {
+            if model.settings.languageNeedsRestart {
                 LabeledContent {
-                    Button(loc("Restart Now")) { model.restartToApplyLanguage() }
+                    Button(loc("Restart Now")) { model.settings.restartToApplyLanguage() }
                 } label: {
                     Text(loc("The new language applies after MacGlanz restarts."))
                         .foregroundStyle(.secondary)

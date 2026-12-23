@@ -14,7 +14,7 @@ enum FolderPicker {
         panel.allowsMultipleSelection = false
         panel.prompt = loc("Choose a folder")
         panel.message = loc("Choose the folder MacGlanz may look at")
-        if panel.runModal() == .OK, let url = panel.url { model.addFolder(url) }
+        if panel.runModal() == .OK, let url = panel.url { model.folders.addFolder(url) }
     }
 }
 
@@ -46,7 +46,7 @@ struct FolderSettingsSection: View {
 
     var body: some View {
         Section(loc("Folders")) {
-            ForEach(model.folderRows) { row in
+            ForEach(model.folders.folderRows) { row in
                 HStack {
                     VStack(alignment: .leading) {
                         Text(row.name)
@@ -55,7 +55,7 @@ struct FolderSettingsSection: View {
                             .foregroundStyle(row.needsAttention ? .red : .secondary)
                     }
                     Spacer()
-                    Button(loc("Remove")) { model.removeFolder(row.id) }
+                    Button(loc("Remove")) { model.folders.removeFolder(row.id) }
                 }
             }
             Button(loc("Add Folder…")) { FolderPicker.choose(for: model) }

@@ -48,7 +48,7 @@ public struct MenuBarContent: View {
         .padding(14)
         .frame(width: 260)
         .task {
-            model.startSchedule()
+            model.scheduler.startSchedule()
             // Even if the main window was never opened, activation still re-reads disk and Trash.
             model.startActivationWatcher()
             while !Task.isCancelled {
@@ -119,7 +119,7 @@ public struct MenuBarContent: View {
     }
 
     private var processor: String? {
-        model.cpuPercent.map { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) }
+        model.menuBar.cpuPercent.map { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) }
     }
 
     private var freeSpace: String? {
@@ -131,7 +131,7 @@ public struct MenuBarContent: View {
     }
 
     private var network: String? {
-        model.networkBytesPerSecond.map { loc("\($0.byteString)/s") }
+        model.menuBar.networkBytesPerSecond.map { loc("\($0.byteString)/s") }
     }
 
     private func reading(_ title: String, symbol: String, value: String?) -> some View {

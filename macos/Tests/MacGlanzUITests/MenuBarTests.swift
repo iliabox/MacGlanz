@@ -20,11 +20,11 @@ final class MenuBarTests: XCTestCase {
     func testOffByDefaultAndSwitchedInSettings() throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
-        XCTAssertFalse(model.showsMenuBarItem)
+        XCTAssertFalse(model.settings.showsMenuBarItem)
 
-        model.setShowsMenuBarItem(true)
+        model.settings.setShowsMenuBarItem(true)
 
-        XCTAssertTrue(model.showsMenuBarItem)
+        XCTAssertTrue(model.settings.showsMenuBarItem)
         XCTAssertTrue(fixture.preferences.showsMenuBarItem)
     }
 
@@ -34,7 +34,7 @@ final class MenuBarTests: XCTestCase {
 
         await model.refreshMenuBar()
 
-        XCTAssertEqual(model.cpuPercent, 12.5)
+        XCTAssertEqual(model.menuBar.cpuPercent, 12.5)
         XCTAssertEqual(model.performance.health, Self.health)
         XCTAssertEqual(model.trashSize, 2_048)
     }
@@ -56,7 +56,7 @@ final class MenuBarTests: XCTestCase {
 
         await model.refreshMenuBar()
 
-        XCTAssertEqual(model.networkBytesPerSecond, 42_000)
+        XCTAssertEqual(model.menuBar.networkBytesPerSecond, 42_000)
         let status = model.agentStatus()
         XCTAssertEqual(status.networkBytesPerSecond, 42_000)
         XCTAssertEqual(status.cpuPercent, 12.5)
@@ -71,12 +71,12 @@ final class MenuBarTests: XCTestCase {
         let registrar = StubAgentLoginItem()
         let fixture = JunkFixture(agentLoginItem: registrar)
         let model = try fixture.makeModel()
-        XCTAssertFalse(model.agentStartsAtLogin)
+        XCTAssertFalse(model.settings.agentStartsAtLogin)
         XCTAssertFalse(registrar.isRegistered)
 
-        model.setAgentStartsAtLogin(true)
+        model.settings.setAgentStartsAtLogin(true)
 
-        XCTAssertTrue(model.agentStartsAtLogin)
+        XCTAssertTrue(model.settings.agentStartsAtLogin)
         XCTAssertTrue(fixture.preferences.agentStartsAtLogin)
         XCTAssertTrue(registrar.isRegistered, "activation goes through the port (SMAppService in production)")
         XCTAssertTrue(fixture.audit.recorded.contains {
@@ -89,10 +89,10 @@ final class MenuBarTests: XCTestCase {
         let fixture = JunkFixture(agentLoginItem: StubAgentLoginItem(error: CocoaError(.fileWriteUnknown)))
         let model = try fixture.makeModel()
 
-        model.setAgentStartsAtLogin(true)
+        model.settings.setAgentStartsAtLogin(true)
 
-        XCTAssertNotNil(model.agentLoginItemError)
-        XCTAssertFalse(model.agentStartsAtLogin)
+        XCTAssertNotNil(model.settings.agentLoginItemError)
+        XCTAssertFalse(model.settings.agentStartsAtLogin)
         XCTAssertFalse(fixture.preferences.agentStartsAtLogin)
     }
 
@@ -100,10 +100,10 @@ final class MenuBarTests: XCTestCase {
         let fixture = JunkFixture(agentLoginItem: StubAgentLoginItem(error: AgentLoginItemError.needsApproval))
         let model = try fixture.makeModel()
 
-        model.setAgentStartsAtLogin(true)
+        model.settings.setAgentStartsAtLogin(true)
 
-        XCTAssertTrue(model.agentStartsAtLogin)
-        XCTAssertTrue(try XCTUnwrap(model.agentLoginItemError).contains("MacGlanz"))
+        XCTAssertTrue(model.settings.agentStartsAtLogin)
+        XCTAssertTrue(try XCTUnwrap(model.settings.agentLoginItemError).contains("MacGlanz"))
     }
 
     func testAManagedSettingRegistersTheAgentAndThePersonCannotChangeIt() throws {
@@ -112,12 +112,12 @@ final class MenuBarTests: XCTestCase {
             managed: ManagedConfig(agentStartsAtLogin: true), agentLoginItem: registrar
         ).makeModel()
 
-        model.applyManagedAgentSetting()
+        model.settings.applyManagedAgentSetting()
         XCTAssertTrue(registrar.isRegistered)
 
-        model.setAgentStartsAtLogin(false)
+        model.settings.setAgentStartsAtLogin(false)
         XCTAssertTrue(registrar.isRegistered)
-        XCTAssertTrue(model.agentStartsAtLogin)
+        XCTAssertTrue(model.settings.agentStartsAtLogin)
     }
 
     func testWithoutAManagedSettingNothingIsRegisteredSilently() throws {
@@ -126,7 +126,7 @@ final class MenuBarTests: XCTestCase {
         fixture.preferences.setAgentStartsAtLogin(true)
         let model = try fixture.makeModel()
 
-        model.applyManagedAgentSetting()
+        model.settings.applyManagedAgentSetting()
 
         XCTAssertFalse(registrar.isRegistered, "REQ-MBA-05")
     }

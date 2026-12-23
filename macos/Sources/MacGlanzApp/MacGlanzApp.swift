@@ -35,7 +35,7 @@ struct MacGlanzApp: App {
 
         // SPEC-010, owner decision 4A: part of MacGlanz, shown only when turned on in Settings.
         MenuBarExtra(
-            isInserted: Binding(get: { model.showsMenuBarItem }, set: { model.setShowsMenuBarItem($0) })
+            isInserted: Binding(get: { model.settings.showsMenuBarItem }, set: { model.settings.setShowsMenuBarItem($0) })
         ) {
             MenuBarContent(showMainWindow: { MenuBarActions.showMainWindow() }, quitApp: { NSApp.terminate(nil) })
                 .environment(model)
@@ -199,7 +199,7 @@ enum CompositionRoot {
         let model = AppModel(services: makeServices(infra))
         // The App Store build has no agent.
         if !BuildFlavor.isMAS { agentLink = AgentLink(model: model) }
-        model.applyManagedAgentSetting()
+        model.settings.applyManagedAgentSetting()
         return model
     }
 

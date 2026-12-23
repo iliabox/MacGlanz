@@ -71,6 +71,10 @@ public final class AppModel {
     public let session: CleanSession
     public let activityLog: ActivityModel
     public let agentRequests: AgentRequestsModel
+    public let settings: SettingsModel
+    public let folders: FoldersModel
+    public let scheduler: ScheduleModel
+    public let menuBar: MenuBarModel
     public let privacy: PrivacyModel
     public let performance: PerformanceModel
     public let cloud: CloudModel
@@ -89,20 +93,17 @@ public final class AppModel {
         get { session.pendingConfirmation }
         set { session.pendingConfirmation = newValue }
     }
-    /// The language picked in Settings; `launchLanguage` is the one this run started with.
-    public internal(set) var language: AppLanguage = .system
-    let launchLanguage: AppLanguage
+    /// Set in Settings; the screens show Check instead of Clean while it is on.
     public internal(set) var isDryRun: Bool {
         get { session.isDryRun }
         set { session.isDryRun = newValue }
     }
+
     public internal(set) var junk: [JunkCategory]
     /// Items found by the last scan; each belongs to the category whose rules found it.
     public internal(set) var junkItems: [ScanItem] = []
     /// Items the user unchecked in the review table; they stay where they are.
     public internal(set) var excludedJunkItems: Set<ScanItem.ID> = []
-    /// Ignored paths for Settings, with `~` for the home folder (REQ-SAF-03).
-    public internal(set) var ignoredPaths: [String] = []
     /// Large & old files found by the last scan (SPEC-005); `files` shows them.
     public internal(set) var largeFileItems: [ScanItem] = []
     public internal(set) var scanWarnings: [String] {
@@ -119,23 +120,8 @@ public final class AppModel {
     /// App-activation observer; stored on the class because extensions cannot hold stored properties.
     var activationObserver: NSObjectProtocol?
     public internal(set) var files: [LargeFile]
-    /// The menu bar item (SPEC-010): shown only when turned on; the last processor reading.
-    public internal(set) var showsMenuBarItem = false
-    public internal(set) var cpuPercent: Double?
-    /// The last network throughput reading for the menu bar item (REQ-MBA-02).
-    public internal(set) var networkBytesPerSecond: Int64?
-    /// The agent's start-at-login switch (REQ-MBA-05) and its last activation error, if any.
-    public internal(set) var agentStartsAtLogin = false
-    public internal(set) var agentLoginItemError: String?
-    /// The Shredder is shown only when turned on in Settings; the last shred's error, if any.
-    public internal(set) var allowsShredding = false
+    /// Why the last shred failed.
     public internal(set) var shredError: String?
-    /// The schedule as stored; a postponed run is logged once (SPEC-013).
-    public internal(set) var schedule = ScheduleSettings()
-    var loggedPostponedRun = false
-    /// True when the last scheduled run caught up a run missed while the Mac was asleep (§6).
-    public internal(set) var lastScheduledRunWasCatchUp = false
-    @ObservationIgnored var scheduleTask: Task<Void, Never>?
     public let storage: [StorageSegment]
     public let capacity: Int64
     /// Real startup-disk reading; nil until read or in previews.
@@ -145,8 +131,6 @@ public final class AppModel {
     /// Disk snapshots, newest first (SPEC-015); empty until the first snapshot is stored.
     public internal(set) var diskSnapshots: [DiskSnapshot] = []
     /// Which two snapshots the Changes view diffs, as indices into `diskSnapshots` (older, newer).
-    /// The App Store edition's chosen folders (SPEC-023), newest last; empty in the regular edition.
-    public internal(set) var folderRows: [FolderRow] = []
     public var changesOlderIndex = 1
     public var changesNewerIndex = 0
 
@@ -177,22 +161,22 @@ public final class AppModel {
         self.applications = screens.applications
         self.activityLog = screens.activityLog
         self.agentRequests = screens.agentRequests
-        self.folderRows = services?.folderGrants.map(Self.rows(of:)) ?? []
-        let language = services?.preferences.language ?? .system
-        self.launchLanguage = language
-        self.language = language
-        self.showsMenuBarItem = services?.preferences.showsMenuBarItem ?? false
-        self.agentStartsAtLogin = services?.preferences.agentStartsAtLogin ?? false
-        self.allowsShredding = services?.preferences.allowsShredding ?? false
-        self.schedule = services?.preferences.schedule ?? ScheduleSettings()
+        self.settings = screens.settings
+        self.folders = screens.folders
+        self.scheduler = screens.scheduler
+        self.menuBar = screens.menuBar
         self.junk = junk
         // The real app shows only what the scan finds; previews show sample files.
         self.files = services == nil ? files : []
         self.storage = storage
         self.capacity = capacity
         self.junkSelection = Set(junk.filter(\.selectedByDefault).map(\.id))
-        refreshIgnoredPaths()
         storageMap.didIgnore = { [weak self] in self?.applyIgnoreList() }
+        folders.didChange = { [weak self] in self?.dropFileResults() }
+        scheduler.scan = { [weak self] in
+            await self?.scan(actor: .schedule)
+            return self?.junkItems ?? []
+        }
         session.didClean = { [weak self] operation in
             self?.finishCleaning(operation)
             await self?.refreshTrashSize()
@@ -339,6 +323,13 @@ public final class AppModel {
         case let .shredFile(path, confirmedOnce): confirmShred(path: path, confirmedOnce: confirmedOnce)
         case .uninstall: applications.startUninstallingSelectedApp()
         }
+    }
+
+    /// Results that may come from a folder that is no longer chosen (REQ-MAS-05).
+    private func dropFileResults() {
+        largeFileItems = []
+        files = []
+        fileSelection = []
     }
 
     public func cancelConfirmation() {

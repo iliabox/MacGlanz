@@ -18,8 +18,8 @@ public enum DuplicatePhase: Equatable, Sendable {
 public final class DuplicatesModel: ItemListingFeature {
     struct Dependencies {
         let finder: any DuplicateFinding
-        /// Set in the App Store edition: only the chosen folders are looked at.
-        let grants: FolderGrantStore?
+        /// The App Store edition looks only at the chosen folders; empty means everywhere usual.
+        let chosenFolders: @MainActor () -> [URL]
         let filePresenter: any FilePresenting
     }
 
@@ -51,7 +51,7 @@ public final class DuplicatesModel: ItemListingFeature {
     public func findDuplicates() async {
         guard let dependencies, !isFindingDuplicates else { return }
         duplicatePhase = .searching(progress: 0)
-        let context = ScanContext(roots: dependencies.grants?.readyFolders ?? [])
+        let context = ScanContext(roots: dependencies.chosenFolders())
         let result = await dependencies.finder.findDuplicates(context) { [weak self] fraction in
             Task { @MainActor in self?.updateDuplicateProgress(fraction) }
         }

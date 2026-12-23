@@ -14,34 +14,34 @@ final class LanguageSettingsTests: XCTestCase {
     func testStartsWithTheStoredLanguage() throws {
         let fixture = JunkFixture(preferences: InMemoryPreferencesStore(language: .german))
         let model = try fixture.makeModel()
-        XCTAssertEqual(model.language, .german)
-        XCTAssertFalse(model.languageNeedsRestart)
+        XCTAssertEqual(model.settings.language, .german)
+        XCTAssertFalse(model.settings.languageNeedsRestart)
     }
 
     func testChoosingALanguageStoresItAndAsksForARestart() throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
 
-        model.setLanguage(.french)
+        model.settings.setLanguage(.french)
 
         XCTAssertEqual(fixture.preferences.language, .french)
-        XCTAssertEqual(model.language, .french)
-        XCTAssertTrue(model.languageNeedsRestart)
+        XCTAssertEqual(model.settings.language, .french)
+        XCTAssertTrue(model.settings.languageNeedsRestart)
     }
 
     func testGoingBackToTheRunningLanguageNeedsNoRestart() throws {
         let model = try JunkFixture().makeModel()
-        model.setLanguage(.italian)
-        model.setLanguage(.system)
-        XCTAssertFalse(model.languageNeedsRestart)
+        model.settings.setLanguage(.italian)
+        model.settings.setLanguage(.system)
+        XCTAssertFalse(model.settings.languageNeedsRestart)
     }
 
     func testRestartNowRelaunches() throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
-        model.setLanguage(.spanish)
+        model.settings.setLanguage(.spanish)
 
-        model.restartToApplyLanguage()
+        model.settings.restartToApplyLanguage()
 
         XCTAssertEqual(fixture.relauncher.relaunchCount, 1)
     }

@@ -32,41 +32,41 @@ final class FolderGrantsModelTests: XCTestCase {
     func testTheRegularEditionNeverAsksForAFolder() throws {
         let model = try model(withGrants: false)
 
-        XCTAssertFalse(model.needsFolderChoice)
-        model.addFolder(URL(filePath: "/tmp", directoryHint: .isDirectory))
-        XCTAssertTrue(model.folderRows.isEmpty)
-        model.removeFolder(UUID())
-        model.refreshFolders()
+        XCTAssertFalse(model.folders.needsFolderChoice)
+        model.folders.addFolder(URL(filePath: "/tmp", directoryHint: .isDirectory))
+        XCTAssertTrue(model.folders.folderRows.isEmpty)
+        model.folders.removeFolder(UUID())
+        model.folders.refreshFolders()
     }
 
     func testTheWelcomeShowsUntilAFolderIsChosen() throws {
         let model = try model()
-        XCTAssertTrue(model.needsFolderChoice)
+        XCTAssertTrue(model.folders.needsFolderChoice)
 
-        model.addFolder(FileManager.default.temporaryDirectory)
+        model.folders.addFolder(FileManager.default.temporaryDirectory)
 
-        XCTAssertFalse(model.needsFolderChoice)
-        XCTAssertEqual(model.folderRows.count, 1)
-        XCTAssertFalse(model.folderRows[0].needsAttention)
+        XCTAssertFalse(model.folders.needsFolderChoice)
+        XCTAssertEqual(model.folders.folderRows.count, 1)
+        XCTAssertFalse(model.folders.folderRows[0].needsAttention)
     }
 
     func testRefreshReadsTheBookmarksAgain() throws {
         let model = try model()
-        model.addFolder(FileManager.default.temporaryDirectory)
-        let before = model.folderRows
+        model.folders.addFolder(FileManager.default.temporaryDirectory)
+        let before = model.folders.folderRows
 
-        model.refreshFolders()
+        model.folders.refreshFolders()
 
-        XCTAssertEqual(model.folderRows, before)
+        XCTAssertEqual(model.folders.folderRows, before)
     }
 
     func testRemovingTheFolderBringsTheWelcomeBack() throws {
         let model = try model()
-        model.addFolder(FileManager.default.temporaryDirectory)
+        model.folders.addFolder(FileManager.default.temporaryDirectory)
 
-        model.removeFolder(model.folderRows[0].id)
+        model.folders.removeFolder(model.folders.folderRows[0].id)
 
-        XCTAssertTrue(model.needsFolderChoice)
+        XCTAssertTrue(model.folders.needsFolderChoice)
         XCTAssertTrue(model.largeFileItems.isEmpty)
     }
 
@@ -74,7 +74,7 @@ final class FolderGrantsModelTests: XCTestCase {
         let model = try model()
         XCTAssertTrue(model.storageMap.spaceMapTargets.isEmpty)
 
-        model.addFolder(FileManager.default.temporaryDirectory)
+        model.folders.addFolder(FileManager.default.temporaryDirectory)
 
         XCTAssertEqual(model.storageMap.spaceMapTargets.map(\.symbol), ["folder"])
     }
@@ -87,10 +87,10 @@ extension FolderGrantsModelTests {
         addTeardownBlock { try? FileManager.default.removeItem(at: file) }
         fixture.folderGrants = FolderGrantStore(fileURL: file, resolver: PathBookmarks())
         let model = try fixture.makeModel()
-        XCTAssertTrue(model.chosenFolders.isEmpty)
+        XCTAssertTrue(model.folders.chosenFolders.isEmpty)
 
-        model.addFolder(FileManager.default.temporaryDirectory)
+        model.folders.addFolder(FileManager.default.temporaryDirectory)
 
-        XCTAssertEqual(model.chosenFolders.count, 1)
+        XCTAssertEqual(model.folders.chosenFolders.count, 1)
     }
 }

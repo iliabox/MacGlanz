@@ -12,8 +12,8 @@ import XCTest
 final class PluginRulesUITests: XCTestCase {
     func testPreviewModelHasNoPluginsAndPointsAtTheUserRulesD() {
         let model = AppModel()
-        XCTAssertTrue(model.loadedPluginRules.isEmpty)
-        XCTAssertTrue(model.userPluginDirectoryPath.contains("Library/Application Support/dev.aistra.macglanz/rules.d"))
-        XCTAssertEqual(model.junkRuleCount, 0)
+        XCTAssertTrue(model.settings.loadedPluginRules.isEmpty)
+        XCTAssertTrue(model.settings.userPluginDirectoryPath.contains("Library/Application Support/dev.aistra.macglanz/rules.d"))
+        XCTAssertEqual(model.settings.junkRuleCount, 0)
     }
 }

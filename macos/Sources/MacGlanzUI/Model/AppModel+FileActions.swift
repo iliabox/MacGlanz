@@ -7,14 +7,6 @@ import MacGlanzCore
 /// The Large Files context menu (SPEC-005) and the ignore list (SPEC-001 REQ-SAF-03).
 /// Reveal and Quick Look only show files; ignoring only stops showing and cleaning them.
 extension AppModel {
-    /// Reads the ignored paths again for Settings, with `~` for the home folder.
-    func refreshIgnoredPaths() {
-        guard let services else { return }
-        ignoredPaths = services.ignoreStore.current.paths.map {
-            PathMath.abbreviatingHome(URL(filePath: $0), homeDirectory: services.homeDirectory)
-        }
-    }
-
     /// A path with the home folder written as `~`.
     public func displayPath(_ path: URL) -> String {
         guard let services else { return PathMath.path(of: path) }
@@ -58,20 +50,7 @@ extension AppModel {
         junkItems.removeAll(where: ignored.isIgnored)
         refreshFiles()
         recomputeJunkSizes()
-        refreshIgnoredPaths()
-    }
-
-    /// Takes a path off the ignore list (`~` paths as `ignoredPaths` shows them, or absolute).
-    /// It shows up again from the next scan.
-    public func stopIgnoring(_ path: String) {
-        guard let services else { return }
-        let absolute = PathMath.expandingTilde(path, homeDirectory: services.homeDirectory)
-        do {
-            try services.ignoreStore.remove(path: absolute)
-        } catch {
-            scanWarnings.append(loc("The ignore list could not be saved."))
-        }
-        refreshIgnoredPaths()
+        settings.refreshIgnoredPaths()
     }
 
     private func urls(of ids: Set<LargeFile.ID>) -> [URL] {

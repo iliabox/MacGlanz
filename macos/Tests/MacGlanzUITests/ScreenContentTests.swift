@@ -242,8 +242,8 @@ final class ScreenContentTests: XCTestCase {
     func testSettingsShowsTheSwitches() throws {
         let empty = try JunkFixture().makeModel()
         let filled = try JunkFixture().makeModel()
-        filled.setDryRun(true)
-        filled.setAllowsShredding(true)
+        filled.settings.setDryRun(true)
+        filled.settings.setAllowsShredding(true)
 
         try assertShows(SettingsView(), empty: empty, filled: filled)
     }

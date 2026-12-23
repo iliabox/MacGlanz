@@ -28,7 +28,7 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = fixture(ScheduleSettings())
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         XCTAssertEqual(fixture.audit.recorded, [])
         XCTAssertEqual(fixture.notifier.sent, [])
@@ -38,8 +38,8 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.twoDaysAgo))
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         let scans = fixture.audit.recorded.filter { $0.type == .scanStarted }
         XCTAssertEqual(scans.map(\.actor), [.schedule], "the second call is not due any more")
@@ -54,14 +54,14 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = JunkFixture(now: Self.now, managed: managed)
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
-        await model.runScheduledTaskIfDue()
-        model.setScheduleFrequency(.off)
-        model.setAutoClean(true)
+        await model.scheduler.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
+        model.scheduler.setScheduleFrequency(.off)
+        model.scheduler.setAutoClean(true)
 
         XCTAssertEqual(fixture.audit.recorded.filter { $0.type == .scanStarted }.count, 1, "not again at the next look")
         XCTAssertEqual(fixture.preferences.schedule, ScheduleSettings(lastRun: Self.now), "the person's own settings stay")
-        XCTAssertEqual(model.schedule, ScheduleSettings(frequency: .daily, lastRun: Self.now))
+        XCTAssertEqual(model.scheduler.schedule, ScheduleSettings(frequency: .daily, lastRun: Self.now))
         XCTAssertFalse(fixture.audit.recorded.contains { $0.type == .settingsChanged })
     }
 
@@ -85,7 +85,7 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = JunkFixture(scanner: scanner, now: Self.now, preferences: preferences)
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         XCTAssertEqual(fixture.trash.calls.moved, [], "auto-clean was off by the time the scan ended")
         XCTAssertEqual(preferences.schedule, ScheduleSettings(lastRun: Self.now), "the run does not turn it on again")
@@ -97,13 +97,13 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.twoDaysAgo))
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         let runs = fixture.audit.recorded.filter { $0.type == .scheduleRun }
         XCTAssertEqual(runs.map { $0.details["result"] }, ["catch-up"], "logged as catch-up")
         XCTAssertEqual(runs.count, 1, "a missed run happens once at the next start")
-        XCTAssertTrue(model.lastScheduledRunWasCatchUp)
+        XCTAssertTrue(model.scheduler.lastScheduledRunWasCatchUp)
     }
 
     func testARunPickedUpOnTimeIsNotACatchUp() async throws {
@@ -111,19 +111,19 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.now - 86_400 - 60))
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         let runs = fixture.audit.recorded.filter { $0.type == .scheduleRun }
         XCTAssertEqual(runs.map { $0.details["result"] }, ["done"])
-        XCTAssertFalse(model.lastScheduledRunWasCatchUp)
+        XCTAssertFalse(model.scheduler.lastScheduledRunWasCatchUp)
     }
 
     func testOnBatteryTheRunWaits() async throws {
         let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.twoDaysAgo), onBattery: true)
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         XCTAssertFalse(fixture.audit.recorded.contains { $0.type == .scanStarted })
         let postponed = fixture.audit.recorded.filter { $0.type == .scheduleRun }
@@ -136,7 +136,7 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = fixture(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo), items: items)
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         XCTAssertEqual(Set(fixture.trash.calls.moved), Set(JunkFixture.defaultItems.map(\.path)))
         XCTAssertTrue(fixture.audit.recorded.filter { $0.type == .itemMovedToTrash }.allSatisfy { $0.actor == .schedule })
@@ -147,7 +147,7 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = fixture(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo), dryRun: true)
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         XCTAssertEqual(fixture.trash.calls.moved, [])
     }
@@ -156,7 +156,7 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = fixture(ScheduleSettings(frequency: .weekly, lastRun: nil), items: [])
         let model = try fixture.makeModel()
 
-        await model.runScheduledTaskIfDue()
+        await model.scheduler.runScheduledTaskIfDue()
 
         XCTAssertEqual(fixture.notifier.sent, [])
         XCTAssertEqual(fixture.preferences.schedule.lastRun, Self.now)
@@ -166,11 +166,11 @@ final class ScheduledRunTests: XCTestCase {
         let fixture = fixture(ScheduleSettings())
         let model = try fixture.makeModel()
 
-        model.setScheduleFrequency(.weekly)
-        model.setAutoClean(true)
+        model.scheduler.setScheduleFrequency(.weekly)
+        model.scheduler.setAutoClean(true)
 
         XCTAssertEqual(fixture.preferences.schedule, ScheduleSettings(frequency: .weekly, autoClean: true))
-        XCTAssertEqual(model.schedule, fixture.preferences.schedule)
+        XCTAssertEqual(model.scheduler.schedule, fixture.preferences.schedule)
         XCTAssertEqual(fixture.audit.recorded.map { $0.details["setting"] }, ["schedule", "autoClean"])
     }
 
@@ -186,7 +186,7 @@ final class ScheduledRunTests: XCTestCase {
             )
             let model = try fixture.makeModel()
 
-            await model.runScheduledTaskIfDue()
+            await model.scheduler.runScheduledTaskIfDue()
 
             let movedBytes = JunkFixture.defaultItems.filter { fixture.trash.calls.moved.contains($0.path) }.reduce(0) { $0 + $1.size }
             XCTAssertLessThanOrEqual(movedBytes, cap, "cap \(cap)")
@@ -196,12 +196,12 @@ final class ScheduledRunTests: XCTestCase {
 
     func testTheScheduleTimerStartsOnceAndCanBeStopped() throws {
         let model = try fixture(ScheduleSettings()).makeModel()
-        XCTAssertNil(model.scheduleTask)
+        XCTAssertNil(model.scheduler.scheduleTask)
 
-        model.startSchedule()
-        let timer = try XCTUnwrap(model.scheduleTask)
-        model.startSchedule()
-        XCTAssertNotNil(model.scheduleTask, "a second start keeps the running timer")
+        model.scheduler.startSchedule()
+        let timer = try XCTUnwrap(model.scheduler.scheduleTask)
+        model.scheduler.startSchedule()
+        XCTAssertNotNil(model.scheduler.scheduleTask, "a second start keeps the running timer")
 
         timer.cancel()
     }

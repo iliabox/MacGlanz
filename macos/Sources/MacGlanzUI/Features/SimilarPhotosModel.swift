@@ -20,8 +20,8 @@ public final class SimilarPhotosModel: ItemListingFeature {
     struct Dependencies {
         /// Nil in previews.
         let finder: (any SimilarPhotoFinding)?
-        /// Set in the App Store edition: only the chosen folders are looked at.
-        let grants: FolderGrantStore?
+        /// The App Store edition looks only at the chosen folders; empty means everywhere usual.
+        let chosenFolders: @MainActor () -> [URL]
     }
 
     var state = SimilarPhotosState()
@@ -48,7 +48,7 @@ public final class SimilarPhotosModel: ItemListingFeature {
     public func findSimilarPhotos() async {
         guard let finder = dependencies?.finder, !isFindingSimilarPhotos else { return }
         state.phase = .searching(progress: 0)
-        let result = await finder.find(roots: dependencies?.grants?.readyFolders ?? [], minSize: Self.minSimilarPhotoSize)
+        let result = await finder.find(roots: dependencies?.chosenFolders() ?? [], minSize: Self.minSimilarPhotoSize)
         state = SimilarPhotosState(phase: .ready, result: result, marked: [])
     }
 

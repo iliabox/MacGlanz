@@ -30,7 +30,7 @@ final class DryRunTests: XCTestCase {
         XCTAssertFalse(model.isDryRun)
         XCTAssertEqual(model.cleanActionTitle, model.cleanActionTitle(dryRun: false))
 
-        model.setDryRun(true)
+        model.settings.setDryRun(true)
 
         XCTAssertTrue(model.isDryRun)
         XCTAssertTrue(fixture.preferences.dryRun)
@@ -83,7 +83,7 @@ final class DryRunTests: XCTestCase {
         let fixture = fixture()
         let model = try fixture.makeModel()
         await model.scan()
-        model.setDryRun(false)
+        model.settings.setDryRun(false)
 
         model.requestCleanJunk()
         XCTAssertNotNil(model.pendingConfirmation)

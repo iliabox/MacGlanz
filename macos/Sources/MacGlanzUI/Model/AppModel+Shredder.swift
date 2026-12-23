@@ -9,15 +9,9 @@ import MacGlanzCore
 /// confirmations that say the overwrite cannot be guaranteed on SSDs and APFS. Never a protected
 /// path, never in dry-run mode, never undoable.
 extension AppModel {
-    public func setAllowsShredding(_ allows: Bool) {
-        services?.preferences.setAllowsShredding(allows)
-        allowsShredding = allows
-        logEvent(.settingsChanged, ["setting": "shredder", "value": "\(allows)"])
-    }
-
     /// Whether the Shredder may be offered for a file in the list.
     public func canShred(fileID: String) -> Bool {
-        guard let services, allowsShredding, !isDryRun, !isCleaning, let item = largeFileItem(fileID: fileID) else { return false }
+        guard let services, settings.allowsShredding, !isDryRun, !isCleaning, let item = largeFileItem(fileID: fileID) else { return false }
         return !ProtectedPaths.isProtected(item.path, homeDirectory: services.homeDirectory)
     }
 

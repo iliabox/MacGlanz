@@ -17,7 +17,7 @@ final class ShredTests: XCTestCase {
     private func model(_ fixture: JunkFixture, enabled: Bool) async throws -> AppModel {
         let model = try fixture.makeModel()
         await model.scan()
-        if enabled { model.setAllowsShredding(true) }
+        if enabled { model.settings.setAllowsShredding(true) }
         return model
     }
 
@@ -28,7 +28,7 @@ final class ShredTests: XCTestCase {
     func testOffByDefault() async throws {
         let fixture = JunkFixture(items: [Self.video])
         let model = try await model(fixture, enabled: false)
-        XCTAssertFalse(model.allowsShredding)
+        XCTAssertFalse(model.settings.allowsShredding)
 
         model.requestShred(fileID: try fileID(model))
 
@@ -89,7 +89,7 @@ final class ShredTests: XCTestCase {
         model.requestShred(fileID: try fileID(model))
         XCTAssertNil(model.pendingConfirmation, "a dry run removes nothing")
 
-        model.setDryRun(false)
+        model.settings.setDryRun(false)
         await model.shredFile(path: "/System/Library/big.bin")
         XCTAssertEqual(fixture.shredder.shredded, [])
     }
