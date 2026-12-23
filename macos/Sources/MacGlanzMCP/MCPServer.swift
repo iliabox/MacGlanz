@@ -124,23 +124,10 @@ public struct MCPServer: Sendable {
         guard let uri = params["uri"]?.stringValue else {
             throw MCPError("INVALID_PARAMS", "resources/read needs a uri.", code: JSONRPC.invalidParams)
         }
-        let text: String
-        switch uri {
-        case "macglanz://health":
-            text = try await router.call("health", [:])
-        case "macglanz://history":
-            text = try await router.call("history", [:])
-        case "macglanz://report/latest":
-            let operations = (try? services.history.operations()) ?? []
-            let latest = operations.sorted { $0.startedAt > $1.startedAt }.first
-            if let latest {
-                text = try MCPJSON.encode(latest)
-            } else {
-                text = "null"
-            }
-        default:
+        guard let resource = MCPResource.all.first(where: { $0.uri == uri }) else {
             throw MCPError("RESOURCE_NOT_FOUND", "Unknown resource '\(uri)'.", code: JSONRPC.invalidParams)
         }
+        let text = try await resource.read(router, services.cleaning.history)
         return ["contents": [["uri": .string(uri), "mimeType": "application/json", "text": .string(text)]]]
     }
 
@@ -148,79 +135,21 @@ public struct MCPServer: Sendable {
         guard let name = params["name"]?.stringValue else {
             throw MCPError("INVALID_PARAMS", "prompts/get needs a name.", code: JSONRPC.invalidParams)
         }
-        let text: String
-        switch name {
-        case "safe-cleanup":
-            text = "Scan with the scan tool, propose the plan with plan_clean, show the plan to the human, "
-                + "and only when the human approves in the MacGlanz app and gives you the code shown there call "
-                + "clean with the confirmToken and that code as humanCode. Undo stays available via the undo tool."
-        case "weekly-maintenance":
-            text = "Read macglanz://health, run a scan, and report what would be cleaned; destructive "
-                + "actions still need plan_clean + human approval or a pre-authorized policy."
-        default:
+        guard let prompt = MCPPrompt.all.first(where: { $0.name == name }) else {
             throw MCPError("PROMPT_NOT_FOUND", "Unknown prompt '\(name)'.", code: JSONRPC.invalidParams)
         }
-        return ["messages": [["role": "user", "content": ["type": "text", "text": .string(text)]]]]
+        return ["messages": [["role": "user", "content": ["type": "text", "text": .string(prompt.text)]]]]
     }
 
     // MARK: Catalogs (announced on initialize, listed by */list)
 
-    private static let roots: JSONValue = [
-        "type": "array", "items": ["type": "string"],
-        "description": .string("Full paths of folders to look in instead of the home folder. For junk each one is treated as a "
-            + "home folder; the system's own temporary folders are scanned whatever is given here.")
-    ]
+    public static var toolCatalog: [[String: JSONValue]] { MCPToolList.all.map { $0.declaration.catalogEntry } }
 
-    public static var toolCatalog: [[String: JSONValue]] { [
-        tool("scan", "Read-only scan of the modules junk, large-old-files, tmp (default: all). "
-             + "Returns the totals by category and the 1,000 largest items.",
-             properties: ["modules": ["type": "array", "items": ["type": "string"]],
-                            "roots": Self.roots,
-                            "minSize": ["type": "integer"]]),
-        tool("health", "Mac health: OS version, disk, memory, battery. Read-only."),
-        tool("duplicates", "Find duplicate files. Read-only.",
-             properties: ["minSize": ["type": "integer"]]),
-        tool("apps", "List installed apps. Read-only."),
-        tool("leftovers", "List the files an installed app left in ~/Library. Read-only.",
-             properties: ["bundleID": ["type": "string"]], required: ["bundleID"]),
-        tool("rules", "List the cleaning rules, bundled and added (id, summary, safety). Read-only."),
-        tool("history", "List past clean operations, newest first. Read-only."),
-        tool("plan_clean", "Dry-run: scan and return the exact item list plus a one-time confirmToken. "
-             + "Default module: junk. tmp lists thousands of temporary files; "
-             + "large-old-files lists the human's own files; name them only if they asked for that. "
-             + "MacGlanz asks the human to approve and then shows them a code (GLZ-XXXX); nothing is moved.",
-             properties: ["modules": ["type": "array", "items": ["type": "string"]],
-                            "roots": Self.roots,
-                            "minSize": ["type": "integer"]]),
-        tool("clean", "Move the planned items to the Trash. Needs the confirmToken from plan_clean and "
-             + "the humanCode MacGlanz shows once the human approves there, or a pre-authorized policyId. Engine safety always applies.",
-             properties: ["confirmToken": ["type": "string"], "humanCode": ["type": "string"],
-                            "policyId": ["type": "string"], "maxBytes": ["type": "integer"]],
-             required: ["confirmToken"]),
-        tool("undo", "Put back what a clean operation moved to the Trash. First call returns a "
-             + "confirmToken and asks the human in MacGlanz; call again with it and the humanCode shown after they approve (or policyId).",
-             properties: ["operationID": ["type": "string"], "confirmToken": ["type": "string"],
-                            "humanCode": ["type": "string"], "policyId": ["type": "string"]],
-             required: ["operationID"])
-    ] }
+    public static var resourceCatalog: [[String: JSONValue]] {
+        MCPResource.all.map { ["uri": .string($0.uri), "name": .string($0.name), "mimeType": "application/json"] }
+    }
 
-    public static var resourceCatalog: [[String: JSONValue]] { [
-        ["uri": "macglanz://health", "name": "Health", "mimeType": "application/json"],
-        ["uri": "macglanz://history", "name": "Clean history", "mimeType": "application/json"],
-        ["uri": "macglanz://report/latest", "name": "Latest clean report", "mimeType": "application/json"]
-    ] }
-
-    public static var promptCatalog: [[String: JSONValue]] { [
-        ["name": "safe-cleanup", "description": "scan → plan_clean → human approves → clean → undo available"],
-        ["name": "weekly-maintenance", "description": "health + scan report, no destructive action"]
-    ] }
-
-    private static func tool(
-        _ name: String, _ description: String,
-        properties: [String: JSONValue] = [:], required: [String] = []
-    ) -> [String: JSONValue] {
-        var schema: [String: JSONValue] = ["type": "object", "properties": .object(properties)]
-        if !required.isEmpty { schema["required"] = .array(required.map { .string($0) }) }
-        return ["name": .string(name), "description": .string(description), "inputSchema": .object(schema)]
+    public static var promptCatalog: [[String: JSONValue]] {
+        MCPPrompt.all.map { ["name": .string($0.name), "description": .string($0.description)] }
     }
 }

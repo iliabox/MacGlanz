@@ -56,24 +56,24 @@ public struct ScanModuleCatalog: ScanModuleProviding {
         try BundledRules.load(fileSystem: fileSystem, homeDirectory: homeDirectory).smartScanRules()
     }
 
-    public var moduleNames: [String] { [Self.junk, Self.largeOldFiles, Self.tmp, Self.smartScan] }
+    /// Every module once, in the order Smart Scan runs them; a new one is added here only (SPEC-024 REQ-SOL-08).
+    private static let modules: [(name: String, make: @Sendable (ScanModuleCatalog, URL?) throws -> any Scanning)] = [
+        (junk, { try $0.junkScanner(root: $1) }),
+        (largeOldFiles, { $0.largeOldFilesScanner(root: $1) }),
+        (tmp, { try $0.tmpScanner(root: $1) })
+    ]
+
+    public var moduleNames: [String] { Self.modules.map(\.name) + [Self.smartScan] }
     public var defaultScanModules: [String] { [Self.smartScan] }
     /// Not `tmp` either: it lists file by file, and its thousands of entries would bury the rest.
     public var defaultPlanModules: [String] { [Self.junk] }
 
     public func scanner(for module: String, root: URL?) throws -> (any Scanning)? {
-        switch module {
-        case Self.junk: try junkScanner(root: root)
-        case Self.largeOldFiles: largeOldFilesScanner(root: root)
-        case Self.tmp: try tmpScanner(root: root)
-        // Smart Scan runs every module through one engine (SPEC-003); more modules join this list.
-        case Self.smartScan:
-            ScanEngine(
-                scanners: [try junkScanner(root: root), largeOldFilesScanner(root: root), try tmpScanner(root: root)],
-                workerLimit: workerLimit
-            )
-        default: nil
+        // Smart Scan runs every module through one engine (SPEC-003).
+        if module == Self.smartScan {
+            return ScanEngine(scanners: try Self.modules.map { try $0.make(self, root) }, workerLimit: workerLimit)
         }
+        return try Self.modules.first { $0.name == module }?.make(self, root)
     }
 
     /// The rules are always the real home's (SPEC-022 REQ-SEC-01): a `root` only narrows the report to

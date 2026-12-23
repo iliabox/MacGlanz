@@ -15,21 +15,21 @@ func makeServices() -> MCPServices {
         FileHandle.standardError.write(Data("macglanz-mcp: warning: \(warning)\n".utf8))
     }
     return MCPServices(
-        modules: engine.catalog,
-        cleaner: engine.cleaner,
-        history: engine.history,
+        scanning: .init(
+            modules: engine.catalog,
+            // The same rules as the scans, or a policy would judge an item by another rule's safety (SPEC-019).
+            rules: { engine.smartScanRules() },
+            duplicates: engine.duplicateFinder
+        ),
+        cleaning: .init(
+            cleaner: engine.cleaner, history: engine.history, restrictions: engine.restrictions, diskIndex: engine.diskIndex
+        ),
+        approval: .init(policies: engine.policies, approvals: engine.approvals),
+        mac: .init(
+            health: HealthChecker(readings: SystemReadings()), apps: engine.appIndex, leftovers: engine.leftoverLocator
+        ),
         audit: engine.audit,
-        policies: engine.policies,
-        approvals: engine.approvals,
-        // The same rules as the scans, or a policy would judge an item by another rule's safety (SPEC-019).
-        rules: { engine.smartScanRules() },
-        health: HealthChecker(readings: SystemReadings()),
-        duplicates: engine.duplicateFinder,
-        apps: engine.appIndex,
-        leftovers: engine.leftoverLocator,
-        homeDirectory: engine.homeDirectory,
-        restrictions: engine.restrictions,
-        diskIndex: engine.diskIndex
+        homeDirectory: engine.homeDirectory
     )
 }
 

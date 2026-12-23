@@ -4,21 +4,31 @@
 import Foundation
 import MacGlanzCore
 
-extension ToolRouter {
+/// The human's say over a destructive call: the request on their screen and their answer to it.
+struct ConfirmationGate: Sendable {
+    let confirmations: ConfirmationService
+    let policies: any AgentPolicyStoring
+    let approvals: any AgentApprovalBridging
+
+    /// Puts a request on the human's screen.
+    func publish(_ request: PendingAgentRequest) throws {
+        try approvals.publish(request)
+    }
+
     /// Lets a destructive call through, or throws. The human's Cancel always wins. Then it takes a
     /// pre-authorized policy (returned), or both Approve in MacGlanz and the code it shows after that,
     /// typed in the chat: a guessed code is worth nothing before the human has approved.
     func authorize(
         _ pending: ConfirmationService.Pending, actionHash: String, humanCode: String?, policyID: String?
     ) throws -> AgentPolicy? {
-        let decision = services.approvals.decision(for: pending.code).flatMap {
+        let decision = approvals.decision(for: pending.code).flatMap {
             $0.answersRequest(from: pending.issuedAt) ? $0 : nil
         }
         if decision?.approved == false {
             confirmations.cancel(code: pending.code)
             throw MCPError("CONFIRMATION_REQUIRED", "The human cancelled this in MacGlanz. Ask them before you plan it again.")
         }
-        if let id = policyID.flatMap({ UUID(uuidString: $0) }), let policy = try? services.policies.activePolicy(id: id) {
+        if let id = policyID.flatMap({ UUID(uuidString: $0) }), let policy = try? policies.activePolicy(id: id) {
             guard confirmations.consume(token: pending.token, actionHash: actionHash) else { throw Self.usedToken }
             withdraw(pending)
             return policy
@@ -51,6 +61,6 @@ extension ToolRouter {
 
     /// Takes a finished request off the human's screen; a newer request stays.
     private func withdraw(_ pending: ConfirmationService.Pending) {
-        if (try? services.approvals.pending())?.code == pending.code { try? services.approvals.publish(nil) }
+        if (try? approvals.pending())?.code == pending.code { try? approvals.publish(nil) }
     }
 }
