@@ -225,6 +225,59 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertEqual(fileSystem.listings, 1)
     }
 
+    /// A 9×8 picture whose dHash is `hash`: each pixel darker than the one before where the bit is set.
+    private func picture(hash: UInt64) -> PixelBuffer {
+        var pixels: [UInt8] = []
+        for row in 0..<8 {
+            var value = 128
+            for column in 0..<9 {
+                pixels += [UInt8(value), UInt8(value), UInt8(value), 255]
+                value += hash >> UInt64(row * 8 + column) & 1 == 1 ? -10 : 10
+            }
+        }
+        return PixelBuffer(pixels: pixels, width: 9, height: 8)
+    }
+
+    /// The groups, as lists of hashes, when the files a, b, c… hold pictures with `hashes` in turn.
+    private func groupedHashes(_ hashes: [UInt64]) async -> [[UInt64]] {
+        let store = MockFileStore()
+        var buffers: [String: PixelBuffer] = [:]
+        for (index, hash) in hashes.enumerated() {
+            let path = "/Users/test/Pictures/\(1000 + index).jpg"
+            store.addFile(path, size: 1_000_000)
+            buffers[path] = picture(hash: hash)
+        }
+        let result = await finder(store, FakePixels(buffers)).find(roots: [], minSize: 1)
+        return result.groups
+            .map { group in group.photos.compactMap { UInt64($0.hash, radix: 16) }.sorted() }
+            .sorted { $0.lexicographicallyPrecedes($1) }
+    }
+
+    func testAChainOfLookalikesIsNotOneGroup() async {
+        // a–b and b–c are 3 bits apart, a–c 6: more than the 5 that make two photos similar.
+        let groups = await groupedHashes([0, 0b111, 0b111111])
+
+        XCTAssertEqual(groups, [[0, 0b111]])
+    }
+
+    func testEveryPairOfAGroupIsSimilarWhateverTheOrderOfTheFiles() async {
+        // A walk in which every step is two bits: long chains of neighbours.
+        var hashes: [UInt64] = (0...20).map { (1 << UInt64($0 * 2)) - 1 }
+        hashes += [1, 0b1011, 1 << 40, 1 << 40, 0xFF00]
+
+        let inOrder = await groupedHashes(hashes)
+
+        for group in inOrder {
+            for first in group {
+                XCTAssertTrue(group.allSatisfy { ImageHashing.hammingDistance(first, $0) <= 5 }, "\(group)")
+            }
+        }
+        for order in [hashes.reversed(), hashes.sorted { $0 % 7 < $1 % 7 }, Array(hashes[9...] + hashes[..<9])] {
+            let shuffled = await groupedHashes(order)
+            XCTAssertEqual(shuffled, inOrder)
+        }
+    }
+
     func testPhotoLibrariesAreNeverOpened() async throws {
         let store = MockFileStore()
         let library = "/Users/test/Pictures/Photos Library.photoslibrary"

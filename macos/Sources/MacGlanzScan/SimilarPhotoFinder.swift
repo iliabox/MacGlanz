@@ -90,32 +90,17 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
         )
     }
 
-    /// Groups photos whose hashes are within `maxDistance` (union-find over the near hashes).
-    /// Photos with one hash are one entry there, so a thousand blank frames cost no comparisons.
+    /// Groups photos so that every two in a group are within `maxDistance` (REQ-PHO-02).
+    /// Photos with one hash are one entry, so a thousand blank frames cost no comparisons.
     private func group(_ photos: [SimilarPhoto]) -> [SimilarPhotoGroup] {
-        let hashes = photos.map { UInt64($0.hash, radix: 16) ?? 0 }
-        let distinct = Set(hashes).sorted()
-        var parent = Array(distinct.indices)
-        func find(_ index: Int) -> Int {
-            var root = index
-            while parent[root] != root {
-                parent[root] = parent[parent[root]]
-                root = parent[root]
-            }
-            return root
-        }
-        for (first, near) in ImageHashing.neighbours(distinct, maxDistance: maxDistance).enumerated() {
-            for second in near { parent[find(first)] = find(second) }
-        }
-        let position = Dictionary(uniqueKeysWithValues: zip(distinct, distinct.indices))
-        var buckets: [Int: [SimilarPhoto]] = [:]
-        for (photo, hash) in zip(photos, hashes) {
-            buckets[find(position[hash] ?? 0), default: []].append(photo)
-        }
-        return buckets.values
+        let byHash = Dictionary(grouping: photos) { UInt64($0.hash, radix: 16) ?? 0 }
+        let distinct = Array(byHash.keys)
+        return ImageHashing.clusters(distinct, maxDistance: maxDistance)
+            .map { cluster in cluster.flatMap { byHash[distinct[$0]] ?? [] }.sorted { $0.path < $1.path } }
             .filter { $0.count > 1 }
-            .map { SimilarPhotoGroup(hash: $0[0].hash, photos: $0.sorted { $0.path < $1.path }) }
-            .sorted { $0.photos.count > $1.photos.count }
+            // Largest first; equal ones by path, so the list is the same on every search.
+            .sorted { ($1.count, $0[0].path) < ($0.count, $1[0].path) }
+            .map { SimilarPhotoGroup(hash: $0[0].hash, photos: $0) }
     }
 
     /// The `.mov` sibling of a Live Photo image, when present (kept together, REQ-PHO-06).

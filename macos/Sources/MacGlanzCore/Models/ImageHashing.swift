@@ -78,6 +78,35 @@ public enum ImageHashing {
         return found.map { $0.sorted() }
     }
 
+    /// Splits distinct hashes into clusters in which every two are within `maxDistance`, so that a
+    /// chain of lookalikes never joins the two ends. Returns indices into `hashes`; each index is in
+    /// exactly one cluster. The closest pairs are joined first and ties go by hash value, so the
+    /// order of `hashes` does not change what ends up together. A cancelled task joins nothing.
+    public static func clusters(_ hashes: [UInt64], maxDistance: Int) -> [[Int]] {
+        let order = hashes.indices.sorted { hashes[$0] < hashes[$1] }
+        let sorted = order.map { hashes[$0] }
+        let near = neighbours(sorted, maxDistance: maxDistance)
+        let nearSets = near.map(Set.init)
+        var cluster = Array(sorted.indices)
+        var members = sorted.indices.map { [$0] }
+        for distance in stride(from: 1, through: min(maxDistance, 64), by: 1) {
+            for first in sorted.indices {
+                if Task.isCancelled { return hashes.indices.map { [$0] } }
+                for second in near[first]
+                    where second > first && hammingDistance(sorted[first], sorted[second]) == distance {
+                    let (into, from) = (cluster[first], cluster[second])
+                    guard into != from,
+                          members[into].allSatisfy({ member in members[from].allSatisfy(nearSets[member].contains) })
+                    else { continue }
+                    for member in members[from] { cluster[member] = into }
+                    members[into] += members[from]
+                    members[from] = []
+                }
+            }
+        }
+        return members.filter { !$0.isEmpty }.map { $0.map { order[$0] } }
+    }
+
     /// `maxDistance` + 1 runs of neighbouring bits that together make the 64. From 64 on, every
     /// pair is near, and the one empty band puts all of them together.
     private static func bandMasks(maxDistance: Int) -> [UInt64] {
