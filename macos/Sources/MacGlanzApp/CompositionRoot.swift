@@ -206,11 +206,6 @@ enum CompositionRoot {
         )
     }
 
-    private static func systemVersion() -> String {
-        let version = ProcessInfo.processInfo.operatingSystemVersion
-        return "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
-    }
-
     /// The launch agents of this user and of all users (SPEC-007, read only).
     private static func loginItems(fileSystem: FileManagerFileSystem, home: URL) -> LaunchAgentList {
         LaunchAgentList(folders: [
