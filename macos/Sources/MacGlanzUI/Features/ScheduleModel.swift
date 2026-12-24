@@ -88,31 +88,38 @@ public final class ScheduleModel {
         let junkItems = await scan()
         let found = junkItems.reduce(0) { $0 + $1.size }
         var cleaned: Int64 = 0
+        var overCap: [ScanItem] = []
+        var cap: Int64 = 0
         // Read again: the person may have turned auto-clean off while the scan ran.
         if dependencies.preferences.schedule.autoClean {
-            let policy = AutoCleanPolicy(capBytes: dependencies.restrictions.cap(AutoCleanPolicy.defaultCapBytes))
+            cap = dependencies.restrictions.cap(AutoCleanPolicy.defaultCapBytes)
+            let policy = AutoCleanPolicy(capBytes: cap)
             let (items, rules, index) = (junkItems, dependencies.rules, dependencies.diskIndex)
             let conditions = AutoCleanConditions(activity: dependencies.activity, index: index, now: now)
             // SPEC-022 REQ-SEC-06: sizes are measured again right now, off the main thread.
             let selection = await Task.detached {
                 policy.select(items, rules: rules, conditions: conditions, measure: { index.measure(of: $0.path) })
             }.value
+            overCap = selection.overCap
             await session.move(selection.toClean, actor: .schedule)
             if !session.isDryRun { cleaned = selection.toClean.reduce(0) { $0 + $1.size } }
         }
         updateSchedule { $0.lastRun = now }
         lastScheduledRunWasCatchUp = catchUp
-        events.record(.scheduleRun, actor: .schedule, [
-            "result": catchUp ? "catch-up" : "done", "foundBytes": "\(found)", "cleanedBytes": "\(cleaned)"
-        ])
-        notifyAboutRun(found: found, cleaned: cleaned)
+        var details = ["result": catchUp ? "catch-up" : "done", "foundBytes": "\(found)", "cleanedBytes": "\(cleaned)"]
+        if !overCap.isEmpty { details["overCapBytes"] = "\(overCap.reduce(0) { $0 + $1.size })" }
+        events.record(.scheduleRun, actor: .schedule, details)
+        notifyAboutRun(found: found, cleaned: cleaned, overCap: overCap.count, cap: cap)
     }
 
-    private func notifyAboutRun(found: Int64, cleaned: Int64) {
+    private func notifyAboutRun(found: Int64, cleaned: Int64, overCap: Int, cap: Int64) {
         guard found > 0, let dependencies else { return }
-        let body = cleaned > 0
+        var body = cleaned > 0
             ? loc("Moved \(cleaned.formatted(.byteCount(style: .file))) to the Trash. You can undo it in History.")
             : loc("Found \(found.formatted(.byteCount(style: .file))) that can be cleaned.")
+        if overCap > 0 {
+            body += " " + loc("Left in place by the limit of \(cap.formatted(.byteCount(style: .file))) per run: \(overCap)")
+        }
         dependencies.notifier.notify(title: loc("Scheduled scan finished"), body: body)
     }
 

@@ -7,12 +7,13 @@ import Foundation
 public struct AutoCleanSelection: Sendable, Equatable {
     public let toClean: [ScanItem]
     public let reportedOnly: [ScanItem]
-    /// The next safe item would have passed the cap, so the run stopped there.
-    public let reachedCap: Bool
+    /// The items the cap alone kept, also listed in `reportedOnly`.
+    public let overCap: [ScanItem]
+    public var reachedCap: Bool { !overCap.isEmpty }
 }
 
 /// Auto-clean limits (SPEC-013 REQ-AUT-04 and §7): only items found by a `safe` rule, in order,
-/// until the next one would pass the cap; then the run stops. `caution` and `neverAuto` items and
+/// as long as the total stays within the cap; an item that does not fit is skipped. `caution` and `neverAuto` items and
 /// items without a rule are only reported. This is not configurable. Protected paths and the
 /// ignore list are still checked by the Cleaner (SPEC-001).
 public struct AutoCleanPolicy: Sendable, Equatable {
@@ -34,11 +35,11 @@ public struct AutoCleanPolicy: Sendable, Equatable {
         var toClean: [ScanItem] = []
         var reported: [ScanItem] = []
         var total: Int64 = 0
-        var reachedCap = false
+        var overCap: [ScanItem] = []
         // Asked once per rule: a scan can hold thousands of items of the same one.
         var inUse: [String: Bool] = [:]
         for item in items {
-            guard !reachedCap, let rule = Self.eligibleRule(for: item, rules: rules) else {
+            guard let rule = Self.eligibleRule(for: item, rules: rules) else {
                 reported.append(item)
                 continue
             }
@@ -60,14 +61,14 @@ public struct AutoCleanPolicy: Sendable, Equatable {
                 size = item.size
             }
             if total + size > capBytes {
-                reachedCap = true
+                overCap.append(item)
                 reported.append(item)
                 continue
             }
             total += size
             toClean.append(item)
         }
-        return AutoCleanSelection(toClean: toClean, reportedOnly: reported, reachedCap: reachedCap)
+        return AutoCleanSelection(toClean: toClean, reportedOnly: reported, overCap: overCap)
     }
 
     /// A `safe` rule reports the item's path under the same id (SPEC-022 REQ-SEC-01: the id written in a

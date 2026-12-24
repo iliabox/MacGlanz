@@ -43,14 +43,17 @@ final class AutoCleanPolicyTests: XCTestCase {
         XCTAssertFalse(selection.reachedCap)
     }
 
-    func testTheCapStopsTheRun() throws {
+    /// The cap is never passed, but one item that does not fit does not keep the smaller ones after it.
+    func testAnItemThatDoesNotFitIsSkippedAndTheNextOnesStillCount() throws {
         let first = item("/Users/test/Library/Developer/Xcode/DerivedData/A", 6, rule: "xcode.derived-data")
         let second = item("/Users/test/Library/Developer/Xcode/DerivedData/B", 6, rule: "xcode.derived-data")
+        let third = item("/Users/test/Library/Developer/Xcode/DerivedData/C", 4, rule: "xcode.derived-data")
+        let fourth = item("/Users/test/Library/Developer/Xcode/DerivedData/D", 1, rule: "xcode.derived-data")
 
-        let selection = AutoCleanPolicy(capBytes: 10 * Self.gigabyte).select([first, second], rules: try rules())
+        let selection = AutoCleanPolicy(capBytes: 10 * Self.gigabyte).select([first, second, third, fourth], rules: try rules())
 
-        XCTAssertEqual(selection.toClean, [first])
-        XCTAssertEqual(selection.reportedOnly, [second])
+        XCTAssertEqual(selection.toClean, [first, third])
+        XCTAssertEqual(selection.reportedOnly, [second, fourth])
         XCTAssertTrue(selection.reachedCap)
     }
 
@@ -109,7 +112,8 @@ final class AutoCleanPolicyTests: XCTestCase {
 
         let selection = AutoCleanPolicy(capBytes: 10 * Self.gigabyte).select([grew, small], rules: try rules(), measure: measure)
 
-        XCTAssertEqual(selection.reportedOnly, [grew, small], "once the cap is passed the run stops")
+        XCTAssertEqual(selection.toClean, [small], "the grown item no longer fits; the next one does")
+        XCTAssertEqual(selection.reportedOnly, [grew])
         XCTAssertTrue(selection.reachedCap)
     }
 

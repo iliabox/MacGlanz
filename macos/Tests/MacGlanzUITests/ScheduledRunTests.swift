@@ -194,6 +194,23 @@ final class ScheduledRunTests: XCTestCase {
         }
     }
 
+    func testThePersonIsToldWhatTheCapLeftBehind() async throws {
+        let preferences = InMemoryPreferencesStore()
+        preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))
+        let sizes = Dictionary(uniqueKeysWithValues: JunkFixture.defaultItems.map { ($0.path.path, $0.size) })
+        let fixture = JunkFixture(
+            diskIndex: StubDiskIndex(sizes: sizes), now: Self.now, preferences: preferences,
+            managed: ManagedConfig(autoCleanCapBytes: 1_500)
+        )
+        let model = try fixture.makeModel()
+
+        await model.scheduler.runScheduledTaskIfDue()
+
+        let notice = try XCTUnwrap(fixture.notifier.sent.first)
+        XCTAssertTrue(notice.hasSuffix("per run: 1"), notice)
+        XCTAssertEqual(fixture.audit.recorded.last?.details["overCapBytes"], "3000")
+    }
+
     func testTheScheduleTimerStartsOnceAndCanBeStopped() throws {
         let model = try fixture(ScheduleSettings()).makeModel()
         XCTAssertNil(model.scheduler.scheduleTask)
