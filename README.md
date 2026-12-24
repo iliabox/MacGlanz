@@ -108,6 +108,10 @@ Issues and pull requests are welcome — new cleaning rules, bug fixes, translat
 SwiftLint (strict, zero warnings), `swift build`, `swift test` with a coverage gate, JSON
 validation of all rules, license-header and localization checks.
 
+The coverage gate (97%) counts the app's internal code only. The SwiftUI screens and the thin
+adapters that only call macOS are left out (see [`scripts/check-coverage.sh`](scripts/check-coverage.sh),
+which also prints the figure with them in).
+
 ## License
 
 [GPL-3.0-only](LICENSE) — the code always stays open source when distributed; commercial use is
