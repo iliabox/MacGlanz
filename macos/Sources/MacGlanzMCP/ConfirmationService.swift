@@ -36,7 +36,7 @@ public final class ConfirmationService: Sendable {
         public let operationID: UUID?
     }
 
-    /// 32 unambiguous characters: no 0/O/1/I/L, so a code read off a screen cannot be misread.
+    /// 31 unambiguous characters: no 0/O/1/I/L, so a code read off a screen cannot be misread.
     private static let codeAlphabet = Array("ABCDEFGHJKMNPQRSTUVWXYZ23456789")
 
     /// What came of a code the agent passed.
