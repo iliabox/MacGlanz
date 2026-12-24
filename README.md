@@ -96,7 +96,10 @@ See [`macos/README.md`](macos/README.md) for the module-by-module layout of the 
   `~/Library/Keychains`, `~/Library/Mail`, `~/Library/Messages`, …) are read-only for all write
   operations and are skipped at clean time regardless of rules.
 - The user's ignore list (paths, rule ids, categories) is honored by every scanner and by the Cleaner.
-- Every scan and clean is written to an append-only, hash-chained audit log.
+- Every scan and clean is written to an append-only, hash-chained audit log. The chain has no key:
+  it shows that a line in the middle was edited, not a change to the last line, lines cut off the
+  end, or a log rewritten as a whole. It is a record of what MacGlanz did, not proof against
+  someone who can write your files.
 
 ## Contributing
 

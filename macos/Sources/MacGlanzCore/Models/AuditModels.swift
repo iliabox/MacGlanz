@@ -62,7 +62,8 @@ public protocol AuditLogging: Sendable {
     func append(_ event: AuditEvent)
 }
 
-/// The result of checking the hash chain (REQ-AUD-07).
+/// The result of checking the hash chain (REQ-AUD-07). The chain has no key, so `valid` means that no
+/// line but the last was edited, not that the log is untouched.
 public enum AuditVerification: Equatable, Sendable {
     case valid(lines: Int)
     /// The first line whose `prevHash` does not match the line before it (counted from 1).

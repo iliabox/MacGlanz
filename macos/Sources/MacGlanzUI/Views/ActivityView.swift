@@ -66,7 +66,7 @@ struct ActivityView: View {
     private func verificationLabel(_ verification: AuditVerification) -> some View {
         switch verification {
         case .valid(let lines):
-            Label(loc("The log is intact: \(lines) entries checked."), systemImage: "checkmark.shield.fill")
+            Label(loc("The hash chain matches: \(lines) entries checked."), systemImage: "checkmark.shield.fill")
                 .foregroundStyle(.green)
                 .font(.callout)
         case .broken(let line):

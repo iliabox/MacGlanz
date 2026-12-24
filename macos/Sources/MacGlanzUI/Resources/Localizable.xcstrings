@@ -121,6 +121,46 @@
         }
       }
     },
+    "The hash chain matches: %lld entries checked." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hash-Kette stimmt: %lld Einträge geprüft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cadena de hashes coincide: %lld entradas comprobadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La chaîne de hachage concorde : %lld entrées vérifiées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La catena di hash corrisponde: %lld voci controllate."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cadeia de hashes corresponde: %lld entradas verificadas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ланцюжок хешів збігається: перевірено записів: %lld."
+          }
+        }
+      }
+    },
     "“%@” could not be shredded: %@" : {
       "localizations" : {
         "de" : {
@@ -15922,46 +15962,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Останній запуск надолужив сканування, пропущене, доки Mac був у режимі сну."
-          }
-        }
-      }
-    },
-    "The log is intact: %lld entries checked." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Protokoll ist unverändert: %lld Einträge geprüft."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El registro está intacto: %lld entradas comprobadas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le journal est intact : %lld entrées vérifiées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il registro è integro: %lld voci verificate."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O registo está intacto: %lld entradas verificadas."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Журнал цілий: перевірено записів — %lld."
           }
         }
       }

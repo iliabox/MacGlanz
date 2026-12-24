@@ -22,7 +22,8 @@ struct AuditLine: Codable {
 
 /// The audit log (SPEC-014 REQ-AUD-01/03/07): `audit.jsonl` in Application Support, one JSON
 /// object per line, only ever appended to. Each line holds `prevHash`, the SHA-256 of the line
-/// before it, so an edited line is found. Writing never throws: if the file cannot be written the
+/// before it, so an edited line is found unless it is the last one; lines cut off the end, or a log
+/// rewritten with a new chain, are not found either. Writing never throws: if the file cannot be written the
 /// events wait in memory and go out with the next append. The app, the CLI and the MCP server write
 /// the same file, one at a time. Local only (CON-06).
 public final class FileAuditLog: AuditLogStore {

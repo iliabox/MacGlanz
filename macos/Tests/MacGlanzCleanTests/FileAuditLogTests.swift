@@ -76,6 +76,22 @@ final class FileAuditLogTests: XCTestCase {
         XCTAssertEqual(FileAuditLog.verify(fileURL: file, store: store), .broken(line: 3), "the next line no longer matches the edited one")
     }
 
+    /// The limit of a chain without a key: no line holds the last one's hash, so what happens at
+    /// the end goes unnoticed. The app and the docs promise no more than this.
+    func testAChangeAtTheEndOfTheLogIsNotDetected() throws {
+        let store = MockFileStore()
+        let log = FileAuditLog(fileURL: file, store: store)
+        log.append(event(.cleanStarted))
+        log.append(event(.itemMovedToTrash, ["path": "/a"]))
+        let written = try lines(store)
+
+        let editedLast = [written[0], written[1].replacingOccurrences(of: "/a", with: "/b")]
+        for (changed, count) in [(editedLast, 2), ([written[0]], 1)] {
+            try store.write(Data((changed.joined(separator: "\n") + "\n").utf8), to: file)
+            XCTAssertEqual(FileAuditLog.verify(fileURL: file, store: store), .valid(lines: count))
+        }
+    }
+
     func testEventsAreReadBackNewestLast() throws {
         let store = MockFileStore()
         let log = FileAuditLog(fileURL: file, store: store)
