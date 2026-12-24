@@ -111,8 +111,10 @@ enum Usage {
               --dry-run only checks them; --yes skips the question, for scripts.
           macglanz-cli duplicates [--root <path>] [--min-size <bytes>] [--json]
               Finds files with identical content; the first copy is kept, the rest are offered.
-          macglanz-cli uninstall <bundle-id> [--yes] [--json]
+          macglanz-cli uninstall <bundle-id> [--yes] [--all-leftovers] [--json]
               Lists the app's leftovers, then with --yes moves the app and them to the Trash.
+              Leftovers found by name only, or used by another app too, are kept unless
+              --all-leftovers is given.
               Apple apps are never removed; a running app must be quit first.
           macglanz-cli rules list [--json]
               Lists the cleaning rules (bundled + plugin) with their source.

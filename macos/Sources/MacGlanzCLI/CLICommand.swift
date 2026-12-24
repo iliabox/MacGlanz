@@ -78,11 +78,14 @@ public struct UninstallOptions: Equatable, Sendable {
     public let bundleID: String
     public let yes: Bool
     public let json: Bool
+    /// Move the leftovers that are otherwise kept too: found by name only, or another app's as well.
+    public let allLeftovers: Bool
 
-    public init(bundleID: String, yes: Bool, json: Bool) {
+    public init(bundleID: String, yes: Bool, json: Bool, allLeftovers: Bool = false) {
         self.bundleID = bundleID
         self.yes = yes
         self.json = json
+        self.allLeftovers = allLeftovers
     }
 }
 

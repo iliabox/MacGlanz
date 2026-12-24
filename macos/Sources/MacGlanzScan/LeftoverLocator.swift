@@ -8,15 +8,10 @@ import MacGlanzCore
 /// REQ-APP-02). Only what exists is returned; protected paths and links never are, and a name or
 /// bundle id that is empty or could leave its folder ("/", "..") is not used. Read only.
 public struct LeftoverLocator: LeftoverLocating {
-    private enum Key {
-        case bundleID
-        case name
-    }
-
     /// A folder under ~/Library, which key names the item in it, and the suffix added to it.
     private struct Place {
         let folder: String
-        let key: Key
+        let key: Leftover.Match
         var suffix = ""
     }
 
@@ -53,7 +48,7 @@ public struct LeftoverLocator: LeftoverLocating {
                   !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory),
                   let kind = try? fileSystem.attributes(of: path).kind, kind == .file || kind == .directory
             else { return nil }
-            return Leftover(path: path, size: diskIndex.size(of: path))
+            return Leftover(path: path, size: diskIndex.size(of: path), match: place.key)
         }
     }
 

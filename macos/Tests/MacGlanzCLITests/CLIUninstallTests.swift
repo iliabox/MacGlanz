@@ -20,12 +20,13 @@ final class CLIUninstallTests: XCTestCase {
 
     private func uninstall(
         _ app: AppInfo, _ options: String..., running: (any RunningAppControlling)? = SpyRunningApps(), answers: [String]? = nil,
-        restrictions: CleanRestrictions = .none
+        restrictions: CleanRestrictions = .none, others: [AppInfo] = [], leftovers: [Leftover] = []
     ) async -> Run {
         let console = SpyConsole(answers: answers)
         let trash = SpyTrashService()
         let files = MockFileStore()
         files.addFile(PathMath.path(of: app.path), size: 10)
+        for leftover in leftovers { files.addFile(PathMath.path(of: leftover.path), size: leftover.size) }
         let history = InMemoryHistoryStore()
         let tool = CommandLineTool(services: CLIServices(
             modules: FakeModules(items: []),
@@ -34,7 +35,7 @@ final class CLIUninstallTests: XCTestCase {
             ),
             history: history, console: console, readFile: { _ in throw CocoaError(.fileReadNoSuchFile) }, audit: NoAuditLog(),
             policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
-            appIndex: StubAppIndex([app]), leftoverLocator: StubLeftoverLocator([:]), runningApps: running,
+            appIndex: StubAppIndex([app] + others), leftoverLocator: StubLeftoverLocator([app.id: leftovers]), runningApps: running,
             restrictions: restrictions, homeDirectory: CLIHarness.home, currentDirectory: CLIHarness.cwd
         ))
         let code = await tool.run(
@@ -45,6 +46,43 @@ final class CLIUninstallTests: XCTestCase {
 
     private func app(_ bundleID: String, path: String = "/Applications/Example.app") -> AppInfo {
         AppInfo(bundleID: bundleID, name: "Example", path: URL(filePath: path), size: 10)
+    }
+
+    private let caches = Leftover(path: URL(filePath: "/Users/test/Library/Caches/com.example.App"), size: 5)
+    private let logs = Leftover(path: URL(filePath: "/Users/test/Library/Logs/Example"), size: 7, match: .name)
+
+    func testWhatOnlyTheNameMatchedStaysUnlessAskedFor() async {
+        let kept = await uninstall(app("com.example.App"), "--yes", leftovers: [caches, logs])
+        let all = await uninstall(app("com.example.App"), "--yes", "--all-leftovers", leftovers: [caches, logs])
+
+        XCTAssertEqual(kept.moved, ["/Applications/Example.app", "/Users/test/Library/Caches/com.example.App"])
+        XCTAssertTrue(kept.console.errors.contains("Logs/Example  (kept: found by name only)"), kept.console.errors)
+        XCTAssertTrue(kept.console.errors.contains("--all-leftovers"), kept.console.errors)
+        XCTAssertEqual(all.moved.count, 3)
+    }
+
+    func testASecondCopyOfTheAppKeepsTheSharedFiles() async {
+        let copy = app("com.example.App", path: "/Applications/Example 2.app")
+
+        let result = await uninstall(app("com.example.App"), "--yes", others: [copy], leftovers: [caches, logs])
+
+        XCTAssertEqual(result.moved, ["/Applications/Example.app"])
+        XCTAssertTrue(result.console.errors.contains("kept: also used by /Applications/Example 2.app"), result.console.errors)
+    }
+
+    func testAnotherAppWithTheSameNameKeepsWhatIsNamedAfterIt() async {
+        let namesake = app("org.other.Example", path: "/Applications/Other/Example.app")
+
+        let result = await uninstall(app("com.example.App"), "--yes", others: [namesake], leftovers: [caches, logs])
+
+        XCTAssertEqual(result.moved, ["/Applications/Example.app", "/Users/test/Library/Caches/com.example.App"])
+        XCTAssertTrue(result.console.errors.contains("also used by /Applications/Other/Example.app"), result.console.errors)
+    }
+
+    func testTheQuestionCountsOnlyWhatWillBeMoved() async {
+        let result = await uninstall(app("com.example.App"), answers: ["n"], leftovers: [caches, logs])
+
+        XCTAssertTrue(result.console.questions.first?.contains("(15 bytes)") ?? false, "\(result.console.questions)")
     }
 
     func testAppleAndSystemAppsAreNeverRemoved() async {

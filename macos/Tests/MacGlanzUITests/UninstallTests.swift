@@ -170,6 +170,74 @@ final class UninstallTests: XCTestCase {
     }
 }
 
+/// What may belong to something else is listed with its reason and left unchecked.
+@MainActor
+final class SharedLeftoverTests: XCTestCase {
+    private static let atlas = AppInfo(
+        bundleID: "com.example.Atlas", name: "Atlas", path: URL(filePath: "/Applications/Atlas.app"), size: 4_000
+    )
+    private static let caches = Leftover(path: URL(filePath: "/Users/test/Library/Caches/com.example.Atlas"), size: 300)
+    private static let logs = Leftover(path: URL(filePath: "/Users/test/Library/Logs/Atlas"), size: 20, match: .name)
+
+    private func selected(with others: [AppInfo]) async throws -> (AppModel, JunkFixture) {
+        let paths = [Self.atlas.path, Self.caches.path, Self.logs.path]
+        let fixture = JunkFixture(
+            items: paths.map { ScanItem(path: $0, size: 1, category: .appLeftovers) },
+            appIndex: StubAppIndex([Self.atlas] + others),
+            leftoverLocator: StubLeftoverLocator([Self.atlas.id: [Self.caches, Self.logs]])
+        )
+        let model = try fixture.makeModel()
+        await model.applications.loadApps()
+        model.applications.selectedAppID = Self.atlas.id
+        await model.applications.loadSelectedAppLeftovers()
+        return (model, fixture)
+    }
+
+    private func checked(_ model: AppModel) -> [Bool] {
+        model.applications.selectedAppLeftovers.map { model.applications.isLeftoverChecked($0) }
+    }
+
+    private func moved(_ fixture: JunkFixture) -> [String] {
+        fixture.trash.calls.moved.map { PathMath.path(of: $0) }.sorted()
+    }
+
+    func testWhatOnlyTheNameMatchedIsListedButNotChecked() async throws {
+        let (model, fixture) = try await selected(with: [])
+
+        XCTAssertEqual(model.applications.selectedAppLeftovers.map(\.id), [Self.caches.id, Self.logs.id])
+        XCTAssertEqual(checked(model), [true, false])
+        await model.applications.uninstallSelectedApp()
+        XCTAssertEqual(moved(fixture), ["/Applications/Atlas.app", "/Users/test/Library/Caches/com.example.Atlas"])
+    }
+
+    func testASecondCopyOfTheAppKeepsTheSharedFiles() async throws {
+        let copy = AppInfo(bundleID: "com.example.Atlas", name: "Atlas", path: URL(filePath: "/Applications/Atlas 2.app"))
+        let (model, fixture) = try await selected(with: [copy])
+
+        XCTAssertEqual(model.applications.selectedAppLeftovers.map(\.sharedWith), [copy.path, copy.path])
+        XCTAssertEqual(checked(model), [false, false])
+        await model.applications.uninstallSelectedApp()
+        XCTAssertEqual(moved(fixture), ["/Applications/Atlas.app"])
+    }
+
+    func testAnotherAppWithTheSameNameKeepsWhatIsNamedAfterIt() async throws {
+        let namesake = AppInfo(bundleID: "org.other.Atlas", name: "Atlas", path: URL(filePath: "/Applications/Other/Atlas.app"))
+        let (model, _) = try await selected(with: [namesake])
+
+        XCTAssertEqual(model.applications.selectedAppLeftovers.map(\.sharedWith), [nil, namesake.path])
+        XCTAssertEqual(checked(model), [true, false])
+    }
+
+    func testAnUncheckedLeftoverCanBeChosen() async throws {
+        let (model, fixture) = try await selected(with: [])
+
+        model.applications.toggleLeftover(model.applications.selectedAppLeftovers[1])
+        await model.applications.uninstallSelectedApp()
+
+        XCTAssertEqual(moved(fixture).count, 3)
+    }
+}
+
 @MainActor
 final class SmartScanAppsTests: XCTestCase {
     /// The tile says the same threshold as the one the badge is given by.

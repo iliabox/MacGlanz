@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import MacGlanzCore
 import SwiftUI
 
 /// Applications (SPEC-007): installed apps with their leftovers, and leftovers of removed apps.
@@ -198,14 +199,17 @@ private struct RealParts: View {
     var body: some View {
         VStack(spacing: 0) {
             Divider()
-            row(title: loc("Application"), detail: nil, size: app.size) {
+            row(title: loc("Application"), detail: nil, note: nil, size: app.size) {
                 Image(systemName: "checkmark")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.tint)
             }
             ForEach(applications.selectedAppLeftovers) { leftover in
                 Divider()
-                row(title: leftover.path.lastPathComponent, detail: paths.displayPath(leftover.path), size: leftover.size) {
+                row(
+                    title: leftover.path.lastPathComponent, detail: paths.displayPath(leftover.path),
+                    note: note(for: leftover), size: leftover.size
+                ) {
                     Toggle(
                         loc("Move to Trash"),
                         isOn: Binding(
@@ -232,7 +236,15 @@ private struct RealParts: View {
         }
     }
 
-    private func row(title: String, detail: String?, size: Int64, @ViewBuilder mark: () -> some View) -> some View {
+    /// Why a leftover starts unchecked.
+    private func note(for leftover: Leftover) -> String? {
+        if let other = leftover.sharedWith { return loc("Also used by \(paths.displayPath(other))") }
+        return leftover.match == .name ? loc("Found by name only, so check it is this app's") : nil
+    }
+
+    private func row(
+        title: String, detail: String?, note: String?, size: Int64, @ViewBuilder mark: () -> some View
+    ) -> some View {
         HStack(spacing: 8) {
             mark()
             VStack(alignment: .leading, spacing: 1) {
@@ -245,6 +257,12 @@ private struct RealParts: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
+                }
+                if let note {
+                    Text(note)
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer()

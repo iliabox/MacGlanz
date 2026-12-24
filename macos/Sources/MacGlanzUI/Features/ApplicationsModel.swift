@@ -80,7 +80,8 @@ public final class ApplicationsModel: ItemListingFeature {
         Task { await loadSelectedAppLeftovers() }
     }
 
-    /// Finds the selected app's leftovers; all start checked.
+    /// Finds the selected app's leftovers. Those that surely belong to it start checked; what only
+    /// its name matched, or another installed app may use, starts unchecked.
     public func loadSelectedAppLeftovers() async {
         guard let dependencies, let info = selectedAppInfo else {
             selectedAppLeftovers = []
@@ -89,8 +90,8 @@ public final class ApplicationsModel: ItemListingFeature {
         let locator = dependencies.leftoverLocator
         let found = info.isApple || info.isSystem ? [] : await Task.detached { locator.leftovers(for: info) }.value
         guard selectedAppID == info.id else { return }
-        selectedAppLeftovers = found
-        uncheckedLeftovers = []
+        selectedAppLeftovers = found.map { $0.compared(for: info, with: appInfos) }
+        uncheckedLeftovers = Set(selectedAppLeftovers.filter { !$0.isSelectedByDefault }.map(\.id))
     }
 
     public func isLeftoverChecked(_ leftover: Leftover) -> Bool {

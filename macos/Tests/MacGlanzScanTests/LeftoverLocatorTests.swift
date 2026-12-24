@@ -39,6 +39,19 @@ final class LeftoverLocatorTests: XCTestCase {
         ])
     }
 
+    func testEachLeftoverSaysWhetherTheBundleIDOrTheNameMatched() {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Application Support/Atlas/db", size: 1)
+        fileSystem.addFile("/Users/test/Library/Caches/com.example.Atlas/c", size: 1)
+        fileSystem.addFile("/Users/test/Library/Logs/Atlas/log", size: 1)
+        fileSystem.addFile("/Users/test/Library/Preferences/com.example.Atlas.plist", size: 1)
+        let locator = LeftoverLocator(
+            fileSystem: fileSystem, diskIndex: DiskIndex(fileSystem: fileSystem), homeDirectory: URL(filePath: "/Users/test")
+        )
+
+        XCTAssertEqual(locator.leftovers(for: app).map(\.match), [.name, .bundleID, .bundleID, .name])
+    }
+
     func testSizesAreCounted() {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Library/Caches/com.example.Atlas/a", size: 10)

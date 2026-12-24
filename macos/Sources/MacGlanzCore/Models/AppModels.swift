@@ -60,12 +60,34 @@ public protocol AppIndexing: Sendable {
 
 /// A file or folder an app left in the user's Library (REQ-APP-02).
 public struct Leftover: Identifiable, Sendable, Equatable {
+    /// What the item's name was compared with. A name is a guess: other software may use it too.
+    public enum Match: Sendable, Equatable {
+        case bundleID
+        case name
+    }
+
     public let path: URL
     public let size: Int64
+    public let match: Match
+    /// Another installed app with the same bundle id or name (whichever matched), which may use the item.
+    public let sharedWith: URL?
 
-    public init(path: URL, size: Int64) {
+    public init(path: URL, size: Int64, match: Match = .bundleID, sharedWith: URL? = nil) {
         self.path = path
         self.size = size
+        self.match = match
+        self.sharedWith = sharedWith
+    }
+
+    /// True when the item surely belongs to the app alone, so it may be chosen without asking.
+    public var isSelectedByDefault: Bool { match == .bundleID && sharedWith == nil }
+
+    /// The same item, told apart from what the other installed apps may use.
+    public func compared(for app: AppInfo, with installed: [AppInfo]) -> Leftover {
+        let key = { (info: AppInfo) in (match == .bundleID ? info.bundleID : info.name).lowercased() }
+        let wanted = key(app)
+        let other = wanted.isEmpty ? nil : installed.first { $0.id != app.id && key($0) == wanted }
+        return Leftover(path: path, size: size, match: match, sharedWith: other?.path)
     }
 
     public var id: String { PathMath.path(of: path) }

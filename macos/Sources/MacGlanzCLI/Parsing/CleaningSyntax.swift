@@ -71,14 +71,16 @@ enum UninstallSyntax: CommandSyntax {
         }
         var yes = false
         var json = false
+        var allLeftovers = false
         while let option = try rest.nextOption() {
             switch option {
             case "--yes": yes = true
             case "--json": json = true
+            case "--all-leftovers": allLeftovers = true
             default: throw rest.unknown(option)
             }
         }
-        return .uninstall(UninstallOptions(bundleID: bundleID, yes: yes, json: json))
+        return .uninstall(UninstallOptions(bundleID: bundleID, yes: yes, json: json, allLeftovers: allLeftovers))
     }
 }
 
