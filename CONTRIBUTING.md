@@ -6,10 +6,14 @@ Bug reports, feature requests and ideas are welcome. You do not need to sign any
 open an issue. Please report security problems privately, as [SECURITY.md](SECURITY.md)
 describes.
 
-## Pull requests need a signed CLA
+## Pull requests need you to accept the CLA
 
-A pull request is not merged until its author has signed the
-[Contributor License Agreement](CLA.md). This applies to code, translations, cleaning
+A pull request is not merged until its author has accepted the
+[Contributor License Agreement](CLA.md). To accept it, tick the box "I have read and accept
+the CLA" in the pull request description; there is nothing else to sign. A check on the
+pull request stays red until the box is ticked. The box covers its author only: if the pull
+request has commits by someone else, that person writes in a comment that they accept the
+CLA. This applies to code, translations, cleaning
 rules, graphics and documentation.
 
 **Why.** The code in this repository and the direct downloads are GPL-3.0-only. The App
@@ -25,8 +29,7 @@ available to everyone under GPL-3.0-only. If you are not comfortable with that, 
 not send a pull request; an issue that describes the change is still useful, and you are
 free to keep your own fork under the GPL.
 
-The CLA is still a draft, and the way to sign it is not set up yet. Until it is, outside
-pull requests cannot be merged.
+The CLA is still a draft that a lawyer has not reviewed yet.
 
 ## Code that you did not write
 

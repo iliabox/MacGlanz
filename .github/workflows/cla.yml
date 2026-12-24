@@ -1,0 +1,31 @@
+name: CLA
+
+# Fails a pull request until its author ticks the CLA box in the description (CONTRIBUTING.md).
+# pull_request_target runs this file as it is in main, so a pull request cannot rewrite its own
+# check. Keep it that way only while the job has no checkout, no secrets and no permissions.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  accepted:
+    name: CLA accepted
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the box in the description
+        env:
+          # Through the environment, never pasted into the script: the text is the contributor's.
+          BODY: ${{ github.event.pull_request.body }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ "${AUTHOR}" = "${OWNER}" ] || [ "${AUTHOR}" = "dependabot[bot]" ]; then
+            echo "No CLA needed for ${AUTHOR}"
+          elif grep -qE '^[[:space:]]*[-*] \[[xX]\] I have read and accept the \[CLA\]' <<<"${BODY}"; then
+            echo "CLA accepted by ${AUTHOR}"
+          else
+            echo "::error::tick the box 'I have read and accept the CLA' in the pull request description (see CONTRIBUTING.md)"
+            exit 1
+          fi

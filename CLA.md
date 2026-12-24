@@ -60,7 +60,12 @@ You provide your Contribution "as is", without warranties or conditions of any k
 except for what you confirm in section 4. You are not required to support it. The Rights
 Holder is not required to use it.
 
-## 7. Signing
+## 7. How you accept
 
-The way to sign this agreement is not set up yet. Until it is, pull requests from outside
-contributors are not merged. See [CONTRIBUTING.md](CONTRIBUTING.md).
+You accept this agreement by ticking the box "I have read and accept the CLA" in the
+description of your pull request. No signature is needed. Your acceptance covers every
+Contribution in that pull request, including what you add to it later, in the version of
+this agreement that was in the `main` branch when you ticked the box.
+
+If you submit a Contribution in another way, state in writing that you accept this
+agreement.

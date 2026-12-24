@@ -102,7 +102,7 @@ See [`macos/README.md`](macos/README.md) for the module-by-module layout of the 
 
 Issues and ideas are welcome. Pull requests — new cleaning rules, bug fixes, translations
 (the app ships in en, uk, pt-PT, es, fr, de, it), docs — are merged only after their author
-has signed the [CLA](CLA.md); [CONTRIBUTING.md](CONTRIBUTING.md) explains why. CI must stay
+has accepted the [CLA](CLA.md) by ticking a box; [CONTRIBUTING.md](CONTRIBUTING.md) explains why. CI must stay
 green: SwiftLint (strict, zero warnings), `swift build`, `swift test` with a coverage gate,
 JSON validation of all rules, license-header and localization checks.
 
