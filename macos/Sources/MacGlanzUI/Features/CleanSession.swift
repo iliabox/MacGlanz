@@ -60,10 +60,11 @@ public final class CleanSession {
 
     /// The Cleaner moves, records History and reports progress; the result banner offers Undo.
     /// The person has confirmed by now, so the Cleaner gets `confirmed: true`.
-    /// Returns what the Cleaner did, nil when nothing was given to it.
+    /// Returns what the Cleaner did, nil when nothing was given to it: there is nothing to move, or a
+    /// scan or another clean runs. The check and the change of phase happen with nothing in between.
     @discardableResult
     func move(_ items: [ScanItem], actor: AuditActor = .user) async -> CleanOperation? {
-        guard let cleaner, !items.isEmpty else { return nil }
+        guard canStart, let cleaner, !items.isEmpty else { return nil }
         var finished: CleanOperation?
         phase = .cleaning(progress: 0)
         for await event in cleaner.clean(items, confirmed: true, dryRun: isDryRun, actor: actor) {

@@ -251,6 +251,51 @@ final class ScheduledRunTests: XCTestCase {
         XCTAssertEqual(fixture.notifier.sent, [])
     }
 
+    /// Calls `onMeasure` while the auto-clean measures, the last thing before it moves.
+    private struct ChangingDiskIndex: DiskIndexing {
+        let onMeasure: @Sendable () -> Void
+        func size(of path: URL) -> Int64 {
+            // The scan measures folders of its own; only the items to be cleaned matter here.
+            if path.lastPathComponent == "App-abc" { onMeasure() }
+            return 1
+        }
+    }
+
+    func testTurningAutoCleanOffWhileItMeasuresWins() async throws {
+        let preferences = InMemoryPreferencesStore()
+        preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))
+        let off = ScheduleSettings(frequency: .daily, lastRun: Self.twoDaysAgo)
+        let index = ChangingDiskIndex { preferences.setSchedule(off) }
+        let fixture = JunkFixture(diskIndex: index, now: Self.now, preferences: preferences)
+        let model = try fixture.makeModel()
+
+        await model.scheduler.runScheduledTaskIfDue()
+
+        XCTAssertEqual(fixture.trash.calls.moved, [])
+    }
+
+    func testNothingIsMovedWhileAScanRuns() async throws {
+        let fixture = JunkFixture(now: Self.now)
+        let model = try fixture.makeModel()
+        model.session.isScanning = true
+
+        await model.session.move(JunkFixture.defaultItems)
+
+        XCTAssertEqual(fixture.trash.calls.moved, [])
+    }
+
+    func testASecondMoveWaitsForNothingAndMovesNothing() async throws {
+        let fixture = JunkFixture(now: Self.now)
+        let model = try fixture.makeModel()
+
+        async let first = model.session.move(JunkFixture.defaultItems)
+        async let second = model.session.move(JunkFixture.defaultItems)
+        let results = await [first, second]
+
+        XCTAssertEqual(results.compactMap { $0 }.count, 1)
+        XCTAssertEqual(fixture.trash.calls.moved.count, JunkFixture.defaultItems.count)
+    }
+
     func testTheScheduleTimerStartsOnceAndCanBeStopped() throws {
         let model = try fixture(ScheduleSettings()).makeModel()
         XCTAssertNil(model.scheduler.scheduleTask)

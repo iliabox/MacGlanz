@@ -105,10 +105,13 @@ public final class ScheduleModel {
             let selection = await Task.detached {
                 policy.select(items, rules: rules, conditions: conditions, measure: { index.measure(of: $0.path) })
             }.value
-            overCap = selection.overCap
-            let operation = await session.move(selection.toClean, actor: .schedule)
-            // What really reached the Trash: a move can fail or be refused item by item.
-            if !session.isDryRun { cleaned = operation?.freedBytes ?? 0 }
+            // Measuring took time: the person may have turned auto-clean off or started something.
+            if session.canStart, dependencies.preferences.schedule.autoClean {
+                overCap = selection.overCap
+                let operation = await session.move(selection.toClean, actor: .schedule)
+                // What really reached the Trash: a move can fail or be refused item by item.
+                if !session.isDryRun { cleaned = operation?.freedBytes ?? 0 }
+            }
         }
         updateSchedule { $0.lastRun = now }
         lastScheduledRunWasCatchUp = catchUp
