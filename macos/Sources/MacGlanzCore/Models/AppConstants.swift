@@ -12,5 +12,5 @@ public enum AppConstants {
     public static let agentBundleID = "dev.aistra.macglanz.agent"
     /// The version of this code, for the bare binaries: they have no Info.plist. The release stops when
     /// its tag differs, and a test keeps `MARKETING_VERSION` in project.yml equal.
-    public static let version = "1.1.0"
+    public static let version = "1.1.1"
 }
