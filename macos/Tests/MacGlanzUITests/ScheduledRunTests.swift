@@ -223,6 +223,34 @@ final class ScheduledRunTests: XCTestCase {
         XCTAssertEqual(fixture.audit.recorded.last?.details["cleanedBytes"], "1500")
     }
 
+    func testStoppingAScheduledScanCleansNothingAndWaitsForTheNextInterval() async throws {
+        let preferences = InMemoryPreferencesStore()
+        preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))
+        let blocking = BlockingScanner()
+        let fixture = JunkFixture(scanner: blocking, now: Self.now, preferences: preferences)
+        let model = try fixture.makeModel()
+        // Junk left on screen by an earlier scan must not be taken after a stop.
+        model.cleanup.load(ScanReport(module: "junk", items: JunkFixture.defaultItems, startedAt: Self.now, finishedAt: Self.now))
+        let run = Task { await model.scheduler.runScheduledTaskIfDue() }
+        let started = await blocking.waitUntilStarted()
+        XCTAssertTrue(started)
+
+        model.smartScan.stopScan()
+        let finished = expectation(description: "the run ends")
+        Task {
+            await run.value
+            finished.fulfill()
+        }
+        await fulfillment(of: [finished], timeout: 5)
+        run.cancel()
+
+        XCTAssertTrue(blocking.sawCancellation)
+        XCTAssertEqual(fixture.trash.calls.moved, [])
+        XCTAssertEqual(preferences.schedule.lastRun, Self.now, "the next try is a whole interval away")
+        XCTAssertEqual(fixture.audit.recorded.last?.details["result"], "stopped")
+        XCTAssertEqual(fixture.notifier.sent, [])
+    }
+
     func testTheScheduleTimerStartsOnceAndCanBeStopped() throws {
         let model = try fixture(ScheduleSettings()).makeModel()
         XCTAssertNil(model.scheduler.scheduleTask)

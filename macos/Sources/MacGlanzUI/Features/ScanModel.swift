@@ -12,6 +12,13 @@ public enum ScanPhase: Equatable, Sendable {
     case finished(reclaimable: Int64)
 }
 
+/// How a scan ended; `notStarted` when another one or a clean was running.
+public enum ScanOutcome: Equatable, Sendable {
+    case finished
+    case stopped
+    case notStarted
+}
+
 /// Smart Scan (SPEC-003): running and stopping it, and handing its report to the screens.
 @MainActor
 @Observable
@@ -35,6 +42,8 @@ public final class ScanModel {
     }
     /// The running scan started by `startScan()`, so it can be stopped.
     @ObservationIgnored var scanTask: Task<Void, Never>?
+    /// The work of the scan that runs now, whoever started it: what `stopScan()` cancels.
+    @ObservationIgnored private var runningScan: Task<ScanOutcome, Never>?
     private let session: CleanSession
     private let events: EventLog
     private let screens: Screens
@@ -63,20 +72,31 @@ public final class ScanModel {
         scanTask = Task { await scan() }
     }
 
-    /// Runs Smart Scan. If its task is cancelled (`stopScan()`), the partial result is dropped
-    /// and the screen goes back to the phase it had before.
+    /// Runs Smart Scan. If it is stopped (`stopScan()`, or the caller's task is cancelled), the
+    /// partial result is dropped and the screen goes back to the phase it had before.
     /// `actor` says who asked, for the audit log; a scheduled scan runs at lower priority.
-    public func scan(actor: AuditActor = .user) async {
-        guard let scanner = dependencies?.scanner, !isScanning, !session.isCleaning else { return }
+    @discardableResult
+    public func scan(actor: AuditActor = .user) async -> ScanOutcome {
+        guard let scanner = dependencies?.scanner, !isScanning, !session.isCleaning else { return .notStarted }
         let previousPhase = scanPhase
         scanPhase = .scanning(progress: 0)
+        let work = Task { await run(scanner, actor: actor, previousPhase: previousPhase) }
+        runningScan = work
+        return await withTaskCancellationHandler {
+            await work.value
+        } onCancel: {
+            work.cancel()
+        }
+    }
+
+    private func run(_ scanner: any Scanning, actor: AuditActor, previousPhase: ScanPhase) async -> ScanOutcome {
         events.record(.scanStarted, actor: actor)
         let report = await scanner.scan(ScanContext(trigger: actor == .user ? .user : .automatic)) { [weak self] fraction in
             Task { @MainActor [weak self] in self?.updateScanProgress(fraction) }
         }
         if Task.isCancelled {
             scanPhase = previousPhase
-            return
+            return .stopped
         }
         apply(report)
         await screens.trash.refreshTrashSize()
@@ -92,12 +112,13 @@ public final class ScanModel {
         await screens.disk.refreshDiskUsage()
         await screens.disk.computeStorageCategories()
         await apps.value
+        return .finished
     }
 
     /// Stops a running scan (SPEC-003 REQ-SCN-03); the scanners stop promptly.
     public func stopScan() {
         guard isScanning else { return }
-        scanTask?.cancel()
+        runningScan?.cancel()
     }
 
     private func updateScanProgress(_ fraction: Double) {

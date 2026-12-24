@@ -90,8 +90,8 @@ public final class AppModel {
         shredder.didShred = { [weak self] urls in self?.removeFromLists(urls) }
         folders.didChange = { [weak self] in self?.largeFiles.clear() }
         scheduler.scan = { [weak self] in
-            await self?.smartScan.scan(actor: .schedule)
-            return self?.cleanup.junkItems ?? []
+            guard await self?.smartScan.scan(actor: .schedule) == .finished else { return nil }
+            return self?.cleanup.junkItems
         }
         session.undo = { [weak self] in self?.startUndoingLastClean() }
         menuBar.didReadLoad = { [weak self] in await self?.refreshMenuBarReadings() }

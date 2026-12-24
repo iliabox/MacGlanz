@@ -38,8 +38,8 @@ public final class ScheduleModel {
     /// True when the last scheduled run caught up a run missed while the Mac was asleep (§6).
     public internal(set) var lastScheduledRunWasCatchUp = false
     @ObservationIgnored var scheduleTask: Task<Void, Never>?
-    /// Runs a scan for the schedule and returns the junk it found.
-    @ObservationIgnored var scan: @MainActor () async -> [ScanItem] = { [] }
+    /// Runs a scan for the schedule and returns the junk it found; nil when the scan did not finish.
+    @ObservationIgnored var scan: @MainActor () async -> [ScanItem]? = { nil }
     private let session: CleanSession
     private let events: EventLog
     private let dependencies: Dependencies?
@@ -85,7 +85,12 @@ public final class ScheduleModel {
         // (Mac asleep, app closed): it runs once now and is logged as "catch-up" (§6, decision 1A).
         let interval = settings.frequency.interval ?? 0
         let catchUp = settings.lastRun.map { now.timeIntervalSince($0) >= interval + Self.scheduleCheckIntervalSeconds } ?? false
-        let junkItems = await scan()
+        guard let junkItems = await scan() else {
+            // Stopped by the person: nothing is cleaned, and the next try is a whole interval away.
+            updateSchedule { $0.lastRun = now }
+            events.record(.scheduleRun, actor: .schedule, ["result": "stopped"])
+            return
+        }
         let found = junkItems.reduce(0) { $0 + $1.size }
         var cleaned: Int64 = 0
         var overCap: [ScanItem] = []
