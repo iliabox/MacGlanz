@@ -4,6 +4,8 @@
 import Foundation
 import MacGlanzCore
 import MacGlanzScan
+import MacGlanzSystem
+import Synchronization
 import TestingUtilities
 import XCTest
 
@@ -28,6 +30,89 @@ final class DuplicateFinderTests: XCTestCase {
 
     private func names(_ report: ScanReport) -> [String] {
         report.items.map { PathMath.path(of: $0.path) }.sorted()
+    }
+
+    /// Makes `others` hard links of `path`: one file on disk under several names.
+    private func link(_ fileSystem: MockFileStore, _ path: String, _ others: String...) {
+        for other in others { fileSystem.setIdentity(other, MockFileStore.identity(forPath: path)) }
+    }
+
+    func testHardLinksToOneFileAreNotDuplicates() async {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/a", size: 10)
+        fileSystem.addFile("/Users/test/b", size: 10)
+        link(fileSystem, "/Users/test/a", "/Users/test/b")
+        let (finder, hasher) = finder(fileSystem, hashes: ["/Users/test/a": "h", "/Users/test/b": "h"])
+
+        let result = await finder.findDuplicates(ScanContext())
+
+        XCTAssertEqual(result.groups, [])
+        XCTAssertEqual(hasher.hashedPaths, [], "one file is not worth reading")
+    }
+
+    /// The hard-linked file is the one kept: moving one of its names would free nothing.
+    func testHardLinksAndARealCopyMakeOneGroupThatFreesTheCopy() async {
+        let fileSystem = MockFileStore()
+        for path in ["/Users/test/a-copy", "/Users/test/b", "/Users/test/c"] { fileSystem.addFile(path, size: 10) }
+        link(fileSystem, "/Users/test/b", "/Users/test/c")
+        let (finder, _) = finder(fileSystem, hashes: ["/Users/test/a-copy": "h", "/Users/test/b": "h", "/Users/test/c": "h"])
+
+        let result = await finder.findDuplicates(ScanContext())
+
+        XCTAssertEqual(result.groups.count, 1)
+        XCTAssertEqual(result.groups.first.map { PathMath.path(of: $0.original) }, "/Users/test/b")
+        XCTAssertEqual(result.groups.first?.copies.map(PathMath.path(of:)), ["/Users/test/a-copy"])
+        XCTAssertEqual(result.groups.first?.reclaimableBytes, 10)
+    }
+
+    func testFilesWhoseIdentityIsUnknownAreComparedAsBefore() async {
+        let base = MockFileStore()
+        base.addFile("/Users/test/a", size: 10)
+        base.addFile("/Users/test/b", size: 10)
+        let (finder, _) = finder(IdentityFileSystem(base: base, known: false), hashes: ["/Users/test/a": "h", "/Users/test/b": "h"])
+
+        let report = await finder.scan(ScanContext())
+
+        XCTAssertEqual(names(report), ["/Users/test/b"])
+    }
+
+    func testIdentityIsReadOnlyForSizesThatRepeat() async {
+        let base = MockFileStore()
+        base.addFile("/Users/test/a", size: 10)
+        base.addFile("/Users/test/b", size: 20)
+        base.addFile("/Users/test/c", size: 20)
+        let fileSystem = IdentityFileSystem(base: base, known: true)
+        let (finder, _) = finder(fileSystem, hashes: ["/Users/test/b": "1", "/Users/test/c": "2"])
+
+        _ = await finder.findDuplicates(ScanContext())
+
+        XCTAssertEqual(fileSystem.asked.sorted(), ["/Users/test/b", "/Users/test/c"])
+    }
+
+    func testHardLinksOnDiskAreOneFile() async throws {
+        let root = FileManager.default.temporaryDirectory
+            .appending(component: "macglanz-links-\(UUID().uuidString)", directoryHint: .isDirectory)
+            .resolvingSymlinksInPath()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let original = root.appending(component: "b-original")
+        try Data("same content".utf8).write(to: original)
+        try FileManager.default.linkItem(at: original, to: root.appending(component: "c-link"))
+        let fileSystem = FileManagerFileSystem()
+        let finder = DuplicateFinder(
+            fileSystem: fileSystem, hasher: SHA256Hasher(fileSystem: fileSystem), roots: [root],
+            ignore: IgnoreList(), homeDirectory: root
+        )
+
+        let linksOnly = await finder.findDuplicates(ScanContext())
+        try Data("same content".utf8).write(to: root.appending(component: "a-copy"))
+        let withACopy = await finder.findDuplicates(ScanContext())
+
+        XCTAssertEqual(linksOnly.groups, [])
+        XCTAssertEqual(withACopy.groups.count, 1)
+        XCTAssertEqual(withACopy.groups.first?.original.lastPathComponent, "b-original")
+        XCTAssertEqual(withACopy.groups.first?.copies.map(\.lastPathComponent), ["a-copy"])
+        XCTAssertEqual(withACopy.groups.first.map { $0.reclaimableBytes == $0.size }, true)
     }
 
     func testFindsDuplicatesByContentAndKeepsFirstAlphabetically() async {
@@ -205,4 +290,29 @@ private struct VanishingFolderFileSystem: FileSystemProviding {
         try base.readChunks(of: url, size: size, body)
     }
     func identity(of url: URL) throws -> FileIdentity? { try base.identity(of: url) }
+}
+
+/// Records which identities are asked for; with `known` off, the file system cannot tell any.
+private final class IdentityFileSystem: FileSystemProviding {
+    private let base: MockFileStore
+    private let known: Bool
+    private let questions = Mutex<[String]>([])
+
+    init(base: MockFileStore, known: Bool) {
+        self.base = base
+        self.known = known
+    }
+
+    var asked: [String] { questions.withLock { $0 } }
+
+    func attributes(of url: URL) throws -> FileAttributes { try base.attributes(of: url) }
+    func contentsOfDirectory(at url: URL) throws -> [URL] { try base.contentsOfDirectory(at: url) }
+    func data(contentsOf url: URL) throws -> Data { try base.data(contentsOf: url) }
+    func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        try base.readChunks(of: url, size: size, body)
+    }
+    func identity(of url: URL) throws -> FileIdentity? {
+        questions.withLock { $0.append(PathMath.path(of: url)) }
+        return known ? try base.identity(of: url) : nil
+    }
 }

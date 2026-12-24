@@ -5,9 +5,11 @@ import Foundation
 import MacGlanzCore
 
 /// Finds files with the same content (SPEC-006): group by size, hash only sizes that repeat,
-/// group by hash. In each group the first path alphabetically is the original and is never
-/// offered (REQ-DUP-03). Read only; packages (.app, Photos libraries…) are never opened, so a
-/// file inside one is never offered, and protected, excluded, ignored and trashed paths are skipped.
+/// group by hash. Hard links to one file are one file under several names, not copies.
+/// In each group the first path alphabetically is the original and is never offered
+/// (REQ-DUP-03), except that a file with more hard-linked names comes first: moving one of them
+/// frees nothing. Read only; packages (.app, Photos libraries…) are never opened, so a file
+/// inside one is never offered, and protected, excluded, ignored and trashed paths are skipped.
 public final class DuplicateFinder: Scanning, DuplicateFinding {
     public static let maxDepth = 32
     public let name = "duplicates"
@@ -47,20 +49,20 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         for root in context.roots.isEmpty ? roots : context.roots {
             collect(root, depth: 0, walk: &walk)
         }
-        let sameSize = Dictionary(grouping: walk.files, by: \.size).values.filter { $0.count > 1 }.flatMap { $0 }
-        var hashed: [GroupKey: [URL]] = [:]
+        let sameSize = Self.repeatingSizes(distinctFiles(Self.repeatingSizes(walk.files)))
+        var hashed: [GroupKey: [Candidate]] = [:]
         for (offset, file) in sameSize.enumerated() {
             if Task.isCancelled { break }
             do {
-                hashed[GroupKey(size: file.size, hash: try hasher.hash(file.path)), default: []].append(file.path)
+                hashed[GroupKey(size: file.size, hash: try hasher.hash(file.path)), default: []].append(file)
             } catch {
                 walk.warnings.append("Could not read \(PathMath.path(of: file.path)): \(String(describing: error))")
             }
             progress(Double(offset + 1) / Double(sameSize.count))
         }
         progress(1)
-        let groups = hashed.compactMap { key, paths -> DuplicateGroup? in
-            let sorted = paths.sorted { PathMath.path(of: $0) < PathMath.path(of: $1) }
+        let groups = hashed.compactMap { key, files -> DuplicateGroup? in
+            let sorted = files.sorted { ($1.names, PathMath.path(of: $0.path)) < ($0.names, PathMath.path(of: $1.path)) }.map(\.path)
             guard let original = sorted.first, sorted.count > 1 else { return nil }
             return DuplicateGroup(hash: key.hash, size: key.size, original: original, copies: Array(sorted.dropFirst()))
         }
@@ -85,10 +87,40 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         let hash: String
     }
 
+    private struct Candidate {
+        let path: URL
+        let size: Int64
+        /// How many of the paths found are this file: more than one for hard links.
+        var names = 1
+    }
+
+    private static func repeatingSizes(_ files: [Candidate]) -> [Candidate] {
+        Dictionary(grouping: files, by: \.size).values.filter { $0.count > 1 }.flatMap { $0 }
+    }
+
+    /// One entry for each file on disk, under its first path alphabetically: paths with the same
+    /// device and inode are hard links. A path whose identity is unknown stays a file of its own.
+    private func distinctFiles(_ files: [Candidate]) -> [Candidate] {
+        var found: [FileIdentity: Int] = [:]
+        var distinct: [Candidate] = []
+        for file in files.sorted(by: { PathMath.path(of: $0.path) < PathMath.path(of: $1.path) }) {
+            if Task.isCancelled { break }
+            if let identity = fileSystem.identityOrNil(of: file.path) {
+                if let index = found[identity] {
+                    distinct[index].names += 1
+                    continue
+                }
+                found[identity] = distinct.count
+            }
+            distinct.append(file)
+        }
+        return distinct
+    }
+
     private struct Walk {
         let ignore: IgnoreList
         let minSize: Int64
-        var files: [(path: URL, size: Int64)] = []
+        var files: [Candidate] = []
         var warnings: [String] = []
     }
 
@@ -98,7 +130,7 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         switch attributes.kind {
         case .file:
             guard attributes.size >= walk.minSize, !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
-            walk.files.append((path, attributes.size))
+            walk.files.append(Candidate(path: path, size: attributes.size))
         case .directory where LargeOldFilesScanner.isPackage(path):
             return
         case .directory:
