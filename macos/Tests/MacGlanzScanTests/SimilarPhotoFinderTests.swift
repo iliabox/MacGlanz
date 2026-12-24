@@ -16,11 +16,15 @@ final class SimilarPhotoFinderTests: XCTestCase {
     /// Programmed pixel buffers by path; paths not in the map read as nil (corrupt/unsupported).
     private final class FakePixels: ImagePixelReading, @unchecked Sendable {
         private let state = Mutex<(buffers: [String: PixelBuffer], readPaths: [String])>(([:], []))
-        init(_ buffers: [String: PixelBuffer]) {
+        /// Runs on every decode, on the searching task.
+        let onRead: @Sendable () -> Void
+        init(_ buffers: [String: PixelBuffer], onRead: @escaping @Sendable () -> Void = {}) {
+            self.onRead = onRead
             state.withLock { $0.buffers = buffers }
         }
         func pixels(of url: URL) -> PixelBuffer? {
             let path = PathMath.path(of: url)
+            onRead()
             return state.withLock { state in
                 state.readPaths.append(path)
                 return state.buffers[path]
@@ -194,6 +198,33 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertTrue(pixels.readPaths.isEmpty)
     }
 
+    func testACancelledSearchDecodesNothingMore() async {
+        let store = MockFileStore()
+        for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name).jpg", size: 1_000_000) }
+        let pixels = FakePixels([:], onRead: { withUnsafeCurrentTask { $0?.cancel() } })
+        let finder = finder(store, pixels)
+
+        let task = Task { await finder.find(roots: [], minSize: 1) }
+        let result = await task.value
+
+        XCTAssertEqual(pixels.readPaths, ["/Users/test/Pictures/a.jpg"])
+        XCTAssertEqual(result, SimilarPhotoResult(), "half a search is not a result")
+    }
+
+    func testACancelledSearchStopsWalking() async {
+        let store = MockFileStore()
+        for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name)/notes.txt", size: 1) }
+        let fileSystem = CancellingFileSystem(base: store)
+        let finder = SimilarPhotoFinder(
+            fileSystem: fileSystem, pixels: FakePixels([:]), flags: FakeFlags(), ignore: IgnoreList(), homeDirectory: home
+        )
+
+        let task = Task { await finder.find(roots: [], minSize: 1) }
+        _ = await task.value
+
+        XCTAssertEqual(fileSystem.listings, 1)
+    }
+
     func testPhotoLibrariesAreNeverOpened() async throws {
         let store = MockFileStore()
         let library = "/Users/test/Pictures/Photos Library.photoslibrary"
@@ -213,4 +244,29 @@ final class SimilarPhotoFinderTests: XCTestCase {
         let asRoot = await finder.find(roots: [URL(filePath: library)], minSize: 1)
         XCTAssertEqual(asRoot, SimilarPhotoResult(), "not even when asked for by name")
     }
+}
+
+/// Cancels the searching task at the first folder it lists.
+private final class CancellingFileSystem: FileSystemProviding {
+    private let base: MockFileStore
+    private let count = Mutex(0)
+
+    init(base: MockFileStore) {
+        self.base = base
+    }
+
+    var listings: Int { count.withLock { $0 } }
+
+    func contentsOfDirectory(at url: URL) throws -> [URL] {
+        count.withLock { $0 += 1 }
+        withUnsafeCurrentTask { $0?.cancel() }
+        return try base.contentsOfDirectory(at: url)
+    }
+
+    func attributes(of url: URL) throws -> FileAttributes { try base.attributes(of: url) }
+    func data(contentsOf url: URL) throws -> Data { try base.data(contentsOf: url) }
+    func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        try base.readChunks(of: url, size: size, body)
+    }
+    func identity(of url: URL) throws -> FileIdentity? { try base.identity(of: url) }
 }

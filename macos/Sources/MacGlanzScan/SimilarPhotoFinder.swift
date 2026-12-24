@@ -80,34 +80,37 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
                 ))
             }
         }
+        let groups = group(photos)
+        // Half a search would look like a whole one.
+        if Task.isCancelled { return SimilarPhotoResult() }
         return SimilarPhotoResult(
-            groups: group(photos),
+            groups: groups,
             placeholders: placeholders.sorted { $0.path < $1.path },
             warnings: warnings.sorted()
         )
     }
 
-    /// Groups photos whose hashes are within `maxDistance` (union-find over pairwise distances).
+    /// Groups photos whose hashes are within `maxDistance` (union-find over the near hashes).
+    /// Photos with one hash are one entry there, so a thousand blank frames cost no comparisons.
     private func group(_ photos: [SimilarPhoto]) -> [SimilarPhotoGroup] {
-        var parent = Array(photos.indices)
+        let hashes = photos.map { UInt64($0.hash, radix: 16) ?? 0 }
+        let distinct = Set(hashes).sorted()
+        var parent = Array(distinct.indices)
         func find(_ index: Int) -> Int {
             var root = index
-            while parent[root] != root { root = parent[root] }
+            while parent[root] != root {
+                parent[root] = parent[parent[root]]
+                root = parent[root]
+            }
             return root
         }
-        func union(_ firstIndex: Int, _ secondIndex: Int) {
-            parent[find(firstIndex)] = find(secondIndex)
+        for (first, near) in ImageHashing.neighbours(distinct, maxDistance: maxDistance).enumerated() {
+            for second in near { parent[find(first)] = find(second) }
         }
-        let hashes = photos.map { UInt64($0.hash, radix: 16) ?? 0 }
-        for first in photos.indices {
-            for second in (first + 1)..<photos.count
-                where ImageHashing.hammingDistance(hashes[first], hashes[second]) <= maxDistance {
-                union(first, second)
-            }
-        }
+        let position = Dictionary(uniqueKeysWithValues: zip(distinct, distinct.indices))
         var buckets: [Int: [SimilarPhoto]] = [:]
-        for (index, photo) in photos.enumerated() {
-            buckets[find(index), default: []].append(photo)
+        for (photo, hash) in zip(photos, hashes) {
+            buckets[find(position[hash] ?? 0), default: []].append(photo)
         }
         return buckets.values
             .filter { $0.count > 1 }
@@ -124,13 +127,14 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
     /// Depth-first walk; symlinks never followed, protected/ignored paths and tiny files skipped.
     /// Packages are never opened: a photo moved out of a Photos library would damage the library.
     private func walk(_ directory: URL, depth: Int, seen: inout Set<String>, visit: (URL, Int64) -> Void) {
-        guard depth <= Self.maxDepth, !LargeOldFilesScanner.isPackage(directory) else { return }
+        guard depth <= Self.maxDepth, !Task.isCancelled, !LargeOldFilesScanner.isPackage(directory) else { return }
         // Read-only walk: protected-as-a-whole folders (~/Pictures…) may be entered; the Cleaner
         // still refuses to move anything protected. Only protected trees (Keychains, Mail…) are skipped.
         if !ProtectedPaths.canEnter(directory, homeDirectory: homeDirectory)
             || ignoreSource.current.isIgnored(path: directory) { return }
         guard let entries = try? fileSystem.contentsOfDirectory(at: directory) else { return }
         for entry in entries.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            if Task.isCancelled { return }
             guard let attributes = try? fileSystem.attributes(of: entry) else { continue }
             let path = PathMath.path(of: entry)
             switch attributes.kind {

@@ -42,13 +42,52 @@ public enum ImageHashing {
 
     /// Hamming distance between two 64-bit hashes.
     public static func hammingDistance(_ leftHash: UInt64, _ rightHash: UInt64) -> Int {
-        var xor = leftHash ^ rightHash
-        var distance = 0
-        while xor != 0 {
-            distance += Int(xor & 1)
-            xor >>= 1
+        (leftHash ^ rightHash).nonzeroBitCount
+    }
+
+    /// For each hash, the indices of the others within `maxDistance` of it, in ascending order.
+    ///
+    /// The bits are cut into `maxDistance` + 1 bands. Two hashes that differ in at most `maxDistance`
+    /// bits leave one band untouched, so only hashes that agree on a whole band are compared. Flat
+    /// pictures agree on most bands; when that would cost more than comparing every pair once, every
+    /// pair is compared once. A cancelled task gets no neighbours at all.
+    public static func neighbours(_ hashes: [UInt64], maxDistance: Int) -> [[Int]] {
+        var masks = bandMasks(maxDistance: maxDistance)
+        var bands = masks.map { mask in Array(Dictionary(grouping: hashes.indices, by: { hashes[$0] & mask }).values) }
+        let comparisons = bands.joined().reduce(0) { $0 + $1.count * ($1.count - 1) / 2 }
+        if comparisons > hashes.count * (hashes.count - 1) / 2 {
+            (masks, bands) = ([0], [[Array(hashes.indices)]])
         }
-        return distance
+        var found = hashes.map { _ in [Int]() }
+        for (band, buckets) in bands.enumerated() {
+            for bucket in buckets {
+                let values = bucket.map { hashes[$0] }
+                for first in values.indices {
+                    if Task.isCancelled { return hashes.map { _ in [] } }
+                    let value = values[first]
+                    for second in (first + 1)..<values.count where (value ^ values[second]).nonzeroBitCount <= maxDistance {
+                        // A pair that shares an earlier band too was already met there.
+                        let difference = value ^ values[second]
+                        if masks[..<band].contains(where: { difference & $0 == 0 }) { continue }
+                        found[bucket[first]].append(bucket[second])
+                        found[bucket[second]].append(bucket[first])
+                    }
+                }
+            }
+        }
+        return found.map { $0.sorted() }
+    }
+
+    /// `maxDistance` + 1 runs of neighbouring bits that together make the 64. From 64 on, every
+    /// pair is near, and the one empty band puts all of them together.
+    private static func bandMasks(maxDistance: Int) -> [UInt64] {
+        guard maxDistance < 64 else { return [0] }
+        let count = max(0, maxDistance) + 1
+        return (0..<count).map { band in
+            let start = band * 64 / count
+            let width = (band + 1) * 64 / count - start
+            return (UInt64.max >> (64 - width)) << start
+        }
     }
 
     /// Box-samples the RGBA buffer to a `columns`×`rows` grayscale grid (luma weights).

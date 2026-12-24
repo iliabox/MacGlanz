@@ -25,6 +25,7 @@ public final class SimilarPhotosModel: ItemListingFeature {
     }
 
     var state = SimilarPhotosState()
+    private(set) var searchTask: Task<Void, Never>?
     private let session: CleanSession
     private let dependencies: Dependencies?
 
@@ -46,10 +47,28 @@ public final class SimilarPhotosModel: ItemListingFeature {
     public static let minSimilarPhotoSize: Int64 = 512 * 1024
 
     public func findSimilarPhotos() async {
-        guard let finder = dependencies?.finder, !isFindingSimilarPhotos else { return }
+        guard let finder = dependencies?.finder, !isFindingSimilarPhotos, !Task.isCancelled else { return }
+        let before = state.phase
         state.phase = .searching(progress: 0)
         let result = await finder.find(roots: dependencies?.chosenFolders() ?? [], minSize: Self.minSimilarPhotoSize)
+        // A stopped search leaves what was there before it.
+        guard !Task.isCancelled else {
+            state.phase = before
+            return
+        }
         state = SimilarPhotosState(phase: .ready, result: result, marked: [])
+    }
+
+    public func startFindingSimilarPhotos() {
+        guard searchTask == nil else { return }
+        searchTask = Task {
+            await findSimilarPhotos()
+            searchTask = nil
+        }
+    }
+
+    public func stopFindingSimilarPhotos() {
+        searchTask?.cancel()
     }
 
     /// Marks/unmarks a copy. Placeholders are never markable: they are not downloaded (REQ-PHO-07).

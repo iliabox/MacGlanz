@@ -77,4 +77,48 @@ final class ImageHashingTests: XCTestCase {
         XCTAssertEqual(ImageHashing.hammingDistance(0b1010, 0b0101), 4)
         XCTAssertEqual(ImageHashing.hammingDistance(UInt64.max, 0), 64)
     }
+
+    func testNeighboursAreExactlyThoseOfAFullComparison() {
+        var random = SeededNumbers(state: 2026)
+        // Clusters a few bits apart, so that there are pairs on both sides of every distance.
+        var hashes: [UInt64] = []
+        for _ in 0..<60 {
+            let base = UInt64.random(in: .min ... .max, using: &random)
+            for flips in 0..<12 {
+                hashes.append((0..<flips).reduce(base) { hash, _ in hash ^ (1 << UInt64.random(in: 0..<64, using: &random)) })
+            }
+        }
+        hashes += [0, 0, 0, 1, 3, .max, .max]
+
+        for maxDistance in [0, 3, 5, 8, 63, 64] {
+            let expected = hashes.indices.map { first in
+                hashes.indices.filter { second in
+                    first != second && ImageHashing.hammingDistance(hashes[first], hashes[second]) <= maxDistance
+                }
+            }
+            XCTAssertEqual(ImageHashing.neighbours(hashes, maxDistance: maxDistance), expected, "within \(maxDistance)")
+        }
+    }
+
+    func testACancelledComparisonStops() async {
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return ImageHashing.neighbours([7, 7, 7], maxDistance: 5)
+        }
+        let neighbours = await task.value
+        XCTAssertEqual(neighbours, [[], [], []])
+    }
+}
+
+/// SplitMix64: the same numbers on every run.
+private struct SeededNumbers: RandomNumberGenerator {
+    var state: UInt64
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var value = state
+        value = (value ^ (value >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        value = (value ^ (value >> 27)) &* 0x94D0_49BB_1331_11EB
+        return value ^ (value >> 31)
+    }
 }

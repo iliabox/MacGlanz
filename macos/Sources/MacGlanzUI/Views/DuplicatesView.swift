@@ -48,11 +48,18 @@ struct DuplicatesView: View {
                     "Near-identical photos in ~/Pictures, except your Photos library. One photo of each group always stays."
                 )
             ) {
-                Button(loc("Find Similar Photos"), systemImage: "photo.on.rectangle.angled") {
-                    Task { await similarPhotos.findSimilarPhotos() }
+                if similarPhotos.isFindingSimilarPhotos {
+                    ProgressView()
+                        .controlSize(.small)
+                    Button(loc("Stop"), systemImage: "stop.fill") { similarPhotos.stopFindingSimilarPhotos() }
+                        .buttonStyle(.glass)
+                } else {
+                    Button(loc("Find Similar Photos"), systemImage: "photo.on.rectangle.angled") {
+                        similarPhotos.startFindingSimilarPhotos()
+                    }
+                    .buttonStyle(.glass)
+                    .disabled(session.isCleaning)
                 }
-                .buttonStyle(.glass)
-                .disabled(similarPhotos.isFindingSimilarPhotos || session.isCleaning)
             }
             if case .ready = similarPhotos.state.phase, !similarPhotos.similarPhotoGroups.isEmpty {
                 List {

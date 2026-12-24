@@ -3,6 +3,7 @@
 
 import Foundation
 import MacGlanzCore
+import Synchronization
 import TestingUtilities
 import XCTest
 
@@ -36,6 +37,35 @@ final class SimilarPhotosUITests: XCTestCase {
         ]
         let fixture = JunkFixture(items: files, similarPhotoFinder: StubFinder(SimilarPhotoResult(groups: [group()])))
         return (try fixture.makeModel(), fixture)
+    }
+
+    /// Answers at once until `blocks` is set; then only when its task is cancelled.
+    private final class SlowFinder: SimilarPhotoFinding {
+        let result: SimilarPhotoResult
+        let blocks = Mutex(false)
+        init(_ result: SimilarPhotoResult) { self.result = result }
+        func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult {
+            guard blocks.withLock({ $0 }) else { return result }
+            // A test that never stops the search ends on its own.
+            try? await Task.sleep(for: .seconds(5))
+            return SimilarPhotoResult()
+        }
+    }
+
+    func testStoppingASearchKeepsWhatWasThere() async throws {
+        let finder = SlowFinder(SimilarPhotoResult(groups: [group()]))
+        let model = try JunkFixture(similarPhotoFinder: finder).makeModel()
+        await model.similarPhotos.findSimilarPhotos()
+        finder.blocks.withLock { $0 = true }
+
+        model.similarPhotos.startFindingSimilarPhotos()
+        let search = try XCTUnwrap(model.similarPhotos.searchTask)
+        while !model.similarPhotos.isFindingSimilarPhotos { await Task.yield() }
+        model.similarPhotos.stopFindingSimilarPhotos()
+        await search.value
+
+        XCTAssertFalse(model.similarPhotos.isFindingSimilarPhotos)
+        XCTAssertEqual(model.similarPhotos.similarPhotoGroups, [group()])
     }
 
     func testNothingIsMarkedAfterAFind() async throws {
