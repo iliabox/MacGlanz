@@ -33,7 +33,7 @@ final class UninstallTests: XCTestCase {
     private static let prefs = Leftover(path: URL(filePath: "/Users/test/Library/Preferences/com.example.Atlas.plist"), size: 20)
 
     private func fixture(running: Set<String> = [], dryRun: Bool = false) -> JunkFixture {
-        let paths = [Self.atlas.path, Self.caches.path, Self.prefs.path]
+        let paths = [Self.atlas.path, Self.lumen.path, Self.caches.path, Self.prefs.path]
         return JunkFixture(
             items: paths.map { ScanItem(path: $0, size: 1, category: .appLeftovers) }, now: Self.now,
             preferences: InMemoryPreferencesStore(dryRun: dryRun),
@@ -80,6 +80,18 @@ final class UninstallTests: XCTestCase {
         XCTAssertEqual(model.applications.selectedAppLeftovers.map(\.id), [Self.caches.id, Self.prefs.id])
         XCTAssertTrue(model.applications.isLeftoverChecked(Self.caches))
         XCTAssertEqual(model.applications.uninstallSize, 4_000 + 300 + 20)
+    }
+
+    func testAnotherAppsLeftoversAreNeverUninstalledWithTheNewSelection() async throws {
+        let (model, fixture) = try await loaded()
+
+        // Lumen is picked and Uninstall is pressed before its leftovers have loaded.
+        model.applications.selectedAppID = Self.lumen.id
+
+        XCTAssertEqual(model.applications.selectedAppLeftovers, [])
+        XCTAssertEqual(model.applications.uninstallSize, 3_000)
+        await model.applications.uninstallSelectedApp()
+        XCTAssertEqual(moved(fixture), [PathMath.path(of: Self.lumen.path)])
     }
 
     func testUninstallAsksFirstThenMovesTheAppAndCheckedLeftoversTogether() async throws {

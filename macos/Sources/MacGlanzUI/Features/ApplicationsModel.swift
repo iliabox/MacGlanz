@@ -18,7 +18,14 @@ public final class ApplicationsModel: ItemListingFeature {
     }
 
     public internal(set) var apps: [InstalledApp]
-    public var selectedAppID: InstalledApp.ID?
+    public var selectedAppID: InstalledApp.ID? {
+        // Leftovers belong to one app: another selection must never uninstall with them.
+        didSet {
+            guard selectedAppID != oldValue else { return }
+            selectedAppLeftovers = []
+            uncheckedLeftovers = []
+        }
+    }
     /// What the index found, the selected app's leftovers and the ones unchecked.
     var appInfos: [AppInfo] = []
     public internal(set) var selectedAppLeftovers: [Leftover] = []
@@ -163,7 +170,6 @@ public final class ApplicationsModel: ItemListingFeature {
         selectedAppLeftovers.removeAll { moved.contains($0.id) }
         if selectedAppID.map({ moved.contains($0) }) ?? false {
             selectedAppID = apps.first?.id
-            selectedAppLeftovers = []
         }
     }
 
