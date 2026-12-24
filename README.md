@@ -105,10 +105,11 @@ See [`macos/README.md`](macos/README.md) for the module-by-module layout of the 
 
 ## Contributing
 
-Issues and pull requests are welcome — new cleaning rules, bug fixes, translations
-(the app ships in en, uk, pt-PT, es, fr, de, it), and docs improvements. CI must stay green:
-SwiftLint (strict, zero warnings), `swift build`, `swift test` with a coverage gate, JSON
-validation of all rules, license-header and localization checks.
+Issues and ideas are welcome. Pull requests — new cleaning rules, bug fixes, translations
+(the app ships in en, uk, pt-PT, es, fr, de, it), docs — are merged only after their author
+has accepted the [CLA](CLA.md) by ticking a box; [CONTRIBUTING.md](CONTRIBUTING.md) explains why. CI must stay
+green: SwiftLint (strict, zero warnings), `swift build`, `swift test` with a coverage gate,
+JSON validation of all rules, license-header and localization checks.
 
 The coverage gate (97%) counts the app's internal code only. The SwiftUI screens and the thin
 adapters that only call macOS are left out (see [`scripts/check-coverage.sh`](scripts/check-coverage.sh),
@@ -116,7 +117,12 @@ which also prints the figure with them in).
 
 ## License
 
-[GPL-3.0-only](LICENSE) — the code always stays open source when distributed; commercial use is
-allowed only with the corresponding source made available under GPL-3.0.
+- **This repository and the direct downloads:** [GPL-3.0-only](LICENSE). Whoever
+  distributes the code or a work based on it must make the corresponding source available
+  under GPL-3.0.
+- **App Store edition:** released only by the rights holder, Ilia Bulychov, under separate
+  terms.
+
 Terms of Use are in [TERMS.md](TERMS.md): the Software is provided "as is", with no warranty,
-entirely at your own risk. See [NOTICE](NOTICE) for attribution requirements.
+entirely at your own risk. See [NOTICE](NOTICE) for attribution requirements and
+[TRADEMARKS.md](TRADEMARKS.md) for the names and icons.

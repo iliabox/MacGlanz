@@ -45,6 +45,8 @@ final class AppMetadataTests: XCTestCase {
         XCTAssertNil(appStore.supportURL)
         XCTAssertEqual(regular.repositoryURL, AppMetadata.defaultRepositoryURL)
         XCTAssertEqual(appStore.repositoryURL, AppMetadata.defaultRepositoryURL)
+        XCTAssertEqual(regular.licenseLine, AppMetadata.defaultLicenseLine)
+        XCTAssertNil(appStore.licenseLine)
     }
 
     func testTheRunningAppReadsItsBundleAndKeepsTheDefaults() {

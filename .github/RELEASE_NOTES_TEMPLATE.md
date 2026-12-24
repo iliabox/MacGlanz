@@ -34,4 +34,4 @@ in 7 languages (en, uk, pt-PT, es, fr, de, it).
 ## Verification
 
 - SHA-256 checksums are published alongside the zips in the release assets.
-- Source: this tag, GPL-3.0-only. `NOTICE` lists third-party components.
+- Source: this tag, GPL-3.0-only. Both zips contain `LICENSE` and `NOTICE`; `NOTICE` lists third-party components.

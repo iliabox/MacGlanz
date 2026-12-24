@@ -67,6 +67,11 @@ targets:
   MacGlanz:
     templates: [App]
     sources:
+      # The GPL text goes with the direct download only: not in the App template.
+      - path: LICENSE
+        buildPhase: resources
+      - path: NOTICE
+        buildPhase: resources
       - path: xcode/dev.aistra.macglanz.agent.plist
         buildPhase:
           copyFiles:

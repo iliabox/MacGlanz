@@ -9,6 +9,7 @@
 # Usage: bash scripts/package-app.sh [--mas] [version]   (default version: local)
 #   --mas  build the Mac App Store flavor (-DMAS): reduced feature set, labeled in the UI,
 #          bundle id dev.aistra.macglanz.mas, sandboxed.
+# The direct download carries LICENSE and NOTICE; the App Store flavor does not (separate terms).
 # Output: MacGlanz-<version>.zip (or MacGlanz-MAS-<version>.zip with --mas) at the repo root.
 # Run the .app from there — `swift run` is a bare binary and the system Help book only works
 # from the bundle.
@@ -98,8 +99,10 @@ for module in MacGlanzScan MacGlanzUI; do
     cp -R ".build/release/MacGlanz_${module}.bundle" "${CONTENTS}/Resources/"
 done
 
-# The menu bar agent. Not in the Mac App Store flavor: there it would need a sandbox of its own.
+# The GPL text goes with the direct download only, and before signing, which seals it.
+# The menu bar agent is not in the Mac App Store flavor: there it would need a sandbox of its own.
 if [ "${MAS}" = "0" ]; then
+    cp ../LICENSE ../NOTICE "${CONTENTS}/Resources/"
     swift build -c release --product MacGlanzAgent
     ../scripts/package-agent.sh "${BUNDLE_DIR}" "${BUNDLE_VERSION}"
 fi
@@ -152,4 +155,7 @@ fi
 cd ..
 rm -f "${APP_NAME}-${VERSION}.zip"
 zip -r "${APP_NAME}-${VERSION}.zip" "macos/${BUNDLE_DIR}"
+if [ "${MAS}" = "0" ]; then
+    scripts/check-release-licenses.sh "${APP_NAME}-${VERSION}.zip" "macos/${BUNDLE_DIR}/Contents/Resources"
+fi
 echo "Created ${APP_NAME}-${VERSION}.zip — unzip and run macos/${BUNDLE_DIR}"

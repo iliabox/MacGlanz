@@ -14,7 +14,8 @@ public struct AppMetadata: Equatable, Sendable {
     public let copyrightLine: String
     public let repositoryURL: URL
     public let supportURL: URL?
-    public let licenseLine: String
+    /// Nil in the App Store edition: it is not distributed under the source code's license.
+    public let licenseLine: String?
 
     public static let defaultRepositoryURL = URL(string: "https://github.com/iliabox/MacGlanz")!
     public static let defaultSupportURL = URL(string: "https://buymeacoffee.com/stirling")!
@@ -22,7 +23,7 @@ public struct AppMetadata: Equatable, Sendable {
 
     public init(name: String, version: String, build: String?, copyrightLine: String,
                 repositoryURL: URL = defaultRepositoryURL, supportURL: URL? = defaultSupportURL,
-                licenseLine: String = defaultLicenseLine) {
+                licenseLine: String? = defaultLicenseLine) {
         self.name = name
         self.version = version
         self.build = build
@@ -39,14 +40,15 @@ public struct AppMetadata: Equatable, Sendable {
         return metadata(plist: plist, isMAS: BuildFlavor.isMAS)
     }
 
-    /// The Buy Me a Coffee link is only in the regular edition (SPEC-000 CON-09).
+    /// The Buy Me a Coffee link (SPEC-000 CON-09) and the GPL line are only in the regular edition.
     static func metadata(plist: AppInfoPlist?, isMAS: Bool = BuildFlavor.isMAS) -> AppMetadata {
         let name = plist?.displayName ?? plist?.name ?? "MacGlanz"
         let version = plist?.shortVersionString ?? plist?.build ?? "1.0"
         return AppMetadata(
             name: name, version: version, build: plist?.build,
             copyrightLine: "Copyright © 2026 Ilia Bulychov glanz@aistra.dev",
-            supportURL: isMAS ? nil : defaultSupportURL
+            supportURL: isMAS ? nil : defaultSupportURL,
+            licenseLine: isMAS ? nil : defaultLicenseLine
         )
     }
 }

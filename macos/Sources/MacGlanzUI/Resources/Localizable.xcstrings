@@ -121,6 +121,86 @@
         }
       }
     },
+    "Mac App Store edition — reduced feature set" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-App-Store-Edition – eingeschränkter Funktionsumfang"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edición de la Mac App Store: funciones reducidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Édition Mac App Store — fonctionnalités réduites"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edizione Mac App Store: funzioni ridotte"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edição da Mac App Store — funcionalidades reduzidas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редакція з Mac App Store — скорочений набір функцій"
+          }
+        }
+      }
+    },
+    "This App Store edition comes under separate terms from the rights holder. The open-source code is licensed under GPL-3.0-only." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese App-Store-Edition gelten gesonderte Bedingungen des Rechteinhabers. Der Open-Source-Code ist unter GPL-3.0-only lizenziert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta edición de la App Store se ofrece con condiciones aparte del titular de los derechos. El código abierto tiene licencia GPL-3.0-only."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette édition App Store est proposée par le titulaire des droits sous des conditions distinctes. Le code open source est sous licence GPL-3.0-only."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa edizione App Store è soggetta a condizioni separate del titolare dei diritti. Il codice open source è rilasciato sotto licenza GPL-3.0-only."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta edição da App Store é disponibilizada pelo titular dos direitos em condições próprias. O código aberto está licenciado sob GPL-3.0-only."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця редакція з App Store поширюється правовласником на окремих умовах. Відкритий код ліцензовано під GPL-3.0-only."
+          }
+        }
+      }
+    },
     "Allowed until you quit" : {
       "localizations" : {
         "de" : {

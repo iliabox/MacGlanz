@@ -113,6 +113,9 @@ jobs:
           cp -R ../rules "${RESOURCES_DIR}/rules" 2>/dev/null || true
           cp -R Help/MacGlanz.help "${RESOURCES_DIR}/MacGlanz.help"
 
+          # The GPL text goes with every binary; signing seals it
+          cp ../LICENSE ../NOTICE "${RESOURCES_DIR}/"
+
           # SwiftPM resource bundles must sit in Resources (app crashes without them)
           for module in MacGlanzScan MacGlanzUI; do
               cp -R ".build/release/MacGlanz_${module}.bundle" "${RESOURCES_DIR}/"
@@ -144,6 +147,7 @@ jobs:
           cp .build/release/macglanz-mcp cli-dist/macglanz-mcp
           # The rules live in a SwiftPM resource bundle that must sit next to the binaries
           cp -R .build/release/MacGlanz_MacGlanzScan.bundle cli-dist/
+          cp ../LICENSE ../NOTICE cli-dist/
           # Smoke tests: both need the bundled rules and move nothing
           ./cli-dist/macglanz-cli rules list > /dev/null
           echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"rules","arguments":{}}}' \
@@ -239,6 +243,8 @@ jobs:
           rm -f "MacGlanz-${VERSION}.zip" "macglanz-cli-${VERSION}.zip"
           zip -r "MacGlanz-${VERSION}.zip" MacGlanz.app >/dev/null
           zip -r "macglanz-cli-${VERSION}.zip" cli-dist >/dev/null
+          ../scripts/check-release-licenses.sh "MacGlanz-${VERSION}.zip" MacGlanz.app/Contents/Resources
+          ../scripts/check-release-licenses.sh "macglanz-cli-${VERSION}.zip" cli-dist
           echo "Created notarized MacGlanz-${VERSION}.zip and macglanz-cli-${VERSION}.zip"
 
       - name: Upload notarized zips as artifact
