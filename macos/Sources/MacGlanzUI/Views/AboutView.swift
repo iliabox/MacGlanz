@@ -37,9 +37,11 @@ public struct AboutView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 8)
-            Text(String(format: loc("Licensed under %@"), metadata.licenseLine))
+            licenseText
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(32)
         .frame(width: 340)
@@ -57,6 +59,16 @@ public struct AboutView: View {
             }
         }
         .frame(width: 96, height: 96)
+    }
+
+    private var licenseText: Text {
+        if let license = metadata.licenseLine {
+            return Text(String(format: loc("Licensed under %@"), license))
+        }
+        return Text(loc("""
+            This App Store edition comes under separate terms from the rights holder. \
+            The open-source code is licensed under GPL-3.0-only.
+            """))
     }
 
     private var versionText: some View {

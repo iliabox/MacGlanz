@@ -88,6 +88,13 @@ final class ScreenAppearanceTests: XCTestCase {
         XCTAssertNotEqual(regular.data(), appStore.data())
     }
 
+    /// The App Store edition shows its own terms in place of the GPL line.
+    func testAboutViewRendersTheAppStoreTerms() throws {
+        let appStore = Self.metadata(supportURL: nil, licenseLine: nil)
+
+        try assertRendersInBothAppearances("About (App Store)", AboutView(metadata: appStore))
+    }
+
     func testFolderWelcomeViewRendersInBothAppearances() throws {
         let model = try JunkFixture().makeModel()
 
@@ -122,11 +129,13 @@ final class ScreenAppearanceTests: XCTestCase {
         supportURL: AppMetadata.defaultSupportURL
     )
 
-    private static func metadata(supportURL: URL?) -> AppMetadata {
+    private static func metadata(supportURL: URL?,
+                                 licenseLine: String? = AppMetadata.defaultLicenseLine) -> AppMetadata {
         AppMetadata(
             name: "MacGlanz", version: "1.2.3", build: nil,
             copyrightLine: "Copyright © 2026 Ilia Bulychov glanz@aistra.dev",
-            supportURL: supportURL
+            supportURL: supportURL,
+            licenseLine: licenseLine
         )
     }
 }
