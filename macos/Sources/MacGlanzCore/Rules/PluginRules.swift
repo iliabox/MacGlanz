@@ -155,7 +155,7 @@ public enum PluginRuleLoader {
         for rule in accepted {
             state.origins[rule.id] = file.path
         }
-        state.pluginRules.append(contentsOf: accepted)
+        state.pluginRules.append(contentsOf: accepted.map { $0.asPlugin() })
         let metadata = loaded.plugin
         state.plugins.append(PluginInfo(
             name: metadata?.name ?? file.deletingPathExtension().lastPathComponent,

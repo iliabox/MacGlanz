@@ -3,6 +3,7 @@
 
 import Foundation
 import MacGlanzCore
+import TestingUtilities
 import XCTest
 
 /// SPEC-013: what a rule may require before an automatic clean takes its items. What cannot be
@@ -75,5 +76,23 @@ final class AutoCleanConditionsTests: XCTestCase {
 
             XCTAssertEqual(!selection.toClean.isEmpty, cleaned, "\(days)")
         }
+    }
+
+    /// A rule file someone added can call anything safe, so what it finds waits for the person.
+    func testAPluginRuleIsOnlyReported() throws {
+        let plugins = URL(filePath: "/Users/test/rules.d", directoryHint: .isDirectory)
+        let store = MockFileStore()
+        let json = """
+        [{"id": "test.rule", "summary": "Test", "safety": "safe", "rootPath": "~/Library/Caches/plugin", "pattern": "**"}]
+        """
+        store.addFileData("/Users/test/rules.d/plugin.json", Data(json.utf8))
+        let loaded = PluginRuleLoader.load(
+            bundledDirectory: nil, pluginDirectories: [plugins], fileSystem: store, homeDirectory: Self.home
+        )
+        XCTAssertEqual(loaded.ruleSet.all.map(\.id), ["test.rule"], "\(loaded.errors)")
+
+        let selection = AutoCleanPolicy().select([item("/Users/test/Library/Caches/plugin/a")], rules: loaded.ruleSet)
+
+        XCTAssertEqual(selection.toClean, [])
     }
 }

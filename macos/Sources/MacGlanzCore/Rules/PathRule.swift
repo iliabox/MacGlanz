@@ -33,6 +33,8 @@ public struct PathRule: Rule, Encodable, Hashable {
     public let skipWhileProcess: [String]?
     /// An automatic clean takes an item only when nothing in it changed for this many days.
     public let minAgeDays: Int?
+    /// From a `rules.d` folder: an automatic clean only reports what such a rule finds (SPEC-019).
+    public private(set) var isPlugin = false
     /// `rootPath` with `~` expanded.
     public let root: URL
     /// Name of the rule file without extension (`xcode`, `browsers`…); empty for rules built in code.
@@ -76,6 +78,13 @@ public struct PathRule: Rule, Encodable, Hashable {
         self.root = root
         self.source = source
         self.glob = Glob(pattern)
+    }
+
+    /// The same rule, marked as one a rule file in `rules.d` brought.
+    func asPlugin() -> PathRule {
+        var rule = self
+        rule.isPlugin = true
+        return rule
     }
 
     /// True for paths strictly below `root` whose relative path matches the pattern.

@@ -42,6 +42,9 @@ practical how-to and the authoritative schema reference.
 The optional fields concern automatic cleaning only (the schedule and agent policies). A clean you
 start yourself is not changed by them.
 
+Rules from a `rules.d` folder (plugins) are never cleaned automatically, whatever their `safety`:
+the schedule and agent policies only report what they find.
+
 ## Safety levels
 
 | Level | Behavior |

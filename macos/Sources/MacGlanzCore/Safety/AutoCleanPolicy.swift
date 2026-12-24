@@ -76,7 +76,8 @@ public struct AutoCleanPolicy: Sendable, Equatable {
     /// never auto-cleaned, even if a rule file marks them safe).
     private static func eligibleRule(for item: ScanItem, rules: RuleSet) -> PathRule? {
         guard item.fileID != nil, let id = item.ruleID, !id.hasPrefix(RuleSet.tmpRuleIDPrefix),
-              let owner = owner(of: item.path, in: rules), owner.id == id, owner.safety == .safe else { return nil }
+              let owner = owner(of: item.path, in: rules), owner.id == id, owner.safety == .safe,
+              !owner.isPlugin else { return nil }
         return owner
     }
 
