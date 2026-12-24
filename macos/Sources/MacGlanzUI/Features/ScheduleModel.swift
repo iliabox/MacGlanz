@@ -101,8 +101,9 @@ public final class ScheduleModel {
                 policy.select(items, rules: rules, conditions: conditions, measure: { index.measure(of: $0.path) })
             }.value
             overCap = selection.overCap
-            await session.move(selection.toClean, actor: .schedule)
-            if !session.isDryRun { cleaned = selection.toClean.reduce(0) { $0 + $1.size } }
+            let operation = await session.move(selection.toClean, actor: .schedule)
+            // What really reached the Trash: a move can fail or be refused item by item.
+            if !session.isDryRun { cleaned = operation?.freedBytes ?? 0 }
         }
         updateSchedule { $0.lastRun = now }
         lastScheduledRunWasCatchUp = catchUp

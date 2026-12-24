@@ -211,6 +211,18 @@ final class ScheduledRunTests: XCTestCase {
         XCTAssertEqual(fixture.audit.recorded.last?.details["overCapBytes"], "3000")
     }
 
+    func testOnlyWhatReachedTheTrashCountsAsCleaned() async throws {
+        let preferences = InMemoryPreferencesStore()
+        preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))
+        let stuck = JunkFixture.defaultItems[0]
+        let fixture = JunkFixture(trash: SpyTrashService(failing: [stuck.path]), now: Self.now, preferences: preferences)
+        let model = try fixture.makeModel()
+
+        await model.scheduler.runScheduledTaskIfDue()
+
+        XCTAssertEqual(fixture.audit.recorded.last?.details["cleanedBytes"], "1500")
+    }
+
     func testTheScheduleTimerStartsOnceAndCanBeStopped() throws {
         let model = try fixture(ScheduleSettings()).makeModel()
         XCTAssertNil(model.scheduler.scheduleTask)
