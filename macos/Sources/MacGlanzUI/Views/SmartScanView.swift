@@ -173,7 +173,7 @@ struct SummaryTiles: View {
                 let files = largeFiles.files.count
                 tile(.storage, value: largeFiles.totalFilesSize.byteString, caption: loc("\(files) files to review"))
                 tile(.applications, value: loc("\(applications.unusedAppsCount) of \(applications.apps.count)"),
-                     caption: loc("not opened for 3+ months"))
+                     caption: ApplicationsModel.unusedCaption)
             }
         }
     }

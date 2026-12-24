@@ -9763,42 +9763,42 @@
         }
       }
     },
-    "not opened for 3+ months" : {
+    "not opened for 6+ months" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "seit über 3 Monaten nicht geöffnet"
+            "value" : "seit über 6 Monaten nicht geöffnet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sin abrir desde hace más de 3 meses"
+            "value" : "sin abrir desde hace más de 6 meses"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "non ouverts depuis plus de 3 mois"
+            "value" : "non ouverts depuis plus de 6 mois"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "non aperti da oltre 3 mesi"
+            "value" : "non aperti da oltre 6 mesi"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "não abertos há mais de 3 meses"
+            "value" : "não abertos há mais de 6 meses"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "не відкривались понад 3 місяці"
+            "value" : "не відкривались понад 6 місяців"
           }
         }
       }

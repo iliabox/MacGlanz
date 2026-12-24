@@ -43,6 +43,7 @@ public final class ApplicationsModel: ItemListingFeature {
 
     /// Not opened for this long: the orange "Unused" badge. Nothing is removed because of it.
     static let unusedAfter: TimeInterval = 180 * 86_400
+    static var unusedCaption: String { loc("not opened for 6+ months") }
     private static let tints: [Color] = [.teal, .blue, .pink, .orange, .purple, .green, .indigo, .mint]
 
     public func startLoadingApps() {

@@ -172,6 +172,28 @@ final class UninstallTests: XCTestCase {
 
 @MainActor
 final class SmartScanAppsTests: XCTestCase {
+    /// The tile says the same threshold as the one the badge is given by.
+    func testTheUnusedCaptionNamesTheThreshold() {
+        let months = Int(ApplicationsModel.unusedAfter / 86_400) / 30
+
+        XCTAssertTrue(ApplicationsModel.unusedCaption.contains("\(months)"), ApplicationsModel.unusedCaption)
+    }
+
+    func testAnAppIsUnusedFrom180DaysOn() async throws {
+        let now = Date(timeIntervalSince1970: 2_000_000_000)
+        let apps = [179, 180].map { days in
+            AppInfo(
+                bundleID: "com.example.Day\(days)", name: "Day\(days)", path: URL(filePath: "/Applications/Day\(days).app"),
+                lastUsed: now - TimeInterval(days) * 86_400
+            )
+        }
+        let model = try JunkFixture(now: now, appIndex: StubAppIndex(apps)).makeModel()
+
+        await model.applications.loadApps()
+
+        XCTAssertEqual(model.applications.apps.map(\.isUnused), [false, true])
+    }
+
     func testSmartScanCountsUnusedApps() async throws {
         let old = AppInfo(
             bundleID: "com.example.Old", name: "Old", path: URL(filePath: "/Applications/Old.app"),
