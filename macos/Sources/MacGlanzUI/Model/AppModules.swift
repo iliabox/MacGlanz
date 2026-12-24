@@ -204,13 +204,17 @@ public struct AutomationModules: Sendable {
     public let approvals: any AgentApprovalBridging
     /// The pre-authorizations for assistants, which count once the person allows them (REQ-MCP-13).
     public let policies: any AgentPolicyStoring
+    /// What runs now, so the schedule leaves the data of running programs alone (SPEC-013 §7).
+    public let activity: any ActivityChecking
 
     public init(
         power: any PowerStateReading,
         notifier: any RunNotifying,
         approvals: any AgentApprovalBridging,
-        policies: any AgentPolicyStoring
+        policies: any AgentPolicyStoring,
+        activity: any ActivityChecking
     ) {
+        self.activity = activity
         self.policies = policies
         self.power = power
         self.notifier = notifier

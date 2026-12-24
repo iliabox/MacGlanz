@@ -130,11 +130,14 @@ private struct RawRule: Decodable {
     let safety: SafetyLevel
     let rootPath: String
     let pattern: String
+    let skipWhileRunning: [String]?
+    let skipWhileProcess: [String]?
 
     func rule(source: String, homeDirectory: URL) throws -> PathRule {
         try PathRule(
             id: id, summary: summary, safety: safety, rootPath: rootPath, pattern: pattern,
-            source: source, homeDirectory: homeDirectory
+            source: source, skipWhileRunning: skipWhileRunning, skipWhileProcess: skipWhileProcess,
+            homeDirectory: homeDirectory
         )
     }
 }

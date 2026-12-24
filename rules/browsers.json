@@ -5,21 +5,24 @@
       "summary": "Safari cache",
       "safety": "safe",
       "rootPath": "~/Library/Caches/com.apple.Safari",
-      "pattern": "**"
+      "pattern": "**",
+      "skipWhileRunning": ["com.apple.Safari"]
     },
     {
       "id": "chrome.cache",
       "summary": "Chrome cache",
       "safety": "safe",
       "rootPath": "~/Library/Caches/Google/Chrome",
-      "pattern": "**"
+      "pattern": "**",
+      "skipWhileRunning": ["com.google.Chrome"]
     },
     {
       "id": "firefox.cache",
       "summary": "Firefox cache",
       "safety": "safe",
       "rootPath": "~/Library/Caches/Firefox",
-      "pattern": "**"
+      "pattern": "**",
+      "skipWhileRunning": ["org.mozilla.firefox"]
     }
   ]
 }

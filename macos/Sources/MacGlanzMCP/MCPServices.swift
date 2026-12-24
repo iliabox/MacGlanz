@@ -59,6 +59,8 @@ public struct CleaningToolServices: Sendable {
     public let restrictions: CleanRestrictions
     /// Measures an item again right before a policy clean (SPEC-022 REQ-SEC-06); nil keeps the plan's sizes.
     public let diskIndex: (any DiskIndexing)?
+    /// What runs now: a policy clean leaves the data of running programs alone (SPEC-013 §7); nil reads as unknown.
+    public let activity: (any ActivityChecking)?
     /// REQ-MCP-12: a `clean` with more items is refused, so reports stay a readable size.
     public let maxItemsPerClean: Int
 
@@ -67,12 +69,14 @@ public struct CleaningToolServices: Sendable {
         history: any HistoryStore,
         restrictions: CleanRestrictions = .none,
         diskIndex: (any DiskIndexing)? = nil,
+        activity: (any ActivityChecking)? = nil,
         maxItemsPerClean: Int = 10_000
     ) {
         self.cleaner = cleaner
         self.history = history
         self.restrictions = restrictions
         self.diskIndex = diskIndex
+        self.activity = activity
         self.maxItemsPerClean = maxItemsPerClean
     }
 }

@@ -22,7 +22,7 @@ extension ScheduleModel.Dependencies {
             preferences: services.settings.preferences, managedSettings: services.settings.managedSettings,
             power: services.automation.power,
             notifier: services.automation.notifier, clock: services.clock, diskIndex: services.storage.diskIndex,
-            restrictions: services.cleaning.restrictions, rules: services.cleaning.junkRules
+            restrictions: services.cleaning.restrictions, rules: services.cleaning.junkRules, activity: services.automation.activity
         )
     }
 }

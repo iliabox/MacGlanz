@@ -27,6 +27,10 @@ public struct PathRule: Rule, Encodable, Hashable {
     /// As written in the file, `~` allowed.
     public let rootPath: String
     public let pattern: String
+    /// Bundle ids of apps whose running means their data is left alone by an automatic clean.
+    public let skipWhileRunning: [String]?
+    /// Process names that mean the same, for tools that are not apps (`xcodebuild`).
+    public let skipWhileProcess: [String]?
     /// `rootPath` with `~` expanded.
     public let root: URL
     /// Name of the rule file without extension (`xcode`, `browsers`…); empty for rules built in code.
@@ -34,7 +38,7 @@ public struct PathRule: Rule, Encodable, Hashable {
     private let glob: Glob
 
     private enum CodingKeys: String, CodingKey {
-        case id, summary, safety, rootPath, pattern
+        case id, summary, safety, rootPath, pattern, skipWhileRunning, skipWhileProcess
     }
 
     /// Validates every field and throws `RuleError.invalidRule` on the first problem (REQ-RUL-04).
@@ -45,6 +49,8 @@ public struct PathRule: Rule, Encodable, Hashable {
         rootPath: String,
         pattern: String,
         source: String = "",
+        skipWhileRunning: [String]? = nil,
+        skipWhileProcess: [String]? = nil,
         homeDirectory: URL
     ) throws {
         try Self.validate(id: id, summary: summary, pattern: pattern)
@@ -61,6 +67,8 @@ public struct PathRule: Rule, Encodable, Hashable {
         self.safety = safety
         self.rootPath = rootPath
         self.pattern = pattern
+        self.skipWhileRunning = skipWhileRunning
+        self.skipWhileProcess = skipWhileProcess
         self.root = root
         self.source = source
         self.glob = Glob(pattern)

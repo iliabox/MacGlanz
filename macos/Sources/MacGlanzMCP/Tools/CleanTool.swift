@@ -19,6 +19,7 @@ final class CleanTool: MCPTool {
     private let restrictions: CleanRestrictions
     private let diskIndex: (any DiskIndexing)?
     private let rules: @Sendable () throws -> RuleSet
+    private let activity: (any ActivityChecking)?
     private let audit: any AuditLogging
     private let clock: any Clock
     private let maxItems: Int
@@ -31,6 +32,7 @@ final class CleanTool: MCPTool {
         restrictions = context.services.cleaning.restrictions
         diskIndex = context.services.cleaning.diskIndex
         rules = context.services.scanning.rules
+        activity = context.services.cleaning.activity
         audit = context.services.audit
         clock = context.services.clock
         maxItems = context.services.cleaning.maxItemsPerClean
@@ -59,7 +61,8 @@ final class CleanTool: MCPTool {
             // Trust tier 3 (REQ-MCP-13): safe rules only, within the policy cap (and maxBytes).
             let cap = restrictions.cap(min(policy.capBytes, try arguments.int64("maxBytes") ?? policy.capBytes))
             let measure = diskIndex.map { index in { (item: ScanItem) in index.measure(of: item.path) } }
-            let selection = AutoCleanPolicy(capBytes: cap).select(items, rules: try rules(), measure: measure)
+            let conditions = AutoCleanConditions(activity: activity)
+            let selection = AutoCleanPolicy(capBytes: cap).select(items, rules: try rules(), conditions: conditions, measure: measure)
             authorized = selection.toClean
         } else {
             authorized = items

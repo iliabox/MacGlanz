@@ -35,6 +35,11 @@ practical how-to and the authoritative schema reference.
 | `safety` | yes | `safe` \| `caution` \| `neverAuto` (see below). |
 | `rootPath` | yes | Absolute path; `~` expands to the user's home. A rule matches only paths under its root. A missing root yields zero items, not an error. |
 | `pattern` | yes | Glob matched against the path **relative to `rootPath`**. `*` = any chars except `/`; `**` = any chars including `/`; `?` = one char except `/`. Regex metacharacters in paths are escaped before glob translation. |
+| `skipWhileRunning` | no | Bundle ids, e.g. `["com.apple.Safari"]`. While one of these apps runs, or when that cannot be told, an automatic clean only reports the rule's items. |
+| `skipWhileProcess` | no | The same by process name, for tools that are not apps, e.g. `["xcodebuild"]`. |
+
+The optional fields concern automatic cleaning only (the schedule and agent policies). A clean you
+start yourself is not changed by them.
 
 ## Safety levels
 

@@ -5,7 +5,9 @@
       "summary": "Xcode build cache (DerivedData)",
       "safety": "safe",
       "rootPath": "~/Library/Developer/Xcode/DerivedData",
-      "pattern": "**"
+      "pattern": "**",
+      "skipWhileRunning": ["com.apple.dt.Xcode"],
+      "skipWhileProcess": ["xcodebuild"]
     },
     {
       "id": "xcode.archives",

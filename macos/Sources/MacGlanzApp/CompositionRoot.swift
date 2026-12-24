@@ -164,7 +164,8 @@ enum CompositionRoot {
             power: SystemPowerState(),
             notifier: QuietNotifier(),
             approvals: engine.approvals,
-            policies: engine.policies
+            policies: engine.policies,
+            activity: SystemActivity()
         )
     }
 

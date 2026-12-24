@@ -22,7 +22,8 @@ func makeServices() -> MCPServices {
             duplicates: engine.duplicateFinder
         ),
         cleaning: .init(
-            cleaner: engine.cleaner, history: engine.history, restrictions: engine.restrictions, diskIndex: engine.diskIndex
+            cleaner: engine.cleaner, history: engine.history, restrictions: engine.restrictions, diskIndex: engine.diskIndex,
+            activity: SystemActivity()
         ),
         approval: .init(policies: engine.policies, approvals: engine.approvals, human: AppApprovalClient.live()),
         mac: .init(

@@ -28,6 +28,7 @@ public final class ScheduleModel {
         let diskIndex: any DiskIndexing
         let restrictions: CleanRestrictions
         let rules: RuleSet
+        let activity: any ActivityChecking
     }
 
     /// The schedule as stored.
@@ -91,9 +92,10 @@ public final class ScheduleModel {
         if dependencies.preferences.schedule.autoClean {
             let policy = AutoCleanPolicy(capBytes: dependencies.restrictions.cap(AutoCleanPolicy.defaultCapBytes))
             let (items, rules, index) = (junkItems, dependencies.rules, dependencies.diskIndex)
+            let conditions = AutoCleanConditions(activity: dependencies.activity)
             // SPEC-022 REQ-SEC-06: sizes are measured again right now, off the main thread.
             let selection = await Task.detached {
-                policy.select(items, rules: rules, measure: { index.measure(of: $0.path) })
+                policy.select(items, rules: rules, conditions: conditions, measure: { index.measure(of: $0.path) })
             }.value
             await session.move(selection.toClean, actor: .schedule)
             if !session.isDryRun { cleaned = selection.toClean.reduce(0) { $0 + $1.size } }

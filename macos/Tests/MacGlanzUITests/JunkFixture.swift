@@ -49,6 +49,7 @@ struct JunkFixture {
     let notifier = SpyNotifier()
     let approvals = StubApprovalBridge()
     let policies = StubAgentPolicyStore()
+    let activity = StubActivity()
     let cloudAnalyzer: (any CloudStorageAnalyzing)?
     let cloudEvictor: (any CloudEvicting)?
     let similarPhotoFinder: (any SimilarPhotoFinding)?
@@ -246,7 +247,8 @@ struct JunkFixture {
             power: power,
             notifier: notifier,
             approvals: approvals,
-            policies: policies
+            policies: policies,
+            activity: activity
         )
     }
 
