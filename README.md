@@ -34,7 +34,9 @@ in an append-only audit log with undo.
 - **`macglanz-cli` CLI** — `scan`, `clean --dry-run`, `history`, `undo`, and more over the same
   modules as the app (`swift run macglanz-cli -- --help`).
 - **`macglanz-mcp`** — an MCP server so AI agents can plan a dry-run scan and, only with a
-  human-confirmed token, clean — Trash-first and fully audit-logged.
+  human-confirmed token, clean — Trash-first and fully audit-logged. Your yes comes from the running
+  app over XPC, which needs the menu bar agent to be on; [what this does not
+  protect against](SECURITY.md#ai-assistants-what-the-approval-protects).
 
 ## Requirements
 
