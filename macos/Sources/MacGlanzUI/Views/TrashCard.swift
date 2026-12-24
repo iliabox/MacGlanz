@@ -6,7 +6,7 @@ import SwiftUI
 /// The Trash on System Junk (SPEC-004 REQ-JNK-05, owner decision): its size and a button that
 /// opens it in Finder. MacGlanz never empties the Trash; macOS does.
 struct TrashCard: View {
-    @Environment(AppModel.self) private var model
+    @Environment(TrashModel.self) private var trash
 
     var body: some View {
         HStack(spacing: 14) {
@@ -22,15 +22,15 @@ struct TrashCard: View {
             Text(sizeText)
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
-                .help(model.trash.trashSize == nil ? loc("The Trash size can be read with Full Disk Access.") : "")
-            Button(loc("Open Trash in Finder")) { model.trash.openTrash() }
+                .help(trash.trashSize == nil ? loc("The Trash size can be read with Full Disk Access.") : "")
+            Button(loc("Open Trash in Finder")) { trash.openTrash() }
                 .buttonStyle(.glass)
-                .disabled(model.dependencies == nil)
+                .disabled(trash.isUnavailable)
         }
         .card(padding: 14)
     }
 
     private var sizeText: String {
-        model.trash.trashSize?.byteString ?? "—"
+        trash.trashSize?.byteString ?? "—"
     }
 }

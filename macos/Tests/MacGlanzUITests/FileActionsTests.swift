@@ -18,7 +18,7 @@ final class FileActionsTests: XCTestCase {
 
     private func scannedModel(_ fixture: JunkFixture) async throws -> AppModel {
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         return model
     }
 

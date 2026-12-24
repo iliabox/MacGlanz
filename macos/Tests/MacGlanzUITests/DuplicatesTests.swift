@@ -75,7 +75,7 @@ final class DuplicatesTests: XCTestCase {
     func testAHomePathIsShownWithATilde() async throws {
         let (model, _) = try await found()
 
-        XCTAssertEqual(model.displayPath(Self.photos.original), "~/a/photo.jpg")
+        XCTAssertEqual(model.paths.displayPath(Self.photos.original), "~/a/photo.jpg")
     }
 
     func testAnotherCopyCanBeKeptInstead() async throws {

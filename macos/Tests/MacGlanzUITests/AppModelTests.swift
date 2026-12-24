@@ -29,9 +29,9 @@ final class AppModelTests: XCTestCase {
 
     func testStartsOnSmartScanWithFirstAppSelected() {
         let model = makeModel()
-        XCTAssertEqual(model.selection, .smartScan)
+        XCTAssertEqual(model.navigation.selection, .smartScan)
         XCTAssertEqual(model.applications.selectedAppID, "one")
-        XCTAssertEqual(model.scanPhase, .idle)
+        XCTAssertEqual(model.smartScan.scanPhase, .idle)
     }
 
     func testOptInJunkCategoriesStartUnchecked() {
@@ -134,9 +134,9 @@ final class AppModelTests: XCTestCase {
 
     func testWithoutServicesScanAndCleanDoNothing() async {
         let model = makeModel()
-        model.startScan()
-        await model.scan()
-        XCTAssertEqual(model.scanPhase, .idle, "previews have no scanner")
+        model.smartScan.startScan()
+        await model.smartScan.scan()
+        XCTAssertEqual(model.smartScan.scanPhase, .idle, "previews have no scanner")
         await model.cleanup.cleanSelectedJunk()
         XCTAssertEqual(model.cleanPhase, .idle)
     }

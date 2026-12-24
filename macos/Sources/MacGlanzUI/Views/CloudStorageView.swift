@@ -9,7 +9,7 @@ import SwiftUI
 /// are online-only, and a per-item "Evict download" that goes through the OS (`brctl evict`).
 /// The analysis is read-only; nothing is evicted automatically.
 public struct CloudStorageView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CloudModel.self) private var cloud
 
     public init() {}
 
@@ -17,7 +17,7 @@ public struct CloudStorageView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                if let report = model.cloud.cloudReport {
+                if let report = cloud.cloudReport {
                     if report.folders.isEmpty && report.unreadable.isEmpty {
                         Text(loc("No cloud-synced folders found in your home folder."))
                             .foregroundStyle(.secondary)
@@ -31,10 +31,10 @@ public struct CloudStorageView: View {
                             .foregroundStyle(.secondary)
                         Text(path).font(.caption.monospaced()).foregroundStyle(.secondary)
                     }
-                } else if model.cloud.isCloudAnalysisRunning {
+                } else if cloud.isCloudAnalysisRunning {
                     ProgressView()
                 }
-                if let error = model.cloud.cloudEvictError {
+                if let error = cloud.cloudEvictError {
                     Text(error).foregroundStyle(.red).font(.caption)
                 }
             }
@@ -42,8 +42,8 @@ public struct CloudStorageView: View {
         }
         .navigationTitle(AppSection.cloud.title)
         .task {
-            if model.cloud.cloudReport == nil {
-                await model.cloud.runCloudStorageAnalysis()
+            if cloud.cloudReport == nil {
+                await cloud.runCloudStorageAnalysis()
             }
         }
     }
@@ -51,7 +51,7 @@ public struct CloudStorageView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Button(loc("Analyze again")) {
-                Task { await model.cloud.runCloudStorageAnalysis() }
+                Task { await cloud.runCloudStorageAnalysis() }
             }
             Text(loc(
                 "Read-only analysis. “Evict download” asks the system to remove only that one local copy; the file stays in the cloud."
@@ -103,7 +103,7 @@ public struct CloudStorageView: View {
                             }
                             Spacer()
                             Button(loc("Evict download")) {
-                                model.cloud.evictCloudItem(item)
+                                cloud.evictCloudItem(item)
                             }
                             .buttonStyle(.bordered)
                         }

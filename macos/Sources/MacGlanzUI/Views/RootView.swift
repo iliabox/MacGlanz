@@ -22,14 +22,14 @@ public struct RootView: View {
         .frame(minWidth: 820, minHeight: 560)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                if model.isScanning {
+                if model.session.isScanning {
                     Button(loc("Stop Scan"), systemImage: "stop.fill") {
-                        model.stopScan()
+                        model.smartScan.stopScan()
                     }
                     .buttonStyle(.glassProminent)
                 } else {
                     Button(loc("Scan"), systemImage: "magnifyingglass") {
-                        model.startScan()
+                        model.smartScan.startScan()
                     }
                     .buttonStyle(.glassProminent)
                     .help(loc("Run Smart Scan (⌘R)"))
@@ -85,13 +85,13 @@ struct SidebarView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var model = model
-        List(selection: $model.selection) {
+        @Bindable var navigation = model.navigation
+        List(selection: $navigation.selection) {
             ForEach(SidebarGroup.allCases) { group in
                 Section(group.title) {
                     ForEach(AppSection.visible().filter { $0.group == group }) { section in
                         Button {
-                            model.select(section)
+                            model.navigation.select(section)
                         } label: {
                             Label(section.title, systemImage: section.symbol)
                                 .badge(model.badge(for: section).map { Text($0) })
@@ -112,15 +112,15 @@ struct SidebarView: View {
 
 /// "Macintosh HD — N available of 512 GB" at the bottom of the sidebar.
 struct DiskUsageFooter: View {
-    @Environment(AppModel.self) private var model
+    @Environment(DiskUsageModel.self) private var disk
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Macintosh HD", systemImage: "internaldrive")
                 .font(.caption.weight(.semibold))
-            ProgressView(value: Double(model.disk.usedSpace), total: Double(model.disk.diskCapacity))
+            ProgressView(value: Double(disk.usedSpace), total: Double(disk.diskCapacity))
                 .progressViewStyle(.linear)
-            Text(loc("\(model.disk.freeSpace.byteString) available of \(model.disk.diskCapacity.byteString)"))
+            Text(loc("\(disk.freeSpace.byteString) available of \(disk.diskCapacity.byteString)"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -131,13 +131,14 @@ struct DiskUsageFooter: View {
 }
 
 struct DetailView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(Navigation.self) private var navigation
+    @Environment(FoldersModel.self) private var folders
 
-    private var section: AppSection { model.selection ?? .smartScan }
+    private var section: AppSection { navigation.selection ?? .smartScan }
 
     var body: some View {
         Group {
-            if model.folders.needsFolderChoice && section != .settings {
+            if folders.needsFolderChoice && section != .settings {
                 FolderWelcomeView()
             } else {
                 sectionView

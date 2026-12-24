@@ -7,7 +7,8 @@ import SwiftUI
 /// Performance → Health (SPEC-008 REQ-PRF-01): real readings of disk, memory and battery, with
 /// plain advice. Nothing here changes the Mac.
 struct HealthView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PerformanceModel.self) private var performance
+    @Environment(DiskUsageModel.self) private var disk
 
     private let columns = [GridItem(.adaptive(minimum: 240), spacing: 16)]
 
@@ -18,10 +19,10 @@ struct HealthView: View {
                     title: loc("Health"),
                     subtitle: loc("Real readings from this Mac. Nothing here changes anything.")
                 ) {
-                    Button(loc("Refresh"), systemImage: "arrow.clockwise") { model.performance.startRefreshingHealth() }
+                    Button(loc("Refresh"), systemImage: "arrow.clockwise") { performance.startRefreshingHealth() }
                         .buttonStyle(.glass)
                 }
-                if let health = model.performance.health {
+                if let health = performance.health {
                     LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
                         macCard(health)
                         diskCard(health.disk)
@@ -29,7 +30,7 @@ struct HealthView: View {
                         memoryCard(health.memory)
                         batteryCard(health.battery)
                     }
-                    ForEach(model.performance.healthAdvice, id: \.self) { advice in
+                    ForEach(performance.healthAdvice, id: \.self) { advice in
                         Label(text(for: advice), systemImage: "lightbulb")
                             .font(.callout)
                             .padding(12)
@@ -43,7 +44,7 @@ struct HealthView: View {
             }
             .padding(24)
         }
-        .task { await model.performance.refreshHealth() }
+        .task { await performance.refreshHealth() }
     }
 
     private func macCard(_ health: HealthStatus) -> some View {

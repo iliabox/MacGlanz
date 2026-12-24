@@ -12,7 +12,7 @@ extension AppModel {
     }
 
     public func startUndoingLastClean() {
-        guard dependencies != nil, !isScanning, !isCleaning else { return }
+        guard dependencies != nil, !session.isScanning, !isCleaning else { return }
         Task { await undoLastClean() }
     }
 
@@ -22,7 +22,7 @@ extension AppModel {
         let results = await dependencies.cleaner.undo(operation)
         session.phase = .undone(failures: results.filter { $0.error != nil }.count)
         pastCleans.loadHistory()
-        await scan()
+        await smartScan.scan()
         for feature in listings { await feature.itemsRestored() }
     }
 
@@ -31,21 +31,17 @@ extension AppModel {
         if case .finished(let shown) = cleanPhase, shown.id == operationID {
             session.phase = .undone(failures: failures)
         }
-        if case .finished = scanPhase {
-            await scan()
+        if case .finished = smartScan.scanPhase {
+            await smartScan.scan()
         }
         await disk.refreshDiskUsage()
-    }
-
-    public func dismissCleanResult() {
-        if !isCleaning { session.phase = .idle }
     }
 
     func finishCleaning(_ operation: CleanOperation) {
         removeFromLists(operation.movedResults.map(\.originalPath))
         cleanup.forget(operation.movedResults.map(\.itemID))
         // A clean from any screen leaves Smart Scan showing what is left, even before a scan.
-        scanPhase = .finished(reclaimable: cleanup.totalJunkSize)
+        smartScan.showRemaining()
         session.phase = .finished(operation)
         pastCleans.loadHistory()
         Task { await disk.refreshDiskUsage() }
@@ -55,7 +51,7 @@ extension AppModel {
     /// The same path can be in several lists (large junk); it leaves all of them.
     func removeFromLists(_ paths: [URL]) {
         for feature in listings { feature.itemsRemoved(paths) }
-        if case .finished = scanPhase { scanPhase = .finished(reclaimable: cleanup.totalJunkSize) }
+        if case .finished = smartScan.scanPhase { smartScan.showRemaining() }
     }
 
     /// Hides everything the ignore list now covers and shows the list again in Settings.
@@ -64,18 +60,5 @@ extension AppModel {
         largeFiles.hide(ignored)
         cleanup.hide(ignored)
         settings.refreshIgnoredPaths()
-    }
-
-    // MARK: - Shared by the lists
-
-    /// A path with the home folder written as `~`.
-    public func displayPath(_ path: URL) -> String {
-        guard let home = dependencies?.homeDirectory else { return PathMath.path(of: path) }
-        return PathMath.abbreviatingHome(path, homeDirectory: home)
-    }
-
-    /// Shows any file of a list in Finder.
-    public func revealPath(_ path: URL) {
-        dependencies?.filePresenter.reveal([path])
     }
 }

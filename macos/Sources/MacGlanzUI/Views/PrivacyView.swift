@@ -42,7 +42,7 @@ struct PrivacyView: View {
 
 /// Recent items (REQ-PRV-03): a warning and one button; clearing cannot be undone.
 struct RecentItemsView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PrivacyModel.self) private var privacy
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -52,15 +52,15 @@ struct RecentItemsView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 560, alignment: .leading)
-            if let error = model.privacy.recentItemsError {
+            if let error = privacy.recentItemsError {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
                     .font(.callout)
             }
             HStack {
-                Button(loc("Clear Recent Items"), role: .destructive) { model.privacy.requestClearRecentItems() }
+                Button(loc("Clear Recent Items"), role: .destructive) { privacy.requestClearRecentItems() }
                     .buttonStyle(.glass)
-                    .disabled(!model.privacy.canClearRecentItems)
+                    .disabled(!privacy.canClearRecentItems)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -69,11 +69,12 @@ struct RecentItemsView: View {
 
 /// Browser data (REQ-PRV-01/02, owner decision 1A).
 struct BrowserDataView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(PrivacyModel.self) private var privacy
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let data = model.privacy.browserData {
+            if let data = privacy.browserData {
                 if data.isEmpty {
                     ContentUnavailableView(loc("No supported browser is installed."), systemImage: "globe")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -90,31 +91,31 @@ struct BrowserDataView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .task { await model.privacy.loadBrowserData() }
+        .task { await privacy.loadBrowserData() }
     }
 
     private var footer: some View {
         HStack {
-            if !model.privacy.runningBrowsersWithCheckedData.isEmpty {
+            if !privacy.runningBrowsersWithCheckedData.isEmpty {
                 Label(loc("Quit the browser first: its files are in use while it runs."), systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
                     .font(.callout)
             }
             Spacer(minLength: 12)
-            Button(model.cleanActionTitle(dryRun: model.isDryRun) + " " + model.privacy.browserDataToClearSize.byteString) {
-                model.privacy.requestClearBrowserData()
+            Button(session.cleanActionTitle + " " + privacy.browserDataToClearSize.byteString) {
+                privacy.requestClearBrowserData()
             }
             .buttonStyle(.glassProminent)
             .disabled(
-                model.privacy.browserDataToClearSize == 0 || !model.privacy.runningBrowsersWithCheckedData.isEmpty
-                    || model.isCleaning
+                privacy.browserDataToClearSize == 0 || !privacy.runningBrowsersWithCheckedData.isEmpty
+                    || session.isCleaning
             )
         }
     }
 }
 
 private struct BrowserCard: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PrivacyModel.self) private var privacy
     @Environment(\.openURL) private var openURL
     let data: BrowserData
 
@@ -128,8 +129,8 @@ private struct BrowserCard: View {
                 Text(verbatim: data.browser.name).font(.headline)
                 Spacer()
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
-                    if model.privacy.isBrowserRunning(data.browser) {
-                        Button(loc("Quit \(data.browser.name)")) { model.privacy.quitBrowser(data.browser) }
+                    if privacy.isBrowserRunning(data.browser) {
+                        Button(loc("Quit \(data.browser.name)")) { privacy.quitBrowser(data.browser) }
                             .buttonStyle(.glass)
                     }
                 }
@@ -150,8 +151,8 @@ private struct BrowserCard: View {
     private func row(_ item: BrowserDataItem) -> some View {
         HStack {
             Toggle(isOn: Binding(
-                get: { model.privacy.isBrowserDataChecked(data.browser, item.kind) },
-                set: { _ in model.privacy.toggleBrowserData(data.browser, item.kind) }
+                get: { privacy.isBrowserDataChecked(data.browser, item.kind) },
+                set: { _ in privacy.toggleBrowserData(data.browser, item.kind) }
             )) {
                 Text(title(item.kind))
             }

@@ -5,13 +5,6 @@ import MacGlanzCore
 import Observation
 import SwiftUI
 
-/// Where the scan is. Without services (previews) only `idle` is reachable.
-public enum ScanPhase: Equatable, Sendable {
-    case idle
-    case scanning(progress: Double)
-    case finished(reclaimable: Int64)
-}
-
 /// A pending confirmation for a destructive action (REQ-UI-06).
 public struct PendingConfirmation: Identifiable, Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
@@ -61,19 +54,10 @@ public enum CleanPhase: Equatable, Sendable {
 public final class AppModel {
     /// What the coordinator itself uses.
     struct Dependencies {
-        let scanner: any Scanning
         let cleaner: any Cleaning
         let ignoreStore: any IgnoreListStore
-        let filePresenter: any FilePresenting
-        let homeDirectory: URL
     }
 
-    public var selection: AppSection? = .smartScan
-    public internal(set) var scanPhase: ScanPhase = .idle {
-        didSet { screens.session.isScanning = isScanning }
-    }
-    /// The running scan started by `startScan()`, so it can be stopped.
-    var scanTask: Task<Void, Never>?
     /// Every screen's model; `AppModel+Screens.swift` names them.
     let screens: ScreenModels
     let dependencies: Dependencies?
@@ -99,11 +83,6 @@ public final class AppModel {
         connectScreens()
     }
 
-    /// The one way the sidebar and the ⌘1–⌘9 shortcuts switch sections (REQ-UI-10).
-    public func select(_ section: AppSection) {
-        selection = section
-    }
-
     /// What one screen's action means for the others.
     private func connectScreens() {
         storageMap.didIgnore = { [weak self] in self?.applyIgnoreList() }
@@ -111,9 +90,11 @@ public final class AppModel {
         shredder.didShred = { [weak self] urls in self?.removeFromLists(urls) }
         folders.didChange = { [weak self] in self?.largeFiles.clear() }
         scheduler.scan = { [weak self] in
-            await self?.scan(actor: .schedule)
+            await self?.smartScan.scan(actor: .schedule)
             return self?.cleanup.junkItems ?? []
         }
+        session.undo = { [weak self] in self?.startUndoingLastClean() }
+        menuBar.didReadLoad = { [weak self] in await self?.refreshMenuBarReadings() }
         trash.didReturn = { [weak self] in await self?.disk.refreshDiskUsage() }
         pastCleans.didUndo = { [weak self] id, failures in await self?.didUndo(id, failures: failures) }
         session.didClean = { [weak self] operation in

@@ -91,24 +91,24 @@ final class ScreenAppearanceTests: XCTestCase {
     func testFolderWelcomeViewRendersInBothAppearances() throws {
         let model = try JunkFixture().makeModel()
 
-        try assertRendersInBothAppearances("FolderWelcome", FolderWelcomeView().environment(model))
+        try assertRendersInBothAppearances("FolderWelcome", FolderWelcomeView().appModels(model))
     }
 
     func testSmartScanViewRendersInBothAppearances() throws {
         let model = try JunkFixture().makeModel()
 
-        try assertRendersInBothAppearances("SmartScan", SmartScanView().environment(model))
+        try assertRendersInBothAppearances("SmartScan", SmartScanView().appModels(model))
     }
 
     func testSettingsViewRendersInBothAppearances() throws {
         let model = try JunkFixture().makeModel()
 
-        try assertRendersInBothAppearances("Settings", SettingsView().environment(model))
+        try assertRendersInBothAppearances("Settings", SettingsView().appModels(model))
     }
 
     func testFolderWelcomeViewFitsTheMinimumWindow() throws {
         let model = try JunkFixture().makeModel()
-        let host = NSHostingView(rootView: FolderWelcomeView().environment(model))
+        let host = NSHostingView(rootView: FolderWelcomeView().appModels(model))
 
         XCTAssertLessThanOrEqual(host.fittingSize.width, minimumWindow.width)
         XCTAssertLessThanOrEqual(host.fittingSize.height, minimumWindow.height)

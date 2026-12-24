@@ -6,11 +6,15 @@ import SwiftUI
 /// Large & old files (SPEC-005): sortable table, filter, context menu, Move to Trash bar,
 /// and the result of the last move with Undo.
 struct LargeFilesView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(ScanModel.self) private var smartScan
+    @Environment(Navigation.self) private var navigation
+    @Environment(LargeFilesModel.self) private var largeFiles
+    @Environment(ShredderModel.self) private var shredder
     @State private var sortOrder = [KeyPathComparator(\LargeFile.size, order: .reverse)]
 
     var body: some View {
-        @Bindable var largeFiles = model.largeFiles
+        @Bindable var largeFiles = self.largeFiles
         ZStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 16) {
                 PageHeader(
@@ -27,23 +31,23 @@ struct LargeFilesView: View {
                     .fixedSize()
                 }
                 CleanResultBanner()
-                if let shredError = model.shredder.shredError {
+                if let shredError = shredder.shredError {
                     Label(shredError, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                         .font(.callout)
                 }
-                if model.largeFiles.files.isEmpty {
+                if largeFiles.files.isEmpty {
                     ContentUnavailableView {
                         Label(loc("No large or old files yet"), systemImage: AppSection.storage.symbol)
                     } description: {
                         Text(loc("Run a scan to find big files and old files you may no longer need."))
                     } actions: {
                         Button(loc("Run Smart Scan"), systemImage: "magnifyingglass") {
-                            model.selection = .smartScan
-                            model.startScan()
+                            navigation.selection = .smartScan
+                            smartScan.startScan()
                         }
                         .buttonStyle(.glassProminent)
-                        .disabled(model.isScanning || model.isCleaning)
+                        .disabled(session.isScanning || session.isCleaning)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -54,17 +58,17 @@ struct LargeFilesView: View {
             .padding(.bottom, 72)
             ActionBar(
                 summary: summary,
-                buttonTitle: model.moveFilesActionTitle,
-                isEnabled: !model.largeFiles.fileSelection.isEmpty && !model.isCleaning && !model.isScanning
+                buttonTitle: session.moveFilesActionTitle,
+                isEnabled: !largeFiles.fileSelection.isEmpty && !session.isCleaning && !session.isScanning
             ) {
-                model.largeFiles.requestMoveFilesToTrash()
+                largeFiles.requestMoveFilesToTrash()
             }
         }
     }
 
     private var filesTable: some View {
-        @Bindable var largeFiles = model.largeFiles
-        let rows = model.largeFiles.visibleFiles.sorted(using: sortOrder)
+        @Bindable var largeFiles = self.largeFiles
+        let rows = largeFiles.visibleFiles.sorted(using: sortOrder)
         return Table(rows, selection: fileSelectionBinding, sortOrder: sortOrderBinding) {
             TableColumn(loc("Name"), value: \.name) { file in
                 HStack(spacing: 10) {
@@ -98,17 +102,17 @@ struct LargeFilesView: View {
             .width(min: 70, ideal: 90)
         }
         .contextMenu(forSelectionType: LargeFile.ID.self) { ids in
-            Button(loc("Reveal in Finder")) { model.largeFiles.revealFiles(ids) }
-            Button(loc("Quick Look")) { model.largeFiles.quickLookFiles(ids) }
+            Button(loc("Reveal in Finder")) { largeFiles.revealFiles(ids) }
+            Button(loc("Quick Look")) { largeFiles.quickLookFiles(ids) }
             Divider()
             Button(loc("Move to Trash")) {
-                model.largeFiles.fileSelection = ids
-                model.largeFiles.requestMoveFilesToTrash()
+                largeFiles.fileSelection = ids
+                largeFiles.requestMoveFilesToTrash()
             }
-            Button(loc("Add to Ignore List")) { model.largeFiles.ignoreFiles(ids) }
-            if ids.count == 1, let id = ids.first, model.shredder.canShred(fileID: id) {
+            Button(loc("Add to Ignore List")) { largeFiles.ignoreFiles(ids) }
+            if ids.count == 1, let id = ids.first, shredder.canShred(fileID: id) {
                 Divider()
-                Button(loc("Shred…")) { model.shredder.requestShred(fileID: id) }
+                Button(loc("Shred…")) { shredder.requestShred(fileID: id) }
             }
         }
         .clipShape(.rect(cornerRadius: 16, style: .continuous))
@@ -119,8 +123,8 @@ struct LargeFilesView: View {
     /// write is deferred to the next runloop turn.
     private var fileSelectionBinding: Binding<Set<LargeFile.ID>> {
         Binding(
-            get: { model.largeFiles.fileSelection },
-            set: { newSelection in DispatchQueue.main.async { model.largeFiles.fileSelection = newSelection } }
+            get: { largeFiles.fileSelection },
+            set: { newSelection in DispatchQueue.main.async { largeFiles.fileSelection = newSelection } }
         )
     }
 
@@ -134,9 +138,9 @@ struct LargeFilesView: View {
     }
 
     private var summary: String {
-        if model.largeFiles.fileSelection.isEmpty {
+        if largeFiles.fileSelection.isEmpty {
             return loc("Select files you no longer need")
         }
-        return loc("Selected \(model.largeFiles.fileSelection.count) · \(model.largeFiles.selectedFilesSize.byteString)")
+        return loc("Selected \(largeFiles.fileSelection.count) · \(largeFiles.selectedFilesSize.byteString)")
     }
 }

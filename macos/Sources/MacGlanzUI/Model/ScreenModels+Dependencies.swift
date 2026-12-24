@@ -148,9 +148,8 @@ extension DiskHistoryModel.Dependencies {
 extension AppModel.Dependencies {
     init(_ services: AppServices) {
         self.init(
-            scanner: services.cleaning.smartScanner, cleaner: services.cleaning.cleaner,
-            ignoreStore: services.cleaning.ignoreStore, filePresenter: services.filePresenter,
-            homeDirectory: services.homeDirectory
+            cleaner: services.cleaning.cleaner,
+            ignoreStore: services.cleaning.ignoreStore
         )
     }
 }
@@ -173,5 +172,17 @@ extension LargeFilesModel.Dependencies {
 extension ShredderModel.Dependencies {
     init(_ services: AppServices, allowsShredding: @escaping @MainActor () -> Bool) {
         self.init(shredder: services.cleaning.shredder, homeDirectory: services.homeDirectory, allowsShredding: allowsShredding)
+    }
+}
+
+extension ScanModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(scanner: services.cleaning.smartScanner)
+    }
+}
+
+extension PathsModel.Dependencies {
+    init(_ services: AppServices) {
+        self.init(homeDirectory: services.homeDirectory, filePresenter: services.filePresenter)
     }
 }

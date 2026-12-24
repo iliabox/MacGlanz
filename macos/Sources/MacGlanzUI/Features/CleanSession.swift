@@ -15,7 +15,9 @@ public final class CleanSession {
     public internal(set) var isDryRun: Bool
     public internal(set) var warnings: [String] = []
     /// Set by the scan: nothing is moved while one runs.
-    var isScanning = false
+    public internal(set) var isScanning = false
+    /// Undo of the last clean concerns every screen, so the coordinator does it.
+    @ObservationIgnored var undo: @MainActor () -> Void = {}
     /// Runs when the Cleaner has finished, before its last events are read.
     @ObservationIgnored var didClean: @MainActor (CleanOperation) async -> Void = { _ in }
     private let cleaner: (any Cleaning)?
@@ -28,6 +30,24 @@ public final class CleanSession {
     public var isCleaning: Bool {
         if case .cleaning = phase { return true }
         return false
+    }
+
+    /// The System Junk button: Clean, or Check in dry-run mode.
+    public var cleanActionTitle: String { cleanActionTitle(dryRun: isDryRun) }
+
+    public func cleanActionTitle(dryRun: Bool) -> String {
+        dryRun ? loc("Check") : loc("Clean")
+    }
+
+    /// The Large Files button: Move to Trash, or Check in dry-run mode.
+    public var moveFilesActionTitle: String { isDryRun ? loc("Check") : loc("Move to Trash") }
+
+    public func startUndoingLastClean() {
+        undo()
+    }
+
+    public func dismissCleanResult() {
+        if !isCleaning { phase = .idle }
     }
 
     var canStart: Bool { cleaner != nil && !isScanning && !isCleaning }

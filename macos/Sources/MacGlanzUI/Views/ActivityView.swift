@@ -8,12 +8,12 @@ import UniformTypeIdentifiers
 /// Activity (SPEC-014 REQ-AUD-04, owner decisions 7A and 9A): the audit log newest first, with a
 /// type filter, search, Verify Log and Export as JSON.
 struct ActivityView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(ActivityModel.self) private var activityLog
     @State private var isExporting = false
     @State private var isExportingPDF = false
 
     var body: some View {
-        @Bindable var activityLog = model.activityLog
+        @Bindable var activityLog = self.activityLog
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Picker(loc("Event"), selection: $activityLog.activityFilter) {
@@ -27,23 +27,23 @@ struct ActivityView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 240)
                 Spacer()
-                Button(loc("Verify Log"), systemImage: "checkmark.shield") { model.activityLog.verifyActivityLog() }
+                Button(loc("Verify Log"), systemImage: "checkmark.shield") { activityLog.verifyActivityLog() }
                     .buttonStyle(.glass)
                 Button(loc("Export…"), systemImage: "square.and.arrow.up") { isExporting = true }
                     .buttonStyle(.glass)
-                    .disabled(model.activityLog.visibleActivity.isEmpty)
+                    .disabled(activityLog.visibleActivity.isEmpty)
                 Button(loc("Export PDF…"), systemImage: "doc.richtext") { isExportingPDF = true }
                     .buttonStyle(.glass)
-                    .disabled(model.activityLog.visibleActivity.isEmpty || model.activityLog.activityPDFExport().isEmpty)
+                    .disabled(activityLog.visibleActivity.isEmpty || activityLog.activityPDFExport().isEmpty)
             }
-            if let verification = model.activityLog.activityVerification {
+            if let verification = activityLog.activityVerification {
                 verificationLabel(verification)
             }
-            if model.activityLog.visibleActivity.isEmpty {
+            if activityLog.visibleActivity.isEmpty {
                 ContentUnavailableView(loc("No activity yet"), systemImage: "list.bullet.rectangle")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(Array(model.activityLog.visibleActivity.enumerated()), id: \.offset) { _, event in
+                List(Array(activityLog.visibleActivity.enumerated()), id: \.offset) { _, event in
                     ActivityRow(event: event)
                 }
                 .listStyle(.inset)
@@ -51,13 +51,13 @@ struct ActivityView: View {
                 .card(padding: 6)
             }
         }
-        .task { await model.activityLog.loadActivity() }
+        .task { await activityLog.loadActivity() }
         .fileExporter(
-            isPresented: $isExporting, document: JSONExport(data: model.activityLog.activityExport()),
+            isPresented: $isExporting, document: JSONExport(data: activityLog.activityExport()),
             contentType: .json, defaultFilename: "MacGlanz Activity"
         ) { _ in }
         .fileExporter(
-            isPresented: $isExportingPDF, document: PDFExport(data: model.activityLog.activityPDFExport()),
+            isPresented: $isExportingPDF, document: PDFExport(data: activityLog.activityPDFExport()),
             contentType: .pdf, defaultFilename: "MacGlanz Audit Report"
         ) { _ in }
     }

@@ -16,7 +16,7 @@ final class ActivityTests: XCTestCase {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
 
-        await model.scan()
+        await model.smartScan.scan()
         model.settings.setDryRun(true)
 
         let types = fixture.audit.recorded.map(\.type)
@@ -32,7 +32,7 @@ final class ActivityTests: XCTestCase {
         let editor = RunningProcess(pid: 10, name: "Editor", cpuPercent: 1, memory: 1, canQuit: true)
         let fixture = JunkFixture(items: [video], processes: StubProcesses([editor]))
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         model.settings.setAllowsShredding(true)
         await model.performance.refreshProcesses()
 

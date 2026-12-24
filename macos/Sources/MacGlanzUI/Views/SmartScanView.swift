@@ -5,13 +5,13 @@ import SwiftUI
 
 /// Home screen (REQ-UI-08): scan hero, storage overview, shortcuts to modules.
 struct SmartScanView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(DiskHistoryModel.self) private var diskHistory
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ScanHeroCard()
-                if model.diskHistory.changesSummary != nil {
+                if diskHistory.changesSummary != nil {
                     ChangesSummaryLine()
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -26,7 +26,10 @@ struct SmartScanView: View {
 }
 
 struct ScanHeroCard: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(ScanModel.self) private var smartScan
+    @Environment(Navigation.self) private var navigation
+    @Environment(CleanupModel.self) private var cleanup
 
     var body: some View {
         HStack(spacing: 32) {
@@ -40,11 +43,11 @@ struct ScanHeroCard: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: 480, alignment: .leading)
-                if case let .finished(reclaimable) = model.scanPhase, reclaimable > 0 {
+                if case let .finished(reclaimable) = smartScan.scanPhase, reclaimable > 0 {
                     HStack(spacing: 10) {
-                        Button(cleanTitle) { model.cleanup.requestCleanJunk() }
+                        Button(cleanTitle) { cleanup.requestCleanJunk() }
                             .buttonStyle(.glassProminent)
-                        Button(loc("Review Details")) { model.selection = .cleanup }
+                        Button(loc("Review Details")) { navigation.selection = .cleanup }
                             .buttonStyle(.glass)
                     }
                     .controlSize(.large)
@@ -59,12 +62,12 @@ struct ScanHeroCard: View {
 
     /// "Clean 4 GB", or "Check 4 GB" in dry-run mode.
     private var cleanTitle: String {
-        let size = model.cleanup.selectedJunkSize.byteString
-        return model.isDryRun ? loc("Check \(size)") : loc("Clean \(size)")
+        let size = cleanup.selectedJunkSize.byteString
+        return session.isDryRun ? loc("Check \(size)") : loc("Clean \(size)")
     }
 
     private var kicker: String {
-        switch model.scanPhase {
+        switch smartScan.scanPhase {
         case .idle: loc("Not scanned yet")
         case .scanning: loc("Scanning")
         case .finished: loc("Scan complete")
@@ -72,7 +75,7 @@ struct ScanHeroCard: View {
     }
 
     private var title: String {
-        switch model.scanPhase {
+        switch smartScan.scanPhase {
         case .idle: loc("Let’s see what’s taking up space")
         case .scanning: loc("Checking caches, large files and apps…")
         case .finished(let reclaimable): loc("You can free up \(reclaimable.byteString)")
@@ -80,7 +83,7 @@ struct ScanHeroCard: View {
     }
 
     private var message: String {
-        switch model.scanPhase {
+        switch smartScan.scanPhase {
         case .idle:
             loc("Smart Scan finds system junk, large files and apps you don’t use. Nothing is removed without your confirmation.")
         case .scanning:
@@ -93,7 +96,8 @@ struct ScanHeroCard: View {
 
 /// The big round Liquid Glass scan button with a progress ring.
 struct ScanButton: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(ScanModel.self) private var smartScan
 
     var body: some View {
         ZStack {
@@ -104,29 +108,29 @@ struct ScanButton: View {
                 .stroke(.tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Button {
-                if model.isScanning {
-                    model.stopScan()
+                if session.isScanning {
+                    smartScan.stopScan()
                 } else {
-                    model.startScan()
+                    smartScan.startScan()
                 }
             } label: {
                 VStack(spacing: 4) {
-                    Image(systemName: model.isScanning ? "stop.fill" : "magnifyingglass")
+                    Image(systemName: session.isScanning ? "stop.fill" : "magnifyingglass")
                         .font(.title2.weight(.semibold))
-                    Text(model.isScanning ? loc("Stop") : loc("Scan"))
+                    Text(session.isScanning ? loc("Stop") : loc("Scan"))
                         .font(.headline)
                 }
                 .frame(width: 96, height: 96)
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.circle)
-            .accessibilityLabel(model.isScanning ? loc("Stop Scan") : loc("Run Smart Scan"))
+            .accessibilityLabel(session.isScanning ? loc("Stop Scan") : loc("Run Smart Scan"))
         }
         .frame(width: 148, height: 148)
     }
 
     private var progress: Double {
-        switch model.scanPhase {
+        switch smartScan.scanPhase {
         case .idle: 0
         case .scanning(let progress): progress
         case .finished: 1
@@ -135,7 +139,7 @@ struct ScanButton: View {
 }
 
 struct StorageCard: View {
-    @Environment(AppModel.self) private var model
+    @Environment(DiskUsageModel.self) private var disk
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -143,29 +147,32 @@ struct StorageCard: View {
                 Text(loc("Storage"))
                     .font(.headline)
                 Spacer()
-                Text(loc("\(model.disk.usedSpace.byteString) used · \(model.disk.freeSpace.byteString) available"))
+                Text(loc("\(disk.usedSpace.byteString) used · \(disk.freeSpace.byteString) available"))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             // Real categories after a scan, the preview segments before it: the bar and the
             // legend are always shown, never a plain gray track.
-            StorageBar(segments: model.disk.effectiveStorage, capacity: model.disk.diskCapacity)
-            StorageLegend(segments: model.disk.effectiveStorage, free: model.disk.freeSpace)
+            StorageBar(segments: disk.effectiveStorage, capacity: disk.diskCapacity)
+            StorageLegend(segments: disk.effectiveStorage, free: disk.freeSpace)
         }
         .card(padding: 22)
     }
 }
 
 struct SummaryTiles: View {
-    @Environment(AppModel.self) private var model
+    @Environment(Navigation.self) private var navigation
+    @Environment(CleanupModel.self) private var cleanup
+    @Environment(LargeFilesModel.self) private var largeFiles
+    @Environment(ApplicationsModel.self) private var applications
 
     var body: some View {
         Grid(horizontalSpacing: 18) {
             GridRow {
-                tile(.cleanup, value: model.cleanup.totalJunkSize.byteString, caption: loc("Caches, logs and leftover updates"))
-                let files = model.largeFiles.files.count
-                tile(.storage, value: model.largeFiles.totalFilesSize.byteString, caption: loc("\(files) files to review"))
-                tile(.applications, value: loc("\(model.applications.unusedAppsCount) of \(model.applications.apps.count)"),
+                tile(.cleanup, value: cleanup.totalJunkSize.byteString, caption: loc("Caches, logs and leftover updates"))
+                let files = largeFiles.files.count
+                tile(.storage, value: largeFiles.totalFilesSize.byteString, caption: loc("\(files) files to review"))
+                tile(.applications, value: loc("\(applications.unusedAppsCount) of \(applications.apps.count)"),
                      caption: loc("not opened for 3+ months"))
             }
         }
@@ -173,7 +180,7 @@ struct SummaryTiles: View {
 
     private func tile(_ section: AppSection, value: String, caption: String) -> some View {
         Button {
-            model.selection = section
+            navigation.selection = section
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 SymbolTile(symbol: section.symbol, tint: .accentColor)

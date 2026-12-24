@@ -6,7 +6,9 @@ import SwiftUI
 
 /// System Junk (SPEC-004): categories with checkboxes and a floating Clean bar.
 struct CleanupView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(ScanModel.self) private var smartScan
+    @Environment(CleanupModel.self) private var cleanup
     /// Categories whose review table is open.
     @State private var expanded: Set<JunkCategory.ID> = []
 
@@ -18,31 +20,31 @@ struct CleanupView: View {
                         title: loc("System Junk"),
                         subtitle: loc("Safe to remove: apps recreate these files when needed. Everything goes to the Trash first.")
                     ) {
-                        if model.isScanning {
+                        if session.isScanning {
                             Button(loc("Stop Scan"), systemImage: "stop.fill") {
-                                model.stopScan()
+                                smartScan.stopScan()
                             }
                             .buttonStyle(.glass)
                         } else {
                             Button(loc("Scan"), systemImage: "magnifyingglass") {
-                                model.startScan()
+                                smartScan.startScan()
                             }
                             .buttonStyle(.glass)
-                            .disabled(model.isCleaning)
+                            .disabled(session.isCleaning)
                         }
-                        Button(model.cleanup.allJunkSelected ? loc("Deselect All") : loc("Select All")) {
-                            model.cleanup.toggleAllJunk()
+                        Button(cleanup.allJunkSelected ? loc("Deselect All") : loc("Select All")) {
+                            cleanup.toggleAllJunk()
                         }
                         .buttonStyle(.glass)
                     }
                     CleanResultBanner()
                     VStack(spacing: 0) {
-                        ForEach(model.cleanup.junk) { item in
+                        ForEach(cleanup.junk) { item in
                             JunkRow(item: item, isExpanded: isExpanded(item.id))
                             if expanded.contains(item.id) {
                                 JunkReviewList(categoryID: item.id)
                             }
-                            if item.id != model.cleanup.junk.last?.id {
+                            if item.id != cleanup.junk.last?.id {
                                 Divider().padding(.leading, 66)
                             }
                         }
@@ -55,10 +57,10 @@ struct CleanupView: View {
             }
             ActionBar(
                 summary: actionSummary,
-                buttonTitle: model.cleanActionTitle,
-                isEnabled: model.cleanup.selectedJunkSize > 0 && !model.isCleaning && !model.isScanning
+                buttonTitle: session.cleanActionTitle,
+                isEnabled: cleanup.selectedJunkSize > 0 && !session.isCleaning && !session.isScanning
             ) {
-                model.cleanup.requestCleanJunk()
+                cleanup.requestCleanJunk()
             }
         }
     }
@@ -77,19 +79,20 @@ struct CleanupView: View {
     }
 
     private var actionSummary: String {
-        if model.isCleaning {
-            return model.isDryRun ? loc("Checking…") : loc("Moving to the Trash…")
+        if session.isCleaning {
+            return session.isDryRun ? loc("Checking…") : loc("Moving to the Trash…")
         }
-        return loc("Selected \(model.cleanup.selectedJunkSize.byteString) of \(model.cleanup.totalJunkSize.byteString)")
+        return loc("Selected \(cleanup.selectedJunkSize.byteString) of \(cleanup.totalJunkSize.byteString)")
     }
 }
 
 /// The final report of a clean (REQ-JNK-04): what went to the Trash, with Undo.
 struct CleanResultBanner: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(HistoryModel.self) private var pastCleans
 
     var body: some View {
-        switch model.cleanPhase {
+        switch session.phase {
         case .idle, .cleaning:
             EmptyView()
         case .finished(let operation) where operation.isBlockedByIgnoreList:
@@ -103,8 +106,8 @@ struct CleanResultBanner: View {
             }
         case .finished(let operation):
             banner(symbol: "checkmark.circle.fill", tint: .green, text: finishedText(operation)) {
-                if model.pastCleans.canUndo(operation) {
-                    Button(loc("Undo")) { model.startUndoingLastClean() }
+                if pastCleans.canUndo(operation) {
+                    Button(loc("Undo")) { session.startUndoingLastClean() }
                         .buttonStyle(.glass)
                 }
             }
@@ -147,7 +150,7 @@ struct CleanResultBanner: View {
                 .font(.callout)
             Spacer(minLength: 12)
             action()
-            Button(loc("Close"), systemImage: "xmark") { model.dismissCleanResult() }
+            Button(loc("Close"), systemImage: "xmark") { session.dismissCleanResult() }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
         }
@@ -156,7 +159,7 @@ struct CleanResultBanner: View {
 }
 
 struct JunkRow: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanupModel.self) private var cleanup
     let item: JunkCategory
     @Binding var isExpanded: Bool
 
@@ -198,8 +201,8 @@ struct JunkRow: View {
 
     private var isOn: Binding<Bool> {
         Binding(
-            get: { model.cleanup.isJunkSelected(item.id) },
-            set: { model.cleanup.setJunk(item.id, selected: $0) }
+            get: { cleanup.isJunkSelected(item.id) },
+            set: { cleanup.setJunk(item.id, selected: $0) }
         )
     }
 }

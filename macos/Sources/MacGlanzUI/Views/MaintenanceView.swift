@@ -59,7 +59,8 @@ struct MaintenanceView: View {
 }
 
 private struct MaintenanceRow: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PerformanceModel.self) private var performance
+    @Environment(DiskUsageModel.self) private var disk
     let task: MaintenanceTaskID
 
     var body: some View {
@@ -87,7 +88,7 @@ private struct MaintenanceRow: View {
                         .background(.quaternary, in: .rect(cornerRadius: 8))
                 }
             }
-            if let result = model.performance.maintenanceResults[task] {
+            if let result = performance.maintenanceResults[task] {
                 ResultText(result: result)
             }
         }
@@ -97,17 +98,17 @@ private struct MaintenanceRow: View {
     @ViewBuilder
     private var action: some View {
         if task.runsInMacGlanz {
-            if model.performance.runningMaintenance == task {
+            if performance.runningMaintenance == task {
                 ProgressView().controlSize(.small)
             } else {
-                Button(loc("Run")) { model.performance.startMaintenance(task) }
+                Button(loc("Run")) { performance.startMaintenance(task) }
                     .buttonStyle(.glass)
-                    .disabled(model.performance.runningMaintenance != nil)
+                    .disabled(performance.runningMaintenance != nil)
             }
         } else {
-            let copied = model.performance.copiedMaintenanceCommand == task
+            let copied = performance.copiedMaintenanceCommand == task
             Button(copied ? loc("Copied") : loc("Copy Command"), systemImage: "doc.on.clipboard") {
-                model.performance.copyAdministratorCommand(task)
+                performance.copyAdministratorCommand(task)
             }
             .buttonStyle(.glass)
         }

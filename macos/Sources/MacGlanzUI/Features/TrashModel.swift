@@ -24,6 +24,9 @@ public final class TrashModel {
     @ObservationIgnored var didReturn: @MainActor () async -> Void = {}
     private let dependencies: Dependencies?
 
+    /// Previews have no Trash to open.
+    public var isUnavailable: Bool { dependencies == nil }
+
     init(_ dependencies: Dependencies?) {
         self.dependencies = dependencies
     }

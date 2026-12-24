@@ -27,7 +27,7 @@ final class DiskHistoryTests: XCTestCase {
         let store = InMemorySnapshotStore()
         let fixture = fixture(store: store)
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         XCTAssertEqual(store.saved.count, 1, "one snapshot per completed scan")
         XCTAssertEqual(store.saved[0].takenAt, now, "snapshot time comes from the injected clock")
         XCTAssertEqual(model.diskHistory.diskSnapshots.count, 1)
@@ -43,7 +43,7 @@ final class DiskHistoryTests: XCTestCase {
         let capturer = DiskSnapshotBuilder(fileSystem: fileSystem, ignore: IgnoreList())
         let fixture = fixture(store: store, capturer: capturer)
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         XCTAssertEqual(store.saved[0].entries, [
             PathSize(path: "/Users/test/Documents/note.txt", size: 100),
             PathSize(path: "/Users/test/Downloads/big.dmg", size: 5_000)
@@ -54,7 +54,7 @@ final class DiskHistoryTests: XCTestCase {
         let store = InMemorySnapshotStore()
         let fixture = fixture(store: store)
         let model = try fixture.makeModel()
-        await model.scan(actor: .schedule)
+        await model.smartScan.scan(actor: .schedule)
         XCTAssertEqual(store.saved.count, 1)
         XCTAssertTrue(fixture.audit.recorded.contains { $0.type == .snapshotSaved && $0.actor == .schedule })
     }
@@ -64,8 +64,8 @@ final class DiskHistoryTests: XCTestCase {
         store.failSave = true
         let fixture = fixture(store: store)
         let model = try fixture.makeModel()
-        await model.scan()
-        XCTAssertEqual(model.scanPhase, .finished(reclaimable: 4_500), "the scan result is unaffected")
+        await model.smartScan.scan()
+        XCTAssertEqual(model.smartScan.scanPhase, .finished(reclaimable: 4_500), "the scan result is unaffected")
         XCTAssertTrue(fixture.audit.recorded.contains { $0.type == .snapshotStoreCorrupt })
         XCTAssertEqual(store.saved.count, 0)
     }
@@ -75,7 +75,7 @@ final class DiskHistoryTests: XCTestCase {
         store.failRead = true
         let fixture = fixture(store: store)
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         XCTAssertEqual(model.diskHistory.diskSnapshots, [], "corrupt store reads as empty (§6)")
         XCTAssertEqual(store.saved.count, 1, "the fresh snapshot is still stored, rebuilding the store")
         XCTAssertTrue(fixture.audit.recorded.contains { $0.type == .snapshotStoreCorrupt })
@@ -84,7 +84,7 @@ final class DiskHistoryTests: XCTestCase {
     func testScanWithoutSnapshotServicesDoesNothing() async throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         XCTAssertEqual(model.diskHistory.diskSnapshots, [])
         XCTAssertFalse(fixture.audit.recorded.contains { $0.type == .snapshotSaved })
     }

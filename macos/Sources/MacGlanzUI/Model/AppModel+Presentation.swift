@@ -4,20 +4,8 @@
 import MacGlanzCore
 
 extension AppModel {
-    public func cleanActionTitle(dryRun: Bool) -> String {
-        dryRun ? loc("Check") : loc("Clean")
-    }
-
-    /// The System Junk button: Clean, or Check in dry-run mode.
-    public var cleanActionTitle: String { cleanActionTitle(dryRun: isDryRun) }
-
-    /// The Large Files button: Move to Trash, or Check in dry-run mode.
-    public var moveFilesActionTitle: String { isDryRun ? loc("Check") : loc("Move to Trash") }
-
-    /// Reads processor load, network throughput, health and the Trash size off the main thread.
-    public func refreshMenuBar() async {
-        guard dependencies != nil else { return }
-        await menuBar.readLoad()
+    /// Health, the Trash size and the disk, read along with the menu bar's load.
+    func refreshMenuBarReadings() async {
         await performance.refreshHealth()
         await trash.refreshTrashSize()
         await disk.refreshDiskUsage()

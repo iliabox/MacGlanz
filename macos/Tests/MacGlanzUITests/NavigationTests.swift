@@ -21,14 +21,14 @@ final class NavigationTests: XCTestCase {
 
     func testStartsOnSmartScan() {
         let model = makeModel()
-        XCTAssertEqual(model.selection, .smartScan)
+        XCTAssertEqual(model.navigation.selection, .smartScan)
     }
 
     func testSelectionCanSwitchToEverySection() {
         let model = makeModel()
         for section in AppSection.allCases {
-            model.selection = section
-            XCTAssertEqual(model.selection, section, "Failed to switch to \(section)")
+            model.navigation.selection = section
+            XCTAssertEqual(model.navigation.selection, section, "Failed to switch to \(section)")
         }
     }
 
@@ -36,33 +36,33 @@ final class NavigationTests: XCTestCase {
         let model = makeModel()
         var observed: [AppSection] = []
         // Simulate what DetailView does: read selection, track changes.
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .cleanup
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .storage
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .cloud
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .applications
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .performance
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .privacy
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .history
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .changes
-        observed.append(model.selection ?? .smartScan)
-        model.selection = .settings
-        observed.append(model.selection ?? .smartScan)
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .cleanup
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .storage
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .cloud
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .applications
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .performance
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .privacy
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .history
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .changes
+        observed.append(model.navigation.selection ?? .smartScan)
+        model.navigation.selection = .settings
+        observed.append(model.navigation.selection ?? .smartScan)
         XCTAssertEqual(observed, AppSection.allCases)
     }
 
     func testNilSelectionFallsBackToSmartScan() {
         let model = makeModel()
-        model.selection = nil
-        // DetailView uses model.selection ?? .smartScan
-        XCTAssertEqual(model.selection ?? .smartScan, .smartScan)
+        model.navigation.selection = nil
+        // DetailView uses model.navigation.selection ?? .smartScan
+        XCTAssertEqual(model.navigation.selection ?? .smartScan, .smartScan)
     }
 
     func testEverySectionHasADetailViewCase() {
@@ -141,8 +141,8 @@ final class NavigationTests: XCTestCase {
     func testSelectSwitchesSection() {
         let model = makeModel()
         for section in AppSection.allCases {
-            model.select(section)
-            XCTAssertEqual(model.selection, section, "select(\(section)) did not switch")
+            model.navigation.select(section)
+            XCTAssertEqual(model.navigation.selection, section, "select(\(section)) did not switch")
         }
     }
 
@@ -180,7 +180,7 @@ final class NavigationTests: XCTestCase {
         let model = try fixture.makeModel()
         XCTAssertNil(model.disk.storageCategories)
 
-        await model.scan()
+        await model.smartScan.scan()
 
         let categories = try XCTUnwrap(model.disk.storageCategories, "scan must set storageCategories")
         XCTAssertEqual(categories.first { $0.id == "system" }?.size, 20 * .gigabyte)

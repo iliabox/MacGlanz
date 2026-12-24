@@ -8,7 +8,7 @@ import SwiftUI
 /// apps can be quit the normal way after a confirmation; nothing else is touched, and there is no
 /// "free RAM" button: macOS manages memory itself.
 struct ProcessesView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PerformanceModel.self) private var performance
     private static let refreshInterval = Duration.seconds(3)
 
     var body: some View {
@@ -17,25 +17,25 @@ struct ProcessesView: View {
                 title: loc("Processes"),
                 subtitle: loc("What uses the processor and memory right now. Only regular apps can be quit, the normal way.")
             )
-            if let memory = model.performance.health?.memory {
+            if let memory = performance.health?.memory {
                 Label(pressureText(memory), systemImage: "memorychip")
                     .font(.callout)
                     .foregroundStyle(memory.pressure == .normal ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
             }
             HStack(alignment: .top, spacing: 16) {
-                ProcessList(title: loc("Processor"), processes: model.performance.topProcessesByCPU) { process in
+                ProcessList(title: loc("Processor"), processes: performance.topProcessesByCPU) { process in
                     Text((process.cpuPercent / 100).formatted(.percent.precision(.fractionLength(1))))
                 }
-                ProcessList(title: loc("Memory"), processes: model.performance.topProcessesByMemory) { process in
+                ProcessList(title: loc("Memory"), processes: performance.topProcessesByMemory) { process in
                     Text(process.memory.byteString)
                 }
             }
         }
         .padding(24)
         .task {
-            await model.performance.refreshHealth()
+            await performance.refreshHealth()
             while !Task.isCancelled {
-                await model.performance.refreshProcesses()
+                await performance.refreshProcesses()
                 try? await Task.sleep(for: Self.refreshInterval)
             }
         }
@@ -51,7 +51,7 @@ struct ProcessesView: View {
 }
 
 private struct ProcessList<Value: View>: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PerformanceModel.self) private var performance
     let title: String
     let processes: [RunningProcess]
     @ViewBuilder let value: (RunningProcess) -> Value
@@ -72,7 +72,7 @@ private struct ProcessList<Value: View>: View {
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                     if process.canQuit {
-                        Button(loc("Quit")) { model.performance.requestQuitProcess(process) }
+                        Button(loc("Quit")) { performance.requestQuitProcess(process) }
                             .buttonStyle(.borderless)
                             .font(.caption)
                     }

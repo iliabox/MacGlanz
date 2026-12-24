@@ -23,17 +23,17 @@ final class StartActionsTests: XCTestCase {
 
     func testStartUndoingTheLastCleanPutsItBack() async throws {
         let model = try JunkFixture(items: [Self.log]).makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         await model.cleanup.cleanSelectedJunk()
 
-        model.startUndoingLastClean()
+        model.session.startUndoingLastClean()
 
         try await eventually { model.cleanPhase == .undone(failures: 0) }
     }
 
     func testStartUndoFromHistoryPutsTheOperationBack() async throws {
         let model = try JunkFixture(items: [Self.log]).makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         await model.cleanup.cleanSelectedJunk()
         let operation = try XCTUnwrap(model.pastCleans.history.first)
 
@@ -68,7 +68,7 @@ final class StartActionsTests: XCTestCase {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
 
-        model.revealPath(Self.log.path)
+        model.paths.revealPath(Self.log.path)
 
         XCTAssertEqual(fixture.filePresenter.revealed, [[Self.log.path]])
     }

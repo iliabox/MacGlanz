@@ -19,7 +19,7 @@ struct MacGlanzApp: App {
     var body: some Scene {
         WindowGroup("MacGlanz", id: "main") {
             RootView()
-                .environment(model)
+                .appModels(model)
                 .task { model.agentRequests.startAgentApprovalWatcher() }
         }
         .defaultSize(width: 980, height: 640)
@@ -30,7 +30,7 @@ struct MacGlanzApp: App {
 
         Settings {
             SettingsView()
-                .environment(model)
+                .appModels(model)
         }
 
         // SPEC-010, owner decision 4A: part of MacGlanz, shown only when turned on in Settings.
@@ -38,7 +38,7 @@ struct MacGlanzApp: App {
             isInserted: Binding(get: { model.settings.showsMenuBarItem }, set: { model.settings.setShowsMenuBarItem($0) })
         ) {
             MenuBarContent(showMainWindow: { MenuBarActions.showMainWindow() }, quitApp: { NSApp.terminate(nil) })
-                .environment(model)
+                .appModels(model)
         } label: {
             if let icon = AppIcon.menuBarImage() {
                 Image(nsImage: icon)

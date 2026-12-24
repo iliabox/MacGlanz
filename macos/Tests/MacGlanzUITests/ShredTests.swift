@@ -16,7 +16,7 @@ final class ShredTests: XCTestCase {
 
     private func model(_ fixture: JunkFixture, enabled: Bool) async throws -> AppModel {
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         if enabled { model.settings.setAllowsShredding(true) }
         return model
     }

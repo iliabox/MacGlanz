@@ -31,9 +31,9 @@ final class SmartScanStateTests: XCTestCase {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
 
-        await model.scan()
+        await model.smartScan.scan()
 
-        guard case let .finished(reclaimable) = model.scanPhase else {
+        guard case let .finished(reclaimable) = model.smartScan.scanPhase else {
             return XCTFail("expected .finished after a scan")
         }
         XCTAssertEqual(reclaimable, 4500, "the header's reclaimable GB comes from the scan")
@@ -45,7 +45,7 @@ final class SmartScanStateTests: XCTestCase {
     func testTheBottomActionBarAsksBeforeCleaningAndChecksInDryRun() async throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
 
         model.cleanup.requestCleanJunk()
         guard let confirmation = model.pendingConfirmation else {
@@ -62,7 +62,7 @@ final class SmartScanStateTests: XCTestCase {
         let dryFixture = JunkFixture()
         let dryModel = try dryFixture.makeModel()
         dryModel.settings.setDryRun(true)
-        await dryModel.scan()
+        await dryModel.smartScan.scan()
         dryModel.cleanup.requestCleanJunk()
         XCTAssertNil(dryModel.pendingConfirmation, "a check moves nothing, so it needs no question")
         try await waitForCleanFinished(dryModel)
@@ -82,9 +82,9 @@ final class SmartScanStateTests: XCTestCase {
         let fixture = JunkFixture(items: [])
         let model = try fixture.makeModel()
 
-        await model.scan()
+        await model.smartScan.scan()
 
-        guard case let .finished(reclaimable) = model.scanPhase else {
+        guard case let .finished(reclaimable) = model.smartScan.scanPhase else {
             return XCTFail("expected .finished")
         }
         XCTAssertEqual(reclaimable, 0)
@@ -96,7 +96,7 @@ final class SmartScanStateTests: XCTestCase {
         let fixture = JunkFixture(scanner: WarningScanner())
         let model = try fixture.makeModel()
 
-        await model.scan()
+        await model.smartScan.scan()
 
         XCTAssertEqual(model.scanWarnings, ["Full Disk Access is missing: some folders were skipped"])
     }

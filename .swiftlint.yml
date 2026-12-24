@@ -26,3 +26,13 @@ cyclomatic_complexity:
 identifier_name:
   excluded:
     - id
+custom_rules:
+  # SPEC-024: a screen asks for its own models. Only the window's shell knows the coordinator.
+  screens_take_their_own_models:
+    name: "Screens take their own models"
+    regex: '\bAppModel\b'
+    included: 'MacGlanzUI/Views/.*\.swift'
+    excluded: 'Views/(RootView|MacGlanzCommands|ScreenEnvironment)\.swift'
+    match_kinds: typeidentifier
+    message: "Take the screen's model from the environment, not the whole AppModel."
+    severity: error

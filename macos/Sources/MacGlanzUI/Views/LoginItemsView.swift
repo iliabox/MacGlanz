@@ -7,7 +7,7 @@ import SwiftUI
 /// Login items (SPEC-007 REQ-APP-05), read only: what starts at login, and a way to System
 /// Settings to change it. MacGlanz enables, disables and removes nothing here.
 struct LoginItemsView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(LoginItemsModel.self) private var loginItems
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -16,30 +16,30 @@ struct LoginItemsView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 12)
-                Button(loc("Open Login Items Settings"), systemImage: "gear") { model.loginItems.openLoginItemSettings() }
+                Button(loc("Open Login Items Settings"), systemImage: "gear") { loginItems.openLoginItemSettings() }
                     .buttonStyle(.glass)
             }
-            if model.loginItems.loginItems.isEmpty {
+            if loginItems.loginItems.isEmpty {
                 ContentUnavailableView(loc("No launch agents found."), systemImage: "power")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(model.loginItems.loginItems) { item in
+                List(loginItems.loginItems) { item in
                     LoginItemRow(item: item)
                 }
                 .listStyle(.inset)
                 .scrollContentBackground(.hidden)
                 .card(padding: 6)
-                Text(loc("\(model.loginItems.loginItemsStartingCount) of \(model.loginItems.loginItems.count) start at login"))
+                Text(loc("\(loginItems.loginItemsStartingCount) of \(loginItems.loginItems.count) start at login"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
-        .task { await model.loginItems.loadLoginItems() }
+        .task { await loginItems.loadLoginItems() }
     }
 }
 
 private struct LoginItemRow: View {
-    @Environment(AppModel.self) private var model
+    @Environment(LoginItemsModel.self) private var loginItems
     let item: LoginItem
 
     var body: some View {
@@ -61,14 +61,14 @@ private struct LoginItemRow: View {
             Text(item.scope == .currentUser ? loc("This user") : loc("All users"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button(loc("Reveal in Finder"), systemImage: "folder") { model.loginItems.revealLoginItem(item) }
+            Button(loc("Reveal in Finder"), systemImage: "folder") { loginItems.revealLoginItem(item) }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .help(loc("Reveal in Finder"))
         }
         .padding(.vertical, 2)
         .contextMenu {
-            Button(loc("Reveal in Finder")) { model.loginItems.revealLoginItem(item) }
+            Button(loc("Reveal in Finder")) { loginItems.revealLoginItem(item) }
         }
     }
 }

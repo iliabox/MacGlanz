@@ -7,20 +7,20 @@ import SwiftUI
 /// The system open panel for one folder; the choice is what grants access in the sandbox.
 @MainActor
 enum FolderPicker {
-    static func choose(for model: AppModel) {
+    static func choose(for folders: FoldersModel) {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = loc("Choose a folder")
         panel.message = loc("Choose the folder MacGlanz may look at")
-        if panel.runModal() == .OK, let url = panel.url { model.folders.addFolder(url) }
+        if panel.runModal() == .OK, let url = panel.url { folders.addFolder(url) }
     }
 }
 
 /// App Store edition, before any folder is chosen (SPEC-023 REQ-MAS-07).
 struct FolderWelcomeView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(FoldersModel.self) private var folders
 
     var body: some View {
         VStack(spacing: 16) {
@@ -31,7 +31,7 @@ struct FolderWelcomeView: View {
             Text(loc("MacGlanz only looks at folders you choose. You can remove a folder at any time in Settings."))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
-            Button(loc("Choose a folder")) { FolderPicker.choose(for: model) }
+            Button(loc("Choose a folder")) { FolderPicker.choose(for: folders) }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
         }
@@ -42,11 +42,11 @@ struct FolderWelcomeView: View {
 
 /// Settings → Folders (SPEC-023 REQ-MAS-05/06).
 struct FolderSettingsSection: View {
-    @Environment(AppModel.self) private var model
+    @Environment(FoldersModel.self) private var folders
 
     var body: some View {
         Section(loc("Folders")) {
-            ForEach(model.folders.folderRows) { row in
+            ForEach(folders.folderRows) { row in
                 HStack {
                     VStack(alignment: .leading) {
                         Text(row.name)
@@ -55,10 +55,10 @@ struct FolderSettingsSection: View {
                             .foregroundStyle(row.needsAttention ? .red : .secondary)
                     }
                     Spacer()
-                    Button(loc("Remove")) { model.folders.removeFolder(row.id) }
+                    Button(loc("Remove")) { folders.removeFolder(row.id) }
                 }
             }
-            Button(loc("Add Folder…")) { FolderPicker.choose(for: model) }
+            Button(loc("Add Folder…")) { FolderPicker.choose(for: folders) }
         }
     }
 }

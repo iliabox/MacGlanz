@@ -40,19 +40,20 @@ struct HistoryScreen: View {
 
 /// History (SPEC-001 REQ-SAF-05, SPEC-004 REQ-JNK-04): every clean, newest first, each undoable once.
 struct HistoryView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(Navigation.self) private var navigation
+    @Environment(HistoryModel.self) private var pastCleans
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if model.pastCleans.history.isEmpty {
+                if pastCleans.history.isEmpty {
                     ContentUnavailableView {
                         Label(loc("No cleans yet"), systemImage: AppSection.history.symbol)
                     } description: {
                         Text(loc("When you clean, the operation appears here and can be undone."))
                     } actions: {
                         Button(loc("Go to Smart Scan"), systemImage: "gauge.with.dots.needle.67percent") {
-                            model.selection = .smartScan
+                            navigation.selection = .smartScan
                         }
                         .buttonStyle(.glassProminent)
                     }
@@ -60,9 +61,9 @@ struct HistoryView: View {
                     .card()
                 } else {
                     VStack(spacing: 0) {
-                        ForEach(model.pastCleans.history) { operation in
+                        ForEach(pastCleans.history) { operation in
                             HistoryRow(operation: operation)
-                            if operation.id != model.pastCleans.history.last?.id {
+                            if operation.id != pastCleans.history.last?.id {
                                 Divider().padding(.leading, 66)
                             }
                         }
@@ -71,12 +72,12 @@ struct HistoryView: View {
                 }
             }
         }
-        .onAppear { model.pastCleans.loadHistory() }
+        .onAppear { pastCleans.loadHistory() }
     }
 }
 
 struct HistoryRow: View {
-    @Environment(AppModel.self) private var model
+    @Environment(HistoryModel.self) private var pastCleans
     let operation: CleanOperation
 
     var body: some View {
@@ -96,8 +97,8 @@ struct HistoryRow: View {
             Text(operation.freedBytes.byteString)
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
-            if model.pastCleans.canUndo(operation) {
-                Button(loc("Undo")) { model.pastCleans.startUndo(operation.id) }
+            if pastCleans.canUndo(operation) {
+                Button(loc("Undo")) { pastCleans.startUndo(operation.id) }
                     .buttonStyle(.glass)
             }
         }

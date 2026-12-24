@@ -7,7 +7,11 @@ import SwiftUI
 /// The menu bar item's panel (SPEC-010, owner decision 4A): live readings, Open MacGlanz, Open
 /// Trash and Quit. It never empties the Trash and reads no scan results or files.
 public struct MenuBarContent: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PerformanceModel.self) private var performance
+    @Environment(TrashModel.self) private var trash
+    @Environment(AgentRequestsModel.self) private var agentRequests
+    @Environment(ScheduleModel.self) private var scheduler
+    @Environment(MenuBarModel.self) private var menuBar
     @Environment(\.openWindow) private var openWindow
     private static let refreshInterval = Duration.seconds(5)
 
@@ -27,12 +31,12 @@ public struct MenuBarContent: View {
             reading(loc("Memory"), symbol: "memorychip", value: memory)
             reading(loc("Network"), symbol: "network", value: network)
             reading(loc("Startup Disk"), symbol: "internaldrive", value: freeSpace)
-            if let battery = model.performance.health?.battery {
+            if let battery = performance.health?.battery {
                 reading(loc("Battery"), symbol: battery.isCharging ? "battery.100.bolt" : "battery.75",
                         value: (Double(battery.chargePercent) / 100).formatted(.percent))
             }
-            reading(loc("Trash"), symbol: "trash", value: model.trash.trashSize.map(\.byteString))
-            if let request = model.agentRequests.pendingAgentRequest {
+            reading(loc("Trash"), symbol: "trash", value: trash.trashSize.map(\.byteString))
+            if let request = agentRequests.pendingAgentRequest {
                 Divider()
                 agentRequestCard(request)
             }
@@ -40,7 +44,7 @@ public struct MenuBarContent: View {
             Button(loc("Open MacGlanz")) {
                 if !showMainWindow() { openWindow(id: "main") }
             }
-            Button(loc("Open Trash")) { model.trash.openTrash() }
+            Button(loc("Open Trash")) { trash.openTrash() }
             Divider()
             Button(loc("Quit MacGlanz")) { quitApp() }
         }
@@ -48,12 +52,12 @@ public struct MenuBarContent: View {
         .padding(14)
         .frame(width: 260)
         .task {
-            model.scheduler.startSchedule()
+            scheduler.startSchedule()
             // Even if the main window was never opened, activation still re-reads disk and Trash.
-            model.trash.startActivationWatcher()
+            trash.startActivationWatcher()
             while !Task.isCancelled {
-                await model.refreshMenuBar()
-                await model.agentRequests.refreshAgentApproval()
+                await menuBar.refresh()
+                await agentRequests.refreshAgentApproval()
                 try? await Task.sleep(for: Self.refreshInterval)
             }
         }
@@ -71,23 +75,23 @@ public struct MenuBarContent: View {
             if let locations = request.locations, !locations.isEmpty {
                 AgentRequestLocations(locations: locations)
             }
-            if model.agentRequests.isAgentRequestApproved {
+            if agentRequests.isAgentRequestApproved {
                 approvedSteps(request)
             } else {
                 hint(loc("Nothing has changed yet. Check the request. If you agree, press Approve and MacGlanz will show you a code."))
             }
             HStack(spacing: 8) {
-                if !model.agentRequests.isAgentRequestApproved {
+                if !agentRequests.isAgentRequestApproved {
                     Button(loc("Approve"), role: .destructive) {
-                        model.agentRequests.approveAgentRequest(request)
+                        agentRequests.approveAgentRequest(request)
                     }
                 }
                 Button(loc("Cancel")) {
-                    model.agentRequests.cancelAgentRequest(request)
+                    agentRequests.cancelAgentRequest(request)
                 }
             }
             .buttonStyle(.bordered)
-            if let error = model.agentRequests.agentDecisionError {
+            if let error = agentRequests.agentDecisionError {
                 Text(error)
                     .font(.caption)
                     .foregroundStyle(.red)
@@ -119,19 +123,19 @@ public struct MenuBarContent: View {
     }
 
     private var processor: String? {
-        model.menuBar.cpuPercent.map { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) }
+        menuBar.cpuPercent.map { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) }
     }
 
     private var freeSpace: String? {
-        model.performance.health?.disk.map { loc("\($0.available.byteString) available") }
+        performance.health?.disk.map { loc("\($0.available.byteString) available") }
     }
 
     private var memory: String? {
-        model.performance.health?.memory.map { loc("\($0.used.byteString) of \($0.total.byteString) used") }
+        performance.health?.memory.map { loc("\($0.used.byteString) of \($0.total.byteString) used") }
     }
 
     private var network: String? {
-        model.menuBar.networkBytesPerSecond.map { loc("\($0.byteString)/s") }
+        menuBar.networkBytesPerSecond.map { loc("\($0.byteString)/s") }
     }
 
     private func reading(_ title: String, symbol: String, value: String?) -> some View {

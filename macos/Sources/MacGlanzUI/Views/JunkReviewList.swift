@@ -7,11 +7,11 @@ import SwiftUI
 /// The review table of one junk category (SPEC-004 REQ-JNK-04, REQ-RUL-07): every item with
 /// its path, size and the rule that found it. Unchecked items stay where they are.
 struct JunkReviewList: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanupModel.self) private var cleanup
     let categoryID: JunkCategory.ID
 
     var body: some View {
-        let items = model.cleanup.reviewItems(in: categoryID)
+        let items = cleanup.reviewItems(in: categoryID)
         VStack(alignment: .leading, spacing: 0) {
             if items.isEmpty {
                 Text(loc("Nothing found here. Run a scan to see the items."))
@@ -40,7 +40,8 @@ struct JunkReviewList: View {
 }
 
 struct JunkReviewRow: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(CleanupModel.self) private var cleanup
     let item: JunkReviewItem
 
     var body: some View {
@@ -65,7 +66,7 @@ struct JunkReviewRow: View {
             }
         }
         .toggleStyle(.checkbox)
-        .disabled(model.isCleaning || item.skipReason != nil)
+        .disabled(session.isCleaning || item.skipReason != nil)
         .padding(.vertical, 6)
     }
 
@@ -85,7 +86,7 @@ struct JunkReviewRow: View {
     private var isOn: Binding<Bool> {
         Binding(
             get: { item.isIncluded },
-            set: { model.cleanup.setJunkItem(item.id, included: $0) }
+            set: { cleanup.setJunkItem(item.id, included: $0) }
         )
     }
 }

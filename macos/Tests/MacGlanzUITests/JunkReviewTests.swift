@@ -13,7 +13,7 @@ import XCTest
 final class JunkReviewTests: XCTestCase {
     func testReviewListsACategoryLargestFirstWithPathSizeAndRule() async throws {
         let model = try JunkFixture().makeModel()
-        await model.scan()
+        await model.smartScan.scan()
 
         let review = model.cleanup.reviewItems(in: "xcode")
 
@@ -29,7 +29,7 @@ final class JunkReviewTests: XCTestCase {
 
     func testUncheckedItemIsLeftOutOfTheSizes() async throws {
         let model = try JunkFixture().makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         let archive = try XCTUnwrap(model.cleanup.reviewItems(in: "xcode").last)
 
         model.cleanup.setJunkItem(archive.id, included: false)
@@ -43,7 +43,7 @@ final class JunkReviewTests: XCTestCase {
     func testCleanMovesOnlyCheckedItems() async throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         let archive = try XCTUnwrap(model.cleanup.reviewItems(in: "xcode").last)
         model.cleanup.setJunkItem(archive.id, included: false)
 
@@ -55,7 +55,7 @@ final class JunkReviewTests: XCTestCase {
 
     func testCheckingAnItemAgainPutsItBack() async throws {
         let model = try JunkFixture().makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         let archive = try XCTUnwrap(model.cleanup.reviewItems(in: "xcode").last)
         model.cleanup.setJunkItem(archive.id, included: false)
 
@@ -66,10 +66,10 @@ final class JunkReviewTests: XCTestCase {
 
     func testANewScanStartsWithEveryItemChecked() async throws {
         let model = try JunkFixture().makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         model.cleanup.setJunkItem(try XCTUnwrap(model.cleanup.reviewItems(in: "xcode").last).id, included: false)
 
-        await model.scan()
+        await model.smartScan.scan()
 
         XCTAssertTrue(model.cleanup.reviewItems(in: "xcode").allSatisfy(\.isIncluded))
         XCTAssertEqual(model.cleanup.selectedJunkSize, 4_000)
@@ -81,7 +81,7 @@ final class JunkReviewTests: XCTestCase {
         let trash = SpyTrashService()
         let lock = JunkFixture.item("/tmp/lock", 100, "tmp.private-tmp", skipReason: .inUse)
         let model = try JunkFixture(items: [lock], trash: trash).makeModel()
-        await model.scan()
+        await model.smartScan.scan()
 
         let review = model.cleanup.reviewItems(in: "tmp")
         XCTAssertEqual(review.count, 1)
@@ -101,7 +101,7 @@ final class JunkReviewTests: XCTestCase {
         let trash = SpyTrashService()
         let free = JunkFixture.item("/tmp/free", 100, "tmp.private-tmp")
         let model = try JunkFixture(items: [free], trash: trash).makeModel()
-        await model.scan()
+        await model.smartScan.scan()
 
         let review = model.cleanup.reviewItems(in: "tmp")
         XCTAssertEqual(review.first?.skipReason, nil)

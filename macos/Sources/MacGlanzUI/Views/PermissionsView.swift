@@ -8,7 +8,7 @@ import SwiftUI
 /// microphone, contacts and the whole disk. Read only; each permission links to its page in
 /// System Settings, where the person changes it.
 struct PermissionsView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PrivacyModel.self) private var privacy
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -26,11 +26,11 @@ struct PermissionsView: View {
                 }
             }
         }
-        .task { await model.privacy.loadPermissions() }
+        .task { await privacy.loadPermissions() }
     }
 
     @ViewBuilder private var content: some View {
-        if let audit = model.privacy.permissionAudit {
+        if let audit = privacy.permissionAudit {
             if let grants = audit.grants {
                 if grants.isEmpty {
                     ContentUnavailableView(loc("No app holds these permissions."), systemImage: "hand.raised")

@@ -14,16 +14,16 @@ final class ScanCancellationTests: XCTestCase {
     func testStoppingAScanGoesBackToWhereItWas() async throws {
         let blocking = BlockingScanner()
         let model = try JunkFixture(scanner: blocking).makeModel()
-        model.startScan()
+        model.smartScan.startScan()
         let started = await blocking.waitUntilStarted()
         XCTAssertTrue(started)
-        XCTAssertTrue(model.isScanning)
+        XCTAssertTrue(model.session.isScanning)
 
-        model.stopScan()
-        await model.scanTask?.value
+        model.smartScan.stopScan()
+        await model.smartScan.scanTask?.value
 
         XCTAssertTrue(blocking.sawCancellation)
-        XCTAssertEqual(model.scanPhase, .idle)
+        XCTAssertEqual(model.smartScan.scanPhase, .idle)
         XCTAssertTrue(model.cleanup.junkItems.isEmpty)
         XCTAssertTrue(model.scanWarnings.isEmpty, "a stop the user asked for is not a warning")
     }
@@ -31,16 +31,16 @@ final class ScanCancellationTests: XCTestCase {
     func testStopWithoutAScanChangesNothing() throws {
         let model = try JunkFixture().makeModel()
 
-        model.stopScan()
+        model.smartScan.stopScan()
 
-        XCTAssertEqual(model.scanPhase, .idle)
+        XCTAssertEqual(model.smartScan.scanPhase, .idle)
     }
 
     func testAScanFromTheScanButtonIsMarkedAsStartedByTheUser() async throws {
         let recorder = ContextRecordingScanner()
         let model = try JunkFixture(scanner: recorder).makeModel()
 
-        await model.scan()
+        await model.smartScan.scan()
 
         XCTAssertEqual(recorder.contexts.map(\.trigger), [.user])
     }

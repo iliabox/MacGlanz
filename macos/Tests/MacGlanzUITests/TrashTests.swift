@@ -16,7 +16,7 @@ final class TrashTests: XCTestCase {
         let model = try fixture.makeModel()
         XCTAssertNil(model.trash.trashSize, "unknown before the first scan")
 
-        await model.scan()
+        await model.smartScan.scan()
 
         XCTAssertEqual(model.trash.trashSize, 7_000)
     }
@@ -24,7 +24,7 @@ final class TrashTests: XCTestCase {
     func testCleaningUpdatesTheTrashSize() async throws {
         let fixture = JunkFixture(trashSize: 0)
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         fixture.trashInspector.size = 4_000
 
         await model.cleanup.cleanSelectedJunk()
@@ -35,7 +35,7 @@ final class TrashTests: XCTestCase {
     func testAnUnreadableTrashShowsNoSize() async throws {
         let model = try JunkFixture(trashSize: nil).makeModel()
 
-        await model.scan()
+        await model.smartScan.scan()
 
         XCTAssertNil(model.trash.trashSize)
     }

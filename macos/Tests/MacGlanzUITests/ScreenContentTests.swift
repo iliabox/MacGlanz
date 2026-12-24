@@ -16,7 +16,7 @@ import XCTest
 final class ScreenContentTests: XCTestCase {
     private func pixels(_ view: some View, _ model: AppModel) throws -> Data {
         let host = NSHostingView(
-            rootView: view.environment(model).environment(\.colorScheme, .light)
+            rootView: view.appModels(model).environment(\.colorScheme, .light)
                 .frame(width: 900, height: 700).background(Color(nsColor: .windowBackgroundColor))
         )
         host.appearance = NSAppearance(named: .aqua)
@@ -52,7 +52,7 @@ final class ScreenContentTests: XCTestCase {
     func testCleanupShowsTheScanResult() async throws {
         let empty = try JunkFixture(items: []).makeModel()
         let filled = try JunkFixture().makeModel()
-        await filled.scan()
+        await filled.smartScan.scan()
 
         try assertShows(CleanupView(), empty: empty, filled: filled)
         try assertShows(SmartScanView(), empty: empty, filled: filled)
@@ -62,7 +62,7 @@ final class ScreenContentTests: XCTestCase {
         let video = ScanItem(path: URL(filePath: "/Users/test/Movies/old.mov"), size: 900, category: .largeOldFiles)
         let empty = try JunkFixture(items: []).makeModel()
         let filled = try JunkFixture(items: [video]).makeModel()
-        await filled.scan()
+        await filled.smartScan.scan()
 
         try assertShows(LargeFilesView(), empty: empty, filled: filled)
     }
@@ -70,7 +70,7 @@ final class ScreenContentTests: XCTestCase {
     func testHistoryShowsPastCleans() async throws {
         let empty = try JunkFixture().makeModel()
         let filled = try JunkFixture().makeModel()
-        await filled.scan()
+        await filled.smartScan.scan()
         await filled.cleanup.cleanSelectedJunk()
 
         try assertShows(HistoryScreen(), empty: empty, filled: filled)

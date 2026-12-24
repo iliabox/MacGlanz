@@ -8,7 +8,9 @@ import SwiftUI
 /// be marked; nothing is marked after a search until the person marks copies by hand or with
 /// the bulk buttons. Marked copies go to the Trash together.
 struct DuplicatesView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(DuplicatesModel.self) private var duplicates
+    @Environment(SimilarPhotosModel.self) private var similarPhotos
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -16,18 +18,18 @@ struct DuplicatesView: View {
                 title: loc("Duplicates"),
                 subtitle: loc("Files with exactly the same content. One copy of each always stays.")
             ) {
-                Button(loc("Find Duplicates"), systemImage: "doc.on.doc") { model.duplicates.startFindingDuplicates() }
+                Button(loc("Find Duplicates"), systemImage: "doc.on.doc") { duplicates.startFindingDuplicates() }
                     .buttonStyle(.glassProminent)
-                    .disabled(model.duplicates.isFindingDuplicates || model.isCleaning)
+                    .disabled(duplicates.isFindingDuplicates || session.isCleaning)
             }
             CleanResultBanner()
             content
-            if !model.duplicates.duplicateWarnings.isEmpty {
+            if !duplicates.duplicateWarnings.isEmpty {
                 Label(loc("Some files could not be read."), systemImage: "exclamationmark.triangle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            if model.duplicates.duplicatePhase == .ready, !model.duplicates.duplicateGroups.isEmpty {
+            if duplicates.duplicatePhase == .ready, !duplicates.duplicateGroups.isEmpty {
                 actionBar
             }
             Divider()
@@ -47,14 +49,14 @@ struct DuplicatesView: View {
                 )
             ) {
                 Button(loc("Find Similar Photos"), systemImage: "photo.on.rectangle.angled") {
-                    Task { await model.similarPhotos.findSimilarPhotos() }
+                    Task { await similarPhotos.findSimilarPhotos() }
                 }
                 .buttonStyle(.glass)
-                .disabled(model.similarPhotos.isFindingSimilarPhotos || model.isCleaning)
+                .disabled(similarPhotos.isFindingSimilarPhotos || session.isCleaning)
             }
-            if case .ready = model.similarPhotos.state.phase, !model.similarPhotos.similarPhotoGroups.isEmpty {
+            if case .ready = similarPhotos.state.phase, !similarPhotos.similarPhotoGroups.isEmpty {
                 List {
-                    ForEach(model.similarPhotos.similarPhotoGroups) { group in
+                    ForEach(similarPhotos.similarPhotoGroups) { group in
                         Section {
                             ForEach(group.photos, id: \.path) { photo in
                                 SimilarPhotoRow(photo: photo)
@@ -69,25 +71,25 @@ struct DuplicatesView: View {
                 .card(padding: 6)
                 .frame(maxHeight: 320)
                 HStack {
-                    Text(loc("\(model.similarPhotos.similarPhotosToMoveCount) marked"))
+                    Text(loc("\(similarPhotos.similarPhotosToMoveCount) marked"))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button(model.moveFilesActionTitle) { model.similarPhotos.requestMoveSimilarPhotosToTrash() }
+                    Button(session.moveFilesActionTitle) { similarPhotos.requestMoveSimilarPhotosToTrash() }
                         .buttonStyle(.glassProminent)
-                        .disabled(model.similarPhotos.similarPhotosToMoveCount == 0 || model.isCleaning || model.isScanning)
+                        .disabled(similarPhotos.similarPhotosToMoveCount == 0 || session.isCleaning || session.isScanning)
                 }
-            } else if case .ready = model.similarPhotos.state.phase {
+            } else if case .ready = similarPhotos.state.phase {
                 ContentUnavailableView(loc("No similar photos found."), systemImage: "checkmark.circle")
             }
-            if !model.similarPhotos.similarPhotoPlaceholders.isEmpty {
-                let skipped = model.similarPhotos.similarPhotoPlaceholders.count
+            if !similarPhotos.similarPhotoPlaceholders.isEmpty {
+                let skipped = similarPhotos.similarPhotoPlaceholders.count
                 Label(loc("\(skipped) iCloud-only photos were not downloaded and were not compared."),
                       systemImage: "icloud.and.arrow.down")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            if !model.similarPhotos.similarPhotoWarnings.isEmpty {
+            if !similarPhotos.similarPhotoWarnings.isEmpty {
                 Label(loc("Some photos could not be read."), systemImage: "exclamationmark.triangle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -97,7 +99,7 @@ struct DuplicatesView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch model.duplicates.duplicatePhase {
+        switch duplicates.duplicatePhase {
         case .idle:
             ContentUnavailableView {
                 Label(loc("Find duplicate files"), systemImage: "doc.on.doc")
@@ -109,12 +111,12 @@ struct DuplicatesView: View {
             ProgressView(value: progress) { Text(loc("Comparing files…")) }
                 .frame(maxWidth: 360)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .ready where model.duplicates.duplicateGroups.isEmpty:
+        case .ready where duplicates.duplicateGroups.isEmpty:
             ContentUnavailableView(loc("No duplicates found."), systemImage: "checkmark.circle")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
             List {
-                ForEach(model.duplicates.duplicateGroups) { group in
+                ForEach(duplicates.duplicateGroups) { group in
                     Section {
                         ForEach([group.original] + group.copies, id: \.self) { path in
                             DuplicateRow(group: group, path: path)
@@ -132,27 +134,28 @@ struct DuplicatesView: View {
 
     private var actionBar: some View {
         HStack {
-            Button(loc("Select All Except One Copy")) { model.duplicates.selectAllDuplicatesExceptKeepers() }
+            Button(loc("Select All Except One Copy")) { duplicates.selectAllDuplicatesExceptKeepers() }
                 .disabled(
-                    model.duplicates.duplicatesToMoveCount == model.duplicates.markableDuplicatesCount
-                        || model.isCleaning || model.isScanning
+                    duplicates.duplicatesToMoveCount == duplicates.markableDuplicatesCount
+                        || session.isCleaning || session.isScanning
                 )
-            Button(loc("Deselect All")) { model.duplicates.deselectAllDuplicates() }
-                .disabled(model.duplicates.duplicatesToMoveCount == 0 || model.isCleaning || model.isScanning)
-            Text(loc("\(model.duplicates.duplicatesToMoveCount) marked · \(model.duplicates.duplicatesToMoveSize.byteString)"))
+            Button(loc("Deselect All")) { duplicates.deselectAllDuplicates() }
+                .disabled(duplicates.duplicatesToMoveCount == 0 || session.isCleaning || session.isScanning)
+            Text(loc("\(duplicates.duplicatesToMoveCount) marked · \(duplicates.duplicatesToMoveSize.byteString)"))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
             Spacer()
-            Button(model.moveFilesActionTitle) { model.duplicates.requestMoveDuplicatesToTrash() }
+            Button(session.moveFilesActionTitle) { duplicates.requestMoveDuplicatesToTrash() }
                 .buttonStyle(.glassProminent)
-                .disabled(model.duplicates.duplicatesToMoveCount == 0 || model.isCleaning || model.isScanning)
+                .disabled(duplicates.duplicatesToMoveCount == 0 || session.isCleaning || session.isScanning)
         }
     }
 }
 
 /// One similar-photo row: a checkbox to mark the copy for the Trash, its size, dimensions and path.
 private struct SimilarPhotoRow: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PathsModel.self) private var paths
+    @Environment(SimilarPhotosModel.self) private var similarPhotos
     let photo: SimilarPhoto
 
     var body: some View {
@@ -160,13 +163,13 @@ private struct SimilarPhotoRow: View {
             Toggle(
                 loc("Move to Trash"),
                 isOn: Binding(
-                    get: { model.similarPhotos.isSimilarPhotoMarked(photo) },
-                    set: { _ in model.similarPhotos.toggleSimilarPhotoMark(photo) }
+                    get: { similarPhotos.isSimilarPhotoMarked(photo) },
+                    set: { _ in similarPhotos.toggleSimilarPhotoMark(photo) }
                 )
             )
             .toggleStyle(.checkbox)
             .labelsHidden()
-            .disabled(photo.iCloudPlaceholder || model.similarPhotos.isSimilarPhotoKept(photo))
+            .disabled(photo.iCloudPlaceholder || similarPhotos.isSimilarPhotoKept(photo))
             VStack(alignment: .leading, spacing: 2) {
                 Text(photo.path)
                     .font(.callout.monospaced())
@@ -177,7 +180,7 @@ private struct SimilarPhotoRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            if model.similarPhotos.isSimilarPhotoKept(photo) {
+            if similarPhotos.isSimilarPhotoKept(photo) {
                 Spacer(minLength: 8)
                 Label(loc("Kept"), systemImage: "checkmark.seal.fill")
                     .font(.caption.weight(.semibold))
@@ -185,31 +188,32 @@ private struct SimilarPhotoRow: View {
             }
         }
         .contextMenu {
-            Button(loc("Reveal in Finder")) { model.revealPath(URL(filePath: photo.path)) }
+            Button(loc("Reveal in Finder")) { paths.revealPath(URL(filePath: photo.path)) }
         }
     }
 }
 
 private struct DuplicateRow: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PathsModel.self) private var paths
+    @Environment(DuplicatesModel.self) private var duplicates
     let group: DuplicateGroup
     let path: URL
 
-    private var isKept: Bool { PathMath.path(of: model.duplicates.duplicateKeeper(of: group)) == PathMath.path(of: path) }
+    private var isKept: Bool { PathMath.path(of: duplicates.duplicateKeeper(of: group)) == PathMath.path(of: path) }
 
     var body: some View {
         HStack(spacing: 10) {
             Toggle(
                 loc("Move to Trash"),
                 isOn: Binding(
-                    get: { model.duplicates.isDuplicateMarked(path, in: group) },
-                    set: { _ in model.duplicates.toggleDuplicate(path, in: group) }
+                    get: { duplicates.isDuplicateMarked(path, in: group) },
+                    set: { _ in duplicates.toggleDuplicate(path, in: group) }
                 )
             )
             .toggleStyle(.checkbox)
             .labelsHidden()
             .disabled(isKept)
-            Text(model.displayPath(path))
+            Text(paths.displayPath(path))
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 8)
@@ -218,14 +222,14 @@ private struct DuplicateRow: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.green)
             } else {
-                Button(loc("Keep This")) { model.duplicates.keepDuplicate(path, in: group) }
+                Button(loc("Keep This")) { duplicates.keepDuplicate(path, in: group) }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }
         }
         .contextMenu {
-            Button(loc("Quick Look")) { model.duplicates.quickLookDuplicate(path) }
-            Button(loc("Reveal in Finder")) { model.duplicates.revealDuplicate(path) }
+            Button(loc("Quick Look")) { duplicates.quickLookDuplicate(path) }
+            Button(loc("Reveal in Finder")) { duplicates.revealDuplicate(path) }
         }
     }
 }

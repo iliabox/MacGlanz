@@ -10,6 +10,9 @@ import MacGlanzCore
 struct ScreenModels {
     let session: CleanSession
     let cleanup: CleanupModel
+    let smartScan: ScanModel
+    let navigation = Navigation()
+    let paths: PathsModel
     let largeFiles: LargeFilesModel
     let shredder: ShredderModel
     let folders: FoldersModel
@@ -68,5 +71,14 @@ struct ScreenModels {
         pastCleans = HistoryModel(session: session, trash: trash, services.map { .init($0) })
         diskHistory = DiskHistoryModel(events: events, services.map { .init($0) })
         agentRequests = AgentRequestsModel(events: events, services.map { .init($0) })
+        paths = PathsModel(services.map { .init($0) })
+        smartScan = ScanModel(
+            session: session, events: events,
+            screens: .init(
+                cleanup: cleanup, largeFiles: largeFiles, applications: applications,
+                disk: disk, trash: trash, diskHistory: diskHistory
+            ),
+            services.map { .init($0) }
+        )
     }
 }

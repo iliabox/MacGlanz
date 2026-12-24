@@ -28,7 +28,7 @@ final class DryRunTests: XCTestCase {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
         XCTAssertFalse(model.isDryRun)
-        XCTAssertEqual(model.cleanActionTitle, model.cleanActionTitle(dryRun: false))
+        XCTAssertEqual(model.session.cleanActionTitle, model.session.cleanActionTitle(dryRun: false))
 
         model.settings.setDryRun(true)
 
@@ -39,15 +39,15 @@ final class DryRunTests: XCTestCase {
 
     func testCleanBecomesCheck() throws {
         let model = try fixture().makeModel()
-        XCTAssertNotEqual(model.cleanActionTitle(dryRun: true), model.cleanActionTitle(dryRun: false))
-        XCTAssertEqual(model.cleanActionTitle, model.cleanActionTitle(dryRun: true))
-        XCTAssertEqual(model.moveFilesActionTitle, model.cleanActionTitle(dryRun: true))
+        XCTAssertNotEqual(model.session.cleanActionTitle(dryRun: true), model.session.cleanActionTitle(dryRun: false))
+        XCTAssertEqual(model.session.cleanActionTitle, model.session.cleanActionTitle(dryRun: true))
+        XCTAssertEqual(model.session.moveFilesActionTitle, model.session.cleanActionTitle(dryRun: true))
     }
 
     func testCheckingJunkNeedsNoConfirmationAndMovesNothing() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         let found = model.cleanup.junkItems
 
         model.cleanup.requestCleanJunk()
@@ -66,7 +66,7 @@ final class DryRunTests: XCTestCase {
     func testCheckingLargeFilesMovesNothing() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         model.largeFiles.fileSelection = [try XCTUnwrap(model.largeFiles.files.first { $0.name == "Holiday.mov" }).id]
 
         model.largeFiles.requestMoveFilesToTrash()
@@ -82,7 +82,7 @@ final class DryRunTests: XCTestCase {
     func testTurningItOffCleansForRealAgain() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         model.settings.setDryRun(false)
 
         model.cleanup.requestCleanJunk()

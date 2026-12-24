@@ -180,7 +180,7 @@ final class SmartScanAppsTests: XCTestCase {
         let fixture = JunkFixture(now: Date(timeIntervalSince1970: 2_000_000_000), appIndex: StubAppIndex([old]))
         let model = try fixture.makeModel()
 
-        await model.scan()
+        await model.smartScan.scan()
 
         XCTAssertEqual(model.applications.apps.count, 1)
         XCTAssertEqual(model.applications.unusedAppsCount, 1)

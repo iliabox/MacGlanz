@@ -35,7 +35,7 @@ final class HistoryTests: XCTestCase {
 
     func testACleanAppearsInHistory() async throws {
         let model = try JunkFixture().makeModel()
-        await model.scan()
+        await model.smartScan.scan()
 
         await model.cleanup.cleanSelectedJunk()
 
@@ -46,7 +46,7 @@ final class HistoryTests: XCTestCase {
     func testUndoFromHistoryRestoresAndCannotBeRepeated() async throws {
         let fixture = JunkFixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         await model.cleanup.cleanSelectedJunk()
         let cleaned = try XCTUnwrap(model.pastCleans.history.first)
 
@@ -60,7 +60,7 @@ final class HistoryTests: XCTestCase {
 
     func testBannerUndoMarksTheHistoryEntryUndone() async throws {
         let model = try JunkFixture().makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         await model.cleanup.cleanSelectedJunk()
 
         await model.undoLastClean()

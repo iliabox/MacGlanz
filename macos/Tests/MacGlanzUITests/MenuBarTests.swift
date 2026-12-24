@@ -32,7 +32,7 @@ final class MenuBarTests: XCTestCase {
         let fixture = JunkFixture(trashSize: 2_048, health: StubHealth(Self.health), cpuLoad: StubCPULoad(12.5))
         let model = try fixture.makeModel()
 
-        await model.refreshMenuBar()
+        await model.menuBar.refresh()
 
         XCTAssertEqual(model.menuBar.cpuPercent, 12.5)
         XCTAssertEqual(model.performance.health, Self.health)
@@ -54,7 +54,7 @@ final class MenuBarTests: XCTestCase {
         )
         let model = try fixture.makeModel()
 
-        await model.refreshMenuBar()
+        await model.menuBar.refresh()
 
         XCTAssertEqual(model.menuBar.networkBytesPerSecond, 42_000)
         let status = model.agentStatus()

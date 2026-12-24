@@ -7,7 +7,8 @@ import SwiftUI
 /// Leftovers of removed apps (SPEC-007 REQ-APP-04): found on request by exact bundle id, nothing
 /// checked; the person checks what to move to the Trash.
 struct OrphansView: View {
-    @Environment(AppModel.self) private var model
+    @Environment(CleanSession.self) private var session
+    @Environment(OrphansModel.self) private var orphans
 
     private var explanation: String {
         loc("Files left by apps that are no longer installed, found by their exact bundle ID. Nothing is checked: look before you move.")
@@ -20,20 +21,20 @@ struct OrphansView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 12)
-                Button(loc("Find Leftovers"), systemImage: "magnifyingglass") { model.orphans.startFindingOrphans() }
+                Button(loc("Find Leftovers"), systemImage: "magnifyingglass") { orphans.startFindingOrphans() }
                     .buttonStyle(.glass)
-                    .disabled(model.orphans.orphanPhase == .searching || model.isCleaning)
+                    .disabled(orphans.orphanPhase == .searching || session.isCleaning)
             }
             content
-            if model.orphans.orphanPhase == .ready, !model.orphans.orphans.isEmpty {
+            if orphans.orphanPhase == .ready, !orphans.orphans.isEmpty {
                 HStack {
-                    Text(loc("\(model.orphans.orphansToMoveCount) marked · \(model.orphans.orphansToMoveSize.byteString)"))
+                    Text(loc("\(orphans.orphansToMoveCount) marked · \(orphans.orphansToMoveSize.byteString)"))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button(model.moveFilesActionTitle) { model.orphans.requestMoveOrphansToTrash() }
+                    Button(session.moveFilesActionTitle) { orphans.requestMoveOrphansToTrash() }
                         .buttonStyle(.glassProminent)
-                        .disabled(model.orphans.orphansToMoveCount == 0 || model.isCleaning || model.isScanning)
+                        .disabled(orphans.orphansToMoveCount == 0 || session.isCleaning || session.isScanning)
                 }
             }
         }
@@ -41,7 +42,7 @@ struct OrphansView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch model.orphans.orphanPhase {
+        switch orphans.orphanPhase {
         case .idle:
             ContentUnavailableView {
                 Label(loc("Find leftovers of removed apps"), systemImage: "shippingbox")
@@ -52,12 +53,12 @@ struct OrphansView: View {
         case .searching:
             ProgressView(loc("Looking for leftovers…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .ready where model.orphans.orphans.isEmpty:
+        case .ready where orphans.orphans.isEmpty:
             ContentUnavailableView(loc("No leftovers found."), systemImage: "checkmark.circle")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
             List {
-                ForEach(model.orphans.orphans) { orphan in
+                ForEach(orphans.orphans) { orphan in
                     Section {
                         ForEach(orphan.leftovers) { leftover in
                             OrphanRow(leftover: leftover)
@@ -65,8 +66,8 @@ struct OrphansView: View {
                     } header: {
                         Toggle(
                             isOn: Binding(
-                                get: { model.orphans.isOrphanChecked(orphan) },
-                                set: { _ in model.orphans.toggleOrphan(orphan) }
+                                get: { orphans.isOrphanChecked(orphan) },
+                                set: { _ in orphans.toggleOrphan(orphan) }
                             )
                         ) {
                             Text(verbatim: "\(orphan.bundleID) · \(orphan.size.byteString)")
@@ -83,7 +84,8 @@ struct OrphansView: View {
 }
 
 private struct OrphanRow: View {
-    @Environment(AppModel.self) private var model
+    @Environment(PathsModel.self) private var paths
+    @Environment(OrphansModel.self) private var orphans
     let leftover: Leftover
 
     var body: some View {
@@ -91,13 +93,13 @@ private struct OrphanRow: View {
             Toggle(
                 loc("Move to Trash"),
                 isOn: Binding(
-                    get: { model.orphans.isOrphanLeftoverChecked(leftover) },
-                    set: { _ in model.orphans.toggleOrphanLeftover(leftover) }
+                    get: { orphans.isOrphanLeftoverChecked(leftover) },
+                    set: { _ in orphans.toggleOrphanLeftover(leftover) }
                 )
             )
             .toggleStyle(.checkbox)
             .labelsHidden()
-            Text(model.displayPath(leftover.path))
+            Text(paths.displayPath(leftover.path))
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 8)
@@ -106,7 +108,7 @@ private struct OrphanRow: View {
                 .foregroundStyle(.secondary)
         }
         .contextMenu {
-            Button(loc("Reveal in Finder")) { model.revealPath(leftover.path) }
+            Button(loc("Reveal in Finder")) { paths.revealPath(leftover.path) }
         }
     }
 }

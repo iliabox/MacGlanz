@@ -19,6 +19,9 @@ public final class MenuBarModel {
     public internal(set) var networkBytesPerSecond: Int64?
     private let dependencies: Dependencies?
 
+    /// The other readings the menu bar panel shows.
+    @ObservationIgnored var didReadLoad: @MainActor () async -> Void = {}
+
     init(_ dependencies: Dependencies?) {
         self.dependencies = dependencies
     }
@@ -31,5 +34,12 @@ public final class MenuBarModel {
         if let network = dependencies.networkActivity {
             networkBytesPerSecond = await Task.detached { network.bytesPerSecond() }.value ?? networkBytesPerSecond
         }
+    }
+
+    /// Reads processor load, network throughput, health and the Trash size off the main thread.
+    public func refresh() async {
+        guard dependencies != nil else { return }
+        await readLoad()
+        await didReadLoad()
     }
 }

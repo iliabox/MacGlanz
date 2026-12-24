@@ -27,7 +27,7 @@ final class CrossFeatureCleanTests: XCTestCase {
             ])
         )
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         await model.duplicates.findDuplicates()
         await model.orphans.findOrphans()
         return (model, fixture)

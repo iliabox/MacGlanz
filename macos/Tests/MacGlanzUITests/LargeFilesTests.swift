@@ -29,7 +29,7 @@ final class LargeFilesTests: XCTestCase {
         let model = try fixture().makeModel()
         XCTAssertTrue(model.largeFiles.files.isEmpty, "no sample data in the real app")
 
-        await model.scan()
+        await model.smartScan.scan()
 
         XCTAssertEqual(model.largeFiles.files.map(\.name).sorted(), ["Holiday.mov", "backup.zip"])
         XCTAssertEqual(model.largeFiles.totalFilesSize, 2_020_000_000)
@@ -39,7 +39,7 @@ final class LargeFilesTests: XCTestCase {
 
     func testAFileShowsItsFolderKindAndAge() async throws {
         let model = try fixture().makeModel()
-        await model.scan()
+        await model.smartScan.scan()
 
         let backup = try XCTUnwrap(model.largeFiles.files.first { $0.name == "backup.zip" })
         let holiday = try XCTUnwrap(model.largeFiles.files.first { $0.name == "Holiday.mov" })
@@ -56,7 +56,7 @@ final class LargeFilesTests: XCTestCase {
     func testMovingFilesAsksFirstThenUsesTheTrashAndHistory() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         model.largeFiles.fileSelection = [try XCTUnwrap(model.largeFiles.files.first { $0.name == "Holiday.mov" }).id]
 
         model.largeFiles.requestMoveFilesToTrash()
@@ -75,7 +75,7 @@ final class LargeFilesTests: XCTestCase {
     func testUndoPutsMovedFilesBack() async throws {
         let fixture = fixture()
         let model = try fixture.makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         model.largeFiles.fileSelection = Set(model.largeFiles.files.map(\.id))
         await model.largeFiles.moveSelectedFilesToTrash()
 
@@ -87,10 +87,10 @@ final class LargeFilesTests: XCTestCase {
 
     func testANewScanClearsTheFileSelection() async throws {
         let model = try fixture().makeModel()
-        await model.scan()
+        await model.smartScan.scan()
         model.largeFiles.fileSelection = Set(model.largeFiles.files.map(\.id))
 
-        await model.scan()
+        await model.smartScan.scan()
 
         XCTAssertTrue(model.largeFiles.fileSelection.isEmpty)
     }

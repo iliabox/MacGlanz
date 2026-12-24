@@ -30,6 +30,10 @@ extension AppModel {
     public var loginItems: LoginItemsModel { screens.loginItems }
     public var disk: DiskUsageModel { screens.disk }
 
+    public var smartScan: ScanModel { screens.smartScan }
+    public var navigation: Navigation { screens.navigation }
+    public var paths: PathsModel { screens.paths }
+
     public var cleanPhase: CleanPhase { session.phase }
 
     public var pendingConfirmation: PendingConfirmation? {
