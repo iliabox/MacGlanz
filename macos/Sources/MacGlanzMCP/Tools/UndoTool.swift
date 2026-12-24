@@ -54,7 +54,7 @@ struct UndoTool: MCPTool {
                     of: operation.movedResults.map { ($0.originalPath, $0.size) }, homeDirectory: homeDirectory
                 ),
                 operationID: operationIDText, requestedAt: clock.now()
-            ))
+            ), token: issued.token)
             let payload: [String: JSONValue] = [
                 "confirmToken": .string(issued.token),
                 "needsApproval": true,
@@ -66,7 +66,7 @@ struct UndoTool: MCPTool {
         guard let pending = gate.confirmations.pending(for: token), pending.kind == .undo else {
             throw MCPError("CONFIRMATION_REQUIRED", "Unknown or expired confirmToken; call undo without one to get a new approval.")
         }
-        _ = try gate.authorize(
+        _ = try await gate.authorize(
             pending, actionHash: actionHash, humanCode: arguments.string("humanCode"), policyID: arguments.string("policyId")
         )
         let results = await cleaner.undo(operation)

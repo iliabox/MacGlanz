@@ -96,7 +96,7 @@ final class MCPServerTests: XCTestCase {
         let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
         let token = plan?["confirmToken"]?.stringValue ?? ""
         let request = try XCTUnwrap(harness.approvals.pending())
-        try harness.approvals.decide(AgentDecision(code: request.code, approved: true, decidedAt: clock.now()))
+        harness.approve(request.code)
         clock.advance(by: 11 * 60) // past the 10-minute TTL
         let reply = await harness.callTool("clean", ["confirmToken": .string(token), "humanCode": .string(request.code)], id: 2)
         XCTAssertTrue((reply["error"]?.objectValue?["message"]?.stringValue ?? "").contains("CONFIRMATION_REQUIRED"))
@@ -127,7 +127,7 @@ final class MCPServerTests: XCTestCase {
         ]
         let harness = MCPTestHarness(items: items)
         let policy = AgentPolicy(label: "nightly", capBytes: 1000)
-        try harness.policies.add(policy)
+        harness.allow(policy)
 
         let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
         let token = plan?["confirmToken"]?.stringValue ?? ""
@@ -143,7 +143,7 @@ final class MCPServerTests: XCTestCase {
     func testRevokedPolicyApprovesNothing() async throws {
         let harness = MCPTestHarness(items: [MCPTestHarness.item("/Users/test/Library/Caches/test/a")])
         let policy = AgentPolicy(label: "old", capBytes: 10_000)
-        try harness.policies.add(policy)
+        harness.allow(policy)
         try harness.policies.revoke(id: policy.id, at: Date(timeIntervalSince1970: 1_800_000_000))
         let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
         let token = plan?["confirmToken"]?.stringValue ?? ""
@@ -157,7 +157,7 @@ final class MCPServerTests: XCTestCase {
     func testUndoRequiresConfirmationThenRestores() async throws {
         let harness = MCPTestHarness(items: [MCPTestHarness.item("/Users/test/Library/Caches/test/a")])
         let policy = AgentPolicy(label: "test", capBytes: 10_000)
-        try harness.policies.add(policy)
+        harness.allow(policy)
         let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
         let cleanResult = harness.toolJSON(await harness.callTool("clean", [
             "confirmToken": .string(plan?["confirmToken"]?.stringValue ?? ""), "policyId": .string(policy.id.uuidString)
@@ -236,7 +236,7 @@ final class MCPServerTests: XCTestCase {
         ]
         let harness = MCPTestHarness(items: items, restrictions: CleanRestrictions(forceDryRun: false, autoCleanCap: 0))
         let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
-        try harness.policies.add(policy)
+        harness.allow(policy)
         let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
 
         _ = await harness.callTool("clean", [
@@ -251,7 +251,7 @@ final class MCPServerTests: XCTestCase {
         let outside = MCPTestHarness.item("/tmp/fake-home/Library/Caches/test/a", size: 600)
         let harness = MCPTestHarness(items: [outside])
         let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
-        try harness.policies.add(policy)
+        harness.allow(policy)
         let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
 
         _ = await harness.callTool("clean", [

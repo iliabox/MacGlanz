@@ -1,6 +1,86 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@: up to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: bis zu %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: hasta %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : jusqu’à %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: fino a %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: até %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: до %2$@"
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити"
+          }
+        }
+      }
+    },
     "Allow MacGlanz in System Settings → General → Login Items." : {
       "localizations" : {
         "de" : {
@@ -37,6 +117,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дозвольте MacGlanz у Системних параметрах → Загальні → Елементи входу."
+          }
+        }
+      }
+    },
+    "Allowed until you quit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubt bis zum Beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido hasta que salgas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisé jusqu’à la fermeture"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentito fino all’uscita"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido até sair"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволено до виходу"
           }
         }
       }
@@ -81,6 +201,46 @@
         }
       }
     },
+    "Cleaning without asking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereinigen ohne Nachfrage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpieza sin preguntar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettoyage sans demander"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulizia senza chiedere"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpeza sem perguntar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очищення без запиту"
+          }
+        }
+      }
+    },
     "Found by name only, so check it is this app's" : {
       "localizations" : {
         "de" : {
@@ -117,6 +277,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Знайдено лише за назвою, тож перевірте, що це від цієї програми"
+          }
+        }
+      }
+    },
+    "The assistant gets your answer only while the menu bar agent is on. Turn on “Start the menu bar agent at login” in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Assistent erhält deine Antwort nur, solange der Menüleisten-Agent läuft. Aktiviere in den Einstellungen „Menüleisten-Agenten bei der Anmeldung starten“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El asistente solo recibe tu respuesta mientras el agente de la barra de menús está activo. Activa «Iniciar el agente de la barra de menú al iniciar sesión» en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’assistant ne reçoit votre réponse que lorsque l’agent de la barre des menus est actif. Activez « Lancer l’agent de la barre de menu à la connexion » dans les réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’assistente riceve la tua risposta solo mentre l’agente della barra dei menu è attivo. Attiva «Avvia l’agente della barra dei menu al login» nelle Impostazioni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O assistente só recebe a sua resposta enquanto o agente da barra de menus estiver ativo. Ative “Iniciar o agente da barra de menus no início de sessão” nas Definições."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помічник отримає вашу відповідь, лише поки працює агент у рядку меню. Увімкніть «Запускати агента рядка меню під час входу» у Параметрах."
           }
         }
       }

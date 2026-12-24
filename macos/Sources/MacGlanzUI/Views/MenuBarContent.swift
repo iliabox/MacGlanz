@@ -40,6 +40,13 @@ public struct MenuBarContent: View {
                 Divider()
                 agentRequestCard(request)
             }
+            if !agentRequests.agentPolicies.isEmpty {
+                Divider()
+                agentPolicyList
+            }
+            if !agentRequests.canReachAssistant {
+                assistantUnreachableHint
+            }
             Divider()
             Button(loc("Open MacGlanz")) {
                 if !showMainWindow() { openWindow(id: "main") }
@@ -95,6 +102,35 @@ public struct MenuBarContent: View {
                 Text(error)
                     .font(.caption)
                     .foregroundStyle(.red)
+            }
+        }
+    }
+
+    private var assistantUnreachableHint: some View {
+        hint(loc("""
+            The assistant gets your answer only while the menu bar agent is on. \
+            Turn on “Start the menu bar agent at login” in Settings.
+            """))
+    }
+
+    /// What an assistant may clean without asking, once the person allows it here (REQ-MCP-13).
+    private var agentPolicyList: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(loc("Cleaning without asking"), systemImage: "checkmark.shield")
+                .font(.callout.bold())
+            ForEach(agentRequests.agentPolicies) { policy in
+                HStack {
+                    Text(loc("\(policy.label): up to \(policy.capBytes.byteString)"))
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    if agentRequests.allowedPolicyIDs.contains(policy.id) {
+                        hint(loc("Allowed until you quit"))
+                    } else {
+                        Button(loc("Allow")) { agentRequests.allowAgentPolicy(policy) }
+                            .buttonStyle(.bordered)
+                    }
+                }
             }
         }
     }

@@ -51,7 +51,7 @@ final class CleanTool: MCPTool {
             throw MCPError("CONFIRMATION_REQUIRED", "That confirmToken is not for a clean plan.")
         }
         let planHash = ConfirmationService.planHash(of: items)
-        let policy = try gate.authorize(
+        let policy = try await gate.authorize(
             pending, actionHash: planHash, humanCode: arguments.string("humanCode"), policyID: arguments.string("policyId")
         )
         let authorized: [ScanItem]

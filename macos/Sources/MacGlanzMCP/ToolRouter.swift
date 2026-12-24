@@ -22,7 +22,8 @@ public struct ToolRouter: Sendable {
 
     public init(services: MCPServices, confirmations: ConfirmationService) {
         let context = ToolContext(services: services, gate: ConfirmationGate(
-            confirmations: confirmations, policies: services.approval.policies, approvals: services.approval.approvals
+            confirmations: confirmations, policies: services.approval.policies, approvals: services.approval.approvals,
+            human: services.approval.human
         ))
         tools = Dictionary(uniqueKeysWithValues: MCPToolList.all.map { ($0.declaration.name, $0.init(context)) })
         audit = services.audit

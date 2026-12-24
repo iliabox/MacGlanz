@@ -120,7 +120,10 @@ extension ActivityModel.Dependencies {
 
 extension AgentRequestsModel.Dependencies {
     init(_ services: AppServices) {
-        self.init(approvals: services.automation.approvals, notifier: services.automation.notifier, clock: services.clock)
+        self.init(
+            approvals: services.automation.approvals, policies: services.automation.policies,
+            helper: services.settings.agentLoginItem, notifier: services.automation.notifier, clock: services.clock
+        )
     }
 }
 

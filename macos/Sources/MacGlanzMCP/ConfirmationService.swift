@@ -56,10 +56,12 @@ public final class ConfirmationService: Sendable {
     private struct State {
         var pending: [String: Pending] = [:]
         var wrongCodes: [String: Int] = [:]
+        var approvalKeys: [String: String] = [:]
 
         mutating func drop(_ token: String) {
             pending[token] = nil
             wrongCodes[token] = nil
+            approvalKeys[token] = nil
         }
     }
 
@@ -104,6 +106,17 @@ public final class ConfirmationService: Sendable {
         guard let pending = state.withLock({ $0.pending[token] }) else { return nil }
         guard pending.expiresAt > clock.now() else { return nil }
         return pending
+    }
+
+    /// Remembers what was put on the human's screen for this token.
+    func bind(approvalKey: String, to token: String) {
+        state.withLock { state in
+            if state.pending[token] != nil { state.approvalKeys[token] = approvalKey }
+        }
+    }
+
+    func approvalKey(for token: String) -> String? {
+        state.withLock { $0.approvalKeys[token] }
     }
 
     /// Checks the human code. The right one uses the token up (single-use); too many wrong ones drop

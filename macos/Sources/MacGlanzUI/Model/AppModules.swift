@@ -202,12 +202,16 @@ public struct AutomationModules: Sendable {
     public let notifier: any RunNotifying
     /// The local channel on which the MCP server publishes actions waiting for the human (SPEC-016 §5).
     public let approvals: any AgentApprovalBridging
+    /// The pre-authorizations for assistants, which count once the person allows them (REQ-MCP-13).
+    public let policies: any AgentPolicyStoring
 
     public init(
         power: any PowerStateReading,
         notifier: any RunNotifying,
-        approvals: any AgentApprovalBridging
+        approvals: any AgentApprovalBridging,
+        policies: any AgentPolicyStoring
     ) {
+        self.policies = policies
         self.power = power
         self.notifier = notifier
         self.approvals = approvals

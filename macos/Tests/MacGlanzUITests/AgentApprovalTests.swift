@@ -95,6 +95,55 @@ final class AgentApprovalTests: XCTestCase {
         XCTAssertFalse(model.agentRequests.isAgentRequestApproved)
     }
 
+    func testAnApprovalWrittenByAnotherProgramShowsNoCode() async throws {
+        let (fixture, model) = try await modelShowingARequest()
+        try fixture.approvals.decide(AgentDecision(code: "GLZ-AAAA", approved: true, decidedAt: Self.now))
+
+        await model.agentRequests.refreshAgentApproval()
+
+        XCTAssertFalse(model.agentRequests.isAgentRequestApproved)
+    }
+
+    func testApproveIsWhatTheServerIsToldAndCancelTakesItBack() async throws {
+        let (fixture, model) = try await modelShowingARequest()
+        let approvals = model.agentRequests.humanApprovals
+
+        model.agentRequests.approveAgentRequest(request())
+        XCTAssertTrue(approvals.contains(request().approvalKey))
+
+        // `macglanz-cli cancel` writes its no to the file.
+        try fixture.approvals.decide(AgentDecision(code: "GLZ-AAAA", approved: false, decidedAt: Self.now))
+        try fixture.approvals.publish(request())
+        await model.agentRequests.refreshAgentApproval()
+
+        XCTAssertFalse(approvals.contains(request().approvalKey))
+        XCTAssertFalse(model.agentRequests.isAgentRequestApproved)
+    }
+
+    func testAPolicyCountsOnlyAfterAllowAndAsItWasShown() async throws {
+        let fixture = JunkFixture(now: Self.now)
+        let model = try fixture.makeModel()
+        let policy = AgentPolicy(label: "nightly", capBytes: 1_000, createdAt: Self.now)
+        try fixture.policies.add(policy)
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertEqual(model.agentRequests.agentPolicies, [policy])
+        XCTAssertFalse(model.agentRequests.humanApprovals.contains(policy.approvalKey))
+        XCTAssertFalse(model.agentRequests.canReachAssistant, "the menu bar agent is off")
+
+        try fixture.agentLoginItem.setRegistered(true)
+        model.agentRequests.allowAgentPolicy(policy)
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertTrue(model.agentRequests.humanApprovals.contains(policy.approvalKey))
+        XCTAssertEqual(model.agentRequests.allowedPolicyIDs, [policy.id])
+        XCTAssertTrue(model.agentRequests.canReachAssistant)
+
+        try fixture.policies.revoke(id: policy.id, at: Self.now)
+        await model.agentRequests.refreshAgentApproval()
+        XCTAssertFalse(model.agentRequests.humanApprovals.contains(policy.approvalKey))
+        XCTAssertEqual(model.agentRequests.allowedPolicyIDs, [])
+        XCTAssertEqual(model.agentRequests.agentPolicies, [])
+    }
+
     func testAnApprovedRequestCanStillBeCancelled() async throws {
         let (fixture, model) = try await modelShowingARequest()
         model.agentRequests.approveAgentRequest(request())

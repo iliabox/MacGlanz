@@ -119,4 +119,65 @@ final class AgentXPCTests: XCTestCase {
         XCTAssertNil(status)
         withExtendedLifetime(host) {}
     }
+
+    // MARK: The person's answer, asked by the MCP server (SPEC-016 §5)
+
+    /// An app that allows "yes", checked in with an agent.
+    private struct Running {
+        let agent: AgentCheckInListener
+        let app: AgentXPCListener
+        /// How to reach the agent.
+        let endpoint: Endpoint
+    }
+
+    private func appAndAgent() async -> Running {
+        let service = NSXPCListener.anonymous()
+        let agent = AgentCheckInListener(listener: service)
+        let approvals = HumanApprovals()
+        approvals.grant("yes")
+        let app = AgentXPCListener(listener: .anonymous(), status: { Self.status }, showReport: {}, approvals: approvals)
+        _ = await app.checkIn(over: NSXPCConnection(listenerEndpoint: service.endpoint))
+        return Running(agent: agent, app: app, endpoint: Endpoint(value: service.endpoint))
+    }
+
+    private func approvalClient(of agent: Endpoint, appRequirement: String? = nil) -> AppApprovalClient {
+        AppApprovalClient(appRequirement: appRequirement, timeout: .seconds(10), checkInWait: .milliseconds(10)) {
+            NSXPCConnection(listenerEndpoint: agent.value)
+        }
+    }
+
+    func testTheAppsAnswerCrossesTheConnection() async {
+        let running = await appAndAgent()
+        let client = approvalClient(of: running.endpoint)
+
+        let granted = await client.isApproved("yes")
+        let other = await client.isApproved("something else")
+
+        XCTAssertTrue(granted)
+        XCTAssertFalse(other)
+        withExtendedLifetime(running) {}
+    }
+
+    func testAnAppThatIsNotSignedAsRequiredIsNotBelieved() async {
+        let running = await appAndAgent()
+        let requirement = XPCPeerRequirement.requirement(teamID: "NOSUCHTEAM", identifiers: [AppConstants.bundleID])
+
+        let granted = await approvalClient(of: running.endpoint, appRequirement: requirement).isApproved("yes")
+
+        XCTAssertFalse(granted)
+        withExtendedLifetime(running) {}
+    }
+
+    func testWithoutAnAppOrAnAgentTheAnswerIsNo() async {
+        let service = NSXPCListener.anonymous()
+        let agent = AgentCheckInListener(listener: service)
+        let noApp = await approvalClient(of: Endpoint(value: service.endpoint)).isApproved("yes")
+        let noAgent = await AppApprovalClient(appRequirement: nil, checkInWait: .milliseconds(10)) {
+            NSXPCConnection(machServiceName: "dev.aistra.macglanz.tests.\(UUID().uuidString)")
+        }.isApproved("yes")
+
+        XCTAssertFalse(noApp)
+        XCTAssertFalse(noAgent)
+        withExtendedLifetime(agent) {}
+    }
 }

@@ -14,6 +14,7 @@ extension MCPServices {
         audit: any AuditLogging,
         policies: any AgentPolicyStoring,
         approvals: any AgentApprovalBridging,
+        human: any HumanApprovalChecking,
         rules: @escaping @Sendable () throws -> RuleSet,
         health: any HealthChecking,
         duplicates: any DuplicateFinding,
@@ -34,7 +35,7 @@ extension MCPServices {
                 cleaner: cleaner, history: history, restrictions: restrictions, diskIndex: diskIndex, maxItemsPerClean: maxItemsPerClean
             ),
             approval: .init(
-                policies: policies, approvals: approvals
+                policies: policies, approvals: approvals, human: human
             ),
             mac: .init(
                 health: health, apps: apps, leftovers: leftovers

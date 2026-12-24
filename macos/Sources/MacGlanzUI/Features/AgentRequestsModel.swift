@@ -11,6 +11,9 @@ import Observation
 public final class AgentRequestsModel {
     struct Dependencies {
         let approvals: any AgentApprovalBridging
+        let policies: any AgentPolicyStoring
+        /// The menu bar agent, which carries the person's answers to the assistant; nil where the build has none.
+        let helper: (any AgentLoginItemControlling)?
         let notifier: any RunNotifying
         let clock: any Clock
     }
@@ -20,6 +23,14 @@ public final class AgentRequestsModel {
     public internal(set) var isAgentRequestApproved = false
     /// Why the last Approve or Cancel did not reach the agent.
     public internal(set) var agentDecisionError: String?
+    /// The policies that would let an assistant clean without asking, once the person allows them here.
+    public internal(set) var agentPolicies: [AgentPolicy] = []
+    public internal(set) var allowedPolicyIDs: Set<UUID> = []
+    /// False when the person's answers cannot reach the assistant.
+    public internal(set) var canReachAssistant = true
+    /// What the person said yes to. In memory only; `AgentLink` answers the MCP server from it.
+    @ObservationIgnored public let humanApprovals = HumanApprovals()
+    @ObservationIgnored private var grantedPolicyKeys: [UUID: String] = [:]
     @ObservationIgnored var agentApprovalTask: Task<Void, Never>?
     @ObservationIgnored var lastNotifiedAgentCode: String?
     private let events: EventLog
@@ -66,10 +77,33 @@ public final class AgentRequestsModel {
         if newCode == nil { lastNotifiedAgentCode = nil }
         if pendingAgentRequest?.code != newCode { agentDecisionError = nil }
         pendingAgentRequest = request
-        isAgentRequestApproved = request.map { request in
-            guard let decision = dependencies.approvals.decision(for: request.code) else { return false }
-            return decision.approved && decision.answersRequest(from: request.requestedAt)
-        } ?? false
+        // A file can take a yes back (`macglanz-cli cancel`), never give one.
+        if let request, let decision = dependencies.approvals.decision(for: request.code),
+           !decision.approved, decision.answersRequest(from: request.requestedAt) {
+            humanApprovals.withdraw(request.approvalKey)
+        }
+        isAgentRequestApproved = request.map { humanApprovals.contains($0.approvalKey) } ?? false
+        refreshPolicies(dependencies)
+        canReachAssistant = (request == nil && agentPolicies.isEmpty) || dependencies.helper?.isRegistered == true
+    }
+
+    /// The person allows a policy for as long as the app runs. What is allowed is the policy as
+    /// shown: one changed in its file afterwards is another policy.
+    public func allowAgentPolicy(_ policy: AgentPolicy) {
+        humanApprovals.grant(policy.approvalKey)
+        grantedPolicyKeys[policy.id] = policy.approvalKey
+        allowedPolicyIDs.insert(policy.id)
+        events.record(.agentDecision, ["policy": policy.id.uuidString, "decision": "allowed"])
+    }
+
+    private func refreshPolicies(_ dependencies: Dependencies) {
+        agentPolicies = ((try? dependencies.policies.policies()) ?? []).filter(\.isActive)
+        let current = Dictionary(agentPolicies.map { ($0.id, $0.approvalKey) }) { first, _ in first }
+        for (id, key) in grantedPolicyKeys where current[id] != key {
+            humanApprovals.withdraw(key)
+            grantedPolicyKeys[id] = nil
+        }
+        allowedPolicyIDs = Set(grantedPolicyKeys.keys)
     }
 
     /// What the agent wants, in the app's language; the request's own summary is English.
@@ -106,6 +140,11 @@ public final class AgentRequestsModel {
             return
         }
         agentDecisionError = nil
+        if approved {
+            humanApprovals.grant(request.approvalKey)
+        } else {
+            humanApprovals.withdraw(request.approvalKey)
+        }
         events.record(.agentDecision, [
             "code": request.code, "decision": approved ? "approved" : "cancelled", "action": request.action.rawValue
         ])

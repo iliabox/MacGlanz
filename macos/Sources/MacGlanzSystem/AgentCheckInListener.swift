@@ -52,4 +52,8 @@ public final class AgentCheckInListener: NSObject, NSXPCListenerDelegate, AgentC
         app.withLock { $0 = checkedIn }
         reply()
     }
+
+    public func appEndpoint(reply: @escaping @Sendable (NSXPCListenerEndpoint?) -> Void) {
+        reply(app.withLock { $0 }?.value)
+    }
 }

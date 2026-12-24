@@ -53,7 +53,7 @@ struct PlanCleanTool: MCPTool {
                 of: items.map { ($0.path, $0.size) }, homeDirectory: homeDirectory
             ),
             requestedAt: clock.now()
-        ))
+        ), token: issued.token)
         let payload: [String: JSONValue] = [
             "items": .array(items.map { item -> JSONValue in
                 var itemDict: [String: JSONValue] = [

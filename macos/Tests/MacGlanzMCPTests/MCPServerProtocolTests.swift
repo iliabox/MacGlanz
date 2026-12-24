@@ -294,7 +294,7 @@ final class MCPServerProtocolTests: XCTestCase {
     func testUndoWithAPolicyIdNeedsNoHumanCode() async throws {
         let harness = MCPTestHarness(items: [MCPTestHarness.item("/Users/test/Library/Caches/test/a")])
         let policy = AgentPolicy(label: "undo-policy", capBytes: 10_000)
-        try harness.policies.add(policy)
+        harness.allow(policy)
         let operationID = try harness.recordUndoableOperation()
 
         let ask = harness.toolJSON(await harness.callTool("undo", ["operationID": .string(operationID.uuidString)]))
@@ -350,12 +350,13 @@ final class MCPServerProtocolTests: XCTestCase {
         )
         let planOne = busyHarness.toolJSON(await busyHarness.callTool("plan_clean", ["modules": ["stub"]], id: 1))
         let codeOne = try XCTUnwrap(busyHarness.approvals.pending()?.code)
+        busyHarness.approve(codeOne)
         let planTwo = busyHarness.toolJSON(await busyHarness.callTool("plan_clean", ["modules": ["stub"]], id: 2))
         let codeTwo = try XCTUnwrap(busyHarness.approvals.pending()?.code)
+        busyHarness.approve(codeTwo)
         let tokenOne = planOne?["confirmToken"]?.stringValue ?? ""
         let tokenTwo = planTwo?["confirmToken"]?.stringValue ?? ""
 
-        [codeOne, codeTwo].forEach(busyHarness.approve)
         let first = Task { () -> Bool in
             let reply = await busyHarness.callTool("clean", ["confirmToken": .string(tokenOne), "humanCode": .string(codeOne)], id: 3)
             return reply["error"] != nil

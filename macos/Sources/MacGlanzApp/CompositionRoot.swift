@@ -163,7 +163,8 @@ enum CompositionRoot {
         AutomationModules(
             power: SystemPowerState(),
             notifier: QuietNotifier(),
-            approvals: engine.approvals
+            approvals: engine.approvals,
+            policies: engine.policies
         )
     }
 

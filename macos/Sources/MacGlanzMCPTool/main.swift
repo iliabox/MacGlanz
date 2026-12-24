@@ -24,7 +24,7 @@ func makeServices() -> MCPServices {
         cleaning: .init(
             cleaner: engine.cleaner, history: engine.history, restrictions: engine.restrictions, diskIndex: engine.diskIndex
         ),
-        approval: .init(policies: engine.policies, approvals: engine.approvals),
+        approval: .init(policies: engine.policies, approvals: engine.approvals, human: AppApprovalClient.live()),
         mac: .init(
             health: HealthChecker(readings: SystemReadings()), apps: engine.appIndex, leftovers: engine.leftoverLocator
         ),

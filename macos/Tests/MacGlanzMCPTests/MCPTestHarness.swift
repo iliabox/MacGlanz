@@ -69,6 +69,8 @@ final class MCPTestHarness: @unchecked Sendable {
     let audit = MCPAuditSpy()
     let policies = StubAgentPolicyStore()
     let approvals = StubApprovalBridge()
+    /// What the person said yes to in the running app.
+    let human = HumanApprovals()
     let server: MCPServer
     let confirmations: ConfirmationService
     let transport = InMemoryMCPTransport()
@@ -106,6 +108,7 @@ final class MCPTestHarness: @unchecked Sendable {
             audit: audit,
             policies: policies,
             approvals: approvals,
+            human: human,
             rules: {
                 if let rulesError { throw rulesError }
                 return rules
@@ -127,9 +130,18 @@ final class MCPTestHarness: @unchecked Sendable {
         server = MCPServer(services: services, confirmations: confirmations)
     }
 
-    /// The human presses Approve in MacGlanz for `code`.
+    /// The human presses Approve in MacGlanz on the request with `code`.
     func approve(_ code: String) {
-        XCTAssertNoThrow(try approvals.decide(AgentDecision(code: code, approved: true)))
+        guard let request = try? approvals.pending(), request.code == code else {
+            return XCTFail("\(code) is not on the screen")
+        }
+        human.grant(request.approvalKey)
+    }
+
+    /// The human allows a policy in MacGlanz.
+    func allow(_ policy: AgentPolicy) {
+        XCTAssertNoThrow(try policies.add(policy))
+        human.grant(policy.approvalKey)
     }
 
     /// Sends one JSON-RPC line and returns the reply object (fails the test on a transport error).

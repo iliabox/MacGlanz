@@ -37,15 +37,25 @@ public struct AgentXPCClient: Sendable {
 
     private func call<Value: Sendable>(_ send: (any AgentXPCRemote, Answer<Value>) -> Void) async -> Value? {
         guard let connection = makeConnection() else { return nil }
-        connection.remoteObjectInterface = NSXPCInterface(with: AgentXPCRemote.self)
+        return await XPCCall.once(connection, NSXPCInterface(with: AgentXPCRemote.self), timeout: timeout, send)
+    }
+}
+
+/// One question over a connection of its own, which always ends: with the answer, or with nil.
+enum XPCCall {
+    static func once<Remote, Value: Sendable>(
+        _ connection: NSXPCConnection, _ interface: NSXPCInterface, timeout: Duration,
+        _ send: (Remote, Answer<Value>) -> Void
+    ) async -> Value? {
+        connection.remoteObjectInterface = interface
         connection.resume()
         defer { connection.invalidate() }
         return await withCheckedContinuation { continuation in
             let answer = Answer(continuation)
             let proxy = connection.remoteObjectProxyWithErrorHandler { _ in answer.resume(nil) }
-            guard let remote = proxy as? any AgentXPCRemote else { return answer.resume(nil) }
+            guard let remote = proxy as? Remote else { return answer.resume(nil) }
             send(remote, answer)
-            Task { [timeout] in
+            Task {
                 try? await Task.sleep(for: timeout)
                 answer.resume(nil)
             }
@@ -54,7 +64,7 @@ public struct AgentXPCClient: Sendable {
 }
 
 /// Resumes its continuation once: the reply, the error handler and the timeout all race for it.
-private final class Answer<Value: Sendable>: Sendable {
+final class Answer<Value: Sendable>: Sendable {
     private let continuation: Mutex<CheckedContinuation<Value?, Never>?>
 
     init(_ continuation: CheckedContinuation<Value?, Never>) {

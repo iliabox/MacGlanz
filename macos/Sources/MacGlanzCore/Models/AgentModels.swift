@@ -63,11 +63,16 @@ public enum AgentLoginItemError: Error, Equatable, Sendable {
     func fetchStatus(reply: @escaping @Sendable (Data) -> Void)
     /// Brings the main app's window forward; the reply tells the agent that the app got the request.
     func openReport(reply: @escaping @Sendable () -> Void)
+    /// Whether the person said yes in the app to this `approvalKey` (SPEC-016 §5).
+    func isApproved(_ key: String, reply: @escaping @Sendable (Bool) -> Void)
 }
 
-/// What the agent's mach service accepts: the running app says how to reach it.
+/// What the agent's mach service accepts: the running app says how to reach it, and the MCP server
+/// asks for that.
 @objc public protocol AgentCheckIn {
     func appIsRunning(at endpoint: NSXPCListenerEndpoint, reply: @escaping @Sendable () -> Void)
+    /// The endpoint of the app that checked in last; nil when none did. The caller checks who is there.
+    func appEndpoint(reply: @escaping @Sendable (NSXPCListenerEndpoint?) -> Void)
 }
 
 /// Where consumers get the agent's XPC mach service name from (SPEC-010 REQ-MBA-04). It is also the

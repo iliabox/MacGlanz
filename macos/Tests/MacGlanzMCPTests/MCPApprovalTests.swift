@@ -39,7 +39,7 @@ final class MCPApprovalTests: XCTestCase {
         let guessed = await clean(harness, token: token, code: code)
         XCTAssertTrue(message(guessed).contains("CONFIRMATION_REQUIRED"), "a guessed code is worth nothing before Approve")
 
-        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
+        harness.approve(code)
         for wrong in [nil, "GLZ-ZZZZ"] {
             let reply = await clean(harness, token: token, code: wrong)
             XCTAssertTrue(message(reply).contains("CONFIRMATION_REQUIRED"))
@@ -56,11 +56,27 @@ final class MCPApprovalTests: XCTestCase {
         XCTAssertEqual(harness.trash.calls.moved.count, 1)
     }
 
+    /// Any program that can write the person's files can write these two, so neither is a yes.
+    func testAFileAloneApprovesNothing() async throws {
+        let harness = harness()
+        let (token, code) = try await plan(harness)
+        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
+
+        let typed = await clean(harness, token: token, code: code)
+        XCTAssertTrue(message(typed).contains("CONFIRMATION_REQUIRED"), message(typed))
+
+        let policy = AgentPolicy(label: "planted", capBytes: 10_000)
+        try harness.policies.add(policy)
+        _ = await harness.callTool("clean", ["confirmToken": .string(token), "policyId": .string(policy.id.uuidString)], id: 3)
+
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+    }
+
     func testApprovingOnePlanDoesNotApproveAnother() async throws {
         let harness = harness()
         let first = try await plan(harness)
+        harness.approve(first.code)
         let second = try await plan(harness)
-        try harness.approvals.decide(AgentDecision(code: first.code, approved: true, decidedAt: Self.now))
 
         for code in [first.code, second.code] {
             let reply = await clean(harness, token: second.token, code: code)
@@ -73,10 +89,16 @@ final class MCPApprovalTests: XCTestCase {
         XCTAssertEqual(try harness.approvals.pending()?.code, second.code, "the newer request stays on the screen")
     }
 
-    func testAnOldAnswerWithTheSameCodeIsIgnored() async throws {
+    /// The yes is to what was on the screen: a file changed to show less than the plan gets a yes
+    /// that does not fit the plan.
+    func testAChangedRequestIsNotTheOneThatRuns() async throws {
         let harness = harness()
         let (token, code) = try await plan(harness)
-        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now - 60))
+        let real = try XCTUnwrap(harness.approvals.pending())
+        try harness.approvals.publish(PendingAgentRequest(
+            code: code, action: .clean, summary: real.summary, itemCount: 0, totalBytes: 0, requestedAt: real.requestedAt
+        ))
+        harness.approve(code)
 
         let reply = await clean(harness, token: token, code: code)
 
@@ -84,20 +106,39 @@ final class MCPApprovalTests: XCTestCase {
         XCTAssertTrue(harness.trash.calls.moved.isEmpty)
     }
 
-    func testAnAnswerSavedInWholeSecondsStillCounts() async throws {
+    /// The app reads the request from a file that keeps whole seconds.
+    func testTheRequestReadFromTheFileStillMatches() async throws {
         let harness = harness(clock: MockClock(Self.now + 0.9))
         let (token, code) = try await plan(harness)
-        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let read = try decoder.decode(PendingAgentRequest.self, from: encoder.encode(try XCTUnwrap(harness.approvals.pending())))
+        harness.human.grant(read.approvalKey)
 
         _ = await clean(harness, token: token, code: code)
 
         XCTAssertEqual(harness.trash.calls.moved.count, 1)
     }
 
+    func testAPolicyRaisedAfterItWasAllowedIsRefused() async throws {
+        let harness = harness()
+        let policy = AgentPolicy(label: "nightly", capBytes: 1)
+        harness.human.grant(policy.approvalKey)
+        try harness.policies.add(AgentPolicy(id: policy.id, label: policy.label, capBytes: 10_000, createdAt: policy.createdAt))
+        let (token, _) = try await plan(harness)
+
+        let reply = await harness.callTool("clean", ["confirmToken": .string(token), "policyId": .string(policy.id.uuidString)], id: 2)
+
+        XCTAssertTrue(message(reply).contains("not allowed yet"), message(reply))
+        XCTAssertTrue(harness.trash.calls.moved.isEmpty)
+    }
+
     func testGuessingTheCodeDropsTheRequest() async throws {
         let harness = harness()
         let (token, code) = try await plan(harness)
-        try harness.approvals.decide(AgentDecision(code: code, approved: true, decidedAt: Self.now))
+        harness.approve(code)
 
         for attempt in 1...ConfirmationService.maxCodeAttempts {
             XCTAssertNotNil(try harness.approvals.pending(), "attempt \(attempt) still has a request")
@@ -115,7 +156,7 @@ final class MCPApprovalTests: XCTestCase {
     func testAPolicyUsesTheTokenUp() async throws {
         let harness = harness()
         let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
-        try harness.policies.add(policy)
+        harness.allow(policy)
         let (token, _) = try await plan(harness)
         let arguments: [String: JSONValue] = ["confirmToken": .string(token), "policyId": .string(policy.id.uuidString)]
 
@@ -129,7 +170,7 @@ final class MCPApprovalTests: XCTestCase {
     func testCancelBeatsAPolicyAndDropsThePlan() async throws {
         let harness = harness()
         let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
-        try harness.policies.add(policy)
+        harness.allow(policy)
         let (token, code) = try await plan(harness)
         try harness.approvals.decide(AgentDecision(code: code, approved: false, decidedAt: Self.now))
         let arguments: [String: JSONValue] = ["confirmToken": .string(token), "policyId": .string(policy.id.uuidString)]
@@ -159,7 +200,11 @@ final class MCPApprovalTests: XCTestCase {
             let ask = harness.toolJSON(await harness.callTool("undo", ["operationID": operation]))
             let token = try XCTUnwrap(ask?["confirmToken"])
             let code = try XCTUnwrap(harness.approvals.pending()?.code)
-            try harness.approvals.decide(AgentDecision(code: code, approved: approved, decidedAt: Self.now))
+            if approved {
+                harness.approve(code)
+            } else {
+                try harness.approvals.decide(AgentDecision(code: code, approved: false, decidedAt: Self.now))
+            }
 
             _ = await harness.callTool("undo", ["operationID": operation, "confirmToken": token, "humanCode": .string(code)], id: 2)
 

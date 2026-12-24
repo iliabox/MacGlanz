@@ -14,10 +14,11 @@ final class MCPErrorHandlingTests: XCTestCase {
         let harness = MCPTestHarness(items: items, maxItemsPerClean: 1)
         // Inject a pending clean plan directly (plan_clean itself would refuse this many items).
         let issued = harness.confirmations.issue(kind: .clean, actionHash: ConfirmationService.planHash(of: items), items: items)
-        let pending = try XCTUnwrap(harness.confirmations.pending(for: issued.token))
+        // With nothing on the screen there is nothing to approve, so a policy lets the plan through.
+        let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
+        harness.allow(policy)
 
-        harness.approve(pending.code)
-        let reply = await harness.callTool("clean", ["confirmToken": .string(issued.token), "humanCode": .string(pending.code)])
+        let reply = await harness.callTool("clean", ["confirmToken": .string(issued.token), "policyId": .string(policy.id.uuidString)])
 
         XCTAssertTrue((reply["error"]?.objectValue?["message"]?.stringValue ?? "").contains("TOO_MANY_ITEMS"))
         XCTAssertTrue(harness.trash.calls.moved.isEmpty)

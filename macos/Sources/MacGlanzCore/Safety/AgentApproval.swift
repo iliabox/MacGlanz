@@ -37,11 +37,13 @@ public struct PendingAgentRequest: Codable, Sendable, Equatable {
         self.totalBytes = totalBytes
         self.locations = locations
         self.operationID = operationID
-        self.requestedAt = requestedAt
+        // The files keep whole seconds, and the app must read back exactly what was published.
+        self.requestedAt = Date(timeIntervalSince1970: requestedAt.timeIntervalSince1970.rounded(.down))
     }
 }
 
-/// The human's answer to a `PendingAgentRequest`, written by the MacGlanz UI or the CLI.
+/// The human's answer to a `PendingAgentRequest`, written by the MacGlanz UI or the CLI. A file is
+/// believed only when it says no: the yes is asked from the app itself (`HumanApprovalChecking`).
 public struct AgentDecision: Codable, Sendable, Equatable {
     public let code: String
     public let approved: Bool

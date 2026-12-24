@@ -81,11 +81,14 @@ public struct CleaningToolServices: Sendable {
 public struct ApprovalServices: Sendable {
     public let policies: any AgentPolicyStoring
     public let approvals: any AgentApprovalBridging
+    public let human: any HumanApprovalChecking
 
     public init(
         policies: any AgentPolicyStoring,
-        approvals: any AgentApprovalBridging
+        approvals: any AgentApprovalBridging,
+        human: any HumanApprovalChecking
     ) {
+        self.human = human
         self.policies = policies
         self.approvals = approvals
     }

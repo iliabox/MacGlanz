@@ -7,11 +7,11 @@ import Security
 import Synchronization
 
 /// Who may talk to the menu bar agent's XPC listeners (SPEC-022 REQ-SEC-09): only MacGlanz's own
-/// app and agent, signed by the same team as the process that checks. The requirement is built from
+/// app, agent and MCP server, signed by the same team as the process that checks. The requirement is built from
 /// this process's own signature, so a release build needs no team id written into the code.
 public enum XPCPeerRequirement {
-    /// The two programs that talk to each other over XPC.
-    public static let allowedIdentifiers = [AppConstants.bundleID, AppConstants.agentBundleID]
+    /// The programs that talk to each other over XPC.
+    public static let allowedIdentifiers = [AppConstants.bundleID, AppConstants.agentBundleID, AppConstants.mcpBundleID]
 
     private static let warned = Mutex(false)
 
@@ -24,12 +24,12 @@ public enum XPCPeerRequirement {
     }
 
     /// The requirement for this process's own team. Logs once when the build has no team id.
-    public static func current() -> String {
+    public static func current(identifiers: [String] = allowedIdentifiers) -> String {
         let team = ownTeamID()
         if team == nil, warned.withLock({ let first = !$0; $0 = true; return first }) {
             NSLog("MacGlanz: this build has no team id; the XPC peer is checked by its identifier only.")
         }
-        return requirement(teamID: team)
+        return requirement(teamID: team, identifiers: identifiers)
     }
 
     private static func ownTeamID() -> String? {

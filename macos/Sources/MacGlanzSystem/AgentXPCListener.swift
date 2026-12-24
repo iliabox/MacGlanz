@@ -5,19 +5,23 @@ import Foundation
 import MacGlanzCore
 
 /// The main app's side of the agent channel (SPEC-010 REQ-MBA-04, contract `MacGlanzAgent.v1`).
-/// The agent gets the status as JSON bytes and can ask for the report window; it never gets scan
-/// results or files. `NSXPCListener` does not retain its delegate, so the owner must keep this object.
+/// The agent gets the status as JSON bytes and can ask for the report window; the MCP server asks
+/// whether the person said yes to something. Neither gets scan results or files.
+/// `NSXPCListener` does not retain its delegate, so the owner must keep this object.
 public final class AgentXPCListener: NSObject, NSXPCListenerDelegate, AgentXPCRemote, Sendable {
     private nonisolated(unsafe) let listener: NSXPCListener
     private let currentStatus: @Sendable () async -> AgentStatus
     private let showReport: @Sendable () async -> Void
     private let peerRequirement: String?
+    private let approvals: any HumanApprovalChecking
 
     /// `peerRequirement`: see `AgentCheckInListener`; nil accepts any local process, for tests only.
     public init(
         listener: NSXPCListener, peerRequirement: String? = nil, status: @escaping @Sendable () async -> AgentStatus,
-        showReport: @escaping @Sendable () async -> Void
+        showReport: @escaping @Sendable () async -> Void,
+        approvals: any HumanApprovalChecking = HumanApprovals()
     ) {
+        self.approvals = approvals
         self.peerRequirement = peerRequirement
         self.listener = listener
         currentStatus = status
@@ -63,6 +67,12 @@ public final class AgentXPCListener: NSObject, NSXPCListenerDelegate, AgentXPCRe
         Task { [showReport] in
             await showReport()
             reply()
+        }
+    }
+
+    public func isApproved(_ key: String, reply: @escaping @Sendable (Bool) -> Void) {
+        Task { [approvals] in
+            reply(await approvals.isApproved(key))
         }
     }
 }

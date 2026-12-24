@@ -9,9 +9,12 @@ struct ConfirmationGate: Sendable {
     let confirmations: ConfirmationService
     let policies: any AgentPolicyStoring
     let approvals: any AgentApprovalBridging
+    /// The yes comes from the running app, never from a file.
+    let human: any HumanApprovalChecking
 
     /// Puts a request on the human's screen.
-    func publish(_ request: PendingAgentRequest) throws {
+    func publish(_ request: PendingAgentRequest, token: String) throws {
+        confirmations.bind(approvalKey: request.approvalKey, to: token)
         try approvals.publish(request)
     }
 
@@ -20,7 +23,7 @@ struct ConfirmationGate: Sendable {
     /// typed in the chat: a guessed code is worth nothing before the human has approved.
     func authorize(
         _ pending: ConfirmationService.Pending, actionHash: String, humanCode: String?, policyID: String?
-    ) throws -> AgentPolicy? {
+    ) async throws -> AgentPolicy? {
         let decision = approvals.decision(for: pending.code).flatMap {
             $0.answersRequest(from: pending.issuedAt) ? $0 : nil
         }
@@ -28,15 +31,22 @@ struct ConfirmationGate: Sendable {
             confirmations.cancel(code: pending.code)
             throw MCPError("CONFIRMATION_REQUIRED", "The human cancelled this in MacGlanz. Ask them before you plan it again.")
         }
-        if let id = policyID.flatMap({ UUID(uuidString: $0) }), let policy = try? policies.activePolicy(id: id) {
+        let named = policyID.flatMap({ UUID(uuidString: $0) }).flatMap { try? policies.activePolicy(id: $0) }
+        if let policy = named, await human.isApproved(policy.approvalKey) {
             guard confirmations.consume(token: pending.token, actionHash: actionHash) else { throw Self.usedToken }
             withdraw(pending)
             return policy
         }
-        guard decision?.approved == true, let humanCode else {
+        var approved = false
+        if let humanCode, !humanCode.isEmpty, let key = confirmations.approvalKey(for: pending.token) {
+            approved = await human.isApproved(key)
+        }
+        guard approved, let humanCode else {
+            let policyHint = named == nil ? "" : " The policy is not allowed yet: the human allows it in the MacGlanz menu bar."
             throw MCPError("CONFIRMATION_REQUIRED",
                            "Ask the human to press Approve in MacGlanz and to type the code it then shows in the chat; "
-                               + "pass that code as humanCode (or use a policyId).")
+                               + "pass that code as humanCode (or use a policyId). MacGlanz can pass on their answer only "
+                               + "while it runs with its menu bar helper on." + policyHint)
         }
         switch confirmations.check(humanCode: humanCode, token: pending.token, actionHash: actionHash) {
         case .accepted:

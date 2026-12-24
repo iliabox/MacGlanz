@@ -10,6 +10,8 @@ public enum AppConstants {
     public static let bundleID = "dev.aistra.macglanz"
     /// The menu bar agent's bundle id (`project.yml`); only it and the app may talk over XPC.
     public static let agentBundleID = "dev.aistra.macglanz.agent"
+    /// The signing identifier of `macglanz-mcp`, which asks the app for the person's answers.
+    public static let mcpBundleID = "dev.aistra.macglanz.mcp"
     /// The version of this code, for the bare binaries: they have no Info.plist. The release stops when
     /// its tag differs, and a test keeps `MARKETING_VERSION` in project.yml equal.
     public static let version = "1.1.1"
