@@ -52,6 +52,22 @@ final class LeftoverLocatorTests: XCTestCase {
         XCTAssertEqual(locator.leftovers(for: app).map(\.match), [.name, .bundleID, .bundleID, .name])
     }
 
+    func testDataFiledUnderTheExactBundleIDIsFound() {
+        let fileSystem = MockFileStore()
+        let library = "/Users/test/Library"
+        for path in [
+            "\(library)/Application Support/com.example.Atlas/db", "\(library)/HTTPStorages/com.example.Atlas/httpstorages.sqlite",
+            "\(library)/HTTPStorages/com.example.Atlas.binarycookies", "\(library)/WebKit/com.example.Atlas/WebsiteData/x",
+            "\(library)/HTTPStorages/com.example.Atlas.helper/x", "\(library)/WebKit/com.example/x",
+            "\(library)/Group Containers/ABCDE12345.com.example.Atlas/x", "\(library)/WebKit/Atlas/x"
+        ] { fileSystem.addFile(path, size: 1) }
+
+        XCTAssertEqual(locate(fileSystem, app), [
+            "\(library)/Application Support/com.example.Atlas", "\(library)/HTTPStorages/com.example.Atlas",
+            "\(library)/HTTPStorages/com.example.Atlas.binarycookies", "\(library)/WebKit/com.example.Atlas"
+        ])
+    }
+
     func testSizesAreCounted() {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Library/Caches/com.example.Atlas/a", size: 10)

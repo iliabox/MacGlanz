@@ -126,4 +126,16 @@ final class ProtectedPathsTests: XCTestCase {
             "one app's own folder may still go"
         )
     }
+
+    /// Every app keeps its web data in these, so only an app's own item inside may ever go.
+    func testTheWebDataFoldersAreProtectedAsAWholeAndMayStillRootARule() {
+        let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+        for folder in ["HTTPStorages", "WebKit"] {
+            let whole = home.appending(path: "Library/\(folder)", directoryHint: .isDirectory)
+            XCTAssertTrue(ProtectedPaths.isProtected(whole, homeDirectory: home), folder)
+            XCTAssertFalse(ProtectedPaths.isProtected(whole.appending(component: "com.example.App"), homeDirectory: home), folder)
+            XCTAssertTrue(ProtectedPaths.canBeRuleRoot(whole, homeDirectory: home), folder)
+            XCTAssertTrue(ProtectedPaths.canEnter(whole, homeDirectory: home), folder)
+        }
+    }
 }

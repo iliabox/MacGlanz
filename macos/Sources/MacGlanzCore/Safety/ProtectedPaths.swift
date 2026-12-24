@@ -23,7 +23,7 @@ public enum ProtectedPaths {
     /// whole folder never. A rule may start from them, as the bundled rule for `~/Library/Logs` does.
     static let sharedLibraryFolders = [
         "Application Support", "Caches", "Containers", "Group Containers", "Preferences", "Saved Application State",
-        "LaunchAgents", "Logs", "Developer"
+        "LaunchAgents", "Logs", "Developer", "HTTPStorages", "WebKit"
     ]
 
     /// Personal data in the home folder, read-only with everything below (owner decision, 2026-12-12).

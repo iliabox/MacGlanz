@@ -15,11 +15,18 @@ public struct LeftoverLocator: LeftoverLocating {
         var suffix = ""
     }
 
+    /// A bundle id place comes before the name place in the same folder, so an app whose name is its
+    /// bundle id is listed once, as found by the id. Group Containers are not guessed: a group's id
+    /// does not follow from the bundle id.
     private static let places = [
+        Place(folder: "Application Support", key: .bundleID),
         Place(folder: "Application Support", key: .name),
         Place(folder: "Caches", key: .bundleID),
         Place(folder: "Caches", key: .name),
         Place(folder: "Containers", key: .bundleID),
+        Place(folder: "HTTPStorages", key: .bundleID),
+        Place(folder: "HTTPStorages", key: .bundleID, suffix: ".binarycookies"),
+        Place(folder: "WebKit", key: .bundleID),
         Place(folder: "Preferences", key: .bundleID, suffix: ".plist"),
         Place(folder: "LaunchAgents", key: .bundleID, suffix: ".plist"),
         Place(folder: "Logs", key: .name),
