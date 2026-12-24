@@ -22,8 +22,8 @@ public struct AboutView: View {
                 .font(.title.bold())
             versionText
                 .font(.callout)
-            if let edition = BuildFlavor.editionLine {
-                Text(edition)
+            if BuildFlavor.isMAS {
+                Text(loc("Mac App Store edition — reduced feature set"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -20,9 +20,4 @@ public enum BuildFlavor {
     static func isMAS(infoDictionary: [String: Any]?) -> Bool {
         infoDictionary?[editionKey] as? String == "app-store"
     }
-
-    /// The edition line shown in About / Settings, e.g. "Mac App Store edition".
-    public static var editionLine: String? {
-        isMAS ? "Mac App Store edition — reduced feature set" : nil
-    }
 }

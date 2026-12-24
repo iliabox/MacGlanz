@@ -41,6 +41,46 @@
         }
       }
     },
+    "Mac App Store edition — reduced feature set" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-App-Store-Edition – eingeschränkter Funktionsumfang"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edición de la Mac App Store: funciones reducidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Édition Mac App Store — fonctionnalités réduites"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edizione Mac App Store: funzioni ridotte"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edição da Mac App Store — funcionalidades reduzidas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редакція з Mac App Store — скорочений набір функцій"
+          }
+        }
+      }
+    },
     "This App Store edition comes under separate terms from the rights holder. The open-source code is licensed under GPL-3.0-only." : {
       "localizations" : {
         "de" : {
