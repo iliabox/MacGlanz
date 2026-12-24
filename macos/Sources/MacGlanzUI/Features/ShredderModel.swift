@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import Foundation
-import MacGlanzClean
 import MacGlanzCore
 import Observation
 

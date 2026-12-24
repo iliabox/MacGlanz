@@ -63,7 +63,7 @@ jobs:
         # `warning:` line in the output (SwiftPM, linker, resources) also fails the step.
         run: |
           set -o pipefail
-          swift build 2>&1 | tee build.log
+          swift build --explicit-target-dependency-import-check error 2>&1 | tee build.log
           if grep -nE '(^|[^a-z])warning:' build.log; then echo "::error::warnings in build output"; exit 1; fi
 
       - name: Run tests with code coverage (TDD gate)
