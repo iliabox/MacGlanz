@@ -22,7 +22,7 @@ public enum CLIParser {
 }
 
 /// How one command is written on the command line.
-protocol CommandSyntax {
+protocol CommandSyntax: SendableMetatype {
     static var name: String { get }
     /// Reads what follows the command's name.
     static func parse(_ rest: inout Arguments) throws(UsageError) -> CLICommand
