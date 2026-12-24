@@ -5,14 +5,16 @@
       "summary": "Crash and diagnostic reports",
       "safety": "caution",
       "rootPath": "~/Library/Logs/DiagnosticReports",
-      "pattern": "**"
+      "pattern": "**",
+      "minAgeDays": 7
     },
     {
       "id": "user.logs",
       "summary": "User application logs",
       "safety": "safe",
       "rootPath": "~/Library/Logs",
-      "pattern": "**"
+      "pattern": "**",
+      "minAgeDays": 7
     }
   ]
 }

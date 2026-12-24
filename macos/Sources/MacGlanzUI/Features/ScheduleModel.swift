@@ -92,7 +92,7 @@ public final class ScheduleModel {
         if dependencies.preferences.schedule.autoClean {
             let policy = AutoCleanPolicy(capBytes: dependencies.restrictions.cap(AutoCleanPolicy.defaultCapBytes))
             let (items, rules, index) = (junkItems, dependencies.rules, dependencies.diskIndex)
-            let conditions = AutoCleanConditions(activity: dependencies.activity)
+            let conditions = AutoCleanConditions(activity: dependencies.activity, index: index, now: now)
             // SPEC-022 REQ-SEC-06: sizes are measured again right now, off the main thread.
             let selection = await Task.detached {
                 policy.select(items, rules: rules, conditions: conditions, measure: { index.measure(of: $0.path) })

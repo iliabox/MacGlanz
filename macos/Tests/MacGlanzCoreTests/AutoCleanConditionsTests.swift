@@ -50,4 +50,30 @@ final class AutoCleanConditionsTests: XCTestCase {
             XCTAssertEqual(selection.reportedOnly.isEmpty, cleaned)
         }
     }
+
+    func testARuleWithAMinimumAgeLeavesNewerItems() throws {
+        let rules = try rules(#""minAgeDays": 7"#, root: "~/Library/Logs")
+
+        let selection = AutoCleanPolicy().select([item("/Users/test/Library/Logs/App")], rules: rules)
+
+        XCTAssertEqual(selection.toClean, [], "nothing says how old it is")
+    }
+
+    private struct Ages: DiskIndexing {
+        let newest: Date?
+        func size(of path: URL) -> Int64 { 1 }
+        func newestChange(of path: URL) -> Date? { newest }
+    }
+
+    func testOnlyWhatIsOldEnoughIsTaken() throws {
+        let rules = try rules(#""minAgeDays": 7"#, root: "~/Library/Logs")
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        for (days, cleaned) in [(8.0, true), (7.0, true), (6.9, false)] {
+            let conditions = AutoCleanConditions(index: Ages(newest: now - days * 86_400), now: now)
+
+            let selection = AutoCleanPolicy().select([item("/Users/test/Library/Logs/App")], rules: rules, conditions: conditions)
+
+            XCTAssertEqual(!selection.toClean.isEmpty, cleaned, "\(days)")
+        }
+    }
 }

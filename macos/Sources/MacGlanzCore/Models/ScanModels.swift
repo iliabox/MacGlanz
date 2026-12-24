@@ -140,10 +140,13 @@ public protocol DiskIndexing: Sendable {
     /// The size right now, and whether it is the whole size: `complete` is false when the walk hit
     /// its depth limit or could not read a folder, so `bytes` may be too small (SPEC-022 REQ-SEC-06).
     func measure(of path: URL) -> (bytes: Int64, complete: Bool)
+    /// When the newest file in the item was changed; nil when any part of it cannot tell.
+    func newestChange(of path: URL) -> Date?
 }
 
 extension DiskIndexing {
     public func measure(of path: URL) -> (bytes: Int64, complete: Bool) { (size(of: path), true) }
+    public func newestChange(of path: URL) -> Date? { nil }
 }
 
 /// Builds the scan modules by name, for the app and the `macglanz-cli` command (SPEC-011 REQ-CLI-02).

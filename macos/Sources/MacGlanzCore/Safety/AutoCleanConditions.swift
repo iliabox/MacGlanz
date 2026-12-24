@@ -16,8 +16,20 @@ public protocol ActivityChecking: Sendable {
 public struct AutoCleanConditions: Sendable {
     let activity: (any ActivityChecking)?
 
-    public init(activity: (any ActivityChecking)? = nil) {
+    let index: (any DiskIndexing)?
+    let now: Date
+
+    public init(activity: (any ActivityChecking)? = nil, index: (any DiskIndexing)? = nil, now: Date = Date()) {
         self.activity = activity
+        self.index = index
+        self.now = now
+    }
+
+    /// True unless the rule asks for no age, or everything in the item is known to be that old.
+    func isTooNew(_ path: URL, for rule: PathRule) -> Bool {
+        guard let days = rule.minAgeDays else { return false }
+        guard let changed = index?.newestChange(of: path) else { return true }
+        return now.timeIntervalSince(changed) < TimeInterval(days) * 86_400
     }
 
     /// True unless every program the rule names is known to be closed.

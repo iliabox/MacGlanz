@@ -44,7 +44,7 @@ public struct AutoCleanPolicy: Sendable, Equatable {
             }
             let isInUse = inUse[rule.id] ?? conditions.isInUse(rule)
             inUse[rule.id] = isInUse
-            guard !isInUse else {
+            guard !isInUse, !conditions.isTooNew(item.path, for: rule) else {
                 reported.append(item)
                 continue
             }

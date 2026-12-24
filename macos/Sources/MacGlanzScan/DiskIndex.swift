@@ -43,6 +43,37 @@ public struct DiskIndex: DiskIndexing {
         return (bytes, walk.complete && !Task.isCancelled)
     }
 
+    /// The newest change among the files in a folder, or of the folder itself when it holds none.
+    /// Links are not followed and do not count.
+    public func newestChange(of path: URL) -> Date? {
+        guard let newest = newest(in: path, depth: 0) else { return nil }
+        return newest.file ?? (try? fileSystem.attributes(of: path))?.modifiedAt
+    }
+
+    /// `file` is nil for a folder without files.
+    private struct Newest {
+        let file: Date?
+    }
+
+    /// Nil when something cannot be read.
+    private func newest(in path: URL, depth: Int) -> Newest? {
+        guard !Task.isCancelled, let attributes = try? fileSystem.attributes(of: path) else { return nil }
+        switch attributes.kind {
+        case .file:
+            return attributes.modifiedAt.map { Newest(file: $0) }
+        case .directory:
+            guard depth < Self.maxDepth, let children = try? fileSystem.contentsOfDirectory(at: path) else { return nil }
+            var latest: Date?
+            for child in children {
+                guard let found = newest(in: child, depth: depth + 1) else { return nil }
+                latest = [latest, found.file].compactMap { $0 }.max()
+            }
+            return Newest(file: latest)
+        case .symbolicLink, .other:
+            return Newest(file: nil)
+        }
+    }
+
     /// Whether anything was left out of the sum.
     private struct Walk {
         var complete = true

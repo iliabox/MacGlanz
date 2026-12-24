@@ -61,7 +61,7 @@ final class CleanTool: MCPTool {
             // Trust tier 3 (REQ-MCP-13): safe rules only, within the policy cap (and maxBytes).
             let cap = restrictions.cap(min(policy.capBytes, try arguments.int64("maxBytes") ?? policy.capBytes))
             let measure = diskIndex.map { index in { (item: ScanItem) in index.measure(of: item.path) } }
-            let conditions = AutoCleanConditions(activity: activity)
+            let conditions = AutoCleanConditions(activity: activity, index: diskIndex, now: clock.now())
             let selection = AutoCleanPolicy(capBytes: cap).select(items, rules: try rules(), conditions: conditions, measure: measure)
             authorized = selection.toClean
         } else {

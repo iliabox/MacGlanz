@@ -31,6 +31,8 @@ public struct PathRule: Rule, Encodable, Hashable {
     public let skipWhileRunning: [String]?
     /// Process names that mean the same, for tools that are not apps (`xcodebuild`).
     public let skipWhileProcess: [String]?
+    /// An automatic clean takes an item only when nothing in it changed for this many days.
+    public let minAgeDays: Int?
     /// `rootPath` with `~` expanded.
     public let root: URL
     /// Name of the rule file without extension (`xcode`, `browsers`…); empty for rules built in code.
@@ -38,7 +40,7 @@ public struct PathRule: Rule, Encodable, Hashable {
     private let glob: Glob
 
     private enum CodingKeys: String, CodingKey {
-        case id, summary, safety, rootPath, pattern, skipWhileRunning, skipWhileProcess
+        case id, summary, safety, rootPath, pattern, skipWhileRunning, skipWhileProcess, minAgeDays
     }
 
     /// Validates every field and throws `RuleError.invalidRule` on the first problem (REQ-RUL-04).
@@ -51,6 +53,7 @@ public struct PathRule: Rule, Encodable, Hashable {
         source: String = "",
         skipWhileRunning: [String]? = nil,
         skipWhileProcess: [String]? = nil,
+        minAgeDays: Int? = nil,
         homeDirectory: URL
     ) throws {
         try Self.validate(id: id, summary: summary, pattern: pattern)
@@ -69,6 +72,7 @@ public struct PathRule: Rule, Encodable, Hashable {
         self.pattern = pattern
         self.skipWhileRunning = skipWhileRunning
         self.skipWhileProcess = skipWhileProcess
+        self.minAgeDays = minAgeDays
         self.root = root
         self.source = source
         self.glob = Glob(pattern)
