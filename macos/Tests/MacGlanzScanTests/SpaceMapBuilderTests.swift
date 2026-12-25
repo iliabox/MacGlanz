@@ -134,4 +134,32 @@ final class SpaceMapBuilderTests: XCTestCase {
         XCTAssertNil(startup.root.children.first { $0.name == "Volumes" })
         XCTAssertEqual(external.root.size, 1000)
     }
+
+    /// Simulator runtimes are disks mounted inside ordinary folders: their image file is already
+    /// counted where it lies, so walking into them would count the space twice.
+    func testAMountedDiskInsideAFolderIsLeftOut() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Library/own", size: 5)
+        fileSystem.addVolume("/Library/Developer/Image")
+        fileSystem.addFile("/Library/Developer/Image/runtime", size: 1000)
+
+        let map = await build(fileSystem, root: "/Library")
+
+        XCTAssertEqual(map.root.size, 5)
+        XCTAssertEqual(map.root.children.map(\.name), ["own"])
+        XCTAssertEqual(map.warnings, [], "another disk is not a missing part of this folder")
+    }
+
+    func testAMountedDiskChosenAsTheRootIsMeasured() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addVolume("/Library/Developer/Image")
+        fileSystem.addFile("/Library/Developer/Image/runtime", size: 1000)
+        fileSystem.addVolume("/Library/Developer/Image/inner")
+        fileSystem.addFile("/Library/Developer/Image/inner/file", size: 30)
+
+        let map = await build(fileSystem, root: "/Library/Developer/Image")
+
+        XCTAssertEqual(map.root.size, 1000, "the chosen disk, without the disks mounted inside it")
+        XCTAssertEqual(map.root.children.map(\.name), ["runtime"])
+    }
 }

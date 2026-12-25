@@ -48,7 +48,8 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
         var warnings: [String] = []
     }
 
-    /// nil for links, ignored paths and anything that cannot be read as a file or folder.
+    /// nil for links, ignored paths, disks mounted below the root and anything that cannot be
+    /// read as a file or folder.
     private func node(at path: URL, depth: Int, walk: inout Walk) -> SpaceNode? {
         guard !Task.isCancelled, !walk.ignore.isIgnored(path: path),
               !walk.skipped.contains(PathMath.path(of: path)) else { return nil }
@@ -59,6 +60,9 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
             if depth == 0 { walk.warnings.append("Could not read \(PathMath.path(of: path)): \(String(describing: error))") }
             return nil
         }
+        // A disk mounted inside a folder (a simulator image, say) has its own space: its file on
+        // this disk is counted where it lies.
+        if depth > 0, attributes.isVolume { return nil }
         switch attributes.kind {
         case .file:
             return SpaceNode(path: path, size: attributes.size, kind: .file, isProtected: isProtected(path))
