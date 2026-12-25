@@ -140,7 +140,8 @@ public protocol DiskIndexing: Sendable {
     /// The size right now, and whether it is the whole size: `complete` is false when the walk hit
     /// its depth limit or could not read a folder, so `bytes` may be too small (SPEC-022 REQ-SEC-06).
     func measure(of path: URL) -> (bytes: Int64, complete: Bool)
-    /// `measure(of:)` with the `excluded` folders inside `path` left out.
+    /// `measure(of:)` with the `excluded` folders inside `path` left out, for showing how space is
+    /// used: here a folder that does not exist is a complete zero.
     func measure(of path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool)
     /// When the newest file in the item was changed; nil when any part of it cannot tell.
     func newestChange(of path: URL) -> Date?

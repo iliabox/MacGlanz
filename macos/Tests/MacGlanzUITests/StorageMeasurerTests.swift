@@ -54,6 +54,62 @@ final class StorageMeasurerTests: XCTestCase {
         XCTAssertEqual(sizes["other"], 10_000)
     }
 
+    private func segments(_ fileSystem: MockFileStore) async -> [String: StorageSegment] {
+        let list = await StorageMeasurer.measureCategories(home: home, index: DiskIndex(fileSystem: fileSystem), used: 10_000_000_000)
+        return Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
+    }
+
+    func testAFolderThatCannotBeReadShowsNoMadeUpSizeAndStaysInOther() async throws {
+        // The folder itself lists, but the photo library inside it is closed.
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/me/Pictures/stray", size: 8_192)
+        fileSystem.addUnreadableDirectory("/Users/me/Pictures/Library.photoslibrary")
+        fileSystem.addUnreadableDirectory("/Users/me/Documents")
+
+        let found = await segments(fileSystem)
+
+        for id in ["photos", "documents"] {
+            let segment = try XCTUnwrap(found[id])
+            XCTAssertEqual(segment.access, .denied, id)
+            XCTAssertEqual(segment.size, 0, id)
+            XCTAssertEqual(segment.sizeText, "No access", id)
+        }
+        XCTAssertEqual(found["other"]?.size, 10_000_000_000, "the unread bytes are part of Other")
+    }
+
+    func testAPartlyReadableFolderSaysSo() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/me/Music/song", size: 5_000_000)
+        fileSystem.addUnreadableDirectory("/Users/me/Music/closed")
+        fileSystem.addFile("/Users/me/Library/cache", size: 5_000_000)
+        fileSystem.addUnreadableDirectory("/Users/me/Library/closed")
+
+        let found = await segments(fileSystem)
+
+        XCTAssertEqual(found["music"]?.access, .partial)
+        XCTAssertEqual(found["music"]?.size, 5_000_000)
+        XCTAssertTrue(found["music"]?.sizeText.contains("partly readable") == true)
+        XCTAssertEqual(found["appData"]?.access, .full, "some closed folders are normal in a Library")
+    }
+
+    func testOtherUsersFoldersThatAreClosedAreNotGivenASize() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/other/public", size: 5_000_000)
+        fileSystem.addUnreadableDirectory("/Users/other/Documents")
+
+        let found = await segments(fileSystem)
+
+        XCTAssertEqual(found["otherUsers"]?.access, .denied)
+        XCTAssertEqual(found["otherUsers"]?.size, 0)
+    }
+
+    func testAMissingFolderIsEmptyNotClosed() async {
+        let found = await segments(MockFileStore())
+
+        XCTAssertEqual(found["movies"]?.access, .full)
+        XCTAssertNil(found["developer"], "a Mac without Xcode has no developer files")
+    }
+
     func testOtherNeverGoesBelowZero() async {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Applications/app", size: 50)

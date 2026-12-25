@@ -36,11 +36,23 @@ public struct DiskIndex: DiskIndexing {
     }
 
     public func measure(of path: URL) -> (bytes: Int64, complete: Bool) {
-        measure(of: path, excluding: [])
+        walked(path, excluding: [])
     }
 
-    /// The excluded folders are not walked at all.
+    /// The excluded folders are not walked at all. A folder that does not exist holds nothing, so
+    /// its size is complete, unlike that of a folder that cannot be read.
     public func measure(of path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool) {
+        do {
+            _ = try fileSystem.attributes(of: path)
+        } catch MacGlanzError.notFound {
+            return (0, true)
+        } catch {
+            return (0, false)
+        }
+        return walked(path, excluding: excluded)
+    }
+
+    private func walked(_ path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool) {
         let rootPath = PathMath.path(of: path)
         let skipped = Set(Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(rootPath, of: $0) }
             + excluded.map { PathMath.path(of: $0) })

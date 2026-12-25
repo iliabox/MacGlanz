@@ -10,6 +10,16 @@ import SwiftUI
 enum StorageMeasurer {
     /// One category of the startup volume: the folders it adds up, label and color.
     struct CategoryFolder: Sendable {
+        /// What an unreadable folder inside means for the size.
+        enum Reading: Sendable {
+            /// The person's own folder: the size is marked as partial.
+            case personal
+            /// Some system-owned folders are always closed: the size is shown as measured.
+            case system
+            /// Only public leftovers can be read: no size at all.
+            case allOrNothing
+        }
+
         let id: String
         let title: String
         let paths: [URL]
@@ -18,7 +28,17 @@ enum StorageMeasurer {
         let color: Color
         /// Leaves the category out of the bar and legend when there is nothing in it.
         var isOptional = false
+        var reading = Reading.system
+
+        func access(bytes: Int64, complete: Bool) -> StorageAccess {
+            if complete { return .full }
+            // A closed folder would otherwise show the few kilobytes next to it as its size.
+            if bytes < StorageMeasurer.smallestTrustedSize || reading == .allOrNothing { return .denied }
+            return reading == .personal ? .partial : .full
+        }
     }
+
+    private static let smallestTrustedSize: Int64 = 1_000_000
 
     /// Downloaded Xcode parts that macOS keeps under `/System`, though they take data-volume space.
     private static let developerAssets = [
@@ -34,7 +54,7 @@ enum StorageMeasurer {
     static func categoryFolders(home: URL) -> [CategoryFolder] {
         let inHome = { (name: String) in home.appending(path: name, directoryHint: .isDirectory) }
         let personal = { (id: String, title: String, name: String, color: Color) in
-            CategoryFolder(id: id, title: title, paths: [inHome(name)], color: color)
+            CategoryFolder(id: id, title: title, paths: [inHome(name)], color: color, reading: .personal)
         }
         let userLibrary = inHome("Library")
         let userDeveloper = inHome("Library/Developer")
@@ -70,7 +90,7 @@ enum StorageMeasurer {
             ),
             CategoryFolder(
                 id: "otherUsers", title: loc("Other Users"), paths: [folder("/Users")],
-                excluded: [home, folder("/Users/Shared")], color: .cyan, isOptional: true
+                excluded: [home, folder("/Users/Shared")], color: .cyan, isOptional: true, reading: .allOrNothing
             )
         ]
     }
@@ -88,18 +108,28 @@ enum StorageMeasurer {
     /// independent. "Other" is whatever is left of `used`.
     static func measureCategories(home: URL, index: any DiskIndexing, used: Int64) async -> [StorageSegment] {
         let folders = categoryFolders(home: home)
-        let sizes = await withTaskGroup(of: (Int, Int64).self) { group in
+        let measured = await withTaskGroup(of: (Int, Int64, Bool).self) { group in
             for (position, category) in folders.enumerated() {
                 for path in category.paths {
-                    group.addTask { (position, index.measure(of: path, excluding: category.excluded).bytes) }
+                    group.addTask {
+                        let size = index.measure(of: path, excluding: category.excluded)
+                        return (position, size.bytes, size.complete)
+                    }
                 }
             }
-            return await group.reduce(into: [Int: Int64]()) { $0[$1.0, default: 0] += $1.1 }
+            return await group.reduce(into: [Int: (bytes: Int64, complete: Bool)]()) { sums, size in
+                let sum = sums[size.0] ?? (0, true)
+                sums[size.0] = (sum.bytes + size.1, sum.complete && size.2)
+            }
         }
         var segments = folders.enumerated().compactMap { position, category -> StorageSegment? in
-            let size = sizes[position] ?? 0
-            if category.isOptional, size == 0 { return nil }
-            return StorageSegment(id: category.id, title: category.title, size: size, color: category.color)
+            let sum = measured[position] ?? (0, true)
+            if category.isOptional, sum.bytes == 0, sum.complete { return nil }
+            let access = category.access(bytes: sum.bytes, complete: sum.complete)
+            return StorageSegment(
+                id: category.id, title: category.title, size: access == .denied ? 0 : sum.bytes,
+                color: category.color, access: access
+            )
         }
         let other = used - segments.reduce(0) { $0 + $1.size }
         if other > 0 {

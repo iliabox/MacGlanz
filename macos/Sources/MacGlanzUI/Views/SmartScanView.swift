@@ -155,8 +155,35 @@ struct StorageCard: View {
             // legend are always shown, never a plain gray track.
             StorageBar(segments: disk.effectiveStorage, capacity: disk.diskCapacity)
             StorageLegend(segments: disk.effectiveStorage, free: disk.freeSpace)
+            if disk.effectiveStorage.contains(where: { $0.access != .full }) {
+                StorageAccessNote()
+            }
         }
         .card(padding: 22)
+    }
+}
+
+/// Under the storage bar when a folder could not be read, with the way to allow it: Full Disk
+/// Access, or in the App Store edition choosing the folder.
+private struct StorageAccessNote: View {
+    @Environment(FoldersModel.self) private var folders
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(loc("What MacGlanz cannot read is counted in Other."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button(folders.hasFolderGrants ? loc("Add Folder…") : loc("Open Privacy Settings")) {
+                if folders.hasFolderGrants {
+                    FolderPicker.choose(for: folders)
+                } else if let url = OnboardingSheet.fullDiskAccessURL {
+                    openURL(url)
+                }
+            }
+            .buttonStyle(.glass)
+            .controlSize(.small)
+        }
     }
 }
 
