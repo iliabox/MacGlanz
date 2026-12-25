@@ -121,6 +121,46 @@
         }
       }
     },
+    "Could not be moved: %lld. macOS may not allow it, for example when an item belongs to another user." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht bewegt: %lld. macOS erlaubt es möglicherweise nicht, z. B. wenn ein Objekt einem anderen Benutzer gehört."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido mover: %lld. Es posible que macOS no lo permita, por ejemplo si un elemento pertenece a otro usuario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non déplacés : %lld. macOS ne l’autorise peut-être pas, par exemple si un élément appartient à un autre utilisateur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non spostati: %lld. macOS potrebbe non consentirlo, ad esempio se un elemento appartiene a un altro utente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível mover: %lld. O macOS pode não o permitir, por exemplo quando um item pertence a outro utilizador."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перемістити: %lld. macOS може це забороняти, наприклад коли об’єкт належить іншому користувачу."
+          }
+        }
+      }
+    },
     "Mac App Store edition — reduced feature set" : {
       "localizations" : {
         "de" : {
@@ -157,6 +197,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Редакція з Mac App Store — скорочений набір функцій"
+          }
+        }
+      }
+    },
+    "Nothing was moved to the Trash." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde nichts in den Papierkorb gelegt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha movido nada a la Papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été placé dans la corbeille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nulla è stato spostato nel Cestino."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi movido para o Lixo."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Кошик нічого не переміщено."
           }
         }
       }

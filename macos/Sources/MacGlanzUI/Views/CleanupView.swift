@@ -105,7 +105,11 @@ struct CleanResultBanner: View {
                 EmptyView()
             }
         case .finished(let operation):
-            banner(symbol: "checkmark.circle.fill", tint: .green, text: finishedText(operation)) {
+            let report = CleanReport(operation)
+            banner(
+                symbol: report.isWarning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill",
+                tint: report.isWarning ? .orange : .green, text: report.text
+            ) {
                 if pastCleans.canUndo(operation) {
                     Button(loc("Undo")) { session.startUndoingLastClean() }
                         .buttonStyle(.glass)
@@ -125,11 +129,6 @@ struct CleanResultBanner: View {
     private var blockedText: String {
         loc("Nothing was moved: your list of ignored items is damaged, and it may name something you want to keep.") + "\n"
             + loc("Restore or delete the file ignore.json in ~/Library/Application Support/dev.aistra.macglanz, then try again.")
-    }
-
-    private func finishedText(_ operation: CleanOperation) -> String {
-        let moved = loc("Moved to the Trash: \(operation.freedBytes.byteString)")
-        return operation.hasProblems ? moved + "\n" + loc("Some items were skipped or could not be moved.") : moved
     }
 
     private func checkText(_ operation: CleanOperation) -> String {
