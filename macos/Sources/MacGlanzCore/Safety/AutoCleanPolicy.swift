@@ -9,6 +9,9 @@ public struct AutoCleanSelection: Sendable, Equatable {
     public let reportedOnly: [ScanItem]
     /// The items the cap alone kept, also listed in `reportedOnly`.
     public let overCap: [ScanItem]
+    /// The items dropped because their program started, or could no longer be told, while sizes were
+    /// measured. Also listed in `reportedOnly`.
+    public let startedInUse: [ScanItem]
     public var reachedCap: Bool { !overCap.isEmpty }
 }
 
@@ -37,14 +40,14 @@ public struct AutoCleanPolicy: Sendable, Equatable {
         var total: Int64 = 0
         var overCap: [ScanItem] = []
         // Asked once per rule: a scan can hold thousands of items of the same one.
-        var inUse: [String: Bool] = [:]
+        var asked: [String: (rule: PathRule, inUse: Bool)] = [:]
         for item in items {
             guard let rule = Self.eligibleRule(for: item, rules: rules) else {
                 reported.append(item)
                 continue
             }
-            let isInUse = inUse[rule.id] ?? conditions.isInUse(rule)
-            inUse[rule.id] = isInUse
+            let isInUse = asked[rule.id]?.inUse ?? conditions.isInUse(rule)
+            asked[rule.id] = (rule, isInUse)
             guard !isInUse, !conditions.isTooNew(item.path, for: rule) else {
                 reported.append(item)
                 continue
@@ -68,7 +71,14 @@ public struct AutoCleanPolicy: Sendable, Equatable {
             total += size
             toClean.append(item)
         }
-        return AutoCleanSelection(toClean: toClean, reportedOnly: reported, overCap: overCap)
+        // Measuring can take long: ask again, with nothing remembered, just before the items are handed over.
+        let started = Set(asked.values.filter { !$0.inUse && conditions.isInUse($0.rule) }.map(\.rule.id))
+        let isStarted = { (item: ScanItem) in item.ruleID.map(started.contains) ?? false }
+        let startedInUse = toClean.filter(isStarted)
+        return AutoCleanSelection(
+            toClean: toClean.filter { !isStarted($0) }, reportedOnly: reported + startedInUse,
+            overCap: overCap.filter { !isStarted($0) }, startedInUse: startedInUse
+        )
     }
 
     /// A `safe` rule reports the item's path under the same id (SPEC-022 REQ-SEC-01: the id written in a

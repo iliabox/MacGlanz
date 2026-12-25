@@ -25,14 +25,16 @@ extension MCPServices {
         maxItemsPerClean: Int = 10_000,
         maxItemsPerScan: Int = 1_000,
         restrictions: CleanRestrictions = .none,
-        diskIndex: (any DiskIndexing)? = nil
+        diskIndex: (any DiskIndexing)? = nil,
+        activity: (any ActivityChecking)? = nil
     ) {
         self.init(
             scanning: .init(
                 modules: modules, rules: rules, duplicates: duplicates, maxItemsPerScan: maxItemsPerScan
             ),
             cleaning: .init(
-                cleaner: cleaner, history: history, restrictions: restrictions, diskIndex: diskIndex, maxItemsPerClean: maxItemsPerClean
+                cleaner: cleaner, history: history, restrictions: restrictions, diskIndex: diskIndex, activity: activity,
+                maxItemsPerClean: maxItemsPerClean
             ),
             approval: .init(
                 policies: policies, approvals: approvals, human: human

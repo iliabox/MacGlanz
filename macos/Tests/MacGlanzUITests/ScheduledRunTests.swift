@@ -152,6 +152,45 @@ final class ScheduledRunTests: XCTestCase {
         XCTAssertEqual(fixture.trash.calls.moved, [])
     }
 
+    private func autoCleanFixture(_ preferences: InMemoryPreferencesStore, activity: StubActivity) -> JunkFixture {
+        preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))
+        return JunkFixture(now: Self.now, preferences: preferences, activity: activity)
+    }
+
+    /// The default items are Xcode build products (kept while xcodebuild runs), archives and a Safari cache,
+    /// so the first check asks twice.
+    func testAProgramStartedAfterTheFirstCheckKeepsItsItems() async throws {
+        let paths = JunkFixture.defaultItems.map(\.path)
+        let cases = [("com.apple.Safari", [paths[0], paths[1]]), ("xcodebuild", [paths[1], paths[2]])]
+        for (program, moved) in cases {
+            let activity = StubActivity()
+            activity.change(after: 2) { $0.run(program) }
+            let fixture = autoCleanFixture(InMemoryPreferencesStore(), activity: activity)
+            let model = try fixture.makeModel()
+
+            await model.scheduler.runScheduledTaskIfDue()
+
+            XCTAssertEqual(Set(fixture.trash.calls.moved), Set(moved), program)
+            let run = fixture.audit.recorded.last { $0.type == .scheduleRun }
+            let movedBytes = JunkFixture.defaultItems.filter { moved.contains($0.path) }.reduce(0) { $0 + $1.size }
+            XCTAssertEqual(run?.details["cleanedBytes"], "\(movedBytes)", program)
+            XCTAssertNil(run?.details["overCapBytes"], program)
+        }
+    }
+
+    func testTurningAutoCleanOffDuringTheSecondCheckMovesNothing() async throws {
+        let preferences = InMemoryPreferencesStore()
+        let activity = StubActivity()
+        let off = ScheduleSettings(lastRun: Self.twoDaysAgo)
+        activity.change(after: 2) { _ in preferences.setSchedule(off) }
+        let fixture = autoCleanFixture(preferences, activity: activity)
+        let model = try fixture.makeModel()
+
+        await model.scheduler.runScheduledTaskIfDue()
+
+        XCTAssertEqual(fixture.trash.calls.moved, [])
+    }
+
     func testNothingFoundMeansNoNotification() async throws {
         let fixture = fixture(ScheduleSettings(frequency: .weekly, lastRun: nil), items: [])
         let model = try fixture.makeModel()
