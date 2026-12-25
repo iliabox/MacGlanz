@@ -12,7 +12,8 @@ struct JunkReviewList: View {
 
     var body: some View {
         let items = cleanup.reviewItems(in: categoryID)
-        VStack(alignment: .leading, spacing: 0) {
+        // Lazy: a category can hold thousands of files, and building every row froze the window.
+        LazyVStack(alignment: .leading, spacing: 0) {
             if items.isEmpty {
                 Text(loc("Nothing found here. Run a scan to see the items."))
                     .font(.callout)
