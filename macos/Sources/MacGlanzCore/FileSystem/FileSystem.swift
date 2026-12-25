@@ -17,11 +17,14 @@ public struct FileAttributes: Sendable, Equatable {
     public let size: Int64
     /// Last change of the content, when known.
     public let modifiedAt: Date?
+    /// A folder where another disk is mounted.
+    public let isVolume: Bool
 
-    public init(kind: Kind, size: Int64 = 0, modifiedAt: Date? = nil) {
+    public init(kind: Kind, size: Int64 = 0, modifiedAt: Date? = nil, isVolume: Bool = false) {
         self.kind = kind
         self.size = size
         self.modifiedAt = modifiedAt
+        self.isVolume = isVolume
     }
 }
 

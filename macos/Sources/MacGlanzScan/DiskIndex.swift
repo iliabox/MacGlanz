@@ -88,6 +88,9 @@ public struct DiskIndex: DiskIndexing {
         case .file:
             return attributes.size
         case .directory:
+            // A disk mounted inside the folder (a simulator image, say) has its own space: its
+            // file on this disk is counted where it lies.
+            if depth > 0, attributes.isVolume { return 0 }
             guard depth < Self.maxDepth, let children = try? fileSystem.contentsOfDirectory(at: path) else {
                 walk.complete = false
                 return 0

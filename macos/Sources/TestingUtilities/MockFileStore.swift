@@ -41,6 +41,7 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         var identities: [String: FileIdentity] = [:]
         var hardLinked: Set<String> = []
         var sparse: Set<String> = []
+        var volumes: Set<String> = []
     }
 
     private let state = Mutex(State())
@@ -96,10 +97,18 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         _ = state.withLock { $0.sparse.insert(PathMath.normalized(path)) }
     }
 
+    /// A folder where another disk is mounted (test setup).
+    public func addVolume(_ path: String) {
+        addDirectory(path)
+        _ = state.withLock { $0.volumes.insert(PathMath.normalized(path)) }
+    }
+
     // MARK: - FileSystemProviding
 
     public func attributes(of url: URL) throws -> FileAttributes {
-        switch state.withLock({ $0.nodes[PathMath.path(of: url)] }) {
+        let path = PathMath.path(of: url)
+        if state.withLock({ $0.volumes.contains(path) }) { return FileAttributes(kind: .directory, isVolume: true) }
+        switch state.withLock({ $0.nodes[path] }) {
         case let .file(size, modifiedAt): return FileAttributes(kind: .file, size: size, modifiedAt: modifiedAt)
         case let .fileData(data): return FileAttributes(kind: .file, size: Int64(data.count))
         case .directory, .unreadableDirectory: return FileAttributes(kind: .directory)

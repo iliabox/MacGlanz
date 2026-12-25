@@ -58,6 +58,21 @@ final class DiskIndexTests: XCTestCase {
         XCTAssertEqual(index.size(of: URL(filePath: "/System/Volumes")), 1000)
     }
 
+    func testAMountedDiskInsideAFolderIsNotCounted() {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Library/own", size: 5)
+        fileSystem.addVolume("/Library/Developer/Image")
+        fileSystem.addFile("/Library/Developer/Image/runtime", size: 1000)
+        let index = DiskIndex(fileSystem: fileSystem)
+
+        let library = index.measure(of: URL(filePath: "/Library"))
+
+        XCTAssertEqual(library.bytes, 5)
+        XCTAssertTrue(library.complete, "another disk is not a missing part of this folder")
+        // Measuring the mounted disk itself still works.
+        XCTAssertEqual(index.size(of: URL(filePath: "/Library/Developer/Image")), 1000)
+    }
+
     func testAlert22_DeepTreeIsIncomplete() {
         let fileSystem = MockFileStore()
         let nested = (0..<70).map { "d\($0)" }.joined(separator: "/")
