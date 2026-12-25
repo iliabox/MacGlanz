@@ -40,6 +40,10 @@ enum StorageMeasurer {
 
     private static let smallestTrustedSize: Int64 = 1_000_000
 
+    /// The named system colors that are left look like the ones already taken.
+    private static let olive = Color(red: 0.55, green: 0.62, blue: 0.20)
+    private static let maroon = Color(red: 0.62, green: 0.25, blue: 0.36)
+
     /// Downloaded Xcode parts that macOS keeps under `/System`, though they take data-volume space.
     private static let developerAssets = [
         "iOSSimulatorRuntime", "watchOSSimulatorRuntime", "appleTVOSSimulatorRuntime", "xrOSSimulatorRuntime",
@@ -86,11 +90,11 @@ enum StorageMeasurer {
         ] + personalFolders + [
             CategoryFolder(
                 id: "homeFiles", title: loc("Other Home Files"), paths: [home],
-                excluded: [userLibrary] + personalFolders.flatMap(\.paths), color: .red, isOptional: true
+                excluded: [userLibrary] + personalFolders.flatMap(\.paths), color: olive, isOptional: true
             ),
             CategoryFolder(
                 id: "otherUsers", title: loc("Other Users"), paths: [folder("/Users")],
-                excluded: [home, folder("/Users/Shared")], color: .cyan, isOptional: true, reading: .allOrNothing
+                excluded: [home, folder("/Users/Shared")], color: maroon, isOptional: true, reading: .allOrNothing
             )
         ]
     }
