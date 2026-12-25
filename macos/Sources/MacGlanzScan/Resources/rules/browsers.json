@@ -22,7 +22,7 @@
       "safety": "safe",
       "rootPath": "~/Library/Caches/Firefox",
       "pattern": "**",
-      "skipWhileRunning": ["org.mozilla.firefox"]
+      "skipWhileRunning": ["org.mozilla.firefox", "org.mozilla.nightly", "org.mozilla.firefoxdeveloperedition"]
     }
   ]
 }
