@@ -140,6 +140,9 @@ public protocol DiskIndexing: Sendable {
     /// The size right now, and whether it is the whole size: `complete` is false when the walk hit
     /// its depth limit or could not read a folder, so `bytes` may be too small (SPEC-022 REQ-SEC-06).
     func measure(of path: URL) -> (bytes: Int64, complete: Bool)
+    /// `measure(of:)` with the `excluded` folders inside `path` left out, for showing how space is
+    /// used: here a folder that does not exist is a complete zero.
+    func measure(of path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool)
     /// When the newest file in the item was changed; nil when any part of it cannot tell.
     func newestChange(of path: URL) -> Date?
 }
@@ -147,6 +150,14 @@ public protocol DiskIndexing: Sendable {
 extension DiskIndexing {
     public func measure(of path: URL) -> (bytes: Int64, complete: Bool) { (size(of: path), true) }
     public func newestChange(of path: URL) -> Date? { nil }
+
+    /// For an index that cannot skip while it walks: the excluded folders are measured on their own
+    /// and taken away.
+    public func measure(of path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool) {
+        let whole = measure(of: path)
+        let inside = excluded.filter { PathMath.isSameOrDescendant(PathMath.path(of: $0), of: PathMath.path(of: path)) }
+        return (max(0, whole.bytes - inside.reduce(0) { $0 + measure(of: $1).bytes }), whole.complete)
+    }
 }
 
 /// Builds the scan modules by name, for the app and the `macglanz-cli` command (SPEC-011 REQ-CLI-02).

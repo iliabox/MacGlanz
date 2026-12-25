@@ -66,14 +66,14 @@ public final class DiskUsageModel {
         return storage.map { StorageSegment(id: $0.id, title: $0.title, size: Int64(Double($0.size) * scale), color: $0.color) }
     }
 
-    /// Measures the well-known top-level categories of the startup volume, off the main thread.
+    /// Measures the categories of the startup volume, off the main thread.
     /// Called after a scan so the Smart Scan storage bar shows real numbers.
     public func computeStorageCategories() async {
         guard let dependencies else { return }
         let home = dependencies.homeDirectory
         let index = dependencies.diskIndex
         let categories = await Task.detached {
-            StorageMeasurer.measureCategories(home: home, index: index)
+            await StorageMeasurer.measureCategories(home: home, index: index, used: StorageMeasurer.usedSpace())
         }.value
         storageCategories = categories
     }

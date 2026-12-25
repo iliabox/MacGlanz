@@ -36,8 +36,26 @@ public struct DiskIndex: DiskIndexing {
     }
 
     public func measure(of path: URL) -> (bytes: Int64, complete: Bool) {
+        walked(path, excluding: [])
+    }
+
+    /// The excluded folders are not walked at all. A folder that does not exist holds nothing, so
+    /// its size is complete, unlike that of a folder that cannot be read.
+    public func measure(of path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool) {
+        do {
+            _ = try fileSystem.attributes(of: path)
+        } catch MacGlanzError.notFound {
+            return (0, true)
+        } catch {
+            return (0, false)
+        }
+        return walked(path, excluding: excluded)
+    }
+
+    private func walked(_ path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool) {
         let rootPath = PathMath.path(of: path)
-        let skipped = Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(rootPath, of: $0) }
+        let skipped = Set(Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(rootPath, of: $0) }
+            + excluded.map { PathMath.path(of: $0) })
         var walk = Walk()
         let bytes = size(of: path, depth: 0, skipped: skipped, walk: &walk)
         return (bytes, walk.complete && !Task.isCancelled)
@@ -79,7 +97,7 @@ public struct DiskIndex: DiskIndexing {
         var complete = true
     }
 
-    private func size(of path: URL, depth: Int, skipped: [String], walk: inout Walk) -> Int64 {
+    private func size(of path: URL, depth: Int, skipped: Set<String>, walk: inout Walk) -> Int64 {
         guard !Task.isCancelled, let attributes = try? fileSystem.attributes(of: path) else {
             walk.complete = false
             return 0
@@ -88,6 +106,9 @@ public struct DiskIndex: DiskIndexing {
         case .file:
             return attributes.size
         case .directory:
+            // A disk mounted inside the folder (a simulator image, say) has its own space: its
+            // file on this disk is counted where it lies.
+            if depth > 0, attributes.isVolume { return 0 }
             guard depth < Self.maxDepth, let children = try? fileSystem.contentsOfDirectory(at: path) else {
                 walk.complete = false
                 return 0

@@ -9,7 +9,7 @@ import MacGlanzCore
 public struct FileManagerFileSystem: FileSystemProviding {
     static let keys: [URLResourceKey] = [
         .isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .totalFileAllocatedSizeKey, .fileSizeKey,
-        .contentModificationDateKey
+        .contentModificationDateKey, .isVolumeKey
     ]
 
     public init() {}
@@ -23,7 +23,9 @@ public struct FileManagerFileSystem: FileSystemProviding {
         }
         if values.isSymbolicLink == true { return FileAttributes(kind: .symbolicLink) }
         if values.isDirectory == true {
-            return FileAttributes(kind: .directory, modifiedAt: values.contentModificationDate)
+            return FileAttributes(
+                kind: .directory, modifiedAt: values.contentModificationDate, isVolume: values.isVolume == true
+            )
         }
         if values.isRegularFile == true {
             let size = values.totalFileAllocatedSize ?? values.fileSize ?? 0

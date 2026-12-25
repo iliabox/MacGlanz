@@ -150,18 +150,41 @@ public struct InstalledApp: Identifiable, Hashable, Sendable {
     }
 }
 
+/// How much of a storage category could be read.
+public enum StorageAccess: Sendable, Hashable {
+    case full
+    /// The size is only what could be read.
+    case partial
+    /// Nothing worth showing could be read; the bytes are counted in "Other".
+    case denied
+}
+
 /// A slice of the storage bar on the Smart Scan screen (SPEC-005).
 public struct StorageSegment: Identifiable, Hashable, Sendable {
+    /// What no category accounts for.
+    static let otherID = "other"
+
     public let id: String
     public let title: String
     public let size: Int64
     public let color: Color
+    public let access: StorageAccess
 
-    public init(id: String, title: String, size: Int64, color: Color) {
+    public init(id: String, title: String, size: Int64, color: Color, access: StorageAccess = .full) {
         self.id = id
         self.title = title
         self.size = size
         self.color = color
+        self.access = access
+    }
+
+    /// The size as the screen says it.
+    var sizeText: String {
+        switch access {
+        case .full: size.byteString
+        case .partial: loc("\(size.byteString) · partly readable")
+        case .denied: loc("No access")
+        }
     }
 }
 

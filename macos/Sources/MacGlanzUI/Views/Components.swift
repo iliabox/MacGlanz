@@ -85,12 +85,12 @@ struct StorageBar: View {
 
     var body: some View {
         GeometryReader { proxy in
-            HStack(spacing: 2) {
-                ForEach(segments) { segment in
+            HStack(spacing: StorageBarLayout.gap) {
+                ForEach(StorageBarLayout.pieces(segments, capacity: capacity, width: proxy.size.width), id: \.segment.id) { piece in
                     Rectangle()
-                        .fill(segment.color)
-                        .frame(width: width(of: segment, in: proxy.size.width))
-                        .help("\(segment.title): \(segment.size.byteString)")
+                        .fill(piece.segment.color)
+                        .frame(width: piece.width)
+                        .help("\(piece.segment.title): \(piece.segment.sizeText)")
                 }
                 Spacer(minLength: 0)
             }
@@ -100,12 +100,7 @@ struct StorageBar: View {
         .clipShape(.rect(cornerRadius: 6, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(loc("Storage by category"))
-        .accessibilityValue(segments.map { "\($0.title) \($0.size.byteString)" }.joined(separator: ", "))
-    }
-
-    private func width(of segment: StorageSegment, in total: CGFloat) -> CGFloat {
-        guard capacity > 0 else { return 0 }
-        return max(0, total * CGFloat(segment.size) / CGFloat(capacity) - 2)
+        .accessibilityValue(segments.map { "\($0.title) \($0.sizeText)" }.joined(separator: ", "))
     }
 }
 
@@ -117,17 +112,17 @@ struct StorageLegend: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), alignment: .leading)], alignment: .leading, spacing: 8) {
             ForEach(segments) { segment in
-                item(color: segment.color, title: segment.title, size: segment.size)
+                item(color: segment.color, title: segment.title, value: segment.sizeText)
             }
-            item(color: Color.secondary.opacity(0.2), title: loc("Available"), size: free)
+            item(color: Color.secondary.opacity(0.2), title: loc("Available"), value: free.byteString)
         }
     }
 
-    private func item(color: Color, title: String, size: Int64) -> some View {
+    private func item(color: Color, title: String, value: String) -> some View {
         HStack(spacing: 6) {
             RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 10, height: 10)
             Text(title)
-            Text(size.byteString).foregroundStyle(.secondary)
+            Text(value).foregroundStyle(.secondary)
         }
         .font(.caption)
         .accessibilityElement(children: .combine)
