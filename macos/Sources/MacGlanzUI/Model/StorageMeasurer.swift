@@ -8,18 +8,18 @@ import SwiftUI
 /// REQ-STO-07). Kept out of `AppModel` so the model only orchestrates; everything is `nonisolated`
 /// and runs off the main actor. No byte is counted in two categories.
 enum StorageMeasurer {
+    /// What an unreadable folder inside means for the size.
+    enum Reading: Sendable {
+        /// The person's own folder: the size is marked as partial.
+        case personal
+        /// Some system-owned folders are always closed: the size is shown as measured.
+        case system
+        /// Only public leftovers can be read: no size at all.
+        case allOrNothing
+    }
+
     /// One category of the startup volume: the folders it adds up, label and color.
     struct CategoryFolder: Sendable {
-        /// What an unreadable folder inside means for the size.
-        enum Reading: Sendable {
-            /// The person's own folder: the size is marked as partial.
-            case personal
-            /// Some system-owned folders are always closed: the size is shown as measured.
-            case system
-            /// Only public leftovers can be read: no size at all.
-            case allOrNothing
-        }
-
         let id: String
         let title: String
         let paths: [URL]
