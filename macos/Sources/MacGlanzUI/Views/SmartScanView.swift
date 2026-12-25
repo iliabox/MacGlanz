@@ -147,14 +147,17 @@ struct StorageCard: View {
                 Text(loc("Storage"))
                     .font(.headline)
                 Spacer()
-                Text(loc("\(disk.usedSpace.byteString) used · \(disk.freeSpace.byteString) available"))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                if disk.isKnown {
+                    Text(loc("\(disk.usedSpace.byteString) used · \(disk.freeSpace.byteString) available"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
             }
-            // Real categories after a scan, the preview segments before it: the bar and the
-            // legend are always shown, never a plain gray track.
+            // Real categories after a scan, one "Used" segment before it.
             StorageBar(segments: disk.effectiveStorage, capacity: disk.diskCapacity)
-            StorageLegend(segments: disk.effectiveStorage, free: disk.freeSpace)
+            if disk.isKnown {
+                StorageLegend(segments: disk.effectiveStorage, free: disk.freeSpace)
+            }
             if disk.effectiveStorage.contains(where: { $0.access != .full }) {
                 StorageAccessNote()
             }

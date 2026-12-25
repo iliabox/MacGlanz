@@ -118,11 +118,13 @@ struct DiskUsageFooter: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Macintosh HD", systemImage: "internaldrive")
                 .font(.caption.weight(.semibold))
-            ProgressView(value: Double(disk.usedSpace), total: Double(disk.diskCapacity))
-                .progressViewStyle(.linear)
-            Text(loc("\(disk.freeSpace.byteString) available of \(disk.diskCapacity.byteString)"))
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            if disk.isKnown {
+                ProgressView(value: Double(disk.usedSpace), total: Double(disk.diskCapacity))
+                    .progressViewStyle(.linear)
+                Text(loc("\(disk.freeSpace.byteString) available of \(disk.diskCapacity.byteString)"))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(12)
         .background(.fill.quaternary, in: .rect(cornerRadius: 14, style: .continuous))

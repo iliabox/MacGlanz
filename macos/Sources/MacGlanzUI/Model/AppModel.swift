@@ -64,21 +64,24 @@ public final class AppModel {
     let events: EventLog
 
     /// Real app: `AppModel(services:)` takes its junk categories from the rules.
-    /// Previews and tests: no services, sample data.
+    /// Previews and tests: no services, sample data. The real app never gets the sample storage:
+    /// its numbers would read as this Mac's.
     public init(
         services: AppServices? = nil,
         junk: [JunkCategory]? = nil,
         files: [LargeFile] = PreviewData.files,
         apps: [InstalledApp] = PreviewData.apps,
-        storage: [StorageSegment] = PreviewData.storage,
-        capacity: Int64 = PreviewData.capacity
+        storage: [StorageSegment]? = nil,
+        capacity: Int64? = nil
     ) {
         dependencies = services.map { .init($0) }
         events = EventLog(audit: services?.records.audit, clock: services?.clock ?? SystemClock())
         screens = ScreenModels(
             services: services,
             junk: junk ?? services.map { JunkCategory.categories(for: $0.cleaning.junkRules) } ?? PreviewData.junk,
-            sampleFiles: files, sampleApps: apps, storage: storage, capacity: capacity
+            sampleFiles: files, sampleApps: apps,
+            storage: storage ?? (services == nil ? PreviewData.storage : []),
+            capacity: capacity ?? (services == nil ? PreviewData.capacity : 0)
         )
         connectScreens()
     }

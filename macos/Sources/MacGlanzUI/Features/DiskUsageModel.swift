@@ -4,6 +4,7 @@
 import Foundation
 import MacGlanzCore
 import Observation
+import SwiftUI
 
 /// How full the startup disk is: the bar and numbers of Smart Scan and the sidebar.
 @MainActor
@@ -15,7 +16,7 @@ public final class DiskUsageModel {
         let homeDirectory: URL
     }
 
-    /// Sample segments, shown until the disk was read.
+    /// Sample segments of previews and tests; empty in the real app.
     public let storage: [StorageSegment]
     public let capacity: Int64
     /// Real startup-disk reading; nil until read or in previews.
@@ -29,6 +30,9 @@ public final class DiskUsageModel {
         self.capacity = capacity
         self.dependencies = dependencies
     }
+
+    /// False while there is nothing to show: the real app before the disk was read.
+    public var isKnown: Bool { diskCapacity > 0 }
 
     /// Real used space when the disk was read; otherwise the sample segments.
     public var usedSpace: Int64 {
@@ -54,16 +58,12 @@ public final class DiskUsageModel {
         diskInfo = await Task.detached { health.status().disk }.value
     }
 
-    /// The storage segments to show: real categories after a scan; before it, the preview
-    /// segments scaled to the real used space, so the bar is full and colored instead of a
-    /// mostly gray track on disks larger than the preview.
+    /// The storage segments to show: real categories after a scan. Before it only the used space
+    /// is known, so it is one segment; no category is shown that was not measured.
     public var effectiveStorage: [StorageSegment] {
         if let storageCategories { return storageCategories }
-        guard let diskInfo, diskInfo.total > 0 else { return storage }
-        let previewTotal = storage.reduce(0) { $0 + $1.size }
-        guard previewTotal > 0 else { return storage }
-        let scale = Double(max(0, diskInfo.total - diskInfo.available)) / Double(previewTotal)
-        return storage.map { StorageSegment(id: $0.id, title: $0.title, size: Int64(Double($0.size) * scale), color: $0.color) }
+        guard diskInfo != nil else { return storage }
+        return [StorageSegment(id: "used", title: loc("Used"), size: usedSpace, color: .blue)]
     }
 
     /// Measures the categories of the startup volume, off the main thread.

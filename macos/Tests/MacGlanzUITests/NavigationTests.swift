@@ -104,15 +104,32 @@ final class NavigationTests: XCTestCase {
         XCTAssertEqual(model.disk.effectiveStorage, model.disk.storage)
     }
 
-    func testPreviewSegmentsScaleToRealDiskBeforeScan() {
+    func testARealReadingShowsOnlyUsedSpaceBeforeScan() {
         let model = AppModel(junk: [], files: [], apps: [], storage: PreviewData.storage, capacity: 512 * .gigabyte)
         model.disk.diskInfo = DiskCapacity(total: 1000 * .gigabyte, available: 400 * .gigabyte)
 
-        let scaled = model.disk.effectiveStorage
+        let segments = model.disk.effectiveStorage
 
-        XCTAssertEqual(scaled.map(\.id), PreviewData.storage.map(\.id), "same categories, scaled")
-        let total = scaled.reduce(0) { $0 + $1.size }
-        XCTAssertTrue(abs(total - 600 * .gigabyte) <= 16, "preview scales to the real used space, got \(total)")
+        XCTAssertEqual(segments.map(\.id), ["used"], "nothing was measured yet, so no categories")
+        XCTAssertEqual(segments.first?.size, 600 * .gigabyte)
+    }
+
+    func testTheRealAppHasNoSampleNumbersBeforeTheDiskIsRead() throws {
+        let model = try JunkFixture().makeModel()
+
+        XCTAssertEqual(model.disk.effectiveStorage, [])
+        XCTAssertEqual(model.disk.usedSpace, 0)
+        XCTAssertEqual(model.disk.freeSpace, 0)
+        XCTAssertEqual(model.disk.diskCapacity, 0)
+        XCTAssertFalse(model.disk.isKnown)
+    }
+
+    func testPreviewsKeepTheSampleStorage() {
+        let model = AppModel()
+
+        XCTAssertEqual(model.disk.effectiveStorage, PreviewData.storage)
+        XCTAssertEqual(model.disk.diskCapacity, PreviewData.capacity)
+        XCTAssertTrue(model.disk.isKnown)
     }
 
     func testStorageCategoriesOverridePreviewWhenMeasured() {
