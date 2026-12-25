@@ -132,9 +132,11 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(ids.contains("documents"))
         XCTAssertTrue(ids.contains("downloads"))
         XCTAssertTrue(ids.contains("desktop"))
+        XCTAssertTrue(ids.contains("developer"))
+        XCTAssertTrue(ids.contains("appData"))
         // All paths are absolute
         for folder in folders {
-            XCTAssertTrue(folder.path.path.hasPrefix("/"), "\(folder.id) path is not absolute")
+            XCTAssertTrue(folder.paths.allSatisfy { $0.path.hasPrefix("/") }, "\(folder.id) path is not absolute")
         }
     }
 
