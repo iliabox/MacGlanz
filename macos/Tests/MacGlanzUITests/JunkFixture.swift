@@ -49,7 +49,7 @@ struct JunkFixture {
     let notifier = SpyNotifier()
     let approvals = StubApprovalBridge()
     let policies = StubAgentPolicyStore()
-    let activity = StubActivity()
+    let activity: StubActivity
     let cloudAnalyzer: (any CloudStorageAnalyzing)?
     let cloudEvictor: (any CloudEvicting)?
     let similarPhotoFinder: (any SimilarPhotoFinding)?
@@ -97,8 +97,9 @@ struct JunkFixture {
         snapshotStore: InMemorySnapshotStore? = nil,
         snapshotCapturer: (any SnapshotCapturing)? = nil,
         cloudAnalyzer: (any CloudStorageAnalyzing)? = nil, cloudEvictor: (any CloudEvicting)? = nil,
-        similarPhotoFinder: (any SimilarPhotoFinding)? = nil
+        similarPhotoFinder: (any SimilarPhotoFinding)? = nil, activity: StubActivity = StubActivity()
     ) {
+        self.activity = activity
         self.power = power
         self.recentItems = recentItems
         self.networkActivity = networkActivity
@@ -135,17 +136,17 @@ struct JunkFixture {
     }
 
     func rules() throws -> RuleSet {
-        let make = { (id: String, summary: String, source: String, root: String) in
+        let make = { (id: String, summary: String, source: String, root: String, apps: [String]?, processes: [String]?) in
             try PathRule(
                 id: id, summary: summary, safety: .safe, rootPath: root, pattern: "**",
-                source: source, homeDirectory: Self.home
+                source: source, skipWhileRunning: apps, skipWhileProcess: processes, homeDirectory: Self.home
             )
         }
         return RuleSet(rules: [
-            try make("xcode.derived-data", "Xcode build products", "xcode", "~/Library/Developer/Xcode/DerivedData"),
-            try make("xcode.archives", "Old Xcode archives", "xcode", "~/Library/Developer/Xcode/Archives"),
-            try make("safari.cache", "Safari cache", "browsers", "~/Library/Caches/com.apple.Safari"),
-            try make("tmp.private-tmp", "Temporary files in /private/tmp", "tmp", "/tmp")
+            try make("xcode.derived-data", "Xcode build products", "xcode", "~/Library/Developer/Xcode/DerivedData", nil, ["xcodebuild"]),
+            try make("xcode.archives", "Old Xcode archives", "xcode", "~/Library/Developer/Xcode/Archives", nil, nil),
+            try make("safari.cache", "Safari cache", "browsers", "~/Library/Caches/com.apple.Safari", ["com.apple.Safari"], nil),
+            try make("tmp.private-tmp", "Temporary files in /private/tmp", "tmp", "/tmp", nil, nil)
         ])
     }
 

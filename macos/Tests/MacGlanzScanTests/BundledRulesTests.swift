@@ -5,6 +5,7 @@ import Foundation
 import MacGlanzCore
 import MacGlanzScan
 import MacGlanzSystem
+import TestingUtilities
 import XCTest
 
 /// REQ-RUL-04 / REQ-JNK-02: the repository's rules load, and the app ships an exact copy.
@@ -54,5 +55,25 @@ final class BundledRulesTests: XCTestCase {
         XCTAssertEqual(tmp.all.map(\.id).sorted(), ["tmp.private-tmp", "tmp.var-folders", "tmp.var-tmp"])
         XCTAssertTrue(tmp.all.allSatisfy { $0.safety == .caution })
         XCTAssertEqual(rules.all.count, rules.excludingTmpRules().all.count + tmp.all.count)
+    }
+
+    /// SPEC-013 §7: the Firefox builds all have the same cache folder rule, so any of them holds it.
+    func testFirefoxCacheIsLeftWhileAnyFirefoxBuildRuns() throws {
+        let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+        let rules = try BundledRules.load(fileSystem: FileManagerFileSystem(), homeDirectory: home)
+        let item = ScanItem(
+            path: home.appending(path: "Library/Caches/Firefox/Profiles/a.default/cache2"), size: 1,
+            category: .systemJunk, ruleID: "firefox.cache", fileID: FileIdentity(device: 1, inode: 1)
+        )
+        XCTAssertEqual(AutoCleanPolicy().select([item], rules: rules, conditions: .init(activity: StubActivity())).toClean, [item])
+
+        for bundleID in ["org.mozilla.firefox", "org.mozilla.nightly", "org.mozilla.firefoxdeveloperedition"] {
+            let activity = StubActivity()
+            activity.run(bundleID)
+
+            let selection = AutoCleanPolicy().select([item], rules: rules, conditions: .init(activity: activity))
+
+            XCTAssertEqual(selection.toClean, [], bundleID)
+        }
     }
 }

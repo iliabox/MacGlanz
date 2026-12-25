@@ -81,7 +81,8 @@ final class MCPTestHarness: @unchecked Sendable {
         apps: [AppInfo] = [], leftovers: [String: [Leftover]] = [:],
         health: HealthStatus? = nil, duplicates: DuplicateResult? = nil, maxItemsPerClean: Int = 10_000,
         maxItemsPerScan: Int = 1_000,
-        cleaner: (any Cleaning)? = nil, rulesError: (any Error)? = nil, restrictions: CleanRestrictions = .none
+        cleaner: (any Cleaning)? = nil, rulesError: (any Error)? = nil, restrictions: CleanRestrictions = .none,
+        activity: (any ActivityChecking)? = nil
     ) {
         self.items = items
         let fileSystem = MockFileStore()
@@ -124,7 +125,8 @@ final class MCPTestHarness: @unchecked Sendable {
             clock: clock,
             maxItemsPerClean: maxItemsPerClean,
             maxItemsPerScan: maxItemsPerScan,
-            restrictions: restrictions
+            restrictions: restrictions,
+            activity: activity
         )
         confirmations = ConfirmationService(clock: clock)
         server = MCPServer(services: services, confirmations: confirmations)

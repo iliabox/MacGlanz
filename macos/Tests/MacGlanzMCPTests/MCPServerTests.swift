@@ -140,6 +140,49 @@ final class MCPServerTests: XCTestCase {
         XCTAssertEqual(harness.trash.calls.moved.count, 1)
     }
 
+    func testPolicyCleanSkipsWhatAProgramTookUpAfterTheFirstCheck() async throws {
+        let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+        let rules = RuleSet(rules: [
+            try PathRule(
+                id: "test.app", summary: "App", safety: .safe, rootPath: "~/Library/Caches/app", pattern: "**",
+                source: "test", skipWhileRunning: ["com.example.app"], homeDirectory: home
+            ),
+            try PathRule(
+                id: "test.tool", summary: "Tool", safety: .safe, rootPath: "~/Library/Caches/tool", pattern: "**",
+                source: "test", skipWhileProcess: ["xcodebuild"], homeDirectory: home
+            )
+        ])
+        let items = [
+            MCPTestHarness.item("/Users/test/Library/Caches/app/a", ruleID: "test.app"),
+            MCPTestHarness.item("/Users/test/Library/Caches/tool/a", ruleID: "test.tool")
+        ]
+        // The app opens, xcodebuild starts, nothing can be told any more.
+        let cases: [(@Sendable (StubActivity) -> Void, skipped: [String])] = [
+            ({ $0.run("com.example.app") }, [items[0].path.path]),
+            ({ $0.run("xcodebuild") }, [items[1].path.path]),
+            ({ $0.becomeUnknown() }, items.map(\.path.path))
+        ]
+        for (change, skipped) in cases {
+            let activity = StubActivity()
+            activity.change(after: 2, change)
+            let harness = MCPTestHarness(items: items, rules: rules, activity: activity)
+            let policy = AgentPolicy(label: "nightly", capBytes: 10_000)
+            harness.allow(policy)
+            let plan = harness.toolJSON(await harness.callTool("plan_clean", ["modules": ["stub"]]))
+
+            let reply = harness.toolJSON(await harness.callTool("clean", [
+                "confirmToken": .string(plan?["confirmToken"]?.stringValue ?? ""), "policyId": .string(policy.id.uuidString)
+            ]))
+
+            let results = try XCTUnwrap(reply?["results"]?.arrayValue).compactMap(\.objectValue)
+            XCTAssertEqual(results.count, 2, "nothing is dropped silently: \(skipped)")
+            XCTAssertEqual(results.filter { $0["skipReason"]?.stringValue == "inUse" }.count, skipped.count, "\(skipped)")
+            XCTAssertEqual(
+                Set(harness.trash.calls.moved.map(\.path)), Set(items.map(\.path.path)).subtracting(skipped), "\(skipped)"
+            )
+        }
+    }
+
     func testRevokedPolicyApprovesNothing() async throws {
         let harness = MCPTestHarness(items: [MCPTestHarness.item("/Users/test/Library/Caches/test/a")])
         let policy = AgentPolicy(label: "old", capBytes: 10_000)

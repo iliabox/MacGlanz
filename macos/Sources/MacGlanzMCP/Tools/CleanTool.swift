@@ -57,6 +57,7 @@ final class CleanTool: MCPTool {
             pending, actionHash: planHash, humanCode: arguments.string("humanCode"), policyID: arguments.string("policyId")
         )
         let authorized: [ScanItem]
+        var skipped: [ScanItem] = []
         if let policy {
             // Trust tier 3 (REQ-MCP-13): safe rules only, within the policy cap (and maxBytes).
             let cap = restrictions.cap(min(policy.capBytes, try arguments.int64("maxBytes") ?? policy.capBytes))
@@ -64,13 +65,15 @@ final class CleanTool: MCPTool {
             let conditions = AutoCleanConditions(activity: activity, index: diskIndex, now: clock.now())
             let selection = AutoCleanPolicy(capBytes: cap).select(items, rules: try rules(), conditions: conditions, measure: measure)
             authorized = selection.toClean
+            // A program started while sizes were measured: the Cleaner records these as skipped.
+            skipped = selection.startedInUse.map { $0.skipped(as: .inUse) }
         } else {
             authorized = items
         }
         guard authorized.count <= maxItems else {
             throw MCPError("TOO_MANY_ITEMS", "The clean would move \(authorized.count) items; narrow the plan.")
         }
-        let operation = try await runClean(authorized)
+        let operation = try await runClean(authorized + skipped)
         return try MCPJSON.encode(operation)
     }
 
@@ -92,5 +95,15 @@ final class CleanTool: MCPTool {
             details: ["tool": "clean", "operation": finished.id.uuidString, "moved": "\(finished.movedResults.count)"]
         ))
         return finished
+    }
+}
+
+private extension ScanItem {
+    /// The same item, marked so that the Cleaner leaves it and says why.
+    func skipped(as reason: SkipReason) -> ScanItem {
+        ScanItem(
+            id: id, path: path, size: size, category: category, ruleID: ruleID, discoveredAt: discoveredAt,
+            modifiedAt: modifiedAt, skipReason: reason, fileID: fileID
+        )
     }
 }
