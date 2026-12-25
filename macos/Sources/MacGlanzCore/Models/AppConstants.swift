@@ -14,5 +14,5 @@ public enum AppConstants {
     public static let mcpBundleID = "dev.aistra.macglanz.mcp"
     /// The version of this code, for the bare binaries: they have no Info.plist. The release stops when
     /// its tag differs, and a test keeps `MARKETING_VERSION` in project.yml equal.
-    public static let version = "1.2.0"
+    public static let version = "1.2.1"
 }
