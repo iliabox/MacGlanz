@@ -152,6 +152,9 @@ public struct InstalledApp: Identifiable, Hashable, Sendable {
 
 /// A slice of the storage bar on the Smart Scan screen (SPEC-005).
 public struct StorageSegment: Identifiable, Hashable, Sendable {
+    /// What no category accounts for.
+    static let otherID = "other"
+
     public let id: String
     public let title: String
     public let size: Int64

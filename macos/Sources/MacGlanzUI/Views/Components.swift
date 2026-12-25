@@ -85,12 +85,12 @@ struct StorageBar: View {
 
     var body: some View {
         GeometryReader { proxy in
-            HStack(spacing: 2) {
-                ForEach(segments) { segment in
+            HStack(spacing: StorageBarLayout.gap) {
+                ForEach(StorageBarLayout.pieces(segments, capacity: capacity, width: proxy.size.width), id: \.segment.id) { piece in
                     Rectangle()
-                        .fill(segment.color)
-                        .frame(width: width(of: segment, in: proxy.size.width))
-                        .help("\(segment.title): \(segment.size.byteString)")
+                        .fill(piece.segment.color)
+                        .frame(width: piece.width)
+                        .help("\(piece.segment.title): \(piece.segment.size.byteString)")
                 }
                 Spacer(minLength: 0)
             }
@@ -101,11 +101,6 @@ struct StorageBar: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(loc("Storage by category"))
         .accessibilityValue(segments.map { "\($0.title) \($0.size.byteString)" }.joined(separator: ", "))
-    }
-
-    private func width(of segment: StorageSegment, in total: CGFloat) -> CGFloat {
-        guard capacity > 0 else { return 0 }
-        return max(0, total * CGFloat(segment.size) / CGFloat(capacity) - 2)
     }
 }
 
