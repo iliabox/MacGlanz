@@ -14,7 +14,7 @@ public struct AppMetadata: Equatable, Sendable {
     public let copyrightLine: String
     public let repositoryURL: URL
     public let supportURL: URL?
-    /// Nil in the App Store edition: it is not distributed under the source code's license.
+    /// Nil in the App Store edition: it comes under Apple's Standard EULA.
     public let licenseLine: String?
 
     public static let defaultRepositoryURL = URL(string: "https://github.com/iliabox/MacGlanz")!

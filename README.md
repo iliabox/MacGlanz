@@ -128,9 +128,9 @@ paid features, no subscriptions, no ads. Donations are welcome and unlock nothin
 - **This repository and the direct downloads:** [GPL-3.0-only](LICENSE). Whoever
   distributes the code or a work based on it must make the corresponding source available
   under GPL-3.0.
-- **App Store edition:** released only by the rights holder, Ilia Bulychov, under separate
-  terms.
+- **App Store edition** ("Glanz for Mac"): released by the rights holder, Ilia Bulychov,
+  under [Apple's Standard EULA](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
 
-Terms of Use are in [TERMS.md](TERMS.md): the Software is provided "as is", with no warranty,
+Terms of Use for the code and the direct downloads are in [TERMS.md](TERMS.md): the Software is provided "as is", with no warranty,
 entirely at your own risk. See [NOTICE](NOTICE) for attribution requirements and
 [TRADEMARKS.md](TRADEMARKS.md) for the names and icons.

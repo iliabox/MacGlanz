@@ -65,10 +65,7 @@ public struct AboutView: View {
         if let license = metadata.licenseLine {
             return Text(String(format: loc("Licensed under %@"), license))
         }
-        return Text(loc("""
-            This App Store edition comes under separate terms from the rights holder. \
-            The open-source code is licensed under GPL-3.0-only.
-            """))
+        return Text(loc("Licensed under Apple's Standard EULA. The open-source code is available under GPL-3.0-only."))
     }
 
     private var versionText: some View {

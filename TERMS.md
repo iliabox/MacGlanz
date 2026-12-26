@@ -2,8 +2,13 @@
 
 SPDX-License-Identifier: GPL-3.0-only
 
-By downloading, installing, or using MacGlanz ("the Software"), you accept these Terms of
-Use in addition to the license in `LICENSE` (GPL-3.0-only).
+These Terms apply to the open-source code and the direct downloads of MacGlanz. The App
+Store edition, Glanz for Mac, comes under
+[Apple's Standard EULA](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) instead.
+
+By downloading, installing, or using MacGlanz from this repository or as a direct download
+("the Software"), you accept these Terms of Use in addition to the license in `LICENSE`
+(GPL-3.0-only).
 
 ## 1. The Software is provided "as is", without warranty of any kind
 
