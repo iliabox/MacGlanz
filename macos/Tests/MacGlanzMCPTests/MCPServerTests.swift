@@ -272,7 +272,7 @@ final class MCPServerTests: XCTestCase {
         XCTAssertNotNil(harness.confirmations.pending(for: token), "the token is not used up")
     }
 
-    func testAlert5_ManagedCapAppliesToAPolicyClean() async throws {
+    func testManagedCapAppliesToAPolicyClean() async throws {
         let items = [
             MCPTestHarness.item("/Users/test/Library/Caches/test/a", size: 600),
             MCPTestHarness.item("/Users/test/Library/Caches/test/b", size: 600)
@@ -289,7 +289,7 @@ final class MCPServerTests: XCTestCase {
         XCTAssertTrue(harness.trash.calls.moved.isEmpty, "cap 0 moves nothing")
     }
 
-    func testAlert11_ARootCannotMakeAnItemPolicyEligible() async throws {
+    func testARootCannotMakeAnItemPolicyEligible() async throws {
         // A plan item whose rule id is "safe" but whose path no real-home rule covers.
         let outside = MCPTestHarness.item("/tmp/fake-home/Library/Caches/test/a", size: 600)
         let harness = MCPTestHarness(items: [outside])

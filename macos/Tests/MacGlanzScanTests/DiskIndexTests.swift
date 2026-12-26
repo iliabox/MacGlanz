@@ -85,7 +85,7 @@ final class DiskIndexTests: XCTestCase {
         XCTAssertEqual(index.size(of: URL(filePath: "/Library/Developer/Image")), 1000)
     }
 
-    func testAlert22_DeepTreeIsIncomplete() {
+    func testADeepTreeIsIncomplete() {
         let fileSystem = MockFileStore()
         let nested = (0..<70).map { "d\($0)" }.joined(separator: "/")
         fileSystem.addFile("/deep/\(nested)/file", size: 1_000)

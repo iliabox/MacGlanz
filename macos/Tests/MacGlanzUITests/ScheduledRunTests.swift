@@ -213,7 +213,7 @@ final class ScheduledRunTests: XCTestCase {
         XCTAssertEqual(fixture.audit.recorded.map { $0.details["setting"] }, ["schedule", "autoClean"])
     }
 
-    func testAlert5_ManagedCapLimitsTheAutoClean() async throws {
+    func testManagedCapLimitsTheAutoClean() async throws {
         for cap: Int64 in [0, 3_000] {
             let preferences = InMemoryPreferencesStore()
             preferences.setSchedule(ScheduleSettings(frequency: .daily, autoClean: true, lastRun: Self.twoDaysAgo))

@@ -108,7 +108,7 @@ final class CLICleanTests: XCTestCase {
         XCTAssertTrue(harness.console.errors.contains("The report lists nothing to clean."))
     }
 
-    func testAlert6_CLICleanHonoursManagedDryRun() async throws {
+    func testCLICleanHonoursManagedDryRun() async throws {
         let report = ScanReport(
             module: "junk", items: [first, second],
             startedAt: Date(timeIntervalSince1970: 1_000), finishedAt: Date(timeIntervalSince1970: 1_010)

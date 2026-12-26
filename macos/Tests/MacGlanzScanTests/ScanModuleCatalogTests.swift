@@ -89,7 +89,7 @@ final class ScanModuleCatalogTests: XCTestCase {
         XCTAssertEqual(otherPaths, [], "the root's own Library is never read with its own rules")
     }
 
-    func testAlert11_RootNeverLoadsRulesFromTheRoot() throws {
+    func testRootNeverLoadsRulesFromTheRoot() throws {
         let asked = Mutex<[String]>([])
         let catalog = ScanModuleCatalog(
             fileSystem: MockFileStore(), ignore: IgnoreList(), homeDirectory: home, clock: MockClock(now), workerLimit: 4,

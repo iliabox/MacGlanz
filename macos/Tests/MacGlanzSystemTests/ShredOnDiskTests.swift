@@ -31,7 +31,7 @@ final class ShredOnDiskTests: XCTestCase {
         try Shredder(store: store, homeDirectory: URL(filePath: "/Users/nobody")).shred(url)
     }
 
-    func testAlert14_RefusesHardLink() throws {
+    func testRefusesAHardLink() throws {
         let original = try make("original", bytes: 100)
         let second = folder.appending(component: "second")
         try FileManager.default.linkItem(at: original, to: second)
@@ -44,7 +44,7 @@ final class ShredOnDiskTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: second), Data(repeating: 0x41, count: 100))
     }
 
-    func testAlert8_SymlinkIsNotFollowed() throws {
+    func testASymlinkIsNotFollowed() throws {
         let target = try make("target", bytes: 100)
         let link = folder.appending(component: "link")
         try FileManager.default.createSymbolicLink(at: link, withDestinationURL: target)
@@ -58,7 +58,7 @@ final class ShredOnDiskTests: XCTestCase {
 
     /// A file whose length is not what its blocks suggest: the tail beyond the allocated size is
     /// overwritten too. The open reader still sees the file after its name is gone.
-    func testAlert21_OverwritesLogicalLength() throws {
+    func testOverwritesTheLogicalLength() throws {
         let url = try make("tail", bytes: 2 << 20, fill: 0x41)
         let handle = try FileHandle(forWritingTo: url)
         try handle.truncate(atOffset: UInt64(2 << 20) + 600_000)

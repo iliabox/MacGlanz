@@ -174,7 +174,7 @@ private final class ProgressRecorder: Sendable {
 
     /// SPEC-022 REQ-SEC-02: a rule root that is a symlink is not walked, so what it points at is
     /// never reported as the rule's junk.
-    func testAlert19_SymlinkedRuleRootIsRefused() async throws {
+    func testASymlinkedRuleRootIsRefused() async throws {
         let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         let target = base.appending(path: "Documents/sub", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)

@@ -9,7 +9,7 @@ import XCTest
 
 /// SPEC-022 REQ-SEC-09: only MacGlanz's own app and agent, from one team, may use the XPC channel.
 final class XPCPeerRequirementTests: XCTestCase {
-    func testAlert12_TheRequirementNamesTheTeamAndBothPrograms() {
+    func testTheRequirementNamesTheTeamAndBothPrograms() {
         let text = XPCPeerRequirement.requirement(teamID: "ABCDE12345")
 
         XCTAssertTrue(text.contains("anchor apple generic"))

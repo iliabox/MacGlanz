@@ -14,7 +14,7 @@ final class CleanerRecheckTests: XCTestCase {
 
     /// A folder above the item became a symbolic link after the review: what the path now reaches
     /// is not what was scanned, so nothing moves.
-    func testAlert15_SwappedParentIsSkipped() async throws {
+    func testASwappedParentIsSkipped() async throws {
         let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         let documents = base.appending(path: "Documents", directoryHint: .isDirectory)
         let scanned = base.appending(path: "a", directoryHint: .isDirectory)
@@ -94,7 +94,7 @@ final class CleanerRecheckTests: XCTestCase {
 
     private static let cleanNow = Date(timeIntervalSince1970: 1_800_000_000)
 
-    func testAlert23_TmpItemInUseAtCleanIsSkipped() async throws {
+    func testATmpItemInUseAtCleanIsSkipped() async throws {
         let fix = Fixture()
         let (item, url) = tmpItem(fix, "/private/tmp/work.dat", modifiedAt: Self.cleanNow.addingTimeInterval(-86_400))
         let checker = StubOpenFileChecker(paths: ["/private/tmp/work.dat"])

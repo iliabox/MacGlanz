@@ -103,7 +103,7 @@ final class AutoCleanPolicyTests: XCTestCase {
     }
 
     /// SPEC-022 REQ-SEC-06: the cap counts what the item measures now, not what the plan said.
-    func testAlert20_RemeasuresBeforeCap() throws {
+    func testRemeasuresBeforeCap() throws {
         let grew = item("/Users/test/Library/Developer/Xcode/DerivedData/A", 1, rule: "xcode.derived-data")
         let small = item("/Users/test/Library/Developer/Xcode/DerivedData/B", 1, rule: "xcode.derived-data")
         let measure: (ScanItem) -> (bytes: Int64, complete: Bool) = { scanned in
