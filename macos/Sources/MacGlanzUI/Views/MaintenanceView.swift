@@ -77,7 +77,10 @@ private struct MaintenanceRow: View {
             }
             if let command = task.administratorCommand {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(loc("Needs an administrator. MacGlanz never asks for your password: copy the command and run it in Terminal."))
+                    Text(loc("""
+                        Needs an administrator. \(BuildFlavor.appName) never asks for \
+                        your password: copy the command and run it in Terminal.
+                        """))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(verbatim: command)

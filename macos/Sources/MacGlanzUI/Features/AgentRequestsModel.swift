@@ -71,7 +71,7 @@ public final class AgentRequestsModel {
             lastNotifiedAgentCode = newCode
             dependencies.notifier.notify(
                 title: loc("An AI assistant wants to clean"),
-                body: loc("Open the MacGlanz menu bar item to review the request and approve or cancel.")
+                body: loc("Open the \(BuildFlavor.appName) menu bar item to review the request and approve or cancel.")
             )
         }
         if newCode == nil { lastNotifiedAgentCode = nil }

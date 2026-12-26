@@ -40,9 +40,6 @@ targetTemplates:
         buildPhase: resources
       - path: xcode/PrivacyInfo.xcprivacy
         buildPhase: resources
-      - path: macos/Help/MacGlanz.help
-        type: folder
-        buildPhase: resources
     dependencies:
       - package: MacGlanzPackage
         products: [MacGlanzCore, MacGlanzScan, MacGlanzClean, MacGlanzSystem, MacGlanzRuntime, MacGlanzUI]
@@ -51,13 +48,15 @@ targetTemplates:
         INFOPLIST_FILE: xcode/App-Info.plist
         PRODUCT_MODULE_NAME: MacGlanzApp
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+        MACGLANZ_HELP_BOOK: MacGlanz
+        MACGLANZ_HELP_TITLE: MacGlanz Help
     postBuildScripts:
       - name: Index the help book
         basedOnDependencyAnalysis: false
         script: |
           # Without the indexes the book opens, but its search finds nothing.
           set -e
-          for language in "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/MacGlanz.help/Contents/Resources/"*.lproj; do
+          for language in "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/${MACGLANZ_HELP_BOOK}.help/Contents/Resources/"*.lproj; do
             cd "${language}"
             hiutil -Caf search.helpindex .
             hiutil -Caf search.cshelpindex .
@@ -67,6 +66,9 @@ targets:
   MacGlanz:
     templates: [App]
     sources:
+      - path: macos/Help/MacGlanz.help
+        type: folder
+        buildPhase: resources
       # The GPL text goes with the direct download only: not in the App template.
       - path: LICENSE
         buildPhase: resources
@@ -106,17 +108,18 @@ targets:
 
   MacGlanz App Store:
     templates: [App]
+    sources:
+      - path: macos/Help/GlanzForMac.help
+        type: folder
+        buildPhase: resources
     settings:
       base:
+        PRODUCT_NAME: Glanz for Mac
+        MACGLANZ_HELP_BOOK: GlanzForMac
+        MACGLANZ_HELP_TITLE: Glanz for Mac Help
         PRODUCT_BUNDLE_IDENTIFIER: dev.aistra.macglanz.mas
         CODE_SIGN_ENTITLEMENTS: xcode/AppStore.entitlements
         MACGLANZ_EDITION: app-store
-      configs:
-        # The store installs the app under this name.
-        Release:
-          PRODUCT_NAME: MacGlanz
-        Debug:
-          PRODUCT_NAME: MacGlanz MAS
 
 schemes:
   # Not just "MacGlanz": the package brings a scheme with that name.

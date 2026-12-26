@@ -19,7 +19,7 @@ struct HistoryScreen: View {
                 title: loc("History"),
                 subtitle: tab == .cleans
                     ? loc("Every clean, newest first. Undo puts the items back from the Trash.")
-                    : loc("Everything MacGlanz did, newest first. The log stays on this Mac.")
+                    : loc("Everything \(BuildFlavor.appName) did, newest first. The log stays on this Mac.")
             ) {
                 Picker(loc("View"), selection: $tab) {
                     Text(loc("Cleans")).tag(Tab.cleans)

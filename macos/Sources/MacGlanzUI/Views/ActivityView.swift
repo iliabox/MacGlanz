@@ -18,7 +18,7 @@ struct ActivityView: View {
             HStack(spacing: 10) {
                 Picker(loc("Event"), selection: $activityLog.activityFilter) {
                     Text(loc("All Events")).tag(AuditEventType?.none)
-                    ForEach(AuditEventType.allCases, id: \.self) { type in
+                    ForEach(EditionFeatures().activityEventTypes, id: \.self) { type in
                         Text(ActivityText.title(type)).tag(AuditEventType?.some(type))
                     }
                 }
@@ -54,11 +54,11 @@ struct ActivityView: View {
         .task { await activityLog.loadActivity() }
         .fileExporter(
             isPresented: $isExporting, document: JSONExport(data: activityLog.activityExport()),
-            contentType: .json, defaultFilename: "MacGlanz Activity"
+            contentType: .json, defaultFilename: "\(BuildFlavor.appName) Activity"
         ) { _ in }
         .fileExporter(
             isPresented: $isExportingPDF, document: PDFExport(data: activityLog.activityPDFExport()),
-            contentType: .pdf, defaultFilename: "MacGlanz Audit Report"
+            contentType: .pdf, defaultFilename: "\(BuildFlavor.appName) Audit Report"
         ) { _ in }
     }
 
@@ -70,7 +70,7 @@ struct ActivityView: View {
                 .foregroundStyle(.green)
                 .font(.callout)
         case .broken(let line):
-            Label(loc("The log was changed outside MacGlanz at entry \(line)."), systemImage: "exclamationmark.shield.fill")
+            Label(loc("The log was changed outside \(BuildFlavor.appName) at entry \(line)."), systemImage: "exclamationmark.shield.fill")
                 .foregroundStyle(.red)
                 .font(.callout)
         }

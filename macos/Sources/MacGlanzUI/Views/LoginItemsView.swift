@@ -12,7 +12,7 @@ struct LoginItemsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(loc("Background agents on this Mac. MacGlanz only lists them: change them in System Settings."))
+                Text(loc("Background agents on this Mac. \(BuildFlavor.appName) only lists them: change them in System Settings."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 12)

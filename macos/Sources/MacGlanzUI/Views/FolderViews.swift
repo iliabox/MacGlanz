@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import AppKit
+import MacGlanzCore
 import SwiftUI
 
 /// The system open panel for one folder; the choice is what grants access in the sandbox.
@@ -13,7 +14,7 @@ enum FolderPicker {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = loc("Choose a folder")
-        panel.message = loc("Choose the folder MacGlanz may look at")
+        panel.message = loc("Choose the folder \(BuildFlavor.appName) may look at")
         if panel.runModal() == .OK, let url = panel.url { folders.addFolder(url) }
     }
 }
@@ -28,7 +29,7 @@ struct FolderWelcomeView: View {
                 .font(.system(size: 44))
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
-            Text(loc("MacGlanz only looks at folders you choose. You can remove a folder at any time in Settings."))
+            Text(loc("\(BuildFlavor.appName) only looks at folders you choose. You can remove a folder at any time in Settings."))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
             Button(loc("Choose a folder")) { FolderPicker.choose(for: folders) }

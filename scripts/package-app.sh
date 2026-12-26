@@ -7,11 +7,11 @@
 # the system Help menu at the bundled help book (macos/Help/MacGlanz.help), and zips it.
 #
 # Usage: bash scripts/package-app.sh [--mas] [version]   (default version: local)
-#   --mas  build the Mac App Store flavor (-DMAS): reduced feature set, labeled in the UI,
+#   --mas  build the Mac App Store flavor (-DMAS): app name "Glanz for Mac", fewer screens,
 #          bundle id dev.aistra.macglanz.mas, sandboxed.
-# The direct download carries LICENSE and NOTICE; the App Store flavor does not (separate terms).
+# The direct download carries LICENSE and NOTICE; the App Store flavor does not (Apple's Standard EULA).
 #
-# App Store upload package (--mas): set all three, and the script also makes macos/mas/MacGlanz.pkg
+# App Store upload package (--mas): set all three, and the script also makes "macos/mas/Glanz for Mac.pkg"
 # for Transporter; with none of them the app is signed ad hoc, for local testing only.
 #   APP_STORE_IDENTITY="Apple Distribution: <name> (<TEAMID>)"
 #   INSTALLER_IDENTITY="3rd Party Mac Developer Installer: <name> (<TEAMID>)"
@@ -48,6 +48,7 @@ if [ "${VERSION}" != "local" ]; then BUNDLE_VERSION="$(bash ../scripts/bundle-ve
 
 APP_NAME="MacGlanz"
 BUNDLE_ID="dev.aistra.macglanz"
+HELP_BOOK="MacGlanz"
 EXTRA_SWIFTC_FLAGS=()
 MAS_ENTITLEMENTS=()
 ZIP_PREFIX="MacGlanz"
@@ -69,6 +70,8 @@ if [ "${MAS}" = "1" ]; then
         exit 1
     fi
     BUNDLE_ID="dev.aistra.macglanz.mas"
+    APP_NAME="Glanz for Mac"
+    HELP_BOOK="GlanzForMac"
     EXTRA_SWIFTC_FLAGS=(-Xswiftc -DMAS -Xswiftc -DSANDBOX)
     MAS_ENTITLEMENTS=(--entitlements ../xcode/AppStore.entitlements)
 fi
@@ -99,8 +102,8 @@ add CFBundleInfoDictionaryVersion string 6.0
 add LSMinimumSystemVersion string 26.0
 add NSHighResolutionCapable bool true
 add LSUIElement bool false
-add CFBundleHelpBookFolder string MacGlanz.help
-add CFBundleHelpBookName string "MacGlanz Help"
+add CFBundleHelpBookFolder string "${HELP_BOOK}.help"
+add CFBundleHelpBookName string "${APP_NAME} Help"
 # Bundle icon: the system renders this in the Dock/Finder and derives the Dark/Tinted
 # icon styles from it (macOS 26 Appearance → Icon & widget style). Generated from
 # assets/branding/app-icon-light.svg by scripts/render-branding.mjs.
@@ -109,12 +112,12 @@ cp AppIcon.icns "${CONTENTS}/Resources/AppIcon.icns"
 
 cp ../xcode/PrivacyInfo.xcprivacy "${CONTENTS}/Resources/PrivacyInfo.xcprivacy"
 cp -R ../rules "${CONTENTS}/Resources/rules"
-cp -R Help/MacGlanz.help "${CONTENTS}/Resources/MacGlanz.help"
+cp -R "Help/${HELP_BOOK}.help" "${CONTENTS}/Resources/${HELP_BOOK}.help"
 
 # Build the Help Viewer search indexes for every language of the help book (best effort;
 # without them the book opens but search is empty).
 if command -v hiutil >/dev/null; then
-    for lproj in "${CONTENTS}/Resources/MacGlanz.help/Contents/Resources/"*.lproj; do
+    for lproj in "${CONTENTS}/Resources/${HELP_BOOK}.help/Contents/Resources/"*.lproj; do
         (cd "${lproj}" && hiutil -Caf search.helpindex . && hiutil -Caf search.cshelpindex .) 2>/dev/null || true
     done
 fi

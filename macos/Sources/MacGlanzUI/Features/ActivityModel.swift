@@ -70,7 +70,7 @@ public final class ActivityModel {
     public func activityPDFExport() -> Data {
         guard let dependencies, let renderer = dependencies.renderer else { return Data() }
         let document = AuditReportDocument(
-            appName: "MacGlanz", appVersion: dependencies.appVersion,
+            appName: BuildFlavor.appName, appVersion: dependencies.appVersion,
             rulesSummary: Self.rulesSummary(dependencies.rules),
             generatedAt: dependencies.clock.now(), events: visibleActivity
         )

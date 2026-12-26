@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import MacGlanzCore
 import SwiftUI
 
 /// Home screen (REQ-UI-08): scan hero, storage overview, shortcuts to modules.
@@ -108,7 +109,7 @@ struct ScanHeroCard: View {
                 Nothing is removed without your confirmation.
                 """)
         case .scanning:
-            return loc("MacGlanz only reads data while scanning.")
+            return loc("\(BuildFlavor.appName) only reads data while scanning.")
         case .finished:
             if edition.cleansJunk { return loc("Large files and apps are never cleaned automatically. Review them separately.") }
             return loc("Nothing is removed without your confirmation.")
@@ -205,7 +206,7 @@ private struct StorageAccessNote: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(loc("What MacGlanz cannot read is counted in Other."))
+            Text(loc("What \(BuildFlavor.appName) cannot read is counted in Other."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button(folders.hasFolderGrants ? loc("Add Folder…") : loc("Open Privacy Settings")) {

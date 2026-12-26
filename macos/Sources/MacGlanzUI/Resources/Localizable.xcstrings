@@ -1,6 +1,326 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ compares the contents of files from 1 MB in your home folder, except Library. Nothing is changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vergleicht den Inhalt von Dateien ab 1 MB in deinem Benutzerordner, außer Library. Nichts wird verändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ compara el contenido de los archivos de 1 MB o más de tu carpeta de inicio, excepto Library. No se cambia nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ compare le contenu des fichiers de 1 Mo ou plus de votre dossier de départ, sauf Library. Rien n’est modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confronta il contenuto dei file da 1 MB in su nella cartella Inizio, tranne Library. Non viene modificato nulla."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ compara o conteúdo dos ficheiros a partir de 1 MB na sua pasta pessoal, exceto Library. Nada é alterado."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ порівнює вміст файлів від 1 МБ у вашій домівці, крім Library. Нічого не змінюється."
+          }
+        }
+      }
+    },
+    "%@ looks in /Applications and ~/Applications." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sucht in /Applications und ~/Applications."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ busca en /Applications y ~/Applications."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cherche dans /Applications et ~/Applications."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cerca in /Applications e ~/Applications."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ procura em /Applications e ~/Applications."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ шукає в /Applications та ~/Applications."
+          }
+        }
+      }
+    },
+    "%@ needs Full Disk Access to list permissions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ braucht Festplattenvollzugriff, um Berechtigungen aufzulisten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita acceso total al disco para mostrar los permisos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a besoin de l’accès complet au disque pour lister les autorisations"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha bisogno dell’accesso completo al disco per elencare i permessi"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ precisa de Acesso total ao disco para listar as permissões"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб показати дозволи, %@ потрібен Повний доступ до диска"
+          }
+        }
+      }
+    },
+    "%@ never empties the Trash. Open it in Finder, where macOS empties it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ leert den Papierkorb nie. Öffne ihn im Finder, wo macOS ihn leert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nunca vacía la Papelera. Ábrela en el Finder, donde la vacía macOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne vide jamais la Corbeille. Ouvrez-la dans le Finder, où macOS la vide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non svuota mai il Cestino. Aprilo nel Finder, dove lo svuota macOS."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ nunca esvazia o Lixo. Abra-o no Finder, onde o macOS o esvazia."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ніколи не очищає Кошик. Відкрийте його у Finder, де його очищає macOS."
+          }
+        }
+      }
+    },
+    "%@ only looks at folders you choose. You can remove a folder at any time in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sieht nur Ordner an, die Sie auswählen. Sie können einen Ordner jederzeit in den Einstellungen entfernen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ solo mira las carpetas que elijas. Puedes quitar una carpeta en cualquier momento en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne regarde que les dossiers que vous choisissez. Vous pouvez retirer un dossier à tout moment dans les Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ guarda solo le cartelle che scegli. Puoi rimuovere una cartella in qualsiasi momento nelle Impostazioni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ só vê as pastas que escolher. Pode remover uma pasta a qualquer momento nas Definições."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ дивиться лише в папки, які ви оберете. Папку можна прибрати будь-коли в Параметрах."
+          }
+        }
+      }
+    },
+    "%@ only reads data while scanning." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Scannen liest %@ nur Daten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante el análisis, %@ solo lee datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant l’analyse, %@ se contente de lire les données."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante la scansione %@ legge soltanto i dati."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante a análise, o %@ apenas lê dados."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під час сканування %@ лише читає дані."
+          }
+        }
+      }
+    },
+    "%@ only reads folder sizes. Nothing is changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ liest nur Ordnergrößen. Nichts wird verändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ solo lee el tamaño de las carpetas. No se cambia nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lit seulement la taille des dossiers. Rien n’est modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ legge solo le dimensioni delle cartelle. Non viene modificato nulla."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ apenas lê o tamanho das pastas. Nada é alterado."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ лише читає розміри тек. Нічого не змінюється."
+          }
+        }
+      }
+    },
+    "%@ only reads your Library. Nothing is changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ liest nur deinen Library-Ordner. Nichts wird verändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ solo lee tu carpeta Library. No se cambia nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lit seulement votre dossier Library. Rien n’est modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ legge solo la cartella Library. Non viene modificato nulla."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ apenas lê a sua pasta Library. Nada é alterado."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ лише читає вашу теку Library. Нічого не змінюється."
+          }
+        }
+      }
+    },
     "%@: up to %@" : {
       "localizations" : {
         "de" : {
@@ -41,42 +361,42 @@
         }
       }
     },
-    "About MacGlanz" : {
+    "About %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über MacGlanz"
+            "value" : "Über %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca de MacGlanz"
+            "value" : "Acerca de %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de MacGlanz"
+            "value" : "À propos de %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informazioni su MacGlanz"
+            "value" : "Informazioni su %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca do MacGlanz"
+            "value" : "Acerca do %@"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Про MacGlanz"
+            "value" : "Про %@"
           }
         }
       }
@@ -121,42 +441,122 @@
         }
       }
     },
-    "Allow MacGlanz in System Settings → General → Login Items." : {
+    "Allow %@ in System Settings → General → Login Items." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlaube MacGlanz in den Systemeinstellungen → Allgemein → Anmeldeobjekte."
+            "value" : "Erlaube %@ in den Systemeinstellungen → Allgemein → Anmeldeobjekte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite MacGlanz en Ajustes del Sistema → General → Ítems de inicio."
+            "value" : "Permite %@ en Ajustes del Sistema → General → Ítems de inicio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez MacGlanz dans Réglages Système → Général → Ouverture."
+            "value" : "Autorisez %@ dans Réglages Système → Général → Ouverture."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consenti MacGlanz in Impostazioni di Sistema → Generali → Elementi login."
+            "value" : "Consenti %@ in Impostazioni di Sistema → Generali → Elementi login."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita o MacGlanz em Definições do Sistema → Geral → Itens de início de sessão."
+            "value" : "Permita o %@ em Definições do Sistema → Geral → Itens de início de sessão."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дозвольте MacGlanz у Системних параметрах → Загальні → Елементи входу."
+            "value" : "Дозвольте %@ у Системних параметрах → Загальні → Елементи входу."
+          }
+        }
+      }
+    },
+    "Apps that can use sensitive data. %@ only shows them: change them in System Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, die sensible Daten nutzen dürfen. %@ zeigt sie nur an: Ändere sie in den Systemeinstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps que pueden usar datos sensibles. %@ solo las muestra: cámbialas en Ajustes del Sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps qui peuvent utiliser des données sensibles. %@ se contente de les afficher : modifiez-les dans Réglages Système."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App che possono usare dati sensibili. %@ si limita a mostrarle: modificale in Impostazioni di Sistema."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps que podem usar dados sensíveis. O %@ só as mostra: altere-as nas Definições do Sistema."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Застосунки, яким дозволено доступ до чутливих даних. %@ лише показує їх: змінюйте дозволи в Системних параметрах."
+          }
+        }
+      }
+    },
+    "Background agents on this Mac. %@ only lists them: change them in System Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hintergrundagenten auf diesem Mac. %@ listet sie nur auf: Ändere sie in den Systemeinstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agentes en segundo plano de este Mac. %@ solo los muestra: cámbialos en Ajustes del Sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents en arrière-plan de ce Mac. %@ les affiche seulement : modifiez-les dans Réglages Système."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agenti in background su questo Mac. %@ li elenca soltanto: modificali in Impostazioni di Sistema."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agentes em segundo plano neste Mac. O %@ apenas os lista: altere-os nas Definições do Sistema."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фонові агенти на цьому Mac. %@ лише показує їх: змінюйте їх у Системних параметрах."
           }
         }
       }
@@ -201,6 +601,46 @@
         }
       }
     },
+    "Choose the folder %@ may look at" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen Sie den Ordner, den %@ ansehen darf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la carpeta que %@ puede mirar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez le dossier que %@ peut regarder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli la cartella che %@ può guardare"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha a pasta que o %@ pode ver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оберіть папку, у яку %@ може дивитися"
+          }
+        }
+      }
+    },
     "Could not be moved: %lld. macOS may not allow it, for example when an item belongs to another user." : {
       "localizations" : {
         "de" : {
@@ -237,6 +677,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося перемістити: %lld. macOS може це забороняти, наприклад коли об’єкт належить іншому користувачу."
+          }
+        }
+      }
+    },
+    "Everything %@ did, newest first. The log stays on this Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was %@ getan hat, das Neueste zuerst. Das Protokoll bleibt auf diesem Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que hizo %@, lo más reciente primero. El registro se queda en este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que %@ a fait, du plus récent au plus ancien. Le journal reste sur ce Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che ha fatto %@, dal più recente. Il registro resta su questo Mac."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que o %@ fez, do mais recente para o mais antigo. O registo fica neste Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усе, що зробив %@, новіші події згори. Журнал зберігається лише на цьому Mac."
+          }
+        }
+      }
+    },
+    "Full Disk Access lets %@ read caches and logs. It never needs your password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem Festplattenvollzugriff kann %@ Caches und Protokolle lesen. Dein Passwort wird nie benötigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El acceso total al disco permite a %@ leer cachés y registros. Nunca necesita tu contraseña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès complet au disque permet à %@ de lire les caches et les journaux. Votre mot de passe n’est jamais nécessaire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso completo al disco consente a %@ di leggere cache e log. La password non serve mai."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso total ao disco permite ao %@ ler caches e registos. Nunca precisa da sua palavra-passe."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повний доступ до диска дозволяє %@ читати кеші та журнали. Ваш пароль не потрібен."
           }
         }
       }
@@ -281,42 +801,122 @@
         }
       }
     },
-    "Mac App Store edition — reduced feature set" : {
+    "Mac App Store edition" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac-App-Store-Edition – eingeschränkter Funktionsumfang"
+            "value" : "Mac-App-Store-Version"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edición de la Mac App Store: funciones reducidas"
+            "value" : "Edición del Mac App Store"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Édition Mac App Store — fonctionnalités réduites"
+            "value" : "Édition Mac App Store"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edizione Mac App Store: funzioni ridotte"
+            "value" : "Edizione Mac App Store"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edição da Mac App Store — funcionalidades reduzidas"
+            "value" : "Edição da Mac App Store"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Редакція з Mac App Store — скорочений набір функцій"
+            "value" : "Версія для Mac App Store"
+          }
+        }
+      }
+    },
+    "Needs an administrator. %@ never asks for your password: copy the command and run it in Terminal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht einen Administrator. %@ fragt nie nach deinem Passwort: Kopiere den Befehl und führe ihn im Terminal aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita un administrador. %@ nunca te pide la contraseña: copia el comando y ejecútalo en Terminal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande un administrateur. %@ ne demande jamais votre mot de passe : copiez la commande et exécutez-la dans Terminal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede un amministratore. %@ non chiede mai la tua password: copia il comando ed eseguilo in Terminale."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisa de um administrador. O %@ nunca pede a sua palavra-passe: copie o comando e execute-o no Terminal."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібен адміністратор. %@ ніколи не просить ваш пароль: скопіюйте команду й запустіть її в Терміналі."
+          }
+        }
+      }
+    },
+    "Nothing has changed yet. Check the request. If you agree, press Approve and %@ will show you a code." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch wurde nichts geändert. Prüfe die Anfrage. Wenn du einverstanden bist, klicke auf „Genehmigen“, und %@ zeigt dir einen Code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se ha cambiado nada. Revisa la solicitud. Si estás de acuerdo, pulsa «Aprobar» y %@ te mostrará un código."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a encore changé. Vérifiez la demande. Si vous êtes d’accord, cliquez sur « Approuver » et %@ vous montrera un code."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è ancora cambiato nulla. Controlla la richiesta. Se sei d’accordo, premi «Approva» e %@ ti mostrerà un codice."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda nada mudou. Verifica o pedido. Se concordares, prime «Aprovar» e o %@ mostra-te um código."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки що нічого не змінено. Перевірте запит. Якщо згодні, натисніть «Схвалити», і %@ покаже вам код."
           }
         }
       }
@@ -561,6 +1161,166 @@
         }
       }
     },
+    "Only when you turn it on; %@ never registers itself silently." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur wenn du es aktivierst; %@ registriert sich nie heimlich selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cuando lo actives; %@ nunca se registra en silencio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement si vous l’activez ; %@ ne s’enregistre jamais silencieusement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se lo attivi; %@ non si registra mai silenziosamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apenas quando o ativar; o %@ nunca se regista silenciosamente."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише коли ви його вмикаєте; %@ ніколи не реєструє себе потайки."
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити %@"
+          }
+        }
+      }
+    },
+    "Open the %@ menu bar item to review the request and approve or cancel." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne %@ in der Menüleiste, um die Anfrage zu prüfen und zu genehmigen oder abzubrechen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %@ en la barra de menús para revisar la solicitud y aprobarla o cancelarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez %@ dans la barre des menus pour vérifier la demande et l’approuver ou l’annuler."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri %@ nella barra dei menu per controllare la richiesta e approvarla o annullarla."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o %@ na barra de menus para veres o pedido e o aprovares ou cancelares."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте %@ у рядку меню, щоб переглянути запит і схвалити або скасувати його."
+          }
+        }
+      }
+    },
+    "Part of macOS or made by Apple: %@ does not uninstall it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil von macOS oder von Apple: %@ deinstalliert sie nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forma parte de macOS o es de Apple: %@ no la desinstala."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fait partie de macOS ou est conçue par Apple : %@ ne la désinstalle pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fa parte di macOS o è di Apple: %@ non la disinstalla."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faz parte do macOS ou é da Apple: o %@ não o desinstala."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частина macOS або застосунок Apple: %@ його не видаляє."
+          }
+        }
+      }
+    },
     "Privacy Policy" : {
       "localizations" : {
         "de" : {
@@ -597,6 +1357,246 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Політика конфіденційності"
+          }
+        }
+      }
+    },
+    "Processor, memory, free space, battery and Trash at a glance. %@ keeps running there when its window closes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prozessor, Arbeitsspeicher, freier Speicher, Batterie und Papierkorb auf einen Blick. %@ läuft dort weiter, wenn das Fenster geschlossen ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesador, memoria, espacio libre, batería y Papelera de un vistazo. %@ sigue abierto ahí al cerrar su ventana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processeur, mémoire, espace libre, batterie et Corbeille en un coup d’œil. %@ reste ouvert là quand sa fenêtre est fermée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processore, memoria, spazio libero, batteria e Cestino a colpo d’occhio. %@ resta attivo lì quando chiudi la finestra."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processador, memória, espaço livre, bateria e Lixo num relance. O %@ continua aberto ali quando fecha a janela."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Процесор, пам'ять, вільне місце, акумулятор і Кошик з першого погляду. Коли вікно закрите, %@ і далі працює там."
+          }
+        }
+      }
+    },
+    "Protected: %@ never moves this." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschützt: %@ bewegt das nie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protegido: %@ nunca lo mueve."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protégé : %@ ne déplace jamais cet élément."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protetto: %@ non lo sposta mai."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protegido: o %@ nunca move este item."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Захищено: %@ ніколи цього не переміщує."
+          }
+        }
+      }
+    },
+    "Quit %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci da %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar o %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити %@"
+          }
+        }
+      }
+    },
+    "Runs while %@ is open, and waits while the Mac is on battery or in Low Power Mode." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft, solange %@ geöffnet ist, und wartet, wenn der Mac im Batteriebetrieb oder im Stromsparmodus ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ejecuta mientras %@ está abierto y espera si el Mac usa batería o el modo de bajo consumo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’exécute tant que %@ est ouvert, et attend si le Mac est sur batterie ou en mode économie d’énergie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona finché %@ è aperto e attende se il Mac è a batteria o in modalità Risparmio energetico."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É executada enquanto o %@ está aberto e aguarda se o Mac estiver a usar a bateria ou no modo de poupança de energia."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконується, поки %@ відкритий, і чекає, коли Mac працює від акумулятора або в режимі низького енергоспоживання."
+          }
+        }
+      }
+    },
+    "Runs while %@ or its menu bar item is open, and waits while the Mac is on battery or in Low Power Mode." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft, solange %@ oder sein Menüleistensymbol geöffnet ist, und wartet, solange der Mac im Batteriebetrieb oder im Stromsparmodus ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona mientras %@ o su ítem de la barra de menús esté abierto, y espera mientras el Mac use la batería o el modo de bajo consumo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne tant que %@ ou son élément de barre des menus est ouvert, et attend tant que le Mac est sur batterie ou en mode économie d’énergie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona finché %@ o la sua voce nella barra dei menu è aperta, e attende finché il Mac è a batteria o in modalità di risparmio energetico."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona enquanto o %@ ou o seu item na barra de menus estiver aberto, e espera enquanto o Mac estiver a bateria ou em modo de baixo consumo."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Працює, поки відкрито %@ або його пункт у рядку меню, і чекає, поки Mac працює від батареї чи в режимі енергозбереження."
+          }
+        }
+      }
+    },
+    "Show %@ in the menu bar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in der Menüleiste anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar %@ en la barra de menús"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher %@ dans la barre des menus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra %@ nella barra dei menu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o %@ na barra de menus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показувати %@ у рядку меню"
           }
         }
       }
@@ -681,6 +1681,86 @@
         }
       }
     },
+    "The log was changed outside %@ at entry %lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Protokoll wurde außerhalb von %1$@ bei Eintrag %2$lld geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El registro se modificó fuera de %1$@ en la entrada %2$lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le journal a été modifié hors de %1$@ à l’entrée %2$lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il registro è stato modificato fuori da %1$@ alla voce %2$lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O registo foi alterado fora do %1$@ na entrada %2$lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Журнал змінено поза %1$@ у записі %2$lld."
+          }
+        }
+      }
+    },
+    "The new language applies after %@ restarts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die neue Sprache gilt nach einem Neustart von %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nuevo idioma se aplica al reiniciar %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nouvelle langue s’applique après le redémarrage de %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuova lingua si applica dopo il riavvio di %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O novo idioma é aplicado depois de reiniciar o %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нова мова почне діяти після перезапуску %@."
+          }
+        }
+      }
+    },
     "Used" : {
       "localizations" : {
         "de" : {
@@ -717,6 +1797,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зайнято"
+          }
+        }
+      }
+    },
+    "Welcome to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willkommen bei %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te damos la bienvenida a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue dans %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benvenuto in %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bem-vindo ao %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вітаємо в %@"
+          }
+        }
+      }
+    },
+    "What %@ cannot read is counted in Other." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was %@ nicht lesen kann, zählt zu Sonstiges."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que %@ no puede leer se cuenta en Otros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que %@ ne peut pas lire est compté dans Autre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che %@ non può leggere è contato in Altro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o %@ não consegue ler é contado em Outro."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Те, чого %@ не може прочитати, враховано в «Інше»."
           }
         }
       }
@@ -2523,46 +3683,6 @@
         }
       }
     },
-    "Apps that can use sensitive data. MacGlanz only shows them: change them in System Settings." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps, die sensible Daten nutzen dürfen. MacGlanz zeigt sie nur an: Ändere sie in den Systemeinstellungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps que pueden usar datos sensibles. MacGlanz solo las muestra: cámbialas en Ajustes del Sistema."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps qui peuvent utiliser des données sensibles. MacGlanz se contente de les afficher : modifiez-les dans Réglages Système."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App che possono usare dati sensibili. MacGlanz si limita a mostrarle: modificale in Impostazioni di Sistema."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps que podem usar dados sensíveis. O MacGlanz só as mostra: altere-as nas Definições do Sistema."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Застосунки, яким дозволено доступ до чутливих даних. MacGlanz лише показує їх: змінюйте дозволи в Системних параметрах."
-          }
-        }
-      }
-    },
     "Archive" : {
       "localizations" : {
         "de" : {
@@ -2679,46 +3799,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вільно"
-          }
-        }
-      }
-    },
-    "Background agents on this Mac. MacGlanz only lists them: change them in System Settings." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hintergrundagenten auf diesem Mac. MacGlanz listet sie nur auf: Ändere sie in den Systemeinstellungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agentes en segundo plano de este Mac. MacGlanz solo los muestra: cámbialos en Ajustes del Sistema."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agents en arrière-plan de ce Mac. MacGlanz les affiche seulement : modifiez-les dans Réglages Système."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agenti in background su questo Mac. MacGlanz li elenca soltanto: modificali in Impostazioni di Sistema."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agentes em segundo plano neste Mac. O MacGlanz apenas os lista: altere-os nas Definições do Sistema."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Фонові агенти на цьому Mac. MacGlanz лише показує їх: змінюйте їх у Системних параметрах."
           }
         }
       }
@@ -5563,46 +6643,6 @@
         }
       }
     },
-    "Everything MacGlanz did, newest first. The log stays on this Mac." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles, was MacGlanz getan hat, das Neueste zuerst. Das Protokoll bleibt auf diesem Mac."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo lo que hizo MacGlanz, lo más reciente primero. El registro se queda en este Mac."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout ce que MacGlanz a fait, du plus récent au plus ancien. Le journal reste sur ce Mac."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutto ciò che ha fatto MacGlanz, dal più recente. Il registro resta su questo Mac."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo o que o MacGlanz fez, do mais recente para o mais antigo. O registo fica neste Mac."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Усе, що зробив MacGlanz, новіші події згори. Журнал зберігається лише на цьому Mac."
-          }
-        }
-      }
-    },
     "Evict download" : {
       "localizations" : {
         "de" : {
@@ -6439,46 +7479,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дозволи на Повний доступ до диска прочитати не вдалося; перегляньте їх у Системних параметрах."
-          }
-        }
-      }
-    },
-    "Full Disk Access lets MacGlanz read caches and logs. It never needs your password." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit dem Festplattenvollzugriff kann MacGlanz Caches und Protokolle lesen. Dein Passwort wird nie benötigt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El acceso total al disco permite a MacGlanz leer cachés y registros. Nunca necesita tu contraseña."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’accès complet au disque permet à MacGlanz de lire les caches et les journaux. Votre mot de passe n’est jamais nécessaire."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’accesso completo al disco consente a MacGlanz di leggere cache e log. La password non serve mai."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O acesso total ao disco permite ao MacGlanz ler caches e registos. Nunca precisa da sua palavra-passe."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Повний доступ до диска дозволяє MacGlanz читати кеші та журнали. Ваш пароль не потрібен."
           }
         }
       }
@@ -8003,286 +9003,6 @@
         }
       }
     },
-    "MacGlanz compares the contents of files from 1 MB in your home folder, except Library. Nothing is changed." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz vergleicht den Inhalt von Dateien ab 1 MB in deinem Benutzerordner, außer Library. Nichts wird verändert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz compara el contenido de los archivos de 1 MB o más de tu carpeta de inicio, excepto Library. No se cambia nada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz compare le contenu des fichiers de 1 Mo ou plus de votre dossier de départ, sauf Library. Rien n’est modifié."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz confronta il contenuto dei file da 1 MB in su nella cartella Inizio, tranne Library. Non viene modificato nulla."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacGlanz compara o conteúdo dos ficheiros a partir de 1 MB na sua pasta pessoal, exceto Library. Nada é alterado."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz порівнює вміст файлів від 1 МБ у вашій домівці, крім Library. Нічого не змінюється."
-          }
-        }
-      }
-    },
-    "MacGlanz looks in /Applications and ~/Applications." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz sucht in /Applications und ~/Applications."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz busca en /Applications y ~/Applications."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz cherche dans /Applications et ~/Applications."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz cerca in /Applications e ~/Applications."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacGlanz procura em /Applications e ~/Applications."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz шукає в /Applications та ~/Applications."
-          }
-        }
-      }
-    },
-    "MacGlanz needs Full Disk Access to list permissions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz braucht Festplattenvollzugriff, um Berechtigungen aufzulisten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz necesita acceso total al disco para mostrar los permisos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz a besoin de l’accès complet au disque pour lister les autorisations"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz ha bisogno dell’accesso completo al disco per elencare i permessi"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacGlanz precisa de Acesso total ao disco para listar as permissões"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Щоб показати дозволи, MacGlanz потрібен Повний доступ до диска"
-          }
-        }
-      }
-    },
-    "MacGlanz never empties the Trash. Open it in Finder, where macOS empties it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz leert den Papierkorb nie. Öffne ihn im Finder, wo macOS ihn leert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz nunca vacía la Papelera. Ábrela en el Finder, donde la vacía macOS."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz ne vide jamais la Corbeille. Ouvrez-la dans le Finder, où macOS la vide."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz non svuota mai il Cestino. Aprilo nel Finder, dove lo svuota macOS."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacGlanz nunca esvazia o Lixo. Abra-o no Finder, onde o macOS o esvazia."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz ніколи не очищає Кошик. Відкрийте його у Finder, де його очищає macOS."
-          }
-        }
-      }
-    },
-    "MacGlanz only reads data while scanning." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beim Scannen liest MacGlanz nur Daten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durante el análisis, MacGlanz solo lee datos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pendant l’analyse, MacGlanz se contente de lire les données."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durante la scansione MacGlanz legge soltanto i dati."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durante a análise, o MacGlanz apenas lê dados."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Під час сканування MacGlanz лише читає дані."
-          }
-        }
-      }
-    },
-    "MacGlanz only reads folder sizes. Nothing is changed." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz liest nur Ordnergrößen. Nichts wird verändert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz solo lee el tamaño de las carpetas. No se cambia nada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz lit seulement la taille des dossiers. Rien n’est modifié."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz legge solo le dimensioni delle cartelle. Non viene modificato nulla."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacGlanz apenas lê o tamanho das pastas. Nada é alterado."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz лише читає розміри тек. Нічого не змінюється."
-          }
-        }
-      }
-    },
-    "MacGlanz only reads your Library. Nothing is changed." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz liest nur deinen Library-Ordner. Nichts wird verändert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz solo lee tu carpeta Library. No se cambia nada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz lit seulement votre dossier Library. Rien n’est modifié."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz legge solo la cartella Library. Non viene modificato nulla."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacGlanz apenas lê a sua pasta Library. Nada é alterado."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz лише читає вашу теку Library. Нічого не змінюється."
-          }
-        }
-      }
-    },
     "Macintosh HD" : {
       "localizations" : {
         "de" : {
@@ -9559,46 +10279,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Майже однакові фото в ~/Pictures, крім медіатеки «Фото». Одне фото з кожної групи завжди лишається."
-          }
-        }
-      }
-    },
-    "Needs an administrator. MacGlanz never asks for your password: copy the command and run it in Terminal." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Braucht einen Administrator. MacGlanz fragt nie nach deinem Passwort: Kopiere den Befehl und führe ihn im Terminal aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Necesita un administrador. MacGlanz nunca te pide la contraseña: copia el comando y ejecútalo en Terminal."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demande un administrateur. MacGlanz ne demande jamais votre mot de passe : copiez la commande et exécutez-la dans Terminal."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richiede un amministratore. MacGlanz non chiede mai la tua password: copia il comando ed eseguilo in Terminale."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Precisa de um administrador. O MacGlanz nunca pede a sua palavra-passe: copie o comando e execute-o no Terminal."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Потрібен адміністратор. MacGlanz ніколи не просить ваш пароль: скопіюйте команду й запустіть її в Терміналі."
           }
         }
       }
@@ -11163,46 +11843,6 @@
         }
       }
     },
-    "Only when you turn it on; MacGlanz never registers itself silently." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur wenn du es aktivierst; MacGlanz registriert sich nie heimlich selbst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo cuando lo actives; MacGlanz nunca se registra en silencio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seulement si vous l’activez ; MacGlanz ne s’enregistre jamais silencieusement."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo se lo attivi; MacGlanz non si registra mai silenziosamente."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apenas quando o ativar; o MacGlanz nunca se regista silenciosamente."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лише коли ви його вмикаєте; MacGlanz ніколи не реєструє себе потайки."
-          }
-        }
-      }
-    },
     "Open" : {
       "localizations" : {
         "de" : {
@@ -11279,46 +11919,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрити налаштування входу"
-          }
-        }
-      }
-    },
-    "Open MacGlanz" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz öffnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir MacGlanz"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir MacGlanz"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri MacGlanz"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir o MacGlanz"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкрити MacGlanz"
           }
         }
       }
@@ -11559,46 +12159,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Понад 1 ГБ"
-          }
-        }
-      }
-    },
-    "Part of macOS or made by Apple: MacGlanz does not uninstall it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teil von macOS oder von Apple: MacGlanz deinstalliert sie nicht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forma parte de macOS o es de Apple: MacGlanz no la desinstala."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fait partie de macOS ou est conçue par Apple : MacGlanz ne la désinstalle pas."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fa parte di macOS o è di Apple: MacGlanz non la disinstalla."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faz parte do macOS ou é da Apple: o MacGlanz não o desinstala."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Частина macOS або застосунок Apple: MacGlanz його не видаляє."
           }
         }
       }
@@ -11883,86 +12443,6 @@
         }
       }
     },
-    "Processor, memory, free space, battery and Trash at a glance. MacGlanz keeps running there when its window closes." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prozessor, Arbeitsspeicher, freier Speicher, Batterie und Papierkorb auf einen Blick. MacGlanz läuft dort weiter, wenn das Fenster geschlossen ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Procesador, memoria, espacio libre, batería y Papelera de un vistazo. MacGlanz sigue abierto ahí al cerrar su ventana."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Processeur, mémoire, espace libre, batterie et Corbeille en un coup d’œil. MacGlanz reste ouvert là quand sa fenêtre est fermée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Processore, memoria, spazio libero, batteria e Cestino a colpo d’occhio. MacGlanz resta attivo lì quando chiudi la finestra."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Processador, memória, espaço livre, bateria e Lixo num relance. O MacGlanz continua aberto ali quando fecha a janela."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Процесор, пам'ять, вільне місце, акумулятор і Кошик з першого погляду. Коли вікно закрите, MacGlanz і далі працює там."
-          }
-        }
-      }
-    },
-    "Protected: MacGlanz never moves this." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geschützt: MacGlanz bewegt das nie."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protegido: MacGlanz nunca lo mueve."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protégé : MacGlanz ne déplace jamais cet élément."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protetto: MacGlanz non lo sposta mai."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protegido: o MacGlanz nunca move este item."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Захищено: MacGlanz ніколи цього не переміщує."
-          }
-        }
-      }
-    },
     "Purgeable Space" : {
       "localizations" : {
         "de" : {
@@ -12123,46 +12603,6 @@
         }
       }
     },
-    "Quit %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ beenden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salir de %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitter %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiudi %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encerrar %@"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завершити %@"
-          }
-        }
-      }
-    },
     "Quit App" : {
       "localizations" : {
         "de" : {
@@ -12199,46 +12639,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завершити застосунок"
-          }
-        }
-      }
-    },
-    "Quit MacGlanz" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz beenden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salir de MacGlanz"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitter MacGlanz"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esci da MacGlanz"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encerrar o MacGlanz"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завершити MacGlanz"
           }
         }
       }
@@ -13281,46 +13681,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запустити розумне сканування (⌘R)"
-          }
-        }
-      }
-    },
-    "Runs while MacGlanz or its menu bar item is open, and waits while the Mac is on battery or in Low Power Mode." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läuft, solange MacGlanz oder sein Menüleistensymbol geöffnet ist, und wartet, solange der Mac im Batteriebetrieb oder im Stromsparmodus ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Funciona mientras MacGlanz o su ítem de la barra de menús esté abierto, y espera mientras el Mac use la batería o el modo de bajo consumo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fonctionne tant que MacGlanz ou son élément de barre des menus est ouvert, et attend tant que le Mac est sur batterie ou en mode économie d’énergie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Funziona finché MacGlanz o la sua voce nella barra dei menu è aperta, e attende finché il Mac è a batteria o in modalità di risparmio energetico."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Funciona enquanto o MacGlanz ou o seu item na barra de menus estiver aberto, e espera enquanto o Mac estiver a bateria ou em modo de baixo consumo."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Працює, поки відкрито MacGlanz або його пункт у рядку меню, і чекає, поки Mac працює від батареї чи в режимі енергозбереження."
           }
         }
       }
@@ -14481,46 +14841,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Налаштування"
-          }
-        }
-      }
-    },
-    "Show MacGlanz in the menu bar" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz in der Menüleiste anzeigen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar MacGlanz en la barra de menús"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher MacGlanz dans la barre des menus"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostra MacGlanz nella barra dei menu"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar o MacGlanz na barra de menus"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показувати MacGlanz у рядку меню"
           }
         }
       }
@@ -16526,86 +16846,6 @@
         }
       }
     },
-    "The log was changed outside MacGlanz at entry %lld." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Protokoll wurde außerhalb von MacGlanz bei Eintrag %lld geändert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El registro se modificó fuera de MacGlanz en la entrada %lld."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le journal a été modifié hors de MacGlanz à l’entrée %lld."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il registro è stato modificato fuori da MacGlanz alla voce %lld."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O registo foi alterado fora do MacGlanz na entrada %lld."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Журнал змінено поза MacGlanz у записі %lld."
-          }
-        }
-      }
-    },
-    "The new language applies after MacGlanz restarts." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die neue Sprache gilt nach einem Neustart von MacGlanz."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El nuevo idioma se aplica al reiniciar MacGlanz."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La nouvelle langue s’applique après le redémarrage de MacGlanz."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La nuova lingua si applica dopo il riavvio di MacGlanz."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O novo idioma é aplicado depois de reiniciar o MacGlanz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нова мова почне діяти після перезапуску MacGlanz."
-          }
-        }
-      }
-    },
     "The startup disk is almost full. System Junk, Space Map and Duplicates can help free space." : {
       "localizations" : {
         "de" : {
@@ -17806,46 +18046,6 @@
         }
       }
     },
-    "Welcome to MacGlanz" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Willkommen bei MacGlanz"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te damos la bienvenida a MacGlanz"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bienvenue dans MacGlanz"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Benvenuto in MacGlanz"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bem-vindo ao MacGlanz"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вітаємо в MacGlanz"
-          }
-        }
-      }
-    },
     "What grew, shrank, appeared or disappeared between two scans." : {
       "localizations" : {
         "de" : {
@@ -18122,86 +18322,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повернути з Кошика (%lld шт.)?"
-          }
-        }
-      }
-    },
-    "Open the MacGlanz menu bar item to review the request and approve or cancel." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffne MacGlanz in der Menüleiste, um die Anfrage zu prüfen und zu genehmigen oder abzubrechen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre MacGlanz en la barra de menús para revisar la solicitud y aprobarla o cancelarla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrez MacGlanz dans la barre des menus pour vérifier la demande et l’approuver ou l’annuler."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri MacGlanz nella barra dei menu per controllare la richiesta e approvarla o annullarla."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre o MacGlanz na barra de menus para veres o pedido e o aprovares ou cancelares."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкрийте MacGlanz у рядку меню, щоб переглянути запит і схвалити або скасувати його."
-          }
-        }
-      }
-    },
-    "Nothing has changed yet. Check the request. If you agree, press Approve and MacGlanz will show you a code." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch wurde nichts geändert. Prüfe die Anfrage. Wenn du einverstanden bist, klicke auf „Genehmigen“, und MacGlanz zeigt dir einen Code."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se ha cambiado nada. Revisa la solicitud. Si estás de acuerdo, pulsa «Aprobar» y MacGlanz te mostrará un código."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien n’a encore changé. Vérifiez la demande. Si vous êtes d’accord, cliquez sur « Approuver » et MacGlanz vous montrera un code."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è ancora cambiato nulla. Controlla la richiesta. Se sei d’accordo, premi «Approva» e MacGlanz ti mostrerà un codice."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda nada mudou. Verifica o pedido. Se concordares, prime «Aprovar» e o MacGlanz mostra-te um código."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поки що нічого не змінено. Перевірте запит. Якщо згодні, натисніть «Схвалити», і MacGlanz покаже вам код."
           }
         }
       }
@@ -18612,52 +18732,6 @@
         }
       }
     },
-    "MacGlanz only looks at folders you choose. You can remove a folder at any time in Settings." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz only looks at folders you choose. You can remove a folder at any time in Settings."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz дивиться лише в папки, які ви оберете. Папку можна прибрати будь-коли в Параметрах."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacGlanz só vê as pastas que escolher. Pode remover uma pasta a qualquer momento nas Definições."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz solo mira las carpetas que elijas. Puedes quitar una carpeta en cualquier momento en Ajustes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz ne regarde que les dossiers que vous choisissez. Vous pouvez retirer un dossier à tout moment dans les Réglages."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz sieht nur Ordner an, die Sie auswählen. Sie können einen Ordner jederzeit in den Einstellungen entfernen."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacGlanz guarda solo le cartelle che scegli. Puoi rimuovere una cartella in qualsiasi momento nelle Impostazioni."
-          }
-        }
-      }
-    },
     "Folders" : {
       "localizations" : {
         "en" : {
@@ -18838,52 +18912,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartella spostata o eliminata — sceglila di nuovo"
-          }
-        }
-      }
-    },
-    "Choose the folder MacGlanz may look at" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the folder MacGlanz may look at"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оберіть папку, у яку MacGlanz може дивитися"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha a pasta que o MacGlanz pode ver"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige la carpeta que MacGlanz puede mirar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez le dossier que MacGlanz peut regarder"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wählen Sie den Ordner, den MacGlanz ansehen darf"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli la cartella che MacGlanz può guardare"
           }
         }
       }
@@ -19168,46 +19196,6 @@
         }
       }
     },
-    "What MacGlanz cannot read is counted in Other." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Те, чого MacGlanz не може прочитати, враховано в «Інше»."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que o MacGlanz não consegue ler é contado em Outro."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que MacGlanz no puede leer se cuenta en Otros."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que MacGlanz ne peut pas lire est compté dans Autre."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was MacGlanz nicht lesen kann, zählt zu Sonstiges."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ciò che MacGlanz non può leggere è contato in Altro."
-          }
-        }
-      }
-    },
     "Looking for large files…" : {
       "localizations" : {
         "de" : {
@@ -19324,46 +19312,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без вашого підтвердження нічого не видаляється."
-          }
-        }
-      }
-    },
-    "Runs while MacGlanz is open, and waits while the Mac is on battery or in Low Power Mode." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läuft, solange MacGlanz geöffnet ist, und wartet, wenn der Mac im Batteriebetrieb oder im Stromsparmodus ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se ejecuta mientras MacGlanz está abierto y espera si el Mac usa batería o el modo de bajo consumo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S’exécute tant que MacGlanz est ouvert, et attend si le Mac est sur batterie ou en mode économie d’énergie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Funziona finché MacGlanz è aperto e attende se il Mac è a batteria o in modalità Risparmio energetico."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "É executada enquanto o MacGlanz está aberto e aguarda se o Mac estiver a usar a bateria ou no modo de poupança de energia."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Виконується, поки MacGlanz відкритий, і чекає, коли Mac працює від акумулятора або в режимі низького енергоспоживання."
           }
         }
       }

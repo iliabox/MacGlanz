@@ -22,6 +22,17 @@ public struct EditionFeatures: Sendable {
 
     public var hasMenuBarItem: Bool { !isMAS }
 
+    /// The sidebar groups with a module in them; an empty heading is not shown.
+    public var sidebarGroups: [SidebarGroup] {
+        SidebarGroup.allCases.filter { group in AppSection.visible(isMAS: isMAS).contains { $0.group == group } }
+    }
+
+    /// The event types Activity can filter by: none of a feature this edition does not have.
+    public var activityEventTypes: [AuditEventType] {
+        let hidden: Set<AuditEventType> = [.appQuit, .recentItemsCleared, .agentDecision, .mcpToolCall]
+        return AuditEventType.allCases.filter { !isMAS || !hidden.contains($0) }
+    }
+
     /// Full Disk Access does not apply to a sandboxed app: it asks for folders instead.
     public var asksForFullDiskAccess: Bool { !isMAS }
 }

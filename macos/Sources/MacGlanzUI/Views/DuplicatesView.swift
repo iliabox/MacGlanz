@@ -111,7 +111,10 @@ struct DuplicatesView: View {
             ContentUnavailableView {
                 Label(loc("Find duplicate files"), systemImage: "doc.on.doc")
             } description: {
-                Text(loc("MacGlanz compares the contents of files from 1 MB in your home folder, except Library. Nothing is changed."))
+                Text(loc("""
+                    \(BuildFlavor.appName) compares the contents of files from 1 \
+                    MB in your home folder, except Library. Nothing is changed.
+                    """))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .searching(let progress):

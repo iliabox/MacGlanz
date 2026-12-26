@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import MacGlanzCore
 import SwiftUI
 
 /// App menu commands (REQ-UI-10).
@@ -16,7 +17,7 @@ public struct MacGlanzCommands: Commands {
     public var body: some Commands {
         // Replaced here, not in AppKit: SwiftUI rebuilds the menu and would bring its own item back.
         CommandGroup(replacing: .appInfo) {
-            Button(loc("About MacGlanz"), action: showAbout)
+            Button(loc("About \(BuildFlavor.appName)"), action: showAbout)
         }
         CommandGroup(after: .help) {
             Link(loc("Privacy Policy"), destination: AppMetadata.privacyPolicyURL)

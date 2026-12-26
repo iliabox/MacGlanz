@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import MacGlanzCore
 import SwiftUI
 
 /// The Trash on System Junk (SPEC-004 REQ-JNK-05): its size and a button that
@@ -14,7 +15,7 @@ struct TrashCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(loc("Trash"))
                     .font(.body.weight(.semibold))
-                Text(loc("MacGlanz never empties the Trash. Open it in Finder, where macOS empties it."))
+                Text(loc("\(BuildFlavor.appName) never empties the Trash. Open it in Finder, where macOS empties it."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

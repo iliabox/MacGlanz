@@ -48,12 +48,12 @@ public struct MenuBarContent: View {
                 assistantUnreachableHint
             }
             Divider()
-            Button(loc("Open MacGlanz")) {
+            Button(loc("Open \(BuildFlavor.appName)")) {
                 if !showMainWindow() { openWindow(id: "main") }
             }
             Button(loc("Open Trash")) { trash.openTrash() }
             Divider()
-            Button(loc("Quit MacGlanz")) { quitApp() }
+            Button(loc("Quit \(BuildFlavor.appName)")) { quitApp() }
         }
         .buttonStyle(.borderless)
         .padding(14)
@@ -85,7 +85,10 @@ public struct MenuBarContent: View {
             if agentRequests.isAgentRequestApproved {
                 approvedSteps(request)
             } else {
-                hint(loc("Nothing has changed yet. Check the request. If you agree, press Approve and MacGlanz will show you a code."))
+                hint(loc("""
+                    Nothing has changed yet. Check the request. If you agree, press \
+                    Approve and \(BuildFlavor.appName) will show you a code.
+                    """))
             }
             HStack(spacing: 8) {
                 if !agentRequests.isAgentRequestApproved {

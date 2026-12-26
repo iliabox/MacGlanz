@@ -87,7 +87,7 @@ struct SidebarView: View {
     var body: some View {
         @Bindable var navigation = model.navigation
         List(selection: $navigation.selection) {
-            ForEach(SidebarGroup.allCases) { group in
+            ForEach(EditionFeatures().sidebarGroups) { group in
                 Section(group.title) {
                     ForEach(AppSection.visible().filter { $0.group == group }) { section in
                         Button {

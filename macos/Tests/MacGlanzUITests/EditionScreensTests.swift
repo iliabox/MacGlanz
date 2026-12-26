@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import MacGlanzCore
 import XCTest
 @testable import MacGlanzUI
 
@@ -13,6 +14,9 @@ final class EditionScreensTests: XCTestCase {
         XCTAssertTrue(edition.cleansJunk)
         XCTAssertTrue(edition.hasMenuBarItem)
         XCTAssertTrue(edition.asksForFullDiskAccess)
+        XCTAssertEqual(edition.sidebarGroups, SidebarGroup.allCases)
+        XCTAssertEqual(edition.activityEventTypes, AuditEventType.allCases)
+        XCTAssertEqual(BuildFlavor.appName(isMAS: false), "MacGlanz")
     }
 
     func testAppStoreEditionHidesWhatItCannotDo() {
@@ -22,5 +26,11 @@ final class EditionScreensTests: XCTestCase {
         XCTAssertFalse(edition.cleansJunk, "no junk cleanup, browser caches or auto-clean")
         XCTAssertFalse(edition.hasMenuBarItem)
         XCTAssertFalse(edition.asksForFullDiskAccess)
+        XCTAssertEqual(edition.sidebarGroups, [.clean, .more], "no empty Care heading")
+        XCTAssertFalse(edition.activityEventTypes.contains(.mcpToolCall))
+        XCTAssertFalse(edition.activityEventTypes.contains(.agentDecision))
+        XCTAssertFalse(edition.activityEventTypes.contains(.appQuit))
+        XCTAssertTrue(edition.activityEventTypes.contains(.itemMovedToTrash))
+        XCTAssertEqual(BuildFlavor.appName(isMAS: true), "Glanz for Mac")
     }
 }

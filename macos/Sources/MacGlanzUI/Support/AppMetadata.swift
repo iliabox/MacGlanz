@@ -42,7 +42,7 @@ public struct AppMetadata: Equatable, Sendable {
 
     /// The Buy Me a Coffee link (SPEC-000 CON-09) and the GPL line are only in the regular edition.
     static func metadata(plist: AppInfoPlist?, isMAS: Bool = BuildFlavor.isMAS) -> AppMetadata {
-        let name = plist?.displayName ?? plist?.name ?? "MacGlanz"
+        let name = plist?.displayName ?? plist?.name ?? BuildFlavor.appName(isMAS: isMAS)
         let version = plist?.shortVersionString ?? plist?.build ?? AppConstants.version
         return AppMetadata(
             name: name, version: version, build: plist?.build,
