@@ -6,12 +6,18 @@ import SwiftUI
 /// App menu commands (REQ-UI-10).
 public struct MacGlanzCommands: Commands {
     private let model: AppModel
+    private let showAbout: () -> Void
 
-    public init(model: AppModel) {
+    public init(model: AppModel, showAbout: @escaping () -> Void) {
         self.model = model
+        self.showAbout = showAbout
     }
 
     public var body: some Commands {
+        // Replaced here, not in AppKit: SwiftUI rebuilds the menu and would bring its own item back.
+        CommandGroup(replacing: .appInfo) {
+            Button(loc("About MacGlanz"), action: showAbout)
+        }
         SidebarCommands()
         CommandGroup(after: .singleWindowList) {
             ForEach(AppSection.visible()) { section in

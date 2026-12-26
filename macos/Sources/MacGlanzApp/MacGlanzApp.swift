@@ -25,7 +25,7 @@ struct MacGlanzApp: App {
         .defaultSize(width: 980, height: 640)
         .windowResizability(.contentMinSize)
         .commands {
-            MacGlanzCommands(model: model)
+            MacGlanzCommands(model: model, showAbout: { appDelegate.showAboutPanel() })
         }
 
         Settings {

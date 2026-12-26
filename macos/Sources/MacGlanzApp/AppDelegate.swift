@@ -25,7 +25,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NSApp.activate()
         removeFileAndEditMenus()
-        retargetAboutItem()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -69,25 +68,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// The app menu is the one containing Quit; found by its standard action, so this works
-    /// in any system language. The stock About panel is replaced with our own (icon, version,
-    /// author), and our Help item goes right after it — the standard place for a small app,
-    /// no custom Help menu needed.
-    private func retargetAboutItem() {
-        guard let appMenu = NSApp.mainMenu?.items
-            .first(where: { $0.submenu?.items.contains(where: { $0.action == #selector(NSApplication.terminate(_:)) }) ?? false })?
-            .submenu,
-            let aboutItem = appMenu.items.first(where: { $0.action == #selector(NSApplication.orderFrontStandardAboutPanel(_:)) })
-        else { return }
-        aboutItem.target = self
-        aboutItem.action = #selector(showAboutPanel)
-    }
-
-    /// Help is the standard macOS mechanism: the bundled help book (macos/Help/MacGlanz.help),
-    /// wired via CFBundleHelpBookFolder in the app bundle's Info.plist, opened by the system
-    /// Help menu.
-
-    @objc private func showAboutPanel() {
+    /// Our own About panel (icon, version, author) instead of the stock one.
+    func showAboutPanel() {
         NSApp.activate()
         if let aboutWindow {
             aboutWindow.makeKeyAndOrderFront(nil)
