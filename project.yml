@@ -21,7 +21,7 @@ packages:
 settings:
   base:
     # The same version as AppConstants.swift (a test checks it). App Store Connect takes each build number once.
-    MARKETING_VERSION: 1.2.1
+    MARKETING_VERSION: 1.2.2
     CURRENT_PROJECT_VERSION: 1
     DEVELOPMENT_TEAM: BCAJWCHRY9
     CODE_SIGN_STYLE: Automatic
