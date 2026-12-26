@@ -8,9 +8,9 @@ import XCTest
 @testable import MacGlanzUI
 
 /// Screen appearance without external dependencies and without pixel goldens: each screen is
-/// rendered offscreen in light and dark, and the test checks stable
-/// properties only — the render is not empty, the appearance really changes the background, and
-/// the content fits the smallest window. Fonts and antialiasing differ between macOS versions,
+/// rendered offscreen in light and dark, and the test checks stable properties only — the screen
+/// draws something on top of the window background, the appearance really changes that background,
+/// and the content fits the smallest window. Fonts and antialiasing differ between macOS versions,
 /// so exact images are never compared.
 @MainActor
 final class ScreenAppearanceTests: XCTestCase {
@@ -36,16 +36,39 @@ final class ScreenAppearanceTests: XCTestCase {
             return count == 0 ? 0 : total / Double(count)
         }
 
+        /// Share of pixels, 0 … 1, that show something other than `background`, a render of the same
+        /// size. A transparent pixel shows the background, so it does not count.
+        func share(drawnOver background: Rendered) -> Double {
+            var drawn = 0
+            var count = 0
+            for row in stride(from: 0, to: rep.pixelsHigh, by: 4) {
+                for column in stride(from: 0, to: rep.pixelsWide, by: 4) {
+                    count += 1
+                    guard let top = rep.colorAt(x: column, y: row)?.usingColorSpace(.sRGB),
+                          let under = background.rep.colorAt(x: column, y: row)?.usingColorSpace(.sRGB)
+                    else { continue }
+                    let change = max(abs(top.redComponent - under.redComponent),
+                                     abs(top.greenComponent - under.greenComponent),
+                                     abs(top.blueComponent - under.blueComponent)) * top.alphaComponent
+                    if change > 0.005 { drawn += 1 }
+                }
+            }
+            return count == 0 ? 0 : Double(drawn) / Double(count)
+        }
+
         func data() -> Data { rep.representation(using: .png, properties: [:]) ?? Data() }
     }
 
     private func render(_ view: some View, size: CGSize? = nil, dark: Bool) throws -> Rendered {
         // An offscreen hosting view has no window background, so the screen gets the real
-        // window colour painted behind it; otherwise the transparent pixels would dominate.
+        // window colour painted behind it; otherwise the transparent pixels would dominate. The
+        // colour is a sibling, not a `.background`, so it is painted even if the screen is empty.
         let host = NSHostingView(
-            rootView: view
-                .environment(\.colorScheme, dark ? .dark : .light)
-                .background(Color(nsColor: .windowBackgroundColor))
+            rootView: ZStack {
+                Color(nsColor: .windowBackgroundColor)
+                view
+            }
+            .environment(\.colorScheme, dark ? .dark : .light)
         )
         host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let fitting = host.fittingSize
@@ -67,8 +90,12 @@ final class ScreenAppearanceTests: XCTestCase {
         let light = try render(view, size: size, dark: false)
         let dark = try render(view, size: size, dark: true)
 
-        XCTAssertGreaterThan(light.rep.pixelsWide, 0, "\(name): empty light render", file: file, line: line)
-        XCTAssertGreaterThan(light.rep.pixelsHigh, 0, "\(name): empty light render", file: file, line: line)
+        for (appearance, screen, isDark) in [("light", light, false), ("dark", dark, true)] {
+            let pointSize = screen.rep.size
+            let background = try render(Color.clear, size: pointSize, dark: isDark)
+            let share = screen.share(drawnOver: background)
+            XCTAssertGreaterThan(share, 0, "\(name): empty \(appearance) render", file: file, line: line)
+        }
         XCTAssertGreaterThan(light.brightness, dark.brightness,
                              "\(name): the dark appearance should have a darker background", file: file, line: line)
     }
@@ -117,6 +144,9 @@ final class ScreenAppearanceTests: XCTestCase {
         let model = try JunkFixture().makeModel()
         let host = NSHostingView(rootView: FolderWelcomeView().appModels(model))
 
+        // An empty screen still reports a few points, so ask for more than any empty view has.
+        XCTAssertGreaterThan(host.fittingSize.width, 100, "the screen is empty")
+        XCTAssertGreaterThan(host.fittingSize.height, 100, "the screen is empty")
         XCTAssertLessThanOrEqual(host.fittingSize.width, minimumWindow.width)
         XCTAssertLessThanOrEqual(host.fittingSize.height, minimumWindow.height)
     }
