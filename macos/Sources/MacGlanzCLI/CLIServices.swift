@@ -141,7 +141,7 @@ public struct AuditExportServices: Sendable {
     public init(
         auditLog: (any AuditLogStore)? = nil,
         reportRenderer: (any AuditReportRendering)? = nil,
-        appVersion: String = "1.0"
+        appVersion: String = AppConstants.version
     ) {
         self.auditLog = auditLog
         self.reportRenderer = reportRenderer

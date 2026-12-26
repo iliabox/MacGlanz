@@ -35,15 +35,13 @@ public struct AppMetadata: Equatable, Sendable {
 
     /// The running app's bundle. A `swift run` executable has no Info.plist, so the defaults apply.
     public static func ofRunningApp(_ bundle: Bundle = .main) -> AppMetadata {
-        let plist = bundle.url(forResource: "Info", withExtension: "plist")
-            .flatMap { try? AppInfoPlist.decode(Data(contentsOf: $0)) }
-        return metadata(plist: plist, isMAS: BuildFlavor.isMAS)
+        metadata(plist: AppInfoPlist(bundle: bundle), isMAS: BuildFlavor.isMAS)
     }
 
     /// The Buy Me a Coffee link (SPEC-000 CON-09) and the GPL line are only in the regular edition.
     static func metadata(plist: AppInfoPlist?, isMAS: Bool = BuildFlavor.isMAS) -> AppMetadata {
         let name = plist?.displayName ?? plist?.name ?? "MacGlanz"
-        let version = plist?.shortVersionString ?? plist?.build ?? "1.0"
+        let version = plist?.shortVersionString ?? plist?.build ?? AppConstants.version
         return AppMetadata(
             name: name, version: version, build: plist?.build,
             copyrightLine: "Copyright © 2026 Ilia Bulychov glanz@aistra.dev",

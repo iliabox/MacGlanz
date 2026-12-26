@@ -23,6 +23,15 @@ public struct AppInfoPlist: Codable, Sendable, Equatable {
         self.build = build
     }
 
+    /// The Info.plist of a loaded bundle, wherever the bundle keeps the file.
+    public init(bundle: Bundle) {
+        let value = { (key: CodingKeys) in bundle.object(forInfoDictionaryKey: key.rawValue) as? String }
+        self.init(
+            bundleIdentifier: value(.bundleIdentifier), displayName: value(.displayName), name: value(.name),
+            shortVersionString: value(.shortVersionString), build: value(.build)
+        )
+    }
+
     enum CodingKeys: String, CodingKey {
         case bundleIdentifier = "CFBundleIdentifier"
         case displayName = "CFBundleDisplayName"
