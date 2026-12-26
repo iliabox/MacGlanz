@@ -17,17 +17,13 @@ struct ModulePlaceholderView: View {
     }
 }
 
-/// Settings (sidebar entry and ⌘,). The scanning and notification toggles are stored but have
-/// no effect yet (SPEC-013); language, dry-run and the ignore list are real (docs/04 v0.1,
-/// REQ-SAF-03/04).
+/// Settings (sidebar entry and ⌘,): language, dry-run and the ignore list (docs/04 v0.1,
+/// REQ-SAF-03/04), plus the sections for folders, rules and agents.
 public struct SettingsView: View {
     @Environment(CleanSession.self) private var session
     @Environment(SettingsModel.self) private var settings
     @Environment(FoldersModel.self) private var folders
     @Environment(ScheduleModel.self) private var scheduler
-    @AppStorage("scanAtLaunch") private var scanAtLaunch = false
-    @AppStorage("notifyWhenDone") private var notifyWhenDone = true
-    @AppStorage("includeBrowserCaches") private var includeBrowserCaches = false
     private let edition = EditionFeatures()
 
     public init() {}
@@ -46,15 +42,6 @@ public struct SettingsView: View {
     public var body: some View {
         Form {
             languageSection
-            Section(loc("Scanning")) {
-                Toggle(loc("Scan automatically at launch"), isOn: $scanAtLaunch)
-                if edition.cleansJunk {
-                    Toggle(loc("Include browser caches"), isOn: $includeBrowserCaches)
-                }
-            }
-            Section(loc("Notifications")) {
-                Toggle(loc("Notify me when a scan finishes"), isOn: $notifyWhenDone)
-            }
             if folders.hasFolderGrants { FolderSettingsSection() }
             Section(loc("Safety")) {
                 Toggle(isOn: Binding(get: { session.isDryRun }, set: { settings.setDryRun($0) })) {
