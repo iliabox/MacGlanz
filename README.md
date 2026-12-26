@@ -103,6 +103,11 @@ See [`macos/README.md`](macos/README.md) for the module-by-module layout of the 
   end, or a log rewritten as a whole. It is a record of what MacGlanz did, not proof against
   someone who can write your files.
 
+## Project status
+
+MacGlanz is a non-commercial project maintained in spare time. Issues are read, but there is
+no promised response time. Security reports come first: see [SECURITY.md](SECURITY.md).
+
 ## Contributing
 
 Issues and ideas are welcome. Pull requests — new cleaning rules, bug fixes, translations
@@ -116,6 +121,9 @@ adapters that only call macOS are left out (see [`scripts/check-coverage.sh`](sc
 which also prints the figure with them in).
 
 ## License
+
+Official MacGlanz releases are free and will stay free, including the App Store edition: no
+paid features, no subscriptions, no ads. Donations are welcome and unlock nothing.
 
 - **This repository and the direct downloads:** [GPL-3.0-only](LICENSE). Whoever
   distributes the code or a work based on it must make the corresponding source available

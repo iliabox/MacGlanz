@@ -18,8 +18,9 @@ not Contributions.
 You grant the Rights Holder a non-exclusive, perpetual, worldwide, royalty-free,
 irrevocable license to use, copy, modify, create derivative works of, publicly display,
 publicly perform, distribute and sublicense your Contribution and works based on it,
-**under any license terms**, open source or not, free of charge or paid. This includes
-distribution through the Apple App Store under terms other than the GPL.
+**under any license terms**, open source or not, provided that the Rights Holder offers
+MacGlanz, including your Contribution, to users free of charge. This includes distribution
+through the Apple App Store under terms other than the GPL.
 
 ## 3. Patent license
 

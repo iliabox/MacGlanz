@@ -17,17 +17,17 @@ CLA. This applies to code, translations, cleaning
 rules, graphics and documentation.
 
 **Why.** The code in this repository and the direct downloads are GPL-3.0-only. The App
-Store imposes its own terms on what it distributes, and those do not fit with the GPL.
-So the App Store edition is released by the rights holder, Ilia Bulychov, under separate
-terms. That is only possible while the rights holder may license every part of the app
-on such terms, including the parts that other people wrote.
+Store imposes its own terms on what it distributes, and those do not fit with the GPL. So
+the free App Store version needs other terms, which may not be the GPL, and the rights
+holder, Ilia Bulychov, releases it. That is only possible while the rights holder may
+license every part of the app on such terms, including the parts that other people wrote.
 
 **What it means for you.** You keep your copyright. You also allow the rights holder to
-distribute your contribution under any terms, not only the GPL and not only in the App
-Store, including closed-source and paid ones. Your contribution in this repository stays
-available to everyone under GPL-3.0-only. If you are not comfortable with that, please do
-not send a pull request; an issue that describes the change is still useful, and you are
-free to keep your own fork under the GPL.
+distribute your contribution under other terms than the GPL, closed-source ones included,
+as long as MacGlanz with your contribution is offered to users free of charge. Your
+contribution in this repository stays available to everyone under GPL-3.0-only. If you are
+not comfortable with that, please do not send a pull request; an issue that describes the
+change is still useful, and you are free to keep your own fork under the GPL.
 
 ## Code that you did not write
 
