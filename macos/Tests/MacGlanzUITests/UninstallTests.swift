@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-007 REQ-APP-01/02/03 through the UI model, with the owner's decisions: Apple and system
+/// SPEC-007 REQ-APP-01/02/03 through the UI model: Apple and system
 /// apps are read only; a running app must be quit first; every leftover is listed and checked and
 /// any can be unchecked; the app and the checked leftovers go to the Trash in one operation.
 @MainActor

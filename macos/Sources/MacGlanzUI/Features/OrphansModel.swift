@@ -12,7 +12,6 @@ public enum OrphanPhase: Equatable, Sendable {
 }
 
 /// Leftovers of removed apps (SPEC-007 REQ-APP-04): found on request, nothing checked at first
-/// (owner decision 8A).
 @MainActor
 @Observable
 public final class OrphansModel: ItemListingFeature {

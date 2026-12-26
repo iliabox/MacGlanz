@@ -26,7 +26,7 @@ public enum ProtectedPaths {
         "LaunchAgents", "Logs", "Developer", "HTTPStorages", "WebKit"
     ]
 
-    /// Personal data in the home folder, read-only with everything below (owner decision, 2026-12-12).
+    /// Personal data in the home folder, read-only with everything below.
     /// Their sizes can still be read (Space Map); nothing in them is ever moved.
     static let homeSubtrees = [
         "Library/Keychains", "Library/Mobile Documents", "Library/Mail", "Library/Messages",

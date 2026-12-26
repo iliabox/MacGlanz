@@ -98,7 +98,7 @@ public struct RunningProcess: Identifiable, Sendable, Equatable {
     public let cpuPercent: Double
     /// Memory as Activity Monitor shows it (physical footprint).
     public let memory: Int64
-    /// Only the person's own regular apps (owner decision 2A).
+    /// Only the person's own regular apps.
     public let canQuit: Bool
 
     public init(pid: Int32, name: String, cpuPercent: Double, memory: Int64, canQuit: Bool) {
@@ -117,7 +117,7 @@ public protocol ProcessListing: Sendable {
     func snapshot() -> [RunningProcess]
 }
 
-/// Asks a regular app to quit the normal way, like ⌘Q; never forces (owner decision 2A).
+/// Asks a regular app to quit the normal way, like ⌘Q; never forces.
 public protocol AppQuitting: Sendable {
     func quit(processID: Int32)
 }
@@ -128,13 +128,13 @@ public protocol CPULoadReading: Sendable {
     func cpuPercent() -> Double?
 }
 
-/// Whether a scheduled run should wait (SPEC-013 REQ-AUT-05, owner decision 4A).
+/// Whether a scheduled run should wait (SPEC-013 REQ-AUT-05).
 public protocol PowerStateReading: Sendable {
     /// On battery, or Low Power Mode is on.
     var shouldSaveEnergy: Bool { get }
 }
 
-/// One quiet local notification (SPEC-013 REQ-AUT-07, owner decision 5A).
+/// One quiet local notification (SPEC-013 REQ-AUT-07).
 public protocol RunNotifying: Sendable {
     func notify(title: String, body: String)
 }

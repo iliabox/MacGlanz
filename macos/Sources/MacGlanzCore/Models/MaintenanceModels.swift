@@ -14,8 +14,8 @@ public enum MaintenanceTaskID: String, CaseIterable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
-    /// The exact Terminal command for a task that needs an administrator (owner decision 1A:
-    /// MacGlanz never gets root; the person copies and runs it). Nil for tasks MacGlanz runs.
+    /// The exact Terminal command for a task that needs an administrator (MacGlanz never gets root;
+    /// the person copies and runs it). Nil for tasks MacGlanz runs.
     public var administratorCommand: String? {
         switch self {
         case .verifyDisk, .listSnapshots, .purgeableSpace: nil

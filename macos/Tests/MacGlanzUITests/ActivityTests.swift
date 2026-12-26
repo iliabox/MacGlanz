@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-014 with owner decisions 6A, 7A and 9A: scans, settings, shredding and app quits are
+/// SPEC-014: scans, settings, shredding and app quits are
 /// logged too; the Activity tab lists events newest first with a type filter, search, a log
 /// check and JSON export. A spy log only.
 @MainActor

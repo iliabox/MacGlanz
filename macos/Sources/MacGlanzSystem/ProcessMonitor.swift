@@ -31,7 +31,7 @@ public protocol RegularAppListing: Sendable {
 
 /// Heavy processes (SPEC-008 REQ-PRF-04): processor share between two looks and memory
 /// footprint, busiest first. Read only; quitting is left to `AppQuitting` and only offered for
-/// the person's own regular apps (owner decision 2A).
+/// the person's own regular apps.
 public final class ProcessMonitor: ProcessListing {
     private struct Previous {
         var time: UInt64 = 0

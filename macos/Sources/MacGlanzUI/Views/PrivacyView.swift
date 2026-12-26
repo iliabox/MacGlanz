@@ -67,7 +67,7 @@ struct RecentItemsView: View {
     }
 }
 
-/// Browser data (REQ-PRV-01/02, owner decision 1A).
+/// Browser data (REQ-PRV-01/02).
 struct BrowserDataView: View {
     @Environment(CleanSession.self) private var session
     @Environment(PrivacyModel.self) private var privacy

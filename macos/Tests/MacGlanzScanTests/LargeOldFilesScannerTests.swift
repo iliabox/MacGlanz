@@ -8,7 +8,7 @@ import TestingUtilities
 import XCTest
 
 /// SPEC-005 REQ-STO-02 and REQ-STO-05: files of at least `minSize` (default 100 MB), or not
-/// changed for `maxAge` (default one year) and at least 10 MB (owner decision), read only,
+/// changed for `maxAge` (default one year) and at least 10 MB, read only,
 /// never inside protected or ignored paths.
 final class LargeOldFilesScannerTests: XCTestCase {
     private let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
@@ -58,7 +58,7 @@ final class LargeOldFilesScannerTests: XCTestCase {
         XCTAssertEqual(names(report), ["just-big", "just-old"])
     }
 
-    /// Owner decision: the whole home folder except ~/Library.
+    /// The whole home folder except ~/Library.
     func testExcludedFoldersAreNeverEntered() async {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Library/Containers/app/huge.db", size: 900_000_000, modifiedAt: now)

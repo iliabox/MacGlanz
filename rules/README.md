@@ -9,8 +9,7 @@ practical how-to and the authoritative schema reference.
 - One JSON file per domain: `system.json`, `browsers.json`, `xcode.json`, …
 - A file is a JSON object `{"rules": [...]}` (a bare array is also accepted).
 - Every `rules/*.json` is validated in CI (`.github/workflows/ci.yml`) and covered by
-  `BundledRulesTests`, so a malformed file fails the build loudly — never silently ignored
-  (REQ-RUL-04).
+  `BundledRulesTests`, so a malformed file fails the build loudly — never silently ignored.
 
 ## Rule schema
 
@@ -31,7 +30,7 @@ practical how-to and the authoritative schema reference.
 | Field | Required | Meaning |
 |---|---|---|
 | `id` | yes | Unique, dot-namespaced identifier, e.g. `browsers.chrome.cache`. Duplicate ids across files are a load error. |
-| `summary` | yes | Human-readable text shown in the review UI next to every found item (REQ-RUL-07). |
+| `summary` | yes | Human-readable text shown in the review UI next to every found item. |
 | `safety` | yes | `safe` \| `caution` \| `neverAuto` (see below). |
 | `rootPath` | yes | Absolute path; `~` expands to the user's home. A rule matches only paths under its root. A missing root yields zero items, not an error. |
 | `pattern` | yes | Glob matched against the path **relative to `rootPath`**. `*` = any chars except `/`; `**` = any chars including `/`; `?` = one char except `/`. Regex metacharacters in paths are escaped before glob translation. |
@@ -51,14 +50,13 @@ the schedule and agent policies only report what they find.
 |---|---|
 | `safe` | Included in Smart Scan; cleaned on explicit user confirmation. |
 | `caution` | Included in Smart Scan, but flagged as caution in the UI. |
-| `neverAuto` | Excluded from Smart Scan by default; requires an explicit per-rule opt-in (REQ-RUL-06). Use for risky targets. |
+| `neverAuto` | Excluded from Smart Scan by default; requires an explicit per-rule opt-in. Use for risky targets. |
 
 Never add a rule whose root is a protected path (`/System`,
 `/usr`, `/bin`, `/sbin`, `/private/etc`, `/Library/Apple`, `/dev`, `~/Library/Keychains`,
 `~/Library/Mobile Documents`, `~/Library/Mail`, `~/Library/Messages`,
 `~/Library/Calendars`, `~/Library/Application Support/AddressBook`, `~/.ssh`, `~/.gnupg`, or an
-Apple container in `~/Library/Containers` or `~/Library/Group Containers`). Protected paths are read-only for all write operations
-(REQ-SAF-02) and are skipped at clean time regardless of rules.
+Apple container in `~/Library/Containers` or `~/Library/Group Containers`). Protected paths are read-only for all write operations and are skipped at clean time regardless of rules.
 
 ## How to add a rule
 
@@ -88,13 +86,13 @@ Apple container in `~/Library/Containers` or `~/Library/Group Containers`). Prot
 ```
 
 Add it to `rules/browsers.json`. Note: browser caches are optional in the UI and off by
-default (REQ-JNK-07) — a new browser rule inherits that behavior unless the toggle logic is
+default — a new browser rule inherits that behavior unless the toggle logic is
 extended deliberately.
 
 ## Edge cases to know
 
 - Zero-byte files are never reported (size > 0 only).
 - Items under the user's ignore list (paths, rule ids, categories) are excluded by every
-  scanner and by the Cleaner (REQ-SAF-03).
+  scanner and by the Cleaner.
 - Files deleted between scan and clean get status `skipped`, not an error.
 - Symlink loops are guarded by a visited-set during indexing.

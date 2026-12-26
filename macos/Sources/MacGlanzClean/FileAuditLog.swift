@@ -75,7 +75,7 @@ public final class FileAuditLog: AuditLogStore {
         }
     }
 
-    /// How long events are kept (owner decision 8A).
+    /// How long events are kept.
     public static let retention: TimeInterval = 90 * 86_400
 
     /// The one exception to append-only (REQ-AUD-03): lines older than `age` are cut from the start,

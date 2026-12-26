@@ -4,7 +4,7 @@
 import MacGlanzCore
 @preconcurrency import UserNotifications
 
-/// One local notification without sound (SPEC-013 REQ-AUT-07, owner decision 5A). macOS asks the
+/// One local notification without sound (SPEC-013 REQ-AUT-07). macOS asks the
 /// person once for permission; if they decline, nothing is shown.
 struct QuietNotifier: RunNotifying {
     func notify(title: String, body: String) {

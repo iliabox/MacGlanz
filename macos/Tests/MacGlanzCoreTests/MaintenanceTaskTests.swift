@@ -4,7 +4,7 @@
 import MacGlanzCore
 import XCTest
 
-/// SPEC-008 owner decision 1A: tasks that need an administrator are shown as the exact command
+/// SPEC-008: tasks that need an administrator are shown as the exact command
 /// for the person to run in Terminal.
 final class MaintenanceTaskTests: XCTestCase {
     func testWhichTasksRunHereAndWhichAreCommandsToCopy() {

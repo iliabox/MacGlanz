@@ -13,7 +13,7 @@ import MacGlanzCore
 public final class DuplicateFinder: Scanning, DuplicateFinding {
     public static let maxDepth = 32
     public let name = "duplicates"
-    /// The app's smallest file, so the list is not flooded with tiny copies (owner decision 2A).
+    /// The app's smallest file, so the list is not flooded with tiny copies.
     public static let appMinimumSize: Int64 = 1_048_576
 
     private let fileSystem: any FileSystemProviding

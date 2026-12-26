@@ -5,7 +5,7 @@ import Foundation
 import MacGlanzCore
 
 /// What the custom About panel shows: app identity, version and copyright with the author
-/// (SPEC-012, owner decision). The name never falls back to the bundle URL: under `swift run`
+/// (SPEC-012). The name never falls back to the bundle URL: under `swift run`
 /// that URL is `.build/debug/`, which would show "Debug" as the app name.
 public struct AppMetadata: Equatable, Sendable {
     public let name: String

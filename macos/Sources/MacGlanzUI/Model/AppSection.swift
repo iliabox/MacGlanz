@@ -99,8 +99,8 @@ public enum AppSection: String, CaseIterable, Identifiable, Sendable {
     /// Short explanation shown on modules that have no designed screen yet.
     var placeholderText: String {
         switch self {
-        case .performance: loc("Health check, maintenance tasks and heavy processes will live here (SPEC-008).")
-        case .privacy: loc("Browser data, recent items and a permissions audit will live here (SPEC-009).")
+        case .performance: loc("Health check, maintenance tasks and heavy processes will live here.")
+        case .privacy: loc("Browser data, recent items and a permissions audit will live here.")
         default: ""
         }
     }

@@ -93,7 +93,7 @@ final class ScanEngineTests: XCTestCase {
         XCTAssertEqual(ScanEngine.defaultWorkerLimit(cores: 0), 1)
     }
 
-    /// Owner decision (REQ-SCN-02): a scan the user starts runs at utility priority so it is
+    /// REQ-SCN-02: a scan the user starts runs at utility priority so it is
     /// quick; automatic scans run at background priority.
     func testUserStartedScansRunAtUtilityPriority() async {
         let recorder = PriorityRecorder()

@@ -6,7 +6,7 @@ import MacGlanzCore
 import MacGlanzSystem
 
 /// The person's own regular apps (those in the Dock), MacGlanz itself left out. Quitting asks the
-/// app to quit the normal way, like ⌘Q, so it can ask to save; it never forces (owner decision 2A).
+/// app to quit the normal way, like ⌘Q, so it can ask to save; it never forces.
 struct WorkspaceRegularApps: RegularAppListing, AppQuitting {
     func regularApps() -> [Int32: String] {
         let own = ProcessInfo.processInfo.processIdentifier

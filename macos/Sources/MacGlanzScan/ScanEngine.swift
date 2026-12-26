@@ -25,7 +25,7 @@ public final class ScanEngine: Scanning {
         self.clock = clock
     }
 
-    /// Owner decision: a scan the user started should be quick; automatic scans stay out of the way.
+    /// A scan the user started should be quick; automatic scans stay out of the way.
     public static func priority(for trigger: ScanTrigger) -> TaskPriority {
         switch trigger {
         case .user: .utility

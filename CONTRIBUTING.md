@@ -29,8 +29,6 @@ available to everyone under GPL-3.0-only. If you are not comfortable with that, 
 not send a pull request; an issue that describes the change is still useful, and you are
 free to keep your own fork under the GPL.
 
-The CLA is still a draft that a lawyer has not reviewed yet.
-
 ## Code that you did not write
 
 - Accepted only under a permissive license: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0,

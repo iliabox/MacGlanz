@@ -4,7 +4,7 @@
 import XCTest
 @testable import MacGlanzUI
 
-/// The app icon resources (owner decision, 2026-12-16): light and dark variants bundled with
+/// The app icon resources: light and dark variants bundled with
 /// MacGlanzUI at 1024 × 1024, plus the monochrome menu bar glyph as a template image.
 final class AppIconTests: XCTestCase {
     @MainActor func testAppIconIsBundledAt1024Points() throws {

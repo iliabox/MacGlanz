@@ -115,7 +115,7 @@ public struct InstalledApp: Identifiable, Hashable, Sendable {
     public let lastUsed: Date?
     public let isUnused: Bool
     public let tint: Color
-    /// Apple and system apps are shown but never uninstalled (owner decision 5A).
+    /// Apple and system apps are shown but never uninstalled.
     public let isReadOnly: Bool
     /// The bundle on disk; nil for sample apps.
     public let path: URL?

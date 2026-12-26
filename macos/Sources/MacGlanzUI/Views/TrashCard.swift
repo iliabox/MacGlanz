@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// The Trash on System Junk (SPEC-004 REQ-JNK-05, owner decision): its size and a button that
+/// The Trash on System Junk (SPEC-004 REQ-JNK-05): its size and a button that
 /// opens it in Finder. MacGlanz never empties the Trash; macOS does.
 struct TrashCard: View {
     @Environment(TrashModel.self) private var trash

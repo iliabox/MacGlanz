@@ -39,7 +39,7 @@ struct PerformanceView: View {
     }
 }
 
-/// Maintenance (SPEC-008, owner decision 1A): tasks that need no administrator run here; for the
+/// Maintenance (SPEC-008): tasks that need no administrator run here; for the
 /// others MacGlanz shows the exact command to copy into Terminal. It never asks for a password.
 struct MaintenanceView: View {
     var body: some View {

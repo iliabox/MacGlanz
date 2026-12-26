@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-001 REQ-SAF-06 / SPEC-009 REQ-PRV-05 with owner decision 4A: the Shredder is off by
+/// SPEC-001 REQ-SAF-06 / SPEC-009 REQ-PRV-05: the Shredder is off by
 /// default; once turned on it works on one selected file, after two confirmations, never on a
 /// protected path and never in dry-run mode. Tests use a spy; nothing is shredded.
 @MainActor

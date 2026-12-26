@@ -7,7 +7,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// Settings → Language (owner decision): "Same as System" or one of the 7 languages,
+/// Settings → Language: "Same as System" or one of the 7 languages,
 /// applied after a restart, with a Restart Now button.
 @MainActor
 final class LanguageSettingsTests: XCTestCase {

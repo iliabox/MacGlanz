@@ -5,17 +5,6 @@ SPDX-License-Identifier: GPL-3.0-only
 By downloading, installing, or using MacGlanz ("the Software"), you accept these Terms of
 Use in addition to the license in `LICENSE` (GPL-3.0-only).
 
-> **Open item, not part of the Terms.** The App Store edition is distributed under separate
-> terms, and this text was written only for the GPL-3.0-only code. Before that edition is
-> released, a lawyer has to decide:
-> - whether these Terms apply to it at all, and how they relate to Apple's end-user license
->   agreement or to an agreement of its own;
-> - the `SPDX-License-Identifier` line and the sentence above that ties acceptance to `LICENSE`;
-> - the references to GPL-3.0 §15 and §16 in sections 1 and 2, which the warranty and
->   liability disclaimers rely on;
-> - section 4: a version in the `main` branch of the repository may not be enough for people
->   who got the app from the App Store.
-
 ## 1. The Software is provided "as is", without warranty of any kind
 
 To the maximum extent permitted by applicable law, the Software is provided "AS IS",
@@ -43,9 +32,3 @@ you, but they are not a substitute for your own judgment and backups.
 
 We may update these Terms; the version in the `main` branch of the repository is the
 current one. Continued use after an update means acceptance.
-
-## 5. Note
-
-This document is a template for an open-source project, not legal advice. Have a lawyer
-review it for your jurisdiction before relying on it (consumer-protection laws in some
-regions limit warranty/liability disclaimers).

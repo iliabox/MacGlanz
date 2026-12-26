@@ -5,7 +5,7 @@ import AppKit
 import MacGlanzCore
 
 /// Running apps from `NSRunningApplication`. Quitting asks the app to quit the normal way, like
-/// ⌘Q, so it can ask to save; it never forces (SPEC-007 owner decision 6A).
+/// ⌘Q, so it can ask to save; it never forces (SPEC-007).
 /// It also asks Launch Services whether any app with a bundle id is on the Mac (REQ-APP-04).
 public struct WorkspaceRunningApps: RunningAppControlling, InstalledAppChecking, AppNameResolving {
     public init() {}

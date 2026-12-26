@@ -7,8 +7,8 @@ import SwiftUI
 import XCTest
 @testable import MacGlanzUI
 
-/// Screen appearance without external dependencies and without pixel goldens (owner decision,
-/// 2026-12-18): each screen is rendered offscreen in light and dark, and the test checks stable
+/// Screen appearance without external dependencies and without pixel goldens: each screen is
+/// rendered offscreen in light and dark, and the test checks stable
 /// properties only — the render is not empty, the appearance really changes the background, and
 /// the content fits the smallest window. Fonts and antialiasing differ between macOS versions,
 /// so exact images are never compared.

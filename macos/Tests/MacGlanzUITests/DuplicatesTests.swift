@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-006 through the UI model (owner decisions: a separate Find Duplicates button; exactly one
+/// SPEC-006 through the UI model (a separate Find Duplicates button; exactly one
 /// copy is always kept, the first by default, another can be chosen; nothing is marked after a
 /// search — the person marks copies by hand or with Select All / Deselect All; marked copies go
 /// to the Trash through the Cleaner, confirmed, with History and Undo).

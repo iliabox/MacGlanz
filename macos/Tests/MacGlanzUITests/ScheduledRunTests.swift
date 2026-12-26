@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-013 through the UI model with owner decisions 1A–5A: a due run scans as "schedule";
+/// SPEC-013 through the UI model: a due run scans as "schedule";
 /// it waits on battery or Low Power Mode; auto-clean is opt-in and takes only safe items, within
 /// the dry-run switch; one silent notification only when something was found. Fakes only.
 @MainActor
@@ -93,7 +93,7 @@ final class ScheduledRunTests: XCTestCase {
 
     func testAMissedRunCatchesUpOnceAndIsLoggedAsCatchUp() async throws {
         // Two days since the last run with a daily schedule: the run due yesterday was missed
-        // while the Mac was asleep, so this one is a catch-up (§6, decision 1A).
+        // while the Mac was asleep, so this one is a catch-up.
         let fixture = fixture(ScheduleSettings(frequency: .daily, lastRun: Self.twoDaysAgo))
         let model = try fixture.makeModel()
 

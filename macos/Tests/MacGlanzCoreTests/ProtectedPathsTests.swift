@@ -50,7 +50,7 @@ final class ProtectedPathsTests: XCTestCase {
         }
     }
 
-    /// Owner decision (2026-12-12): personal data in ~/Library is read-only as a whole subtree.
+    /// Personal data in ~/Library is read-only as a whole subtree.
     func testPersonalDataInLibraryIsProtectedWithEverythingBelow() {
         for path in [
             "/Users/test/Library/Keychains", "/Users/test/Library/Keychains/login.keychain-db",

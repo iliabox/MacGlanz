@@ -8,7 +8,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-005 REQ-STO-01/04/05 through the UI model (owner decisions: the map starts at the home
+/// SPEC-005 REQ-STO-01/04/05 through the UI model (the map starts at the home
 /// folder with a disk menu; a box offers Quick Look, Reveal, Ignore and Move to Trash with
 /// confirmation and Undo; protected boxes can never be moved).
 @MainActor

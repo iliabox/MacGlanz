@@ -5,7 +5,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-010 owner decision 4A: the menu bar item is off until the person turns it on.
+/// SPEC-010: the menu bar item is off until the person turns it on.
 final class MenuBarPreferenceTests: XCTestCase {
     func testOffByDefaultAndRemembered() {
         let values = InMemoryPreferenceValues()
@@ -17,7 +17,7 @@ final class MenuBarPreferenceTests: XCTestCase {
     }
 }
 
-/// SPEC-001 REQ-SAF-06 with owner decision 4A: the Shredder is off until turned on in Settings.
+/// SPEC-001 REQ-SAF-06: the Shredder is off until turned on in Settings.
 final class ShredderPreferenceTests: XCTestCase {
     func testOffByDefaultAndRemembered() {
         let values = InMemoryPreferenceValues()

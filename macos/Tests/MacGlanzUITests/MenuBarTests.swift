@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-010 with owner decision 4A: a menu bar item inside MacGlanz, off by default, with CPU,
+/// SPEC-010: a menu bar item inside MacGlanz, off by default, with CPU,
 /// memory, free space, battery and Trash size, Open MacGlanz and Open Trash. It never empties the Trash.
 @MainActor
 final class MenuBarTests: XCTestCase {

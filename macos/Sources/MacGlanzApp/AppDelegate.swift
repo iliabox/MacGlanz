@@ -50,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         !(EditionFeatures().hasMenuBarItem && DefaultsPreferencesStore().showsMenuBarItem)
     }
 
-    /// Owner decision: no documents and no text editing, so the system File and Edit menus go away.
+    /// No documents and no text editing, so the system File and Edit menus go away.
     /// Menus are matched by their items' standard actions, so this works in any system language.
     private func removeFileAndEditMenus() {
         guard let mainMenu = NSApp.mainMenu else { return }

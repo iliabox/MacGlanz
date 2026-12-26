@@ -4,7 +4,7 @@
 import MacGlanzCore
 import SwiftUI
 
-/// History: cleans with Undo, and every logged action (SPEC-014 owner decision 9A), one tab each.
+/// History: cleans with Undo, and every logged action (SPEC-014), one tab each.
 struct HistoryScreen: View {
     private enum Tab: Hashable {
         case cleans

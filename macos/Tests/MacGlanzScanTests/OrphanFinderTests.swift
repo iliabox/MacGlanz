@@ -7,7 +7,7 @@ import MacGlanzScan
 import TestingUtilities
 import XCTest
 
-/// SPEC-007 REQ-APP-04 (owner decision 8A): files in the bundle-id places of ~/Library whose
+/// SPEC-007 REQ-APP-04: files in the bundle-id places of ~/Library whose
 /// bundle id belongs to no installed app. Only exact bundle ids, never names; read only.
 final class OrphanFinderTests: XCTestCase {
     private let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)

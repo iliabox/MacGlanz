@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-009 REQ-PRV-04 through the UI model (owner decision 3A): the audit is only read.
+/// SPEC-009 REQ-PRV-04 through the UI model: the audit is only read.
 @MainActor
 final class PermissionsTests: XCTestCase {
     func testTheAuditIsReadWhenAsked() async throws {

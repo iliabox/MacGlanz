@@ -5,7 +5,7 @@ import MacGlanzCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Activity (SPEC-014 REQ-AUD-04, owner decisions 7A and 9A): the audit log newest first, with a
+/// Activity (SPEC-014 REQ-AUD-04): the audit log newest first, with a
 /// type filter, search, Verify Log and Export as JSON.
 struct ActivityView: View {
     @Environment(ActivityModel.self) private var activityLog

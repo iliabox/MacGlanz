@@ -98,7 +98,7 @@ public struct ScanModuleCatalog: ScanModuleProviding {
         )
     }
 
-    /// Owner decision (SPEC-005): the whole home folder except ~/Library; a given root is scanned whole.
+    /// SPEC-005: the whole home folder except ~/Library; a given root is scanned whole.
     private func largeOldFilesScanner(root: URL?) -> LargeOldFilesScanner {
         let chosen = root == nil ? chosenRoots?() : nil
         let excluded = root == nil && chosen == nil ? [homeDirectory.appending(component: "Library", directoryHint: .isDirectory)] : []

@@ -33,7 +33,7 @@ struct MacGlanzApp: App {
                 .appModels(model)
         }
 
-        // SPEC-010, owner decision 4A: part of MacGlanz, shown only when turned on in Settings.
+        // SPEC-010: part of MacGlanz, shown only when turned on in Settings.
         MenuBarExtra(
             isInserted: Binding(
                 get: { EditionFeatures().hasMenuBarItem && model.settings.showsMenuBarItem },

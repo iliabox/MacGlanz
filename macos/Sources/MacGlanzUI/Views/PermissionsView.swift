@@ -4,7 +4,7 @@
 import MacGlanzCore
 import SwiftUI
 
-/// Permissions audit (SPEC-009 REQ-PRV-04, owner decision 3A): which apps can use the camera,
+/// Permissions audit (SPEC-009 REQ-PRV-04): which apps can use the camera,
 /// microphone, contacts and the whole disk. Read only; each permission links to its page in
 /// System Settings, where the person changes it.
 struct PermissionsView: View {

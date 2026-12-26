@@ -5,7 +5,7 @@ import Foundation
 import MacGlanzCore
 import Observation
 
-/// Activity (SPEC-014 REQ-AUD-04, owner decisions 6A, 7A, 9A): the audit log newest first, with a
+/// Activity (SPEC-014 REQ-AUD-04): the audit log newest first, with a
 /// type filter and search, a check of the hash chain and a JSON export. The model also logs what
 /// the Cleaner does not see: scans, settings, shredding and app quits. The log stays on the Mac.
 /// The Activity tab (SPEC-014 REQ-AUD-04): events newest first, filter, search, last check.

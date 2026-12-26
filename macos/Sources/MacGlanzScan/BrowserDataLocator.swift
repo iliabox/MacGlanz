@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// Browser data (SPEC-009 REQ-PRV-01, owner decision 1A): for each installed browser, its cache
+/// Browser data (SPEC-009 REQ-PRV-01): for each installed browser, its cache
 /// folders and the exact history and cookie files of every profile, with SQLite's side files.
 /// Only what exists is returned; links and protected paths never are, so Safari's cookies in its
 /// Apple container are not offered. Firefox keeps history and bookmarks in one file, so its

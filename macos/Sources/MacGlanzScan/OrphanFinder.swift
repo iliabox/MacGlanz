@@ -4,7 +4,7 @@
 import Foundation
 import MacGlanzCore
 
-/// Leftovers of apps that are no longer installed (SPEC-007 REQ-APP-04, owner decision 8A).
+/// Leftovers of apps that are no longer installed (SPEC-007 REQ-APP-04).
 /// Only the bundle-id places of ~/Library are read, and only items named exactly like a bundle id
 /// (three or more parts, like `com.example.App`); names are never guessed. An item is an orphan
 /// when no installed app has that bundle id or a shorter one it extends (`com.example.App.helper`

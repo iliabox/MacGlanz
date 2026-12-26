@@ -9,7 +9,7 @@ public struct SimilarPhoto: Sendable, Equatable, Codable {
     public let size: Int64
     public let width: Int
     public let height: Int
-    /// The perceptual hash (dHash by default, pHash when opted in — owner decision).
+    /// The perceptual hash (dHash by default, pHash when opted in).
     public let hash: String
     /// True for iCloud-only placeholders: listed as "not downloaded", never fetched (REQ-PHO-07).
     public let iCloudPlaceholder: Bool
@@ -63,7 +63,7 @@ public protocol SimilarPhotoFinding: Sendable {
     func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult
 }
 
-/// The perceptual hash algorithm (owner decision 2026-12-15): dHash by default, pHash as a
+/// The perceptual hash algorithm: dHash by default, pHash as a
 /// stricter opt-in.
 public enum PhotoHashAlgorithm: String, Sendable, Codable, CaseIterable {
     case dhash

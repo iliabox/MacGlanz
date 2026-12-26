@@ -5,7 +5,7 @@ import Foundation
 import MacGlanzCore
 
 /// Large & old files (SPEC-005 REQ-STO-02): files of at least `minSize`, or not changed since
-/// `olderThan` and at least `oldMinSize` (owner decision: tiny old files are not worth a list),
+/// `olderThan` and at least `oldMinSize` (tiny old files are not worth a list),
 /// under the given roots. Read only (REQ-SCN-06); protected, ignored, trashed and
 /// linked paths are never reported (REQ-STO-05).
 ///
@@ -17,7 +17,7 @@ public final class LargeOldFilesScanner: Scanning {
     /// SPEC-005 defaults, used when the scan context does not set its own limits.
     public static let defaultMinSize: Int64 = 100_000_000
     public static let defaultMaxAge: TimeInterval = 365 * 86_400
-    /// Owner decision: an old file is listed only from this size.
+    /// An old file is listed only from this size.
     public static let oldMinSize: Int64 = 10_000_000
     /// Folder extensions macOS treats as one document.
     public static let packageExtensions: Set<String> = [

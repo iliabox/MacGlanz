@@ -131,7 +131,7 @@ public struct SettingsView: View {
             if settings.canStartAgentAtLogin {
                 Toggle(isOn: Binding(get: { settings.agentStartsAtLogin }, set: { settings.setAgentStartsAtLogin($0) })) {
                     Text(loc("Start the menu bar agent at login"))
-                    Text(loc("Only when you turn it on; MacGlanz never registers itself silently (REQ-MBA-05)."))
+                    Text(loc("Only when you turn it on; MacGlanz never registers itself silently."))
                 }
                 .disabled(settings.isSettingManaged(.agentStartsAtLogin))
                 managedNote(.agentStartsAtLogin)
@@ -181,7 +181,7 @@ public struct SettingsView: View {
         }
     }
 
-    /// Owner decision: "Same as System" or one of the 7 languages, applied after a restart.
+    /// "Same as System" or one of the 7 languages, applied after a restart.
     private var languageSection: some View {
         Section(loc("Language")) {
             Picker(loc("Language"), selection: Binding(get: { settings.language }, set: { settings.setLanguage($0) })) {

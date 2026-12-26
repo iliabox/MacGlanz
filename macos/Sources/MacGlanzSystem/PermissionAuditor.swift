@@ -5,7 +5,7 @@ import Foundation
 import MacGlanzCore
 import SQLite3
 
-/// Permissions audit (SPEC-009 REQ-PRV-04, owner decision 3A): which apps and tools hold camera,
+/// Permissions audit (SPEC-009 REQ-PRV-04): which apps and tools hold camera,
 /// microphone, contacts and Full Disk Access, read from macOS's privacy databases (TCC) through the
 /// `TCCDatabaseReading` port. The databases are opened read only and nothing is ever changed or
 /// revoked. macOS shows them only with Full Disk Access; without it the audit says so and the

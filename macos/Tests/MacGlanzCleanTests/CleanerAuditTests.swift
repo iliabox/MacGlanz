@@ -7,7 +7,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-014 REQ-AUD-01/02 with owner decision 6A: every clean and undo is logged by the Cleaner,
+/// SPEC-014 REQ-AUD-01/02: every clean and undo is logged by the Cleaner,
 /// with who caused it. A spy log, a spy Trash and an in-memory file system; nothing is moved.
 final class CleanerAuditTests: XCTestCase {
     private static let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)

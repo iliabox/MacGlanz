@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-008 REQ-PRF-04/05 through the UI model (owner decisions 2A, 3A): the heaviest processes;
+/// SPEC-008 REQ-PRF-04/05 through the UI model: the heaviest processes;
 /// a confirmed normal Quit only for regular apps; no "free RAM" action.
 @MainActor
 final class ProcessesTests: XCTestCase {

@@ -3,7 +3,7 @@
 
 import AppKit
 
-/// The MacGlanz branding images (owner decision, 2026-12-16): a MacBook with an azure screen gleam on
+/// The MacGlanz branding images: a MacBook with an azure screen gleam on
 /// a squircle — pearl white for light mode, deep obsidian for dark mode — plus a monochrome menu bar
 /// glyph. Sources: `docs/assets/app-icon-light.svg`, `app-icon-dark.svg`, `menubar-icon.svg`.
 /// The packaged .app ships `macos/AppIcon.icns` as CFBundleIconFile, so the system renders and restyles

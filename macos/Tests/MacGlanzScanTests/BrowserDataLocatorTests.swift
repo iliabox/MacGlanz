@@ -7,7 +7,7 @@ import MacGlanzScan
 import TestingUtilities
 import XCTest
 
-/// SPEC-009 REQ-PRV-01 with owner decision 1A: for each installed browser, its cache, history and
+/// SPEC-009 REQ-PRV-01: for each installed browser, its cache, history and
 /// cookies as exact files that exist. Apple containers stay protected; Firefox's history shares a
 /// file with its bookmarks, so it is not offered. Tests use an in-memory file system only.
 final class BrowserDataLocatorTests: XCTestCase {

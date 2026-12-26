@@ -2843,42 +2843,42 @@
         }
       }
     },
-    "Browser data, recent items and a permissions audit will live here (SPEC-009)." : {
+    "Browser data, recent items and a permissions audit will live here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier erscheinen Browserdaten, zuletzt benutzte Objekte und eine Berechtigungsprüfung (SPEC-009)."
+            "value" : "Hier erscheinen Browserdaten, zuletzt benutzte Objekte und eine Berechtigungsprüfung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí estarán los datos de los navegadores, los ítems recientes y una auditoría de permisos (SPEC-009)."
+            "value" : "Aquí estarán los datos de los navegadores, los ítems recientes y una auditoría de permisos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les données des navigateurs, les éléments récents et un audit des autorisations seront ici (SPEC-009)."
+            "value" : "Les données des navigateurs, les éléments récents et un audit des autorisations seront ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qui troverai i dati dei browser, gli elementi recenti e una verifica dei permessi (SPEC-009)."
+            "value" : "Qui troverai i dati dei browser, gli elementi recenti e una verifica dei permessi."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aqui ficarão os dados dos navegadores, os itens recentes e uma auditoria de permissões (SPEC-009)."
+            "value" : "Aqui ficarão os dados dos navegadores, os itens recentes e uma auditoria de permissões."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тут будуть дані браузерів, нещодавні об’єкти та аудит дозволів (SPEC-009)."
+            "value" : "Тут будуть дані браузерів, нещодавні об’єкти та аудит дозволів."
           }
         }
       }
@@ -6523,42 +6523,42 @@
         }
       }
     },
-    "Health check, maintenance tasks and heavy processes will live here (SPEC-008)." : {
+    "Health check, maintenance tasks and heavy processes will live here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier erscheinen Systemcheck, Wartungsaufgaben und ressourcenintensive Prozesse (SPEC-008)."
+            "value" : "Hier erscheinen Systemcheck, Wartungsaufgaben und ressourcenintensive Prozesse."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aquí estarán la comprobación de estado, las tareas de mantenimiento y los procesos pesados (SPEC-008)."
+            "value" : "Aquí estarán la comprobación de estado, las tareas de mantenimiento y los procesos pesados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le bilan de santé, les tâches de maintenance et les processus gourmands seront ici (SPEC-008)."
+            "value" : "Le bilan de santé, les tâches de maintenance et les processus gourmands seront ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qui troverai controllo di stato, attività di manutenzione e processi pesanti (SPEC-008)."
+            "value" : "Qui troverai controllo di stato, attività di manutenzione e processi pesanti."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aqui ficarão a verificação de estado, as tarefas de manutenção e os processos pesados (SPEC-008)."
+            "value" : "Aqui ficarão a verificação de estado, as tarefas de manutenção e os processos pesados."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тут будуть перевірка стану, обслуговування та важкі процеси (SPEC-008)."
+            "value" : "Тут будуть перевірка стану, обслуговування та важкі процеси."
           }
         }
       }
@@ -11123,42 +11123,42 @@
         }
       }
     },
-    "Only when you turn it on; MacGlanz never registers itself silently (REQ-MBA-05)." : {
+    "Only when you turn it on; MacGlanz never registers itself silently." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur wenn du es aktivierst; MacGlanz registriert sich nie heimlich selbst (REQ-MBA-05)."
+            "value" : "Nur wenn du es aktivierst; MacGlanz registriert sich nie heimlich selbst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo cuando lo actives; MacGlanz nunca se registra en silencio (REQ-MBA-05)."
+            "value" : "Solo cuando lo actives; MacGlanz nunca se registra en silencio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement si vous l’activez ; MacGlanz ne s’enregistre jamais silencieusement (REQ-MBA-05)."
+            "value" : "Seulement si vous l’activez ; MacGlanz ne s’enregistre jamais silencieusement."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo se lo attivi; MacGlanz non si registra mai silenziosamente (REQ-MBA-05)."
+            "value" : "Solo se lo attivi; MacGlanz non si registra mai silenziosamente."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apenas quando o ativar; o MacGlanz nunca se regista silenciosamente (REQ-MBA-05)."
+            "value" : "Apenas quando o ativar; o MacGlanz nunca se regista silenciosamente."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Лише коли ви його вмикаєте; MacGlanz ніколи не реєструє себе потайки (REQ-MBA-05)."
+            "value" : "Лише коли ви його вмикаєте; MacGlanz ніколи не реєструє себе потайки."
           }
         }
       }

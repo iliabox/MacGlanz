@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-007 REQ-APP-04 through the UI model (owner decision 8A): leftovers of removed apps are a
+/// SPEC-007 REQ-APP-04 through the UI model: leftovers of removed apps are a
 /// separate list with nothing checked; checked ones go to the Trash, confirmed, with Undo.
 @MainActor
 final class OrphansTests: XCTestCase {

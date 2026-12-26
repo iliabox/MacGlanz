@@ -5,7 +5,7 @@ import Foundation
 
 /// Perceptual image hashes as pure functions over an RGBA pixel buffer (SPEC-017 §5): no image
 /// framework is involved, so tests run on synthetic in-memory buffers. dHash is the default,
-/// pHash the stricter opt-in (owner decision 2026-12-15).
+/// pHash the stricter opt-in.
 public enum ImageHashing {
     /// dHash: downscale to 9×8 grayscale, set a bit when a pixel is brighter than its right
     /// neighbour → 64 bits. Robust to resizing, mild edits and compression.

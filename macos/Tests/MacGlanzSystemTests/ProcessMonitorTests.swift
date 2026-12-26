@@ -8,7 +8,7 @@ import Synchronization
 import XCTest
 
 /// SPEC-008 REQ-PRF-04: the heaviest processes by processor and by memory, from two samples.
-/// Only the person's own regular apps can be quit (owner decision 2A). Read only here.
+/// Only the person's own regular apps can be quit. Read only here.
 final class ProcessMonitorTests: XCTestCase {
     private final class FakeSampler: ProcessSampling {
         private let samples: Mutex<[[ProcessSample]]>

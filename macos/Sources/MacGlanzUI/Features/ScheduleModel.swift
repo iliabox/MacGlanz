@@ -82,7 +82,7 @@ public final class ScheduleModel {
         }
         loggedPostponedRun = false
         // A run due this long after the last one was missed while MacGlanz was not running
-        // (Mac asleep, app closed): it runs once now and is logged as "catch-up" (§6, decision 1A).
+        // (Mac asleep, app closed): it runs once now and is logged as "catch-up".
         let interval = settings.frequency.interval ?? 0
         let catchUp = settings.lastRun.map { now.timeIntervalSince($0) >= interval + Self.scheduleCheckIntervalSeconds } ?? false
         guard let junkItems = await scan() else {

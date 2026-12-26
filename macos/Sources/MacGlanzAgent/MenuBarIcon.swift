@@ -3,7 +3,7 @@
 
 import AppKit
 
-/// The agent's menu bar glyph (owner decision, 2026-12-16): the monochrome MacBook mark from
+/// The agent's menu bar glyph: the monochrome MacBook mark from
 /// `docs/assets/menubar-icon.svg`, bundled as a 512 px PNG and used as a template image so the
 /// menu bar tints it (dark in light mode, light in dark mode).
 enum MenuBarIcon {

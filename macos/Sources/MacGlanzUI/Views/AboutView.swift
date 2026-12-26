@@ -5,7 +5,7 @@ import AppKit
 import MacGlanzCore
 import SwiftUI
 
-/// The custom About panel (SPEC-012, owner decision): app icon, version and author instead of the
+/// The custom About panel (SPEC-012): app icon, version and author instead of the
 /// stock panel. Opened from the app menu's About item, retargeted in `AppDelegate`.
 public struct AboutView: View {
     private let metadata: AppMetadata

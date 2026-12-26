@@ -190,7 +190,7 @@ struct AppDetailPanel: View {
     }
 }
 
-/// The app bundle and every leftover found, each with a checkbox (owner decision 7A).
+/// The app bundle and every leftover found, each with a checkbox.
 private struct RealParts: View {
     @Environment(PathsModel.self) private var paths
     @Environment(ApplicationsModel.self) private var applications

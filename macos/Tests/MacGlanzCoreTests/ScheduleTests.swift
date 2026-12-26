@@ -6,7 +6,7 @@ import MacGlanzCore
 import TestingUtilities
 import XCTest
 
-/// SPEC-013 with owner decisions 1A–3A: Off, Daily or Weekly; a run is due once its interval has
+/// SPEC-013: Off, Daily or Weekly; a run is due once its interval has
 /// passed since the last one, so a missed run happens once. Off and no auto-clean by default.
 final class ScheduleTests: XCTestCase {
     private static let now = Date(timeIntervalSince1970: 2_000_000_000)

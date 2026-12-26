@@ -16,7 +16,7 @@ public enum AuditEventType: String, Codable, Sendable, CaseIterable {
     case scheduleRun = "schedule_run"
     case settingsChanged = "settings_changed"
     case logRotated = "log_rotated"
-    /// Owner decision 6A: shredding and app quits are logged too.
+    /// Shredding and app quits are logged too.
     case itemShredded = "item_shredded"
     case appQuit = "app_quit"
     /// An AI agent through the MCP server approved or cancelled a pending action (SPEC-016).

@@ -7,7 +7,7 @@ import MacGlanzSystem
 import Synchronization
 import XCTest
 
-/// SPEC-009 REQ-PRV-04 with owner decision 3A: which apps hold camera, microphone, contacts and
+/// SPEC-009 REQ-PRV-04: which apps hold camera, microphone, contacts and
 /// Full Disk Access, read only from the privacy databases through a mock TCC reader; the real
 /// TCC.db is never opened.
 final class PermissionAuditorTests: XCTestCase {

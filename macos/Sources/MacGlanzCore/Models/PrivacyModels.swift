@@ -105,7 +105,7 @@ public struct PermissionAudit: Sendable, Equatable {
     }
 }
 
-/// Read only; never revokes anything (owner decision 3A).
+/// Read only; never revokes anything.
 public protocol PermissionAuditing: Sendable {
     func audit() -> PermissionAudit
 }

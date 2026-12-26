@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-008 REQ-PRF-02/03 through the UI model (owner decision 1A): one task at a time, a
+/// SPEC-008 REQ-PRF-02/03 through the UI model: one task at a time, a
 /// result per task, administrator tasks only copied for Terminal.
 @MainActor
 final class MaintenanceUITests: XCTestCase {

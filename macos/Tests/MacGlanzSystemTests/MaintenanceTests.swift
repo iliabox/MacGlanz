@@ -7,7 +7,7 @@ import MacGlanzSystem
 import Synchronization
 import XCTest
 
-/// SPEC-008 REQ-PRF-02/03 with owner decision 1A: MacGlanz runs only allowed commands that
+/// SPEC-008 REQ-PRF-02/03: MacGlanz runs only allowed commands that
 /// need no administrator, through a fake runner here; it never gets root.
 final class MaintenanceTests: XCTestCase {
     private final class FakeRunner: ProcessRunning {

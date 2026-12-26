@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-004 REQ-JNK-05 (owner decision): MacGlanz never empties the Trash. It shows the Trash
+/// SPEC-004 REQ-JNK-05: MacGlanz never empties the Trash. It shows the Trash
 /// size and opens the Trash in Finder, where macOS empties it.
 @MainActor
 final class TrashTests: XCTestCase {

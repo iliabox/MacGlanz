@@ -4,7 +4,7 @@
 import MacGlanzCore
 import SwiftUI
 
-/// The menu bar item's panel (SPEC-010, owner decision 4A): live readings, Open MacGlanz, Open
+/// The menu bar item's panel (SPEC-010): live readings, Open MacGlanz, Open
 /// Trash and Quit. It never empties the Trash and reads no scan results or files.
 public struct MenuBarContent: View {
     @Environment(PerformanceModel.self) private var performance

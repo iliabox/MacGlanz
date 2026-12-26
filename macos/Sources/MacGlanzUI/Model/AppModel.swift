@@ -10,7 +10,7 @@ public struct PendingConfirmation: Identifiable, Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
         case cleanJunk
         case moveFilesToTrash
-        /// A box on the Space Map, by path (owner decision: Move to Trash from the map).
+        /// A box on the Space Map, by path (Move to Trash from the map).
         case moveSpaceItemToTrash(path: String)
         /// Every marked duplicate copy (SPEC-006).
         case moveDuplicatesToTrash
@@ -18,13 +18,13 @@ public struct PendingConfirmation: Identifiable, Equatable, Sendable {
         case moveSimilarPhotosToTrash
         /// Every checked leftover of a removed app (SPEC-007 REQ-APP-04).
         case moveOrphansToTrash
-        /// A regular app, quit the normal way (SPEC-008 owner decision 2A).
+        /// A regular app, quit the normal way (SPEC-008).
         case quitProcess(pid: Int32)
         /// The checked browser data goes to the Trash (SPEC-009 REQ-PRV-02).
         case clearBrowserData
         /// The recent-items lists; changes macOS settings directly, not undoable (REQ-PRV-03).
         case clearRecentItems
-        /// One file, permanently: asked twice (SPEC-001 REQ-SAF-06, owner decision 4A).
+        /// One file, permanently: asked twice (SPEC-001 REQ-SAF-06).
         case shredFile(path: String, confirmedOnce: Bool)
         case uninstall(appID: InstalledApp.ID)
     }

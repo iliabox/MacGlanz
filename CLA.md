@@ -1,5 +1,3 @@
-**Draft, pending legal review.**
-
 # MacGlanz Contributor License Agreement
 
 This agreement is between you and Ilia Bulychov, the rights holder of MacGlanz

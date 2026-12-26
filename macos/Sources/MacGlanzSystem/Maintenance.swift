@@ -48,7 +48,7 @@ public protocol PurgeableSpaceReading: Sendable {
     func purgeableBytes() -> Int64?
 }
 
-/// The maintenance tasks (SPEC-008, owner decision 1A): only what needs no administrator runs
+/// The maintenance tasks (SPEC-008): only what needs no administrator runs
 /// here, one allowed command at a time; the rest throws `needsAdministrator`.
 public struct Maintenance: MaintenanceRunning {
     private static let snapshotPrefix = "com.apple.TimeMachine."

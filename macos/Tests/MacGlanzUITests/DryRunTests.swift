@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// Settings → "Only show what would be cleaned" (owner decision, SPEC-001 REQ-SAF-04): off by
+/// Settings → "Only show what would be cleaned" (SPEC-001 REQ-SAF-04): off by
 /// default; when on, Clean becomes Check, runs every check, moves nothing, records no history
 /// and offers no Undo. It applies to System Junk and Large Files.
 @MainActor

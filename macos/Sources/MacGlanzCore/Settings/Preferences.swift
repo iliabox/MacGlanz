@@ -46,14 +46,14 @@ public protocol SafetyPreferences: Sendable {
     /// When on, Clean only checks and shows what would go to the Trash (REQ-SAF-04).
     var dryRun: Bool { get }
     func setDryRun(_ dryRun: Bool)
-    /// The Shredder (SPEC-001 REQ-SAF-06, owner decision 4A): off until turned on in Settings.
+    /// The Shredder (SPEC-001 REQ-SAF-06): off until turned on in Settings.
     var allowsShredding: Bool { get }
     func setAllowsShredding(_ allows: Bool)
 }
 
 /// The menu bar item and the agent behind it.
 public protocol MenuBarPreferences: Sendable {
-    /// The menu bar item (SPEC-010, owner decision 4A): off until the person turns it on.
+    /// The menu bar item (SPEC-010): off until the person turns it on.
     var showsMenuBarItem: Bool { get }
     func setShowsMenuBarItem(_ shows: Bool)
     /// The separate menu bar agent starts at login only when the person turned it on (REQ-MBA-05).
@@ -181,7 +181,7 @@ public final class DefaultsPreferencesStore: PreferencesStore {
     }
 }
 
-/// How often a scheduled run happens (SPEC-013, owner decision 2A).
+/// How often a scheduled run happens (SPEC-013).
 public enum ScheduleFrequency: String, Codable, Sendable, CaseIterable {
     case off
     case daily
@@ -196,7 +196,7 @@ public enum ScheduleFrequency: String, Codable, Sendable, CaseIterable {
         }
     }
 
-    /// Due once the interval has passed since the last run; runs missed meanwhile count once (decision 1A).
+    /// Due once the interval has passed since the last run; runs missed meanwhile count once.
     public func isDue(lastRun: Date?, now: Date) -> Bool {
         guard let interval else { return false }
         guard let lastRun else { return true }
@@ -207,7 +207,7 @@ public enum ScheduleFrequency: String, Codable, Sendable, CaseIterable {
 /// The schedule as stored (SPEC-013 §4): off and without auto-clean until the person changes it.
 public struct ScheduleSettings: Codable, Sendable, Equatable {
     public var frequency: ScheduleFrequency
-    /// Owner decision 3A: a separate opt-in; only safe rules, within the cap.
+    /// A separate opt-in; only safe rules, within the cap.
     public var autoClean: Bool
     public var lastRun: Date?
 

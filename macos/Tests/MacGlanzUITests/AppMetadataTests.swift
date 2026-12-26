@@ -5,7 +5,7 @@ import MacGlanzCore
 import XCTest
 @testable import MacGlanzUI
 
-/// The custom About panel's data (SPEC-012, owner decision): name/version fallbacks and copyright.
+/// The custom About panel's data (SPEC-012): name/version fallbacks and copyright.
 final class AppMetadataTests: XCTestCase {
     func testFallsBackToDefaultsWithoutInfoPlist() {
         let metadata = AppMetadata.metadata(plist: nil)

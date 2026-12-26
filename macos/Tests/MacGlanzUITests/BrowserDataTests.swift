@@ -7,7 +7,7 @@ import TestingUtilities
 import XCTest
 @testable import MacGlanzUI
 
-/// SPEC-009 REQ-PRV-01/02 through the UI model (owner decision 1A): per browser, cache, history
+/// SPEC-009 REQ-PRV-01/02 through the UI model: per browser, cache, history
 /// and cookies; only cache checked at first; a running browser must be quit first (the normal
 /// way); the checked files go to the Trash in one confirmed operation with Undo.
 @MainActor
