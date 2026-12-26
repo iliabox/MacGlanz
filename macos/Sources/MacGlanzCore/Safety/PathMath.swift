@@ -11,6 +11,12 @@ public enum PathMath {
         normalized(url.standardizedFileURL.path(percentEncoded: false))
     }
 
+    /// The path of an entry of `folder`, itself a result of `path(of:)`. Plain text, unlike
+    /// `path(of:)`, which asks the disk: a walk over millions of files cannot afford that.
+    public static func path(appending name: String, to folder: String) -> String {
+        folder == "/" ? "/" + name : folder + "/" + name
+    }
+
     public static func normalized(_ path: String) -> String {
         var result = path
         while result.count > 1, result.hasSuffix("/") {

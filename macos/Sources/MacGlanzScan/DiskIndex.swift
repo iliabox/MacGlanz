@@ -57,7 +57,7 @@ public struct DiskIndex: DiskIndexing {
         let skipped = Set(Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(rootPath, of: $0) }
             + excluded.map { PathMath.path(of: $0) })
         var walk = Walk()
-        let bytes = size(of: path, depth: 0, skipped: skipped, walk: &walk)
+        let bytes = size(of: path, at: rootPath, depth: 0, skipped: skipped, walk: &walk)
         return (bytes, walk.complete && !Task.isCancelled)
     }
 
@@ -97,7 +97,8 @@ public struct DiskIndex: DiskIndexing {
         var complete = true
     }
 
-    private func size(of path: URL, depth: Int, skipped: Set<String>, walk: inout Walk) -> Int64 {
+    /// `location` is `path` as text, to compare with the skipped folders.
+    private func size(of path: URL, at location: String, depth: Int, skipped: Set<String>, walk: inout Walk) -> Int64 {
         guard !Task.isCancelled, let attributes = try? fileSystem.attributes(of: path) else {
             walk.complete = false
             return 0
@@ -114,8 +115,10 @@ public struct DiskIndex: DiskIndexing {
                 return 0
             }
             var total: Int64 = 0
-            for child in children where !skipped.contains(PathMath.path(of: child)) {
-                total += size(of: child, depth: depth + 1, skipped: skipped, walk: &walk)
+            for child in children {
+                let entry = PathMath.path(appending: child.lastPathComponent, to: location)
+                guard !skipped.contains(entry) else { continue }
+                total += size(of: child, at: entry, depth: depth + 1, skipped: skipped, walk: &walk)
             }
             return total
         case .symbolicLink, .other:

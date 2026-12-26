@@ -19,6 +19,11 @@ final class PathMathTests: XCTestCase {
         XCTAssertEqual(PathMath.abbreviatingHome(URL(filePath: "/Users/tester/a"), homeDirectory: home), "/Users/tester/a")
     }
 
+    func testTheEntryOfAFolderGetsItsPathWithoutADoubleSlash() {
+        XCTAssertEqual(PathMath.path(appending: "Volumes", to: "/"), "/Volumes")
+        XCTAssertEqual(PathMath.path(appending: "file", to: "/Users/me"), "/Users/me/file")
+    }
+
     func testHasUnexpectedSymlinkAllowsPrivateAliases() throws {
         XCTAssertFalse(PathMath.hasUnexpectedSymlink(URL(filePath: "/tmp/anything")), "/tmp is a system alias")
         XCTAssertFalse(PathMath.hasUnexpectedSymlink(URL(filePath: "/var/folders/xx")))

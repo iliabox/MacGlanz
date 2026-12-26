@@ -45,6 +45,18 @@ final class DiskIndexTests: XCTestCase {
         XCTAssertTrue(store.exists(history))
     }
 
+    func testAnExcludedFolderSeveralLevelsDownIsNotWalked() {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/data/a/b/keep", size: 1)
+        fileSystem.addFile("/data/a/b/skip/file", size: 100)
+        let index = DiskIndex(fileSystem: fileSystem)
+        let excluded = [URL(filePath: "/data/a/b/skip", directoryHint: .isDirectory)]
+
+        let data = index.measure(of: URL(filePath: "/data", directoryHint: .isDirectory), excluding: excluded)
+
+        XCTAssertEqual(data.bytes, 1)
+    }
+
     func testDoesNotWalkIntoOtherVolumeFolders() {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/System/file", size: 5)
