@@ -10,6 +10,13 @@
 #   --mas  build the Mac App Store flavor (-DMAS): reduced feature set, labeled in the UI,
 #          bundle id dev.aistra.macglanz.mas, sandboxed.
 # The direct download carries LICENSE and NOTICE; the App Store flavor does not (separate terms).
+#
+# App Store upload package (--mas): set all three, and the script also makes macos/mas/MacGlanz.pkg
+# for Transporter; with none of them the app is signed ad hoc, for local testing only.
+#   APP_STORE_IDENTITY="Apple Distribution: <name> (<TEAMID>)"
+#   INSTALLER_IDENTITY="3rd Party Mac Developer Installer: <name> (<TEAMID>)"
+#   PROVISIONING_PROFILE=<path to the "Mac App Store Connect" profile of dev.aistra.macglanz.mas>
+#   BUILD_NUMBER=<n>   optional CFBundleVersion: every upload of one version needs a higher one
 # Output: MacGlanz-<version>.zip (or MacGlanz-MAS-<version>.zip with --mas) at the repo root.
 # Run the .app from there — `swift run` is a bare binary and the system Help book only works
 # from the bundle.
@@ -43,13 +50,31 @@ APP_NAME="MacGlanz"
 BUNDLE_ID="dev.aistra.macglanz"
 EXTRA_SWIFTC_FLAGS=()
 MAS_ENTITLEMENTS=()
+ZIP_PREFIX="MacGlanz"
+UPLOAD=0
+BUILD_VERSION="${BUNDLE_VERSION}"
 if [ "${MAS}" = "1" ]; then
-    APP_NAME="MacGlanz MAS"
+    ZIP_PREFIX="MacGlanz-MAS"
+    BUILD_VERSION="${BUILD_NUMBER:-${BUNDLE_VERSION}}"
+    # Checked before the long build: an upload package needs all three
+    SET=0
+    for name in APP_STORE_IDENTITY INSTALLER_IDENTITY PROVISIONING_PROFILE; do
+        if [ -n "${!name:-}" ]; then SET=$((SET + 1)); fi
+    done
+    if [ "${SET}" = "3" ]; then
+        UPLOAD=1
+        [ -f "${PROVISIONING_PROFILE}" ] || { echo "error: no provisioning profile at ${PROVISIONING_PROFILE} (give an absolute path)" >&2; exit 1; }
+    elif [ "${SET}" != "0" ]; then
+        echo "error: set APP_STORE_IDENTITY, INSTALLER_IDENTITY and PROVISIONING_PROFILE, or none of them" >&2
+        exit 1
+    fi
     BUNDLE_ID="dev.aistra.macglanz.mas"
     EXTRA_SWIFTC_FLAGS=(-Xswiftc -DMAS -Xswiftc -DSANDBOX)
     MAS_ENTITLEMENTS=(--entitlements ../xcode/AppStore.entitlements)
 fi
 BUNDLE_DIR="${APP_NAME}.app"
+# Its own folder: the file name is the same as the direct download's
+if [ "${MAS}" = "1" ]; then BUNDLE_DIR="mas/${APP_NAME}.app"; fi
 CONTENTS="${BUNDLE_DIR}/Contents"
 
 # bash 3.2 (macOS /bin/bash) + set -u: expanding an empty array errors as "unbound variable",
@@ -66,7 +91,7 @@ add() { /usr/libexec/PlistBuddy -c "Add :$1 $2 $3" "${PLIST}"; }
 add CFBundleName string "${APP_NAME}"
 add CFBundleDisplayName string "${APP_NAME}"
 add CFBundleIdentifier string "${BUNDLE_ID}"
-add CFBundleVersion string "${BUNDLE_VERSION}"
+add CFBundleVersion string "${BUILD_VERSION}"
 add CFBundleShortVersionString string "${BUNDLE_VERSION}"
 add CFBundlePackageType string APPL
 add CFBundleExecutable string "${APP_NAME}"
@@ -93,6 +118,26 @@ if command -v hiutil >/dev/null; then
         (cd "${lproj}" && hiutil -Caf search.helpindex . && hiutil -Caf search.cshelpindex .) 2>/dev/null || true
     done
 fi
+# What App Store Connect asks of an upload, on top of the keys above
+if [ "${MAS}" = "1" ]; then
+    add MacGlanzEdition string app-store
+    add LSApplicationCategoryType string public.app-category.utilities
+    add ITSAppUsesNonExemptEncryption bool false
+    add NSHumanReadableCopyright string "Copyright © 2026 Ilia Bulychov"
+    add CFBundleDevelopmentRegion string en
+    /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" "${PLIST}"
+    for language in en uk pt-PT es fr de it; do add CFBundleLocalizations: string "${language}"; done
+    /usr/libexec/PlistBuddy -c "Add :CFBundleSupportedPlatforms array" "${PLIST}"
+    add CFBundleSupportedPlatforms: string MacOSX
+    # Which Xcode and SDK built it: Xcode writes these into every bundle it makes, so take them
+    # from a resource bundle of this same build.
+    TOOLCHAIN=".build/release/MacGlanz_MacGlanzUI.bundle/Contents/Info.plist"
+    for key in BuildMachineOSBuild DTCompiler DTPlatformBuild DTPlatformName DTPlatformVersion \
+        DTSDKBuild DTSDKName DTXcode DTXcodeBuild; do
+        add "${key}" string "$(/usr/libexec/PlistBuddy -c "Print :${key}" "${TOOLCHAIN}")"
+    done
+fi
+
 # SwiftPM resource bundles (rules copy, String Catalog) must sit next to the binary's
 # bundle accessor — without them the app crashes at launch ("unable to find bundle").
 for module in MacGlanzScan MacGlanzUI; do
@@ -109,8 +154,31 @@ fi
 
 # Signing: Developer ID with hardened runtime when DEVELOPER_ID is set,
 # otherwise an ad-hoc signature (local testing only — Help Viewer refuses unsigned books).
-if command -v codesign >/dev/null; then
-    if [ -n "${DEVELOPER_ID:-}" ]; then
+if [ "${UPLOAD}" = "1" ]; then
+    echo "Signing for the App Store…"
+    cp "${PROVISIONING_PROFILE}" "${CONTENTS}/embedded.provisionprofile"
+    # The two identifiers App Store Connect compares with the profile
+    WORK="$(mktemp -d)"
+    trap 'rm -rf "${WORK}"' EXIT
+    security cms -D -i "${PROVISIONING_PROFILE}" > "${WORK}/profile.plist"
+    cp ../xcode/AppStore.entitlements "${WORK}/entitlements.plist"
+    for key in com.apple.application-identifier com.apple.developer.team-identifier; do
+        value="$(/usr/libexec/PlistBuddy -c "Print :Entitlements:${key}" "${WORK}/profile.plist")"
+        /usr/libexec/PlistBuddy -c "Add :${key} string ${value}" "${WORK}/entitlements.plist"
+    done
+    case "$(/usr/libexec/PlistBuddy -c "Print :com.apple.application-identifier" "${WORK}/entitlements.plist")" in
+        *".${BUNDLE_ID}") ;;
+        *) echo "error: the provisioning profile is not for ${BUNDLE_ID}" >&2; exit 1 ;;
+    esac
+    xattr -cr "${BUNDLE_DIR}"
+    codesign --force --options runtime --timestamp --entitlements "${WORK}/entitlements.plist" \
+        --sign "${APP_STORE_IDENTITY}" "${BUNDLE_DIR}"
+    codesign --verify --strict --verbose=2 "${BUNDLE_DIR}"
+    rm -f "mas/${APP_NAME}.pkg"
+    productbuild --component "${BUNDLE_DIR}" /Applications --sign "${INSTALLER_IDENTITY}" "mas/${APP_NAME}.pkg"
+    echo "Created macos/mas/${APP_NAME}.pkg — upload it with Transporter."
+elif command -v codesign >/dev/null; then
+    if [ "${MAS}" = "0" ] && [ -n "${DEVELOPER_ID:-}" ]; then
         echo "Signing with Developer ID (hardened runtime)…"
         # --deep signs the agent inside as well
         codesign --force --deep --options runtime ${MAS_ENTITLEMENTS[@]+"${MAS_ENTITLEMENTS[@]}"} --sign "${DEVELOPER_ID}" "${BUNDLE_DIR}"
@@ -128,7 +196,9 @@ HAS_PASSWORD_AUTH=0
 [ -n "${APPLE_ID:-}" ] && [ -n "${TEAM_ID:-}" ] && [ -n "${NOTARY_PASSWORD:-}" ] && HAS_PASSWORD_AUTH=1
 HAS_KEY_AUTH=0
 [ -n "${APP_STORE_CONNECT_KEY:-}" ] && [ -n "${APP_STORE_CONNECT_KEY_ID:-}" ] && [ -n "${APP_STORE_CONNECT_ISSUER:-}" ] && HAS_KEY_AUTH=1
-if [ "${HAS_PASSWORD_AUTH}" = "1" ] || [ "${HAS_KEY_AUTH}" = "1" ]; then
+if [ "${MAS}" = "1" ]; then
+    : # the App Store checks its uploads itself: no notarization
+elif [ "${HAS_PASSWORD_AUTH}" = "1" ] || [ "${HAS_KEY_AUTH}" = "1" ]; then
     if xcrun --find notarytool >/dev/null 2>&1; then
         cd ..
         ZIP_NAME="${APP_NAME}-${VERSION}.zip"
@@ -153,9 +223,9 @@ else
 fi
 
 cd ..
-rm -f "${APP_NAME}-${VERSION}.zip"
-zip -r "${APP_NAME}-${VERSION}.zip" "macos/${BUNDLE_DIR}"
+rm -f "${ZIP_PREFIX}-${VERSION}.zip"
+zip -r "${ZIP_PREFIX}-${VERSION}.zip" "macos/${BUNDLE_DIR}"
 if [ "${MAS}" = "0" ]; then
-    scripts/check-release-licenses.sh "${APP_NAME}-${VERSION}.zip" "macos/${BUNDLE_DIR}/Contents/Resources"
+    scripts/check-release-licenses.sh "${ZIP_PREFIX}-${VERSION}.zip" "macos/${BUNDLE_DIR}/Contents/Resources"
 fi
-echo "Created ${APP_NAME}-${VERSION}.zip — unzip and run macos/${BUNDLE_DIR}"
+echo "Created ${ZIP_PREFIX}-${VERSION}.zip — unzip and run macos/${BUNDLE_DIR}"

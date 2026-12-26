@@ -10,6 +10,7 @@ Package.resolved
 .idea/
 # Made by the packaging and coverage scripts and by the release steps
 /macos/*.app/
+/macos/mas/
 /macos/cli-dist/
 /macos/coverage-report/
 /macos/*.log
