@@ -30,6 +30,8 @@ struct ScanHeroCard: View {
     @Environment(ScanModel.self) private var smartScan
     @Environment(Navigation.self) private var navigation
     @Environment(CleanupModel.self) private var cleanup
+    @Environment(LargeFilesModel.self) private var largeFiles
+    private let edition = EditionFeatures()
 
     var body: some View {
         HStack(spacing: 32) {
@@ -43,7 +45,13 @@ struct ScanHeroCard: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: 480, alignment: .leading)
-                if case let .finished(reclaimable) = smartScan.scanPhase, reclaimable > 0 {
+                if !edition.cleansJunk, case .finished = smartScan.scanPhase, !largeFiles.files.isEmpty {
+                    Button(loc("Review Details")) { navigation.selection = .storage }
+                        .buttonStyle(.glass)
+                        .controlSize(.large)
+                        .padding(.top, 8)
+                }
+                if edition.cleansJunk, case let .finished(reclaimable) = smartScan.scanPhase, reclaimable > 0 {
                     HStack(spacing: 10) {
                         Button(cleanTitle) { cleanup.requestCleanJunk() }
                             .buttonStyle(.glassProminent)
@@ -76,20 +84,34 @@ struct ScanHeroCard: View {
 
     private var title: String {
         switch smartScan.scanPhase {
-        case .idle: loc("Let’s see what’s taking up space")
-        case .scanning: loc("Checking caches, large files and apps…")
-        case .finished(let reclaimable): loc("You can free up \(reclaimable.byteString)")
+        case .idle: return loc("Let’s see what’s taking up space")
+        case .scanning:
+            if edition.cleansJunk { return loc("Checking caches, large files and apps…") }
+            return loc("Looking for large files…")
+        case .finished(let reclaimable):
+            if edition.cleansJunk { return loc("You can free up \(reclaimable.byteString)") }
+            return loc("\(largeFiles.files.count) files to review")
         }
     }
 
     private var message: String {
         switch smartScan.scanPhase {
         case .idle:
-            loc("Smart Scan finds system junk, large files and apps you don’t use. Nothing is removed without your confirmation.")
+            if edition.cleansJunk {
+                return loc("""
+                    Smart Scan finds system junk, large files and apps you don’t use. \
+                    Nothing is removed without your confirmation.
+                    """)
+            }
+            return loc("""
+                Smart Scan finds large and old files in the folders you choose. \
+                Nothing is removed without your confirmation.
+                """)
         case .scanning:
-            loc("MacGlanz only reads data while scanning.")
+            return loc("MacGlanz only reads data while scanning.")
         case .finished:
-            loc("Large files and apps are never cleaned automatically. Review them separately.")
+            if edition.cleansJunk { return loc("Large files and apps are never cleaned automatically. Review them separately.") }
+            return loc("Nothing is removed without your confirmation.")
         }
     }
 }
@@ -208,12 +230,26 @@ struct SummaryTiles: View {
     var body: some View {
         Grid(horizontalSpacing: 18) {
             GridRow {
-                tile(.cleanup, value: cleanup.totalJunkSize.byteString, caption: loc("Caches, logs and leftover updates"))
-                let files = largeFiles.files.count
-                tile(.storage, value: largeFiles.totalFilesSize.byteString, caption: loc("\(files) files to review"))
-                tile(.applications, value: loc("\(applications.unusedAppsCount) of \(applications.apps.count)"),
-                     caption: ApplicationsModel.unusedCaption)
+                ForEach(EditionFeatures().summarySections) { section in
+                    tile(section, value: value(of: section), caption: caption(of: section))
+                }
             }
+        }
+    }
+
+    private func value(of section: AppSection) -> String {
+        switch section {
+        case .cleanup: cleanup.totalJunkSize.byteString
+        case .storage: largeFiles.totalFilesSize.byteString
+        default: loc("\(applications.unusedAppsCount) of \(applications.apps.count)")
+        }
+    }
+
+    private func caption(of section: AppSection) -> String {
+        switch section {
+        case .cleanup: loc("Caches, logs and leftover updates")
+        case .storage: loc("\(largeFiles.files.count) files to review")
+        default: ApplicationsModel.unusedCaption
         }
     }
 

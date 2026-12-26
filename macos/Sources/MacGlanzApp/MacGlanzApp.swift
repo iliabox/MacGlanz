@@ -35,7 +35,10 @@ struct MacGlanzApp: App {
 
         // SPEC-010, owner decision 4A: part of MacGlanz, shown only when turned on in Settings.
         MenuBarExtra(
-            isInserted: Binding(get: { model.settings.showsMenuBarItem }, set: { model.settings.setShowsMenuBarItem($0) })
+            isInserted: Binding(
+                get: { EditionFeatures().hasMenuBarItem && model.settings.showsMenuBarItem },
+                set: { model.settings.setShowsMenuBarItem($0) }
+            )
         ) {
             MenuBarContent(showMainWindow: { MenuBarActions.showMainWindow() }, quitApp: { NSApp.terminate(nil) })
                 .appModels(model)

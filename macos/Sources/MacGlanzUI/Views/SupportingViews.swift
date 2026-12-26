@@ -28,6 +28,7 @@ public struct SettingsView: View {
     @AppStorage("scanAtLaunch") private var scanAtLaunch = false
     @AppStorage("notifyWhenDone") private var notifyWhenDone = true
     @AppStorage("includeBrowserCaches") private var includeBrowserCaches = false
+    private let edition = EditionFeatures()
 
     public init() {}
 
@@ -44,7 +45,9 @@ public struct SettingsView: View {
             languageSection
             Section(loc("Scanning")) {
                 Toggle(loc("Scan automatically at launch"), isOn: $scanAtLaunch)
-                Toggle(loc("Include browser caches"), isOn: $includeBrowserCaches)
+                if edition.cleansJunk {
+                    Toggle(loc("Include browser caches"), isOn: $includeBrowserCaches)
+                }
             }
             Section(loc("Notifications")) {
                 Toggle(loc("Notify me when a scan finishes"), isOn: $notifyWhenDone)
@@ -74,40 +77,26 @@ public struct SettingsView: View {
                     ForEach(ScheduleFrequency.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .disabled(scheduler.schedule.frequency == .off || settings.isSettingManaged(.schedule))
-                Toggle(isOn: Binding(get: { scheduler.schedule.autoClean }, set: { scheduler.setAutoClean($0) })) {
-                    Text(loc("Also clean safe items"))
-                    Text(loc("Only items of safe rules, up to 10 GB per run, go to the Trash. You can undo it in History."))
+                if edition.cleansJunk {
+                    Toggle(isOn: Binding(get: { scheduler.schedule.autoClean }, set: { scheduler.setAutoClean($0) })) {
+                        Text(loc("Also clean safe items"))
+                        Text(loc("Only items of safe rules, up to 10 GB per run, go to the Trash. You can undo it in History."))
+                    }
+                    .disabled(scheduler.schedule.frequency == .off || settings.isSettingManaged(.schedule))
                 }
-                .disabled(scheduler.schedule.frequency == .off || settings.isSettingManaged(.schedule))
                 managedNote(.schedule)
                 if scheduler.lastScheduledRunWasCatchUp {
                     Text(loc("The last run caught up a scan missed while the Mac was asleep."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                Text(loc("Runs while MacGlanz or its menu bar item is open, and waits while the Mac is on battery or in Low Power Mode."))
+                Text(edition.hasMenuBarItem
+                    ? loc("Runs while MacGlanz or its menu bar item is open, and waits while the Mac is on battery or in Low Power Mode.")
+                    : loc("Runs while MacGlanz is open, and waits while the Mac is on battery or in Low Power Mode."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Section(loc("Menu Bar")) {
-                Toggle(isOn: Binding(get: { settings.showsMenuBarItem }, set: { settings.setShowsMenuBarItem($0) })) {
-                    Text(loc("Show MacGlanz in the menu bar"))
-                    Text(menuBarExplanation)
-                }
-                .disabled(settings.isSettingManaged(.menuBarItem))
-                managedNote(.menuBarItem)
-                if settings.canStartAgentAtLogin {
-                    Toggle(isOn: Binding(get: { settings.agentStartsAtLogin }, set: { settings.setAgentStartsAtLogin($0) })) {
-                        Text(loc("Start the menu bar agent at login"))
-                        Text(loc("Only when you turn it on; MacGlanz never registers itself silently (REQ-MBA-05)."))
-                    }
-                    .disabled(settings.isSettingManaged(.agentStartsAtLogin))
-                    managedNote(.agentStartsAtLogin)
-                }
-                if let error = settings.agentLoginItemError {
-                    Text(error).foregroundStyle(.red).font(.caption)
-                }
-            }
+            if edition.hasMenuBarItem { menuBarSection }
             Section(loc("Ignored Items")) {
                 if settings.ignoredPaths.isEmpty {
                     Text(loc("Nothing is ignored. Use Add to Ignore List on a file to keep it out of scans."))
@@ -129,6 +118,28 @@ public struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(minWidth: 460, minHeight: 320)
+    }
+
+    private var menuBarSection: some View {
+        Section(loc("Menu Bar")) {
+            Toggle(isOn: Binding(get: { settings.showsMenuBarItem }, set: { settings.setShowsMenuBarItem($0) })) {
+                Text(loc("Show MacGlanz in the menu bar"))
+                Text(menuBarExplanation)
+            }
+            .disabled(settings.isSettingManaged(.menuBarItem))
+            managedNote(.menuBarItem)
+            if settings.canStartAgentAtLogin {
+                Toggle(isOn: Binding(get: { settings.agentStartsAtLogin }, set: { settings.setAgentStartsAtLogin($0) })) {
+                    Text(loc("Start the menu bar agent at login"))
+                    Text(loc("Only when you turn it on; MacGlanz never registers itself silently (REQ-MBA-05)."))
+                }
+                .disabled(settings.isSettingManaged(.agentStartsAtLogin))
+                managedNote(.agentStartsAtLogin)
+            }
+            if let error = settings.agentLoginItemError {
+                Text(error).foregroundStyle(.red).font(.caption)
+            }
+        }
     }
 
     /// SPEC-020 REQ-MDM-02: the lock note under a managed (pinned) setting.
@@ -196,6 +207,7 @@ public struct SettingsView: View {
 struct OnboardingSheet: View {
     @Environment(\.openURL) private var openURL
     let onContinue: () -> Void
+    private let edition = EditionFeatures()
 
     /// The System Settings deep link to the Full Disk Access pane (REQ-UI-09); static so tests
     /// can assert it without a real preferences store.
@@ -213,13 +225,17 @@ struct OnboardingSheet: View {
             VStack(alignment: .leading, spacing: 14) {
                 point("trash", loc("Nothing is deleted permanently: everything goes to the Trash first."))
                 point("doc.text.magnifyingglass", loc("Every file shows its path, size and the rule that found it."))
-                point("lock.shield", loc("Full Disk Access lets MacGlanz read caches and logs. It never needs your password."))
+                point("lock.shield", edition.asksForFullDiskAccess
+                    ? loc("Full Disk Access lets MacGlanz read caches and logs. It never needs your password.")
+                    : loc("MacGlanz only looks at folders you choose. You can remove a folder at any time in Settings."))
             }
             HStack(spacing: 12) {
-                Button(loc("Open Privacy Settings")) {
-                    if let url = Self.fullDiskAccessURL { openURL(url) }
+                if edition.asksForFullDiskAccess {
+                    Button(loc("Open Privacy Settings")) {
+                        if let url = Self.fullDiskAccessURL { openURL(url) }
+                    }
+                    .buttonStyle(.glass)
                 }
-                .buttonStyle(.glass)
                 Button(loc("Continue"), action: onContinue)
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)

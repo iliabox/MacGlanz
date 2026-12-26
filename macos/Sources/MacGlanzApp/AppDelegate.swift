@@ -47,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// With the menu bar item on, MacGlanz keeps running there when its window closes.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        !DefaultsPreferencesStore().showsMenuBarItem
+        !(EditionFeatures().hasMenuBarItem && DefaultsPreferencesStore().showsMenuBarItem)
     }
 
     /// Owner decision: no documents and no text editing, so the system File and Edit menus go away.

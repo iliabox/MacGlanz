@@ -19167,6 +19167,166 @@
           }
         }
       }
+    },
+    "Looking for large files…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Große Dateien werden gesucht …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando archivos grandes…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche des gros fichiers…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca dei file grandi…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A procurar ficheiros grandes…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шукаємо великі файли…"
+          }
+        }
+      }
+    },
+    "Smart Scan finds large and old files in the folders you choose. Nothing is removed without your confirmation." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Smart-Scan findet große und alte Dateien in den Ordnern, die du auswählst. Ohne deine Bestätigung wird nichts entfernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El análisis inteligente encuentra archivos grandes y antiguos en las carpetas que elijas. No se elimina nada sin tu confirmación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’analyse intelligente trouve les fichiers volumineux et anciens dans les dossiers que vous choisissez. Rien n’est supprimé sans votre confirmation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La scansione smart trova i file grandi e vecchi nelle cartelle che scegli. Nulla viene rimosso senza la tua conferma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A análise inteligente encontra ficheiros grandes e antigos nas pastas que escolher. Nada é removido sem a sua confirmação."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розумне сканування знаходить великі й старі файли в папках, які ви обираєте. Без вашого підтвердження нічого не видаляється."
+          }
+        }
+      }
+    },
+    "Nothing is removed without your confirmation." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne deine Bestätigung wird nichts entfernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se elimina nada sin tu confirmación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est supprimé sans votre confirmation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nulla viene rimosso senza la tua conferma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é removido sem a sua confirmação."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без вашого підтвердження нічого не видаляється."
+          }
+        }
+      }
+    },
+    "Runs while MacGlanz is open, and waits while the Mac is on battery or in Low Power Mode." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft, solange MacGlanz geöffnet ist, und wartet, wenn der Mac im Batteriebetrieb oder im Stromsparmodus ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ejecuta mientras MacGlanz está abierto y espera si el Mac usa batería o el modo de bajo consumo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’exécute tant que MacGlanz est ouvert, et attend si le Mac est sur batterie ou en mode économie d’énergie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona finché MacGlanz è aperto e attende se il Mac è a batteria o in modalità Risparmio energetico."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É executada enquanto o MacGlanz está aberto e aguarda se o Mac estiver a usar a bateria ou no modo de poupança de energia."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконується, поки MacGlanz відкритий, і чекає, коли Mac працює від акумулятора або в режимі низького енергоспоживання."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
