@@ -17,21 +17,45 @@
   </nav>
 </header>
 <main>
-  <h1>Privacy: we collect nothing</h1>
-  <p>MacGlanz has <strong>no analytics SDK, no telemetry, no accounts</strong> and makes
-  <strong>no network calls</strong> in the app or the CLI. It works fully
-  offline. Your scan results, history and audit log stay on your Mac, in your user’s
-  Application Support folder, and are never sent anywhere.</p>
-  <p>MacGlanz never uses the network: it has no network code, and the App Store edition
-  has no network permission. The optional <code>macglanz-mcp</code> server talks to your own
-  AI assistant on your own machine through standard input and output (a local pipe), not
-  through the network. The links to GitHub and, in the regular edition only, to Buy Me a
-  Coffee are opened by your browser when you click them.</p>
-  <p>This site loads no trackers, no fonts and no scripts from third parties.</p>
-  <p>Questions: glanz@aistra.dev — see <a href="https://github.com/iliabox/MacGlanz">the repository</a>.</p>
+  <h1>Privacy Policy</h1>
+  <p>This policy covers MacGlanz (direct download) and Glanz for Mac (Mac App Store edition), made by Ilia Bulychov.</p>
+  <h2>We collect nothing</h2>
+  <p>MacGlanz has <strong>no analytics, no telemetry, no accounts and no ads</strong>, and it makes <strong>no network calls</strong>. Nothing about you or your files is sent to us or to anyone else. If you turned on sharing with app developers in macOS System Settings, Apple may give the developer crash reports; Apple collects them, not the app.</p>
+  <h2>What is kept on your Mac, and for how long</h2>
+  <table>
+    <tr><th>What</th><th>File or folder</th><th>How long</th></tr>
+    <tr><td>History of cleans: paths, sizes and where each item went in the Trash, for Undo</td><td><code>history.json</code></td><td>Until you delete it</td></tr>
+    <tr><td>Activity log: scans, cleans, Undo, settings changes and other actions, with file paths where they apply</td><td><code>audit.jsonl</code></td><td>90 days; older entries are removed when the app starts</td></tr>
+    <tr><td>Disk snapshots, saved after a Smart Scan for the Changes screen: paths and sizes of up to 100,000 largest files</td><td><code>snapshots/</code></td><td>The 30 newest, plus one a week for 12 more weeks</td></tr>
+    <tr><td>Ignored items: the paths you excluded</td><td><code>ignore.json</code></td><td>Until you remove them in Settings</td></tr>
+    <tr><td>Settings, such as language and schedule</td><td>preferences</td><td>Until you delete them</td></tr>
+  </table>
+  <h2>Glanz for Mac (Mac App Store edition)</h2>
+  <p>Everything above is inside the app’s own container: <code>~/Library/Containers/dev.aistra.macglanz.mas/Data/Library/Application Support/dev.aistra.macglanz/</code>, settings in <code>~/Library/Containers/dev.aistra.macglanz.mas/Data/Library/Preferences/</code>.</p>
+  <p>The app reads only its container and the folders you choose. For each chosen folder it keeps the name and a security-scoped bookmark (<code>folder-grants.json</code>), so the choice survives a restart. Remove a folder in Settings → Folders, and the bookmark is deleted.</p>
+  <p>To delete everything: quit the app, move it to the Trash, then delete <code>~/Library/Containers/dev.aistra.macglanz.mas/</code> (in Finder: Go → Go to Folder).</p>
+  <h2>MacGlanz (direct download)</h2>
+  <p>The files above are in <code>~/Library/Application Support/dev.aistra.macglanz/</code>, settings in <code>~/Library/Preferences/dev.aistra.macglanz.plist</code>.</p>
+  <table>
+    <tr><th>What</th><th>File or folder</th><th>How long</th></tr>
+    <tr><td>Scan reports saved by <code>macglanz-cli</code> and <code>macglanz-mcp</code></td><td><code>reports/</code></td><td>Until you delete them</td></tr>
+    <tr><td>AI assistant requests, your answers and allowed policies</td><td><code>mcp-pending.json</code>, <code>mcp-decisions.json</code>, <code>agent-policies.json</code></td><td>A request until it is answered or replaced; the last 100 answers; policies until you revoke them</td></tr>
+  </table>
+  <p>Full Disk Access is optional. It lets the app read caches and logs, and you can turn it off in System Settings → Privacy &amp; Security → Full Disk Access. MacGlanz also reads browser data and the list of app permissions on your Mac to show them; this stays on your Mac.</p>
+  <h3>To delete everything</h3>
+  <ol>
+    <li>Turn off “Start the menu bar agent at login” in Settings. If you set a schedule with the command line tool, run <code>macglanz-cli schedule remove</code>.</li>
+    <li>Quit MacGlanz and move it to the Trash.</li>
+    <li>Delete the folder <code>~/Library/Application Support/dev.aistra.macglanz/</code> and the file <code>~/Library/Preferences/dev.aistra.macglanz.plist</code>.</li>
+    <li>Remove MacGlanz from Full Disk Access in System Settings.</li>
+  </ol>
+  <h2>Outside the app</h2>
+  <p>Files you move to the Trash stay there until the Trash is emptied. Reports you export stay where you saved them. Links to this policy, to GitHub and, in the direct download only, to Buy Me a Coffee open in your browser when you click them; those sites have their own privacy policies.</p>
+  <p>This website loads no trackers, no fonts and no scripts from third parties.</p>
+  <p>Questions: glanz@aistra.dev — <a href="https://github.com/iliabox/MacGlanz">GitHub</a>.</p>
 </main>
 <footer>
-  <p>© 2026 Ilia Bulychov — <a href="https://github.com/iliabox/MacGlanz/blob/main/LICENSE">GPL-3.0-only</a></p>
+  <p>© 2026 Ilia Bulychov</p>
 </footer>
 </body>
 </html>

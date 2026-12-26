@@ -20,6 +20,8 @@ public struct AppMetadata: Equatable, Sendable {
     public static let defaultRepositoryURL = URL(string: "https://github.com/iliabox/MacGlanz")!
     public static let defaultSupportURL = URL(string: "https://buymeacoffee.com/stirling")!
     public static let defaultLicenseLine = "GPL-3.0-only"
+    /// Opened by the browser from About and the Help menu, in both editions.
+    public static let privacyPolicyURL = URL(string: "https://github.com/iliabox/MacGlanz/blob/main/PRIVACY.md")!
 
     public init(name: String, version: String, build: String?, copyrightLine: String,
                 repositoryURL: URL = defaultRepositoryURL, supportURL: URL? = defaultSupportURL,

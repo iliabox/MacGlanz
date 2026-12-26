@@ -18,6 +18,9 @@ public struct MacGlanzCommands: Commands {
         CommandGroup(replacing: .appInfo) {
             Button(loc("About MacGlanz"), action: showAbout)
         }
+        CommandGroup(after: .help) {
+            Link(loc("Privacy Policy"), destination: AppMetadata.privacyPolicyURL)
+        }
         SidebarCommands()
         CommandGroup(after: .singleWindowList) {
             ForEach(AppSection.visible()) { section in

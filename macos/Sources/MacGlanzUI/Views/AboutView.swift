@@ -27,6 +27,8 @@ public struct AboutView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            Link(loc("Privacy Policy"), destination: AppMetadata.privacyPolicyURL)
+                .font(.callout)
             Link(loc("Source code on GitHub"), destination: metadata.repositoryURL)
                 .font(.callout)
             if let supportURL = metadata.supportURL {

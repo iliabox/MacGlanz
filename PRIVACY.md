@@ -1,6 +1,6 @@
 # Privacy Policy
 
-MacGlanz collects nothing: **no analytics SDK, no telemetry, no accounts** — and it makes no network calls at all, in the app or the CLI. Full policy text in your language:
+MacGlanz collects nothing: **no analytics SDK, no telemetry, no accounts** — and it makes no network calls at all, in the app or the CLI. What is kept on your Mac, where, for how long and how to delete it is in the full policy, in your language:
 
 | Language | File |
 |---|---|
@@ -16,4 +16,4 @@ Questions: glanz@aistra.dev — see [the repository](https://github.com/iliabox/
 
 ---
 
-© 2026 Ilia Bulychov — [GPL-3.0-only](https://github.com/iliabox/MacGlanz/blob/main/LICENSE)
+© 2026 Ilia Bulychov

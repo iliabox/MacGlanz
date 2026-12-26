@@ -7,6 +7,11 @@ import XCTest
 
 /// The custom About panel's data (SPEC-012): name/version fallbacks and copyright.
 final class AppMetadataTests: XCTestCase {
+    func testThePrivacyPolicyLinkPointsAtThePolicy() {
+        XCTAssertEqual(AppMetadata.privacyPolicyURL.lastPathComponent, "PRIVACY.md")
+        XCTAssertEqual(AppMetadata.privacyPolicyURL.scheme, "https")
+    }
+
     func testFallsBackToDefaultsWithoutInfoPlist() {
         let metadata = AppMetadata.metadata(plist: nil)
 
