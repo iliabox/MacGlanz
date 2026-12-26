@@ -43,13 +43,13 @@ jobs:
             python3 -m json.tool "$f" > /dev/null || { echo "invalid JSON: $f"; exit 1; }
           done
 
-      - name: License headers (CON-08)
+      - name: License headers
         run: scripts/check-license-headers.sh
 
-      - name: Offline only (CON-06)
+      - name: Offline only
         run: scripts/check-offline.sh
 
-      - name: Localization (7 languages, REQ-UI-12)
+      - name: Localization (7 languages)
         run: python3 scripts/check-localization.py
 
       - name: Build release binary
