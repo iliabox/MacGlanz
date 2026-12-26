@@ -1,128 +1,155 @@
-# MacGlanz — an open-source Mac cleaner
+# MacGlanz
 
-It keeps your Mac fast and tidy: finds junk, large and duplicate files, frees disk space,
-and removes apps together with their leftovers — always showing what it will delete
-before it deletes anything (Trash-first, with undo).
+**MacGlanz: a free, open-source Mac cleaner, secure by design.**
+
+It finds junk, large and duplicate files, and removes apps together with their leftovers.
 
 [![CI](https://github.com/iliabox/MacGlanz/actions/workflows/ci.yml/badge.svg)](https://github.com/iliabox/MacGlanz/actions/workflows/ci.yml)
-[![Coverage](https://codecov.io/gh/iliabox/MacGlanz/branch/main/graph/badge.svg)](https://codecov.io/gh/iliabox/MacGlanz)
 [![License](https://img.shields.io/github/license/iliabox/MacGlanz)](LICENSE)
 [![Swift 6.2](https://img.shields.io/badge/swift-6.2-orange?logo=swift)](https://swift.org)
 [![macOS 26+](https://img.shields.io/badge/macos-26%2B-black?logo=apple)](https://developer.apple.com/macos/)
-<a href="https://buymeacoffee.com/stirling"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=stirling&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy Me a Coffee" height="20"></a>
 
-![MacGlanz Smart Scan](assets/screenshot-smartscan.png)
+![The MacGlanz window on the Smart Scan screen, with a sidebar of tools, a Scan button, a storage bar and summary cards](assets/screenshot-smartscan.png)
 
-MacGlanz is a native macOS app (SwiftUI, Swift 6) for keeping a Mac clean, fast, and private.
-It is fully open source, has no telemetry, and is **Trash-first**: nothing is ever erased
-permanently by default — cleaning moves items to the Trash, and every action is recorded
-in an append-only audit log with undo.
+## Why MacGlanz
+
+- **Trash first, with Undo.** You confirm before files are cleaned, and they go to the Trash.
+  Undo puts them back until you empty the Trash. Automatic cleaning is off until you turn it on.
+  The one permanent deletion is the Shredder: off by default, one file at a time, and it asks twice.
+- **Checked again before the move.** A scan can be old. Right before cleaning, MacGlanz checks
+  protected paths and your ignore list again. For junk, temporary, large and duplicate files it
+  also checks that the file is still the one it scanned.
+- **Protected paths.** MacGlanz does not move to the Trash or shred anything in macOS system
+  folders, your Keychains, Mail, Messages, Calendars, contacts, iCloud Drive or SSH and GnuPG keys
+  ([full list](rules/README.md#safety-levels)).
+- **No network code.** The app, the command line tool and the MCP server do not connect to the
+  internet. A [check in CI](scripts/check-offline.sh) fails the build if network code appears.
+- **AI agents need your yes.** An agent can clean only after you approve the request in MacGlanz,
+  or allow a size-limited policy for safe items. This has
+  [limits](SECURITY.md#ai-assistants-what-the-approval-protects).
+
+## Install
+
+You need macOS 26 or later on a Mac with Apple Silicon (tested up to 27.3).
+
+1. Open the [latest release](https://github.com/iliabox/MacGlanz/releases/latest).
+2. Download `MacGlanz-<version>.zip` and `checksums-<version>.txt` into the same folder.
+3. In Terminal, go to that folder and check the download. Look for `OK` next to the zip name:
+
+   ```bash
+   shasum -a 256 --ignore-missing -c checksums-*.txt
+   ```
+
+4. Unzip and move `MacGlanz.app` to your Applications folder.
+
+The release app is signed with a Developer ID and notarized by Apple. The checksum shows that the
+file arrived unchanged. It comes from the same page, so it does not prove who made the file.
+
+**Full Disk Access** is optional. Without it, macOS keeps MacGlanz out of some folders, such as the
+Safari cache, so scans and sizes can be incomplete. To grant it, open System Settings → Privacy &
+Security → Full Disk Access.
+
+## The two editions
+
+The Mac App Store requires the macOS App Sandbox. A sandboxed app reads only its own data and the
+folders you choose. It cannot manage other apps or run system tools.
+
+|  | Direct download | Mac App Store edition (Glanz for Mac) |
+|---|---|---|
+| What it reads | Your home folder; Full Disk Access is optional | Only the folders you choose |
+| Large and old files, space map, duplicates, similar photos | Yes | In the chosen folders |
+| Cloud storage usage | Yes | Where a chosen folder contains the cloud folders |
+| Trash, History and Undo, activity log, ignore list, preview | Yes | Yes |
+| Shredder (off by default), scheduled scan while the app is open | Yes | Yes |
+| System junk, browser data, automatic cleaning, extra rules | Yes | — |
+| Uninstaller, leftovers, login items | Yes | — |
+| Health check, maintenance, processes, permissions audit, recent items | Yes | — |
+| Menu bar item, command line tool, MCP server | Yes | — |
 
 ## What it does
 
-- **Smart Scan → Review → Clean → Undo** — rule-based junk scan, a review table where you
-  pick what to remove, Trash-first cleaning with dry-run, history and undo.
-- **Storage** — a Space Map treemap of your disk with Quick Look/Reveal, plus Large & Old
-  Files lists.
-- **Duplicates** — finds duplicate files by SHA-256 hash with a keep-one workflow.
-- **Applications** — uninstalls apps together with their leftover files, lists orphan
-  leftovers, and shows login items (read-only).
-- **Performance & maintenance** — health check (disk / RAM / battery), a whitelist of safe
-  maintenance tasks, and a list of heavy processes.
-- **Privacy** — clears browser data and audits TCC permissions.
-- **Menu bar agent** — a lightweight menu bar extra for quick scans and stats.
-- **`macglanz-cli` CLI** — `scan`, `clean --dry-run`, `history`, `undo`, and more over the same
-  modules as the app (`swift run macglanz-cli -- --help`).
-- **`macglanz-mcp`** — an MCP server so AI agents can plan a dry-run scan and, only with a
-  human-confirmed token, clean — Trash-first and fully audit-logged. Your yes comes from the running
-  app over XPC, which needs the menu bar agent to be on; [what this does not
-  protect against](SECURITY.md#ai-assistants-what-the-approval-protects).
+- **Smart Scan:** finds junk by public rules; you review the list, then clean.
+- **Large files and space map:** shows large and old files and a treemap of your disk.
+- **Duplicates and similar photos:** finds identical files and look-alike photos.
+- **Cloud storage:** shows what cloud folders use and can remove the local copy of one item.
+- **Applications:** uninstalls apps with their leftovers and lists login items.
+- **Performance:** checks disk, memory and battery, runs a few safe tasks and lists heavy processes.
+- **Privacy:** moves browser data to the Trash, clears recent items and audits app permissions.
+- **History and Changes:** undo past cleans and see how disk usage changes.
+- **Activity log:** an exportable, hash-chained record with [known limits](SECURITY.md#the-activity-log).
+- **Menu bar and schedule:** quick status, quick scans and scheduled scans.
 
-## Requirements
+## Command line and AI agents
 
-macOS 26 or later on Apple Silicon — every version with the Liquid Glass design (26.x and 27.x,
-tested up to 27.3) — and Xcode 26+ (Swift 6.2) to build. For system-wide junk the app needs
-**Full Disk Access** — it asks for it during onboarding.
+Releases also have `macglanz-cli-<version>.zip` with `macglanz-cli` and the MCP server
+`macglanz-mcp`. Keep the files in that folder together. Run these inside it:
 
-## Build and run
+```bash
+./macglanz-cli --help
+./macglanz-cli rules list
+./macglanz-cli scan --module junk
+```
+
+`scan` prints a report id. Use it to preview a clean; `--dry-run` moves nothing:
+
+```bash
+./macglanz-cli clean --report <report-id> --dry-run
+```
+
+To connect an AI agent, add the server to its MCP settings. Use the full path on your Mac:
+
+```json
+{
+  "mcpServers": {
+    "macglanz": { "command": "/path/to/cli-dist/macglanz-mcp" }
+  }
+}
+```
+
+Scans and other read-only tools need no approval, so the agent can see file names and sizes. What it
+does with them depends on the agent. To approve cleaning, keep MacGlanz running and turn on
+**Show MacGlanz in the menu bar** and **Start the menu bar agent at login** in Settings.
+
+The approval does **not** protect against an agent that can run commands as you or control your
+screen. Read [what it protects](SECURITY.md#ai-assistants-what-the-approval-protects) first.
+
+## Build from source
+
+You need Xcode with Swift 6.2 or later. CI and releases use Xcode 27.
 
 ```bash
 cd macos
-swift run MacGlanz         # build and launch the app
-swift run macglanz-cli     # the CLI (try: swift run macglanz-cli -- --help)
-swift run macglanz-mcp     # the MCP server for AI agents (stdio transport)
-swift build                # build everything
-swift test                 # run the test suite
-swiftlint lint --strict --config ../.swiftlint.yml   # lint
-open Package.swift         # open the package in Xcode
+swift run MacGlanz
+swift test
 ```
 
-To distribute a `.app` locally: `bash scripts/package-app.sh [version]` (see the script header
-for signing/notarization via environment variables — credentials never enter the repo).
+The project has 1,000+ tests. The 97% coverage gate counts internal code only, not the screens or
+the thin macOS adapters ([details](CONTRIBUTING.md#tests-and-coverage)). More commands, packaging
+and the code layout are in [macos/README.md](macos/README.md).
 
-## Adding new scan paths (cleaning rules)
+## Cleaning rules
 
-Cleaning targets are defined as public, versioned JSON rules in [`rules/`](rules/) — one file
-per domain (`system.json`, `browsers.json`, `xcode.json`, `tmp.json`). Each rule has a
-`rootPath`, a glob `pattern`, a human-readable `summary`, and a `safety` level
-(`safe` / `caution` / `neverAuto`).
-
-**Read [`rules/README.md`](rules/README.md) for the full schema, the protected paths you
-must never target, and a step-by-step example of adding a rule.** In short:
-
-1. Add your rule to the matching file in `rules/` (or create a new domain file), using the
-   narrowest `rootPath` that covers the target and the strictest sensible `safety` level.
-2. Copy the changed file into `macos/Sources/MacGlanzScan/Resources/rules/` — the bundled
-   copy must stay identical (a test enforces this).
-3. Validate: `python3 -m json.tool rules/your-file.json` and `swift test --filter RuleSet`.
-4. Open a PR — CI validates every `rules/*.json` and runs the full test suite.
-
-## Repository layout
-
-```
-macos/              Swift package: the app, menu bar agent, core/scan/clean/system libraries,
-                    CLI + MCP server, UI, help book (7 languages), and the test suite
-rules/              JSON cleaning rules (public and versioned; schema and how-to in rules/README.md)
-scripts/            packaging (package-app.sh), branding renderer, CI helper checks
-site/               project website: landing page and privacy policy
-assets/branding/    SVG sources for the app and menu bar icons (rendered by scripts/render-branding.mjs)
-.github/workflows/  CI (lint, build, test, coverage gate) and the release workflow
-```
-
-See [`macos/README.md`](macos/README.md) for the module-by-module layout of the Swift package.
-
-## Safety model
-
-- Cleaning is always Trash-first; permanent deletion (shredding) is an explicit, separate action.
-- Protected paths (`/System`, `/usr`, `/bin`, `/sbin`, `/private/etc`, `/Library/Apple`, `/dev`,
-  `~/Library/Keychains`, `~/Library/Mail`, `~/Library/Messages`, …) are read-only for all write
-  operations and are skipped at clean time regardless of rules.
-- The user's ignore list (paths, rule ids, categories) is honored by every scanner and by the Cleaner.
-- Every scan and clean is written to an append-only, hash-chained audit log. The chain has no key:
-  it shows that a line in the middle was edited, not a change to the last line, lines cut off the
-  end, or a log rewritten as a whole. It is a record of what MacGlanz did, not proof against
-  someone who can write your files.
+What counts as junk is defined in public JSON files in [`rules/`](rules/).
+[rules/README.md](rules/README.md) explains the format and how to add a rule.
 
 ## Contributing
 
-Issues and ideas are welcome. Pull requests — new cleaning rules, bug fixes, translations
-(the app ships in en, uk, pt-PT, es, fr, de, it), docs — are merged only after their author
-has accepted the [CLA](CLA.md) by ticking a box; [CONTRIBUTING.md](CONTRIBUTING.md) explains why. CI must stay
-green: SwiftLint (strict, zero warnings), `swift build`, `swift test` with a coverage gate,
-JSON validation of all rules, license-header and localization checks.
+Issues and ideas are welcome. Pull requests are merged after you accept the [CLA](CLA.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The coverage gate (97%) counts the app's internal code only. The SwiftUI screens and the thin
-adapters that only call macOS are left out (see [`scripts/check-coverage.sh`](scripts/check-coverage.sh),
-which also prints the figure with them in).
+## Free forever
 
-## License
+Official MacGlanz releases are free and will stay free, including the App Store edition: no paid features, no subscriptions, no ads, no affiliate links, no data collection. Donations are welcome and unlock nothing.
 
-- **This repository and the direct downloads:** [GPL-3.0-only](LICENSE). Whoever
-  distributes the code or a work based on it must make the corresponding source available
-  under GPL-3.0.
-- **App Store edition:** released only by the rights holder, Ilia Bulychov, under separate
-  terms.
+<a href="https://buymeacoffee.com/stirling"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=stirling&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy Me a Coffee" height="20"></a>
 
-Terms of Use are in [TERMS.md](TERMS.md): the Software is provided "as is", with no warranty,
-entirely at your own risk. See [NOTICE](NOTICE) for attribution requirements and
-[TRADEMARKS.md](TRADEMARKS.md) for the names and icons.
+## Project status
+
+MacGlanz is a non-commercial project maintained in spare time. Issues are read, but there is no promised response time. Security reports come first: see [SECURITY.md](SECURITY.md).
+
+## License, privacy, trademarks
+
+- **License:** [GPL-3.0-only](LICENSE) for this repository and the direct downloads, with
+  [no warranty](TERMS.md); the App Store edition has separate terms. See [NOTICE](NOTICE).
+- **Privacy:** MacGlanz collects nothing. See the [Privacy Policy](PRIVACY.md).
+- **Trademarks:** forks need their own name and icon. See [TRADEMARKS.md](TRADEMARKS.md).

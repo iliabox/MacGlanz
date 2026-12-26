@@ -11,10 +11,15 @@ cd macos
 swift run MacGlanz          # build and launch the app
 swift run macglanz-cli      # the CLI (try: swift run macglanz-cli -- --help)
 swift run macglanz-mcp      # the MCP server for AI agents, stdio transport
+swift build                 # build everything
 swift test                  # unit tests
 swiftlint lint --strict --config ../.swiftlint.yml
 open Package.swift          # work on it in Xcode (SwiftUI previews, debugging)
 ```
+
+To package a `.app` locally, run `bash scripts/package-app.sh [version]` in the repository root.
+The script header explains signing and notarization through environment variables; credentials never
+enter the repository.
 
 ## Xcode project
 

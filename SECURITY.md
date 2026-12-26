@@ -41,3 +41,10 @@ files. It does **not** protect against:
 In the Mac App Store variant, which has no menu bar agent, and whenever the app is not running,
 assistants cannot clean at all. A `macglanz-mcp` you built yourself is accepted only when signed
 with the identifier `dev.aistra.macglanz.mcp`.
+
+## The activity log
+
+MacGlanz records scans and cleans in an append-only, hash-chained log. The chain has no key: it
+shows that a line in the middle was edited, not a change to the last line, lines cut off the end, or
+a log rewritten as a whole. It is a record of what MacGlanz did, not proof against someone who can
+write your files.

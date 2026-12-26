@@ -63,6 +63,27 @@ python3 scripts/check-localization.py
 - The app works offline: no network code.
 - Cleaning rules: see [rules/README.md](rules/README.md).
 
+## Tests and coverage
+
+CI must stay green: SwiftLint (strict, zero warnings), `swift build`, `swift test` with a coverage
+gate, JSON validation of all rules, license-header, offline and localization checks.
+
+The coverage gate (97%) counts the app's internal code only. The SwiftUI screens and the thin
+adapters that only call macOS are left out (see [`scripts/check-coverage.sh`](scripts/check-coverage.sh),
+which also prints the figure with them in).
+
+## Repository layout
+
+```
+macos/              Swift package: the app, menu bar agent, core/scan/clean/system libraries,
+                    CLI + MCP server, UI, help book (7 languages), and the test suite
+rules/              JSON cleaning rules (public and versioned; schema and how-to in rules/README.md)
+scripts/            packaging (package-app.sh), branding renderer, CI helper checks
+site/               project website: landing page and privacy policy
+assets/branding/    SVG sources for the app and menu bar icons (rendered by scripts/render-branding.mjs)
+.github/workflows/  CI (lint, build, test, coverage gate) and the release workflow
+```
+
 ## Names and icons
 
 A fork needs its own name, icon and bundle identifier: see
