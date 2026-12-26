@@ -66,12 +66,16 @@ Apple container in `~/Library/Containers` or `~/Library/Group Containers`). Prot
    reviews noisier.
 3. Pick the strictest sensible `safety` level. If unsure, use `caution`; use `neverAuto` for
    anything that could hold user data.
-4. Validate locally:
+4. Copy the changed file into `macos/Sources/MacGlanzScan/Resources/rules/`. The bundled copy
+   must stay identical (a test enforces this).
+5. Validate locally:
    ```bash
    python3 -m json.tool rules/your-file.json > /dev/null
-   swift test --filter RuleSetTests   # plus BundledRulesTests
+   cd macos
+   swift test --filter RuleSetTests
+   swift test --filter BundledRulesTests
    ```
-5. Open a PR. CI validates the JSON and the rule engine tests must stay green.
+6. Open a PR. CI validates the JSON and the rule engine tests must stay green.
 
 ## Example: adding a cache rule
 
