@@ -3963,46 +3963,6 @@
         }
       }
     },
-    "Browser data, recent items and a permissions audit will live here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier erscheinen Browserdaten, zuletzt benutzte Objekte und eine Berechtigungsprüfung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí estarán los datos de los navegadores, los ítems recientes y una auditoría de permisos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les données des navigateurs, les éléments récents et un audit des autorisations seront ici."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qui troverai i dati dei browser, gli elementi recenti e una verifica dei permessi."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aqui ficarão os dados dos navegadores, os itens recentes e uma auditoria de permissões."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тут будуть дані браузерів, нещодавні об’єкти та аудит дозволів."
-          }
-        }
-      }
-    },
     "Build a map of %@" : {
       "localizations" : {
         "de" : {
@@ -7559,46 +7519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Стан"
-          }
-        }
-      }
-    },
-    "Health check, maintenance tasks and heavy processes will live here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier erscheinen Systemcheck, Wartungsaufgaben und ressourcenintensive Prozesse."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí estarán la comprobación de estado, las tareas de mantenimiento y los procesos pesados."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le bilan de santé, les tâches de maintenance et les processus gourmands seront ici."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qui troverai controllo di stato, attività di manutenzione e processi pesanti."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aqui ficarão a verificação de estado, as tarefas de manutenção e os processos pesados."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тут будуть перевірка стану, обслуговування та важкі процеси."
           }
         }
       }

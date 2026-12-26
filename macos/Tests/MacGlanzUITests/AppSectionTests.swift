@@ -24,10 +24,4 @@ final class AppSectionTests: XCTestCase {
             XCTAssertTrue(AppSection.allCases.contains { $0.group == group }, "\(group) is empty")
         }
     }
-
-    func testModulesWithoutScreensExplainWhatComesNext() {
-        for section in [AppSection.performance, .privacy] {
-            XCTAssertFalse(section.placeholderText.isEmpty, "\(section) needs placeholder text")
-        }
-    }
 }

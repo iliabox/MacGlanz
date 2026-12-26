@@ -184,13 +184,6 @@ final class NavigationTests: XCTestCase {
         }
     }
 
-    func testOnlySectionsWithoutAScreenHaveAPlaceholderText() {
-        XCTAssertFalse(AppSection.performance.placeholderText.isEmpty)
-        XCTAssertFalse(AppSection.privacy.placeholderText.isEmpty)
-        XCTAssertEqual(AppSection.smartScan.placeholderText, "")
-        XCTAssertEqual(AppSection.settings.placeholderText, "")
-    }
-
     func testScanPopulatesStorageCategoriesFromTheIndex() async throws {
         let fixture = JunkFixture(diskIndex: StubDiskIndex(sizes: [
             "/System": 20 * .gigabyte,

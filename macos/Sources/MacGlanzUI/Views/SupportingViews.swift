@@ -4,19 +4,6 @@
 import MacGlanzCore
 import SwiftUI
 
-/// Modules without a designed screen yet.
-struct ModulePlaceholderView: View {
-    let section: AppSection
-
-    var body: some View {
-        ContentUnavailableView {
-            Label(section.title, systemImage: section.symbol)
-        } description: {
-            Text(section.placeholderText)
-        }
-    }
-}
-
 /// Settings (sidebar entry and ⌘,): language, dry-run and the ignore list (docs/04 v0.1,
 /// REQ-SAF-03/04), plus the sections for folders, rules and agents.
 public struct SettingsView: View {

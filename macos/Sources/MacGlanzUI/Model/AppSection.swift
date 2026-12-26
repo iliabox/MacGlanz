@@ -95,13 +95,4 @@ public enum AppSection: String, CaseIterable, Identifiable, Sendable {
     public static func visible(isMAS: Bool = BuildFlavor.isMAS) -> [AppSection] {
         allCases.filter { !isMAS || $0.existsInAppStoreEdition }
     }
-
-    /// Short explanation shown on modules that have no designed screen yet.
-    var placeholderText: String {
-        switch self {
-        case .performance: loc("Health check, maintenance tasks and heavy processes will live here.")
-        case .privacy: loc("Browser data, recent items and a permissions audit will live here.")
-        default: ""
-        }
-    }
 }
