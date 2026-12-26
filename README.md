@@ -38,6 +38,35 @@ in an append-only audit log with undo.
   app over XPC, which needs the menu bar agent to be on; [what this does not
   protect against](SECURITY.md#ai-assistants-what-the-approval-protects).
 
+## The two editions
+
+The Mac App Store requires the macOS App Sandbox. There an app reads only its own container
+and the folders you choose, and cannot work with other apps or run system tools, so the two
+editions differ.
+
+|  | MacGlanz (direct download) | Glanz for Mac (Mac App Store) |
+|---|---|---|
+| What it reads | Your home folder; Full Disk Access is optional | Only the folders you choose |
+| Large and old files | Yes | In the chosen folders |
+| Space map | Yes | In the chosen folders |
+| Duplicates and similar photos | Yes | In the chosen folders |
+| Cloud storage usage | Yes | Where a chosen folder contains the cloud folders |
+| Move to Trash, History and Undo | Yes | Yes |
+| Activity log with export | Yes | Yes |
+| Ignore list and preview without moving | Yes | Yes |
+| Shredder for a single file (off by default) | Yes | Yes |
+| Scheduled scan while the app is open | Yes | Yes |
+| System junk cleanup, browser caches, temporary files, Trash size | Yes | — |
+| Automatic cleaning of safe items | Yes | — |
+| Extra cleaning rules from JSON files | Yes | — |
+| Uninstaller, leftovers of removed apps, login items | Yes | — |
+| Health check, maintenance tasks, processes | Yes | — |
+| Browser data, recent items, permissions audit | Yes | — |
+| Menu bar item and agent | Yes | — |
+| Command line tool and MCP server for AI assistants | Yes, a separate download | — |
+| Price | Free | Free |
+| License | GPL-3.0-only | Apple’s Standard EULA |
+
 ## Requirements
 
 macOS 26 or later on Apple Silicon — every version with the Liquid Glass design (26.x and 27.x,

@@ -42,6 +42,33 @@
     </ul>
   </section>
   <section>
+    <h2>The two editions</h2>
+    <p>The Mac App Store requires the macOS App Sandbox. There an app reads only its own container and the folders you choose, and cannot work with other apps or run system tools, so the two editions differ.</p>
+    <table>
+      <tr><th></th><th>MacGlanz (direct download)</th><th>Glanz for Mac (Mac App Store)</th></tr>
+      <tr><td>What it reads</td><td>Your home folder; Full Disk Access is optional</td><td>Only the folders you choose</td></tr>
+      <tr><td>Large and old files</td><td>Yes</td><td>In the chosen folders</td></tr>
+      <tr><td>Space map</td><td>Yes</td><td>In the chosen folders</td></tr>
+      <tr><td>Duplicates and similar photos</td><td>Yes</td><td>In the chosen folders</td></tr>
+      <tr><td>Cloud storage usage</td><td>Yes</td><td>Where a chosen folder contains the cloud folders</td></tr>
+      <tr><td>Move to Trash, History and Undo</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Activity log with export</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Ignore list and preview without moving</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Shredder for a single file (off by default)</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Scheduled scan while the app is open</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>System junk cleanup, browser caches, temporary files, Trash size</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Automatic cleaning of safe items</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Extra cleaning rules from JSON files</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Uninstaller, leftovers of removed apps, login items</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Health check, maintenance tasks, processes</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Browser data, recent items, permissions audit</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Menu bar item and agent</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Command line tool and MCP server for AI assistants</td><td>Yes, a separate download</td><td>—</td></tr>
+      <tr><td>Price</td><td>Free</td><td>Free</td></tr>
+      <tr><td>License</td><td>GPL-3.0-only</td><td>Apple’s Standard EULA</td></tr>
+    </table>
+  </section>
+  <section>
     <h2>Command line</h2>
     <p>Download <code>macglanz-cli</code> from <a href="https://github.com/iliabox/MacGlanz/releases">Releases</a>.</p>
     <pre><code>macglanz-cli scan --json
