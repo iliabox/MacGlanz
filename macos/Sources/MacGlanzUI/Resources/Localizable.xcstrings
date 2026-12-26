@@ -166,7 +166,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sieht nur Ordner an, die Sie auswählen. Sie können einen Ordner jederzeit in den Einstellungen entfernen."
+            "value" : "%@ sieht nur Ordner an, die du auswählst. Du kannst einen Ordner jederzeit in den Einstellungen entfernen."
           }
         },
         "es" : {
@@ -196,7 +196,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ дивиться лише в папки, які ви оберете. Папку можна прибрати будь-коли в Параметрах."
+            "value" : "%@ дивиться лише в папки, які ви оберете. Папку можна прибрати будь-коли в Налаштуваннях."
           }
         }
       }
@@ -276,7 +276,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ лише читає розміри тек. Нічого не змінюється."
+            "value" : "%@ лише читає розміри папок. Нічого не змінюється."
           }
         }
       }
@@ -316,7 +316,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ лише читає вашу теку Library. Нічого не змінюється."
+            "value" : "%@ лише читає вашу папку Library. Нічого не змінюється."
           }
         }
       }
@@ -606,7 +606,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wählen Sie den Ordner, den %@ ansehen darf"
+            "value" : "Wähle den Ordner, den %@ ansehen darf"
           }
         },
         "es" : {
@@ -910,7 +910,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda nada mudou. Verifica o pedido. Se concordares, prime «Aprovar» e o %@ mostra-te um código."
+            "value" : "Ainda nada mudou. Verifique o pedido. Se concordar, prima «Aprovar» e o %@ mostra-lhe um código."
           }
         },
         "uk" : {
@@ -938,7 +938,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’a été placé dans la corbeille."
+            "value" : "Rien n’a été placé dans la Corbeille."
           }
         },
         "it" : {
@@ -1270,7 +1270,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre o %@ na barra de menus para veres o pedido e o aprovares ou cancelares."
+            "value" : "Abra o %@ na barra de menus para ver o pedido e o aprovar ou cancelar."
           }
         },
         "uk" : {
@@ -1636,7 +1636,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Помічник отримає вашу відповідь, лише поки працює агент у рядку меню. Увімкніть «Запускати агента рядка меню під час входу» у Параметрах."
+            "value" : "Помічник отримає вашу відповідь, лише поки працює агент у рядку меню. Увімкніть «Запускати агента рядка меню під час входу» у Налаштуваннях."
           }
         }
       }
@@ -5432,13 +5432,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descarga da nuvem evacurada"
+            "value" : "Descarga da nuvem removida"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хмарне завантаження вилучено"
+            "value" : "Завантажену з хмари копію прибрано"
           }
         }
       }
@@ -6632,13 +6632,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evacuar descarga"
+            "value" : "Remover descarga"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вилучити завантаження"
+            "value" : "Прибрати завантаження"
           }
         }
       }
@@ -7448,37 +7448,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu Smart Scan"
+            "value" : "Zum Smart-Scan"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ir a Smart Scan"
+            "value" : "Ir al análisis inteligente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aller à Smart Scan"
+            "value" : "Aller à l’analyse intelligente"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vai a Smart Scan"
+            "value" : "Vai alla scansione intelligente"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ir para Smart Scan"
+            "value" : "Ir para a análise inteligente"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перейти до Smart Scan"
+            "value" : "Перейти до розумного сканування"
           }
         }
       }
@@ -9128,7 +9128,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von Ihrer Organisation verwaltet"
+            "value" : "Von deiner Organisation verwaltet"
           }
         },
         "es" : {
@@ -9152,7 +9152,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerido pela tua organização"
+            "value" : "Gerido pela sua organização"
           }
         },
         "uk" : {
@@ -9598,7 +9598,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Інше"
+            "value" : "Ще"
           }
         }
       }
@@ -9774,13 +9774,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Mover %lld fotos a la papelera?"
+            "value" : "¿Trasladar %lld fotos a la Papelera?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacer %lld photos vers la corbeille ?"
+            "value" : "Placer %lld photos dans la Corbeille ?"
           }
         },
         "it" : {
@@ -9872,7 +9872,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ movidos para o Lixo. Pode anular no Histórico."
+            "value" : "%@ movidos para o Lixo. Pode desfazer no Histórico."
           }
         },
         "uk" : {
@@ -9900,7 +9900,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Placé dans la corbeille : %@"
+            "value" : "Placé dans la Corbeille : %@"
           }
         },
         "it" : {
@@ -10020,7 +10020,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Placement dans la corbeille…"
+            "value" : "Placement dans la Corbeille…"
           }
         },
         "it" : {
@@ -10152,7 +10152,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotografias quase idênticas em ~/Pictures, exceto a tua fototeca. Fica sempre uma fotografia de cada grupo."
+            "value" : "Fotografias quase idênticas em ~/Pictures, exceto a sua fototeca. Fica sempre uma fotografia de cada grupo."
           }
         },
         "uk" : {
@@ -10488,7 +10488,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine synchronisierten Cloud-Ordner in Ihrem Home-Ordner gefunden."
+            "value" : "Keine synchronisierten Cloud-Ordner in deinem Benutzerordner gefunden."
           }
         },
         "es" : {
@@ -10506,19 +10506,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna cartella sincronizzata con il cloud nella tua cartella Home."
+            "value" : "Nessuna cartella sincronizzata con il cloud nella tua cartella Inizio."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foram encontradas pastas sincronizadas com a nuvem na tua pasta pessoal."
+            "value" : "Não foram encontradas pastas sincronizadas com a nuvem na sua pasta pessoal."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У вашій домашній теці не знайдено папок, синхронізованих із хмарою."
+            "value" : "У вашій домашній папці не знайдено папок, синхронізованих із хмарою."
           }
         }
       }
@@ -10728,13 +10728,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Plugin-Regeln installiert. Fügen Sie JSON-Regeldateien (nur Daten) in %@ hinzu."
+            "value" : "Keine Plugin-Regeln installiert. Füge JSON-Regeldateien (nur Daten) zu %@ hinzu."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay reglas de plugin instaladas. Añada archivos JSON de reglas (solo datos) en %@."
+            "value" : "No hay reglas de plugin instaladas. Añade archivos JSON de reglas (solo datos) en %@."
           }
         },
         "fr" : {
@@ -11592,7 +11592,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só itens de regras seguras, até 10 GB por execução, vão para o Lixo. Pode anular no Histórico."
+            "value" : "Só itens de regras seguras, até 10 GB por execução, vão para o Lixo. Pode desfazer no Histórico."
           }
         },
         "uk" : {
@@ -12552,13 +12552,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Análise só de leitura. «Evacuar descarga» pede ao sistema para remover apenas essa cópia local; o ficheiro fica na nuvem."
+            "value" : "Análise só de leitura. «Remover descarga» pede ao sistema para remover apenas essa cópia local; o ficheiro fica na nuvem."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аналіз лише для читання. «Вилучити завантаження» просить систему видалити лише цю одну локальну копію; файл залишається в хмарі."
+            "value" : "Аналіз лише для читання. «Прибрати завантаження» просить систему видалити лише цю одну локальну копію; файл залишається в хмарі."
           }
         }
       }
@@ -12848,37 +12848,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freigegeben beim Evict (Schätzung)"
+            "value" : "Frei nach dem Entfernen der Downloads (Schätzung)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recuperable al evacuar (estimación)"
+            "value" : "Recuperable al eliminar las descargas (estimación)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Récupérable après éviction (estimation)"
+            "value" : "Récupérable en supprimant les téléchargements (estimation)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recuperabile se espulso (stima)"
+            "value" : "Recuperabile rimuovendo i download (stima)"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recuperável ao evacuar (estimativa)"
+            "value" : "Recuperável ao remover as descargas (estimativa)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Можна звільнити після evict (оцінка)"
+            "value" : "Можна звільнити, прибравши завантаження (оцінка)"
           }
         }
       }
@@ -13021,7 +13021,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restauré depuis la corbeille"
+            "value" : "Restauré depuis la Corbeille"
           }
         },
         "it" : {
@@ -13330,7 +13330,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Führen Sie einen Scan durch, um zu sehen, was Platz nach Kategorie belegt."
+            "value" : "Starte einen Scan, um zu sehen, was nach Kategorie Platz belegt."
           }
         },
         "es" : {
@@ -13342,7 +13342,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancez un scan pour voir ce qui prend de l'espace par catégorie."
+            "value" : "Lancez une analyse pour voir ce qui prend de l’espace par catégorie."
           }
         },
         "it" : {
@@ -13376,7 +13376,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escanea, luego vuelve a escanear: los cambios entre ambos aparecerán aquí."
+            "value" : "Analiza dos veces: los cambios entre ambos análisis aparecerán aquí."
           }
         },
         "fr" : {
@@ -13394,7 +13394,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verifique, depois volte a verificar: as alterações entre as duas aparecerão aqui."
+            "value" : "Analise duas vezes: as alterações entre as duas análises aparecem aqui."
           }
         },
         "uk" : {
@@ -14210,13 +14210,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sehen Sie, was Platz braucht: eine Karte Ihrer Festplatte, große Dateien und Duplikate."
+            "value" : "Sieh, was Platz braucht: eine Karte deiner Festplatte, große Dateien und Duplikate."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vea qué ocupa espacio: un mapa de su disco, archivos grandes y duplicados."
+            "value" : "Mira qué ocupa espacio: un mapa de tu disco, archivos grandes y duplicados."
           }
         },
         "fr" : {
@@ -14280,7 +14280,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подивіться, що займає місце. Клацніть теку, щоб відкрити її."
+            "value" : "Подивіться, що займає місце. Клацніть папку, щоб відкрити її."
           }
         }
       }
@@ -14856,7 +14856,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde el último escaneo: %@ (%@)"
+            "value" : "Desde el último análisis: %@ (%@)"
           }
         },
         "fr" : {
@@ -14874,7 +14874,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde a última verificação: %@ (%@)"
+            "value" : "Desde a última análise: %@ (%@)"
           }
         },
         "uk" : {
@@ -14896,7 +14896,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde el último escaneo: sin cambios"
+            "value" : "Desde el último análisis: sin cambios"
           }
         },
         "fr" : {
@@ -14914,7 +14914,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde a última verificação: sem alterações"
+            "value" : "Desde a última análise: sem alterações"
           }
         },
         "uk" : {
@@ -15360,7 +15360,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Деякі теки не вдалося прочитати."
+            "value" : "Деякі папки не вдалося прочитати."
           }
         }
       }
@@ -16035,7 +16035,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apoia o projeto no Buy Me a Coffee"
+            "value" : "Apoie o projeto no Buy Me a Coffee"
           }
         },
         "uk" : {
@@ -16531,7 +16531,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die behaltene Kopie jeder Gruppe bleibt. Du kannst die verschobenen Fotos mit Rückgängig oder aus dem Verlauf zurückholen."
+            "value" : "Die behaltene Kopie jeder Gruppe bleibt. Du kannst die verschobenen Fotos mit „Widerrufen“ oder aus dem Verlauf zurückholen."
           }
         },
         "es" : {
@@ -16555,13 +16555,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cópia mantida de cada grupo permanece. Podes repor as fotografias movidas com Anular ou a partir do Histórico."
+            "value" : "A cópia mantida de cada grupo permanece. Pode repor as fotografias movidas com Desfazer ou a partir do Histórico."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Залишена копія кожної групи лишається. Переміщені фото можна повернути через Undo або з Історії."
+            "value" : "Залишена копія кожної групи лишається. Переміщені фото можна повернути кнопкою «Відмінити» або з Історії."
           }
         }
       }
@@ -16577,7 +16577,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La última ejecución puso al día un escaneo omitido mientras el Mac estaba en reposo."
+            "value" : "La última ejecución puso al día un análisis omitido mientras el Mac estaba en reposo."
           }
         },
         "fr" : {
@@ -16595,7 +16595,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A última execução recuperou uma verificação em falta enquanto o Mac estava em repouso."
+            "value" : "A última execução recuperou uma análise em falta enquanto o Mac estava em repouso."
           }
         },
         "uk" : {
@@ -16961,7 +16961,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ця тека порожня."
+            "value" : "Ця папка порожня."
           }
         }
       }
@@ -17817,7 +17817,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que creció o se redujo, apareció o desapareció entre dos escaneos."
+            "value" : "Lo que creció o se redujo, apareció o desapareció entre dos análisis."
           }
         },
         "fr" : {
@@ -17835,7 +17835,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que cresceu ou diminuiu, apareceu ou desapareceu entre duas verificações."
+            "value" : "O que cresceu ou diminuiu, apareceu ou desapareceu entre duas análises."
           }
         },
         "uk" : {
@@ -18035,7 +18035,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível guardar a tua resposta. Tenta novamente."
+            "value" : "Não foi possível guardar a sua resposta. Tente novamente."
           }
         },
         "uk" : {
@@ -18155,7 +18155,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escreve este código no chat com o teu assistente de IA:"
+            "value" : "Escreva este código no chat com o seu assistente de IA:"
           }
         },
         "uk" : {
@@ -18235,13 +18235,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada foi movido: a tua lista de itens ignorados está danificada e pode incluir algo que queres manter."
+            "value" : "Nada foi movido: a sua lista de itens ignorados está danificada e pode incluir algo que quer manter."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нічого не переміщено: список ігнорованих об’єктів пошкоджено, і в ньому може бути те, що ви хочете зберегти."
+            "value" : "Нічого не переміщено: список винятків пошкоджено, і в ньому може бути те, що ви хочете зберегти."
           }
         }
       }
@@ -18275,7 +18275,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restaura ou elimina o ficheiro ignore.json em ~/Library/Application Support/dev.aistra.macglanz e tenta novamente."
+            "value" : "Restaure ou elimine o ficheiro ignore.json em ~/Library/Application Support/dev.aistra.macglanz e tente novamente."
           }
         },
         "uk" : {
@@ -18297,7 +18297,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorado — alterado desde a verificação"
+            "value" : "Ignorado — alterado desde a análise"
           }
         },
         "es" : {
@@ -18417,7 +18417,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "o ficheiro mudou durante a destruição"
+            "value" : "o ficheiro mudou durante a trituração"
           }
         },
         "es" : {
@@ -18665,7 +18665,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordner verschoben oder gelöscht – wählen Sie ihn erneut"
+            "value" : "Ordner verschoben oder gelöscht – wähle ihn erneut"
           }
         },
         "it" : {
@@ -18801,7 +18801,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Інші файли в домашній теці"
+            "value" : "Інші файли в домашній папці"
           }
         },
         "pt-PT" : {
@@ -19019,7 +19019,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La scansione smart trova i file grandi e vecchi nelle cartelle che scegli. Nulla viene rimosso senza la tua conferma."
+            "value" : "La scansione intelligente trova i file grandi e vecchi nelle cartelle che scegli. Nulla viene rimosso senza la tua conferma."
           }
         },
         "pt-PT" : {

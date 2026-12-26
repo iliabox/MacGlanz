@@ -12,21 +12,21 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 </head>
 <body>
 <h1>MacGlanz Hilfe</h1>
-<p>MacGlanz hält Ihren Mac sauber, schnell und privat. Es findet Junk-Dateien, zeigt die Speicherbelegung, findet Duplikate und entfernt Apps samt Überresten. Standardmäßig wird nichts endgültig gelöscht: Alles landet im Papierkorb und kann in der Historie rückgängig gemacht werden.</p>
-<p>Kurzbefehle: ⌘R Smart Scan, ⌘, Einstellungen, ⌘Q beenden.</p>
+<p>MacGlanz hält deinen Mac sauber, schnell und privat. Es findet Datenmüll, zeigt die Speicherbelegung, findet Duplikate und entfernt Apps samt Überresten. Standardmäßig wird nichts endgültig gelöscht: Alles landet im Papierkorb und kann im Verlauf widerrufen werden.</p>
+<p>Kurzbefehle: ⌘R Smart-Scan, ⌘, Einstellungen, ⌘Q beenden.</p>
 <nav>
 <h2>Themen</h2>
-<a href="#clean">Scannen, aufräumen und rückgängig machen</a>
+<a href="#clean">Scannen, bereinigen und widerrufen</a>
 <a href="#mcp">KI-Assistenten (MCP)</a>
 <a href="#safety">Sicherheitsmodell</a>
 <a href="#cli">Befehlszeile (macglanz-cli)</a>
 </nav>
-<h2 id="clean">Scannen, aufräumen und rückgängig machen</h2>
-<p>⌘R (oder Scan) startet einen Smart Scan. Prüfen Sie die Einträge, dann verschiebt Clean die ausgewählten in den Papierkorb — es wird nichts gelöscht. Die Historie listet jede Aufräumaktion; Rückgängig macht sie ungeschehen. Manche Scans brauchen Vollzugriff auf den Datenträger (Systemeinstellungen → Datenschutz & Sicherheit).</p>
+<h2 id="clean">Scannen, bereinigen und widerrufen</h2>
+<p>⌘R (oder „Scannen“) startet einen Smart-Scan. Prüfe die Einträge, dann verschiebt „Bereinigen“ die ausgewählten in den Papierkorb — es wird nichts gelöscht. Der Verlauf listet jede Bereinigung; „Widerrufen“ macht sie ungeschehen. Manche Scans brauchen Festplattenvollzugriff (Systemeinstellungen → Datenschutz & Sicherheit).</p>
 <h2 id="mcp">KI-Assistenten (MCP)</h2>
-<p>MacGlanz liefert einen MCP-Server (macglanz-mcp), damit KI-Assistenten (Claude Desktop, Cursor, …) sicher mit Ihrem Mac arbeiten können. Lesezugriffe (Scans, Status, Historie) brauchen keine Genehmigung. Bei einer zerstörerischen Aktion zeigt MacGlanz eine Anfrage im Menüleisten-Popover (mit Mitteilung): Prüfen Sie, was entfernt würde, und klicken Sie auf „Genehmigen“. Erst dann erscheint ein kurzer Code GLZ-XXXX, den Sie im Chat eingeben. Oder brechen Sie ab (im Terminal: macglanz-cli cancel GLZ-XXXX). Für wiederkehrende Aufgaben: macglanz-cli policy allow --rules safe --cap 10GB. Alles, was ein Assistent tut, steht in der Historie mit Auslöser „agent". Deine Antwort erreicht den Assistenten nur, solange MacGlanz läuft und „Menüleisten-Agenten bei der Anmeldung starten“ in den Einstellungen aktiv ist. Eine Richtlinie gilt erst, nachdem du in der Menüleiste auf Erlauben gedrückt hast, nach jedem Neustart von MacGlanz erneut.</p>
+<p>MacGlanz liefert einen MCP-Server (macglanz-mcp), damit KI-Assistenten (Claude Desktop, Cursor, …) sicher mit deinem Mac arbeiten können. Lesezugriffe (Scans, Zustand, Verlauf) brauchen keine Genehmigung. Bei einer zerstörerischen Aktion zeigt MacGlanz eine Anfrage im Fenster seines Menüleistensymbols (mit Mitteilung): Prüfe, was entfernt würde, und klicke auf „Genehmigen“. Erst dann erscheint ein kurzer Code GLZ-XXXX, den du im Chat eingibst. Oder brich ab (im Terminal: macglanz-cli cancel GLZ-XXXX). Für wiederkehrende Aufgaben: macglanz-cli policy allow --rules safe --cap 10GB. Alles, was ein Assistent tut, steht im Verlauf mit Auslöser „agent“. Deine Antwort erreicht den Assistenten nur, solange MacGlanz läuft und „Menüleisten-Agenten bei der Anmeldung starten“ in den Einstellungen aktiv ist. Eine Richtlinie gilt erst, nachdem du in der Menüleiste auf „Erlauben“ geklickt hast, nach jedem Neustart von MacGlanz erneut.</p>
 <h2 id="safety">Sicherheitsmodell</h2>
-<p>Geschützte Pfade (/System, /usr, Schlüsselbunde, iCloud Drive, Mail, Nachrichten, …) werden nie angefasst. Ordner können unter Einstellungen → Ignorierte Objekte ausgeschlossen werden. Der Shredder ist die einzige endgültige Löschung und ist pro Datei opt-in. Keine Telemetrie, keine Konten; das Netzwerk wird nie genutzt.</p>
+<p>Geschützte Pfade (/System, /usr, Schlüsselbunde, iCloud Drive, Mail, Nachrichten, …) werden nie angefasst. Ordner kannst du unter Einstellungen → Ausnahmen ausschließen. „Schreddern“ ist die einzige endgültige Löschung und gilt nur, wenn du es für eine einzelne Datei wählst. Keine Telemetrie, keine Konten; das Netzwerk wird nie genutzt.</p>
 <h2 id="cli">Befehlszeile (macglanz-cli)</h2>
 <p><code>macglanz-cli scan [--module <name>] [--root <path>] [--json] · macglanz-cli clean --report <file> [--dry-run | --yes] · macglanz-cli history · macglanz-cli undo <id> · macglanz-cli policy allow/list/revoke · macglanz-cli cancel GLZ-XXXX. Vollreferenz: macglanz-cli --help.</code></p>
 </body>

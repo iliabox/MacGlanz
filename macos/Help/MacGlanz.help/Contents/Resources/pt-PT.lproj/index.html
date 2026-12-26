@@ -12,21 +12,21 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 </head>
 <body>
 <h1>Ajuda do MacGlanz</h1>
-<p>O MacGlanz mantém o seu Mac limpo, rápido e privado. Encontra ficheiros inúteis, mostra o mapa de armazenamento, acha duplicados e remove apps com os seus restos. Por predefinição nada é eliminado definitivamente: tudo vai para o Lixo e pode ser anulado no Histórico.</p>
-<p>Atalhos: ⌘R procura inteligente, ⌘, definições, ⌘Q sair.</p>
+<p>O MacGlanz mantém o seu Mac limpo, rápido e privado. Encontra ficheiros inúteis, mostra o mapa de armazenamento, acha duplicados e remove apps com os seus restos. Por predefinição nada é eliminado definitivamente: tudo vai para o Lixo e pode ser desfeito no Histórico.</p>
+<p>Atalhos: ⌘R análise inteligente, ⌘, definições, ⌘Q sair.</p>
 <nav>
 <h2>Tópicos</h2>
-<a href="#clean">Procurar, limpar e anular</a>
+<a href="#clean">Analisar, limpar e desfazer</a>
 <a href="#mcp">Assistentes de IA (MCP)</a>
 <a href="#safety">Modelo de segurança</a>
 <a href="#cli">Linha de comandos (macglanz-cli)</a>
 </nav>
-<h2 id="clean">Procurar, limpar e anular</h2>
-<p>⌘R (ou Procurar) inicia uma procura inteligente. Reveja os itens e Limpar move os selecionados para o Lixo — nada é eliminado. O Histórico lista cada operação; Anular repõe os itens. Algumas procuras precisam de acesso total ao disco (Definições do Sistema → Privacidade e segurança).</p>
+<h2 id="clean">Analisar, limpar e desfazer</h2>
+<p>⌘R (ou «Analisar») inicia uma análise inteligente. Reveja os itens e Limpar move os selecionados para o Lixo — nada é eliminado. O Histórico lista cada operação; «Desfazer» repõe os itens. Algumas análises precisam de acesso total ao disco (Definições do Sistema → Privacidade e segurança).</p>
 <h2 id="mcp">Assistentes de IA (MCP)</h2>
-<p>O MacGlanz inclui um servidor MCP (macglanz-mcp) para assistentes de IA (Claude Desktop, Cursor, …) trabalharem com o seu Mac em segurança. Ações só de leitura (procuras, estado, histórico) não precisam de aprovação. Uma ação destrutiva mostra um pedido no popover do item da barra de menus (com notificação): verifique o que seria removido e prima «Aprovar». Só então aparece um código GLZ-XXXX; escreva-o no chat. Ou cancele (no Terminal: macglanz-cli cancel GLZ-XXXX). Para tarefas recorrentes: macglanz-cli policy allow --rules safe --cap 10GB. Tudo o que um agente faz consta no Histórico com o gatilho «agent». A sua resposta só chega ao assistente enquanto o MacGlanz estiver aberto e “Iniciar o agente da barra de menus no início de sessão” estiver ativo nas Definições. Uma política só conta depois de premir Permitir na barra de menus, novamente após reiniciar o MacGlanz.</p>
+<p>O MacGlanz inclui um servidor MCP (macglanz-mcp) para assistentes de IA (Claude Desktop, Cursor, …) trabalharem com o seu Mac em segurança. Ações só de leitura (análises, estado, histórico) não precisam de aprovação. Uma ação destrutiva mostra um pedido na janela que se abre a partir do MacGlanz na barra de menus (com notificação): verifique o que seria removido e prima «Aprovar». Só então aparece um código GLZ-XXXX; escreva-o no chat. Ou cancele (no Terminal: macglanz-cli cancel GLZ-XXXX). Para tarefas recorrentes: macglanz-cli policy allow --rules safe --cap 10GB. Tudo o que um agente faz consta no Histórico com o gatilho «agent». A sua resposta só chega ao assistente enquanto o MacGlanz estiver aberto e “Iniciar o agente da barra de menus no início de sessão” estiver ativo nas Definições. Uma política só conta depois de premir Permitir na barra de menus, novamente após reiniciar o MacGlanz.</p>
 <h2 id="safety">Modelo de segurança</h2>
-<p>Caminhos protegidos (/System, /usr, porta-chaves, iCloud Drive, Mail, Mensagens, …) nunca são tocados. Pastas excluíveis em Definições → Itens ignorados. O destruidor é a única eliminação permanente e é por ficheiro. Sem telemetria nem contas; não usa a rede.</p>
+<p>Caminhos protegidos (/System, /usr, porta-chaves, iCloud Drive, Mail, Mensagens, …) nunca são tocados. Pastas excluíveis em Definições → Exclusões. «Triturar» é a única eliminação permanente e só se a escolher para um ficheiro. Sem telemetria nem contas; não usa a rede.</p>
 <h2 id="cli">Linha de comandos (macglanz-cli)</h2>
 <p><code>macglanz-cli scan [--module <name>] [--root <path>] [--json] · macglanz-cli clean --report <file> [--dry-run | --yes] · macglanz-cli history · macglanz-cli undo <id> · macglanz-cli policy allow/list/revoke · macglanz-cli cancel GLZ-XXXX. Referência completa: macglanz-cli --help.</code></p>
 </body>
