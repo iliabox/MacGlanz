@@ -158,6 +158,15 @@ struct StorageCard: View {
             if disk.isKnown {
                 StorageLegend(segments: disk.effectiveStorage, free: disk.freeSpace)
             }
+            if disk.isMeasuringStorage {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(loc("Calculating categories…"))
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+            }
             if disk.effectiveStorage.contains(where: { $0.access != .full }) {
                 StorageAccessNote()
             }

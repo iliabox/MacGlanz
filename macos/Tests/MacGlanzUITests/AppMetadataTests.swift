@@ -11,7 +11,7 @@ final class AppMetadataTests: XCTestCase {
         let metadata = AppMetadata.metadata(plist: nil)
 
         XCTAssertEqual(metadata.name, "MacGlanz")
-        XCTAssertEqual(metadata.version, "1.0")
+        XCTAssertEqual(metadata.version, AppConstants.version)
         XCTAssertNil(metadata.build)
         XCTAssertEqual(metadata.copyrightLine, "Copyright © 2026 Ilia Bulychov glanz@aistra.dev")
         XCTAssertEqual(metadata.repositoryURL, URL(string: "https://github.com/iliabox/MacGlanz")!)
@@ -47,6 +47,22 @@ final class AppMetadataTests: XCTestCase {
         XCTAssertEqual(appStore.repositoryURL, AppMetadata.defaultRepositoryURL)
         XCTAssertEqual(regular.licenseLine, AppMetadata.defaultLicenseLine)
         XCTAssertNil(appStore.licenseLine)
+    }
+
+    /// Info.plist lies in `Contents`, not among the resources.
+    func testAPackagedAppReportsTheVersionOfItsInfoPlist() throws {
+        let app = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).app", directoryHint: .isDirectory)
+        let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: app) }
+        let plist = ["CFBundleShortVersionString": "9.8.7", "CFBundleVersion": "654", "CFBundlePackageType": "APPL"]
+        try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+            .write(to: contents.appending(path: "Info.plist"))
+
+        let metadata = AppMetadata.ofRunningApp(try XCTUnwrap(Bundle(url: app)))
+
+        XCTAssertEqual(metadata.version, "9.8.7")
+        XCTAssertEqual(metadata.build, "654")
     }
 
     func testTheRunningAppReadsItsBundleAndKeepsTheDefaults() {

@@ -23,6 +23,10 @@ public final class DiskUsageModel {
     public internal(set) var diskInfo: DiskCapacity?
     /// Real per-category sizes measured after a scan; nil until then.
     public internal(set) var storageCategories: [StorageSegment]?
+    /// A second scan can start before the walk of the first one ends.
+    private var measurements = 0
+    /// True while the categories are walked, which takes minutes on a full or busy disk.
+    public var isMeasuringStorage: Bool { measurements > 0 }
     private let dependencies: Dependencies?
 
     init(storage: [StorageSegment], capacity: Int64, _ dependencies: Dependencies?) {
@@ -72,6 +76,8 @@ public final class DiskUsageModel {
         guard let dependencies else { return }
         let home = dependencies.homeDirectory
         let index = dependencies.diskIndex
+        measurements += 1
+        defer { measurements -= 1 }
         let categories = await Task.detached {
             await StorageMeasurer.measureCategories(home: home, index: index, used: StorageMeasurer.usedSpace())
         }.value
