@@ -9,7 +9,7 @@ Xcode 26+ (Swift 6.2).
 ```bash
 cd macos
 swift run MacGlanz          # build and launch the app
-swift run macglanz-cli      # the CLI (try: swift run macglanz-cli -- --help)
+swift run macglanz-cli      # the CLI (try: swift run macglanz-cli --help)
 swift run macglanz-mcp      # the MCP server for AI agents, stdio transport
 swift build                 # build everything
 swift test                  # unit tests
