@@ -69,11 +69,7 @@ struct ScanHeroCard: View {
         .card(padding: 28)
     }
 
-    /// "Clean 4 GB", or "Check 4 GB" in dry-run mode.
-    private var cleanTitle: String {
-        let size = cleanup.selectedJunkSize.byteString
-        return session.isDryRun ? loc("Check \(size)") : loc("Clean \(size)")
-    }
+    private var cleanTitle: String { session.cleanTitle(size: cleanup.selectedJunkSize.byteString) }
 
     private var kicker: String {
         switch smartScan.scanPhase {

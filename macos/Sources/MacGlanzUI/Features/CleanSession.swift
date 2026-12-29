@@ -39,6 +39,11 @@ public final class CleanSession {
         dryRun ? loc("Check") : loc("Clean")
     }
 
+    /// "Clean 4 GB", or "Check 4 GB" in dry-run mode. One string, so each language orders the words.
+    public func cleanTitle(size: String) -> String {
+        isDryRun ? loc("Check \(size)") : loc("Clean \(size)")
+    }
+
     /// The Large Files button: Move to Trash, or Check in dry-run mode.
     public var moveFilesActionTitle: String { isDryRun ? loc("Check") : loc("Move to Trash") }
 

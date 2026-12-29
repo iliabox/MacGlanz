@@ -102,7 +102,7 @@ struct BrowserDataView: View {
                     .font(.callout)
             }
             Spacer(minLength: 12)
-            Button(session.cleanActionTitle + " " + privacy.browserDataToClearSize.byteString) {
+            Button(session.cleanTitle(size: privacy.browserDataToClearSize.byteString)) {
                 privacy.requestClearBrowserData()
             }
             .buttonStyle(.glassProminent)

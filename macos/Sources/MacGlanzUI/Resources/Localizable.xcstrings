@@ -4886,31 +4886,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karte von %@ erstellen"
+            "value" : "Karte erstellen: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea un mapa de %@"
+            "value" : "Crea un mapa: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer une carte de %@"
+            "value" : "Créer la carte : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea una mappa di %@"
+            "value" : "Crea la mappa: %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Criar um mapa de %@"
+            "value" : "Criar o mapa: %@"
           }
         },
         "uk" : {
@@ -6584,7 +6584,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cookie (esci dai siti web)"
+            "value" : "Cookie (ti disconnette dai siti web)"
           }
         },
         "pt-PT" : {
