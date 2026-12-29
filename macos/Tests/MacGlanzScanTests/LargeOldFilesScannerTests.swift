@@ -32,6 +32,18 @@ final class LargeOldFilesScannerTests: XCTestCase {
         report.items.map(\.path.lastPathComponent).sorted()
     }
 
+    func testEveryRootIsWalked() async {
+        let fileSystem = MockFileStore()
+        for folder in ["/Volumes/one", "/Volumes/two", "/Volumes/three"] {
+            fileSystem.addFile(folder + "/a", size: 200_000_000, modifiedAt: now)
+            fileSystem.addFile(folder + "/b", size: 200_000_000, modifiedAt: now)
+        }
+
+        let report = await scan(fileSystem, roots: ["/Volumes/one", "/Volumes/two", "/Volumes/three"])
+
+        XCTAssertEqual(report.items.count, 6)
+    }
+
     func testFindsLargeAndOldFilesWithTheDefaults() async {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Movies/big.mov", size: 200_000_000, modifiedAt: now)

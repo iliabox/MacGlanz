@@ -8,7 +8,7 @@ import Foundation
 /// one huge folder such as ~/Library does not stay with one thread. Results keep the order of the
 /// listing, so a walk answers the same as one done in turn.
 ///
-/// Made where the walk starts and used only until it returns. The threads are GCD's and run at the
+/// Made where the walk starts and used only until it returns; one walk at a time, several in turn. The threads are GCD's and run at the
 /// caller's priority.
 final class ParallelWalk: @unchecked Sendable {
     /// Folders this far below the root or deeper are walked by the thread that reached them.
@@ -47,6 +47,11 @@ final class ParallelWalk: @unchecked Sendable {
 
     /// Runs the walk, with the other threads helping wherever it asks `map`.
     func run<Output: Sendable>(_ walk: @Sendable () -> Output) -> Output {
+        // The threads of an earlier walk are all gone by now.
+        condition.withLock {
+            started = false
+            finished = false
+        }
         var output: Output?
         withUnsafeMutablePointer(to: &output) { pointer in
             // Only the thread that walks writes here.
