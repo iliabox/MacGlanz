@@ -13,7 +13,7 @@ struct PermissionsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(loc("Apps that can use sensitive data. \(BuildFlavor.appName) only shows them: change them in System Settings."))
+            Text(loc("Apps that can use sensitive data. MacGlanz only shows them: change them in System Settings."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
             content
@@ -48,7 +48,7 @@ struct PermissionsView: View {
                 }
             } else {
                 ContentUnavailableView(
-                    loc("\(BuildFlavor.appName) needs Full Disk Access to list permissions"), systemImage: "lock.shield",
+                    loc("MacGlanz needs Full Disk Access to list permissions"), systemImage: "lock.shield",
                     description: Text(loc("macOS keeps this list private. You can still see each permission in System Settings."))
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

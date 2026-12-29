@@ -48,12 +48,12 @@ public struct MenuBarContent: View {
                 assistantUnreachableHint
             }
             Divider()
-            Button(loc("Open \(BuildFlavor.appName)")) {
+            Button(loc("Open MacGlanz")) {
                 if !showMainWindow() { openWindow(id: "main") }
             }
             Button(loc("Open Trash")) { trash.openTrash() }
             Divider()
-            Button(loc("Quit \(BuildFlavor.appName)")) { quitApp() }
+            Button(loc("Quit MacGlanz")) { quitApp() }
         }
         .buttonStyle(.borderless)
         .padding(14)
@@ -87,7 +87,7 @@ public struct MenuBarContent: View {
             } else {
                 hint(loc("""
                     Nothing has changed yet. Check the request. If you agree, press \
-                    Approve and \(BuildFlavor.appName) will show you a code.
+                    Approve and MacGlanz will show you a code.
                     """))
             }
             HStack(spacing: 8) {

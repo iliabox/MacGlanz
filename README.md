@@ -44,7 +44,7 @@ The Mac App Store requires the macOS App Sandbox. There an app reads only its ow
 and the folders you choose, and cannot work with other apps or run system tools, so the two
 editions differ.
 
-|  | MacGlanz (direct download) | Glanz for Mac (Mac App Store) |
+|  | Direct download | Mac App Store edition |
 |---|---|---|
 | What it reads | Your home folder; Full Disk Access is optional | Only the folders you choose |
 | Large and old files | Yes | In the chosen folders |
@@ -157,7 +157,7 @@ paid features, no subscriptions, no ads. Donations are welcome and unlock nothin
 - **This repository and the direct downloads:** [GPL-3.0-only](LICENSE). Whoever
   distributes the code or a work based on it must make the corresponding source available
   under GPL-3.0.
-- **App Store edition** ("Glanz for Mac"): released by the rights holder, Ilia Bulychov,
+- **App Store edition**: released by the rights holder, Ilia Bulychov,
   under [Apple's Standard EULA](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).
 
 Terms of Use for the code and the direct downloads are in [TERMS.md](TERMS.md): the Software is provided "as is", with no warranty,

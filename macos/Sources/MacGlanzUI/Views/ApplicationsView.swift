@@ -54,7 +54,7 @@ private struct InstalledAppsView: View {
                 ContentUnavailableView {
                     Label(loc("No apps found"), systemImage: "square.grid.2x2")
                 } description: {
-                    Text(loc("\(BuildFlavor.appName) looks in /Applications and ~/Applications."))
+                    Text(loc("MacGlanz looks in /Applications and ~/Applications."))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -157,7 +157,7 @@ struct AppDetailPanel: View {
     @ViewBuilder
     private var actions: some View {
         if app.isReadOnly {
-            Label(loc("Part of macOS or made by Apple: \(BuildFlavor.appName) does not uninstall it."), systemImage: "lock.fill")
+            Label(loc("Part of macOS or made by Apple: MacGlanz does not uninstall it."), systemImage: "lock.fill")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         } else {

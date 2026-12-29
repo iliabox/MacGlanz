@@ -49,7 +49,6 @@ targetTemplates:
         PRODUCT_MODULE_NAME: MacGlanzApp
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         MACGLANZ_HELP_BOOK: MacGlanz
-        MACGLANZ_HELP_TITLE: MacGlanz Help
     postBuildScripts:
       - name: Index the help book
         basedOnDependencyAnalysis: false
@@ -109,17 +108,21 @@ targets:
   MacGlanz App Store:
     templates: [App]
     sources:
-      - path: macos/Help/GlanzForMac.help
+      - path: macos/Help/MacGlanzAppStore.help
         type: folder
         buildPhase: resources
     settings:
       base:
-        PRODUCT_NAME: Glanz for Mac
-        MACGLANZ_HELP_BOOK: GlanzForMac
-        MACGLANZ_HELP_TITLE: Glanz for Mac Help
+        MACGLANZ_HELP_BOOK: MacGlanzAppStore
         PRODUCT_BUNDLE_IDENTIFIER: dev.aistra.macglanz.mas
         CODE_SIGN_ENTITLEMENTS: xcode/AppStore.entitlements
         MACGLANZ_EDITION: app-store
+      configs:
+        # The store installs the app under this name.
+        Release:
+          PRODUCT_NAME: MacGlanz
+        Debug:
+          PRODUCT_NAME: MacGlanz MAS
 
 schemes:
   # Not just "MacGlanz": the package brings a scheme with that name.

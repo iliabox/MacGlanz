@@ -53,7 +53,7 @@ final class AppMetadataTests: XCTestCase {
         XCTAssertEqual(regular.licenseLine, AppMetadata.defaultLicenseLine)
         XCTAssertNil(appStore.licenseLine)
         XCTAssertEqual(regular.name, "MacGlanz")
-        XCTAssertEqual(appStore.name, "Glanz for Mac")
+        XCTAssertEqual(appStore.name, "MacGlanz")
     }
 
     /// Info.plist lies in `Contents`, not among the resources.

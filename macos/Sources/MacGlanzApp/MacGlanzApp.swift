@@ -17,7 +17,7 @@ struct MacGlanzApp: App {
     @State private var model = CompositionRoot.makeModel()
 
     var body: some Scene {
-        WindowGroup(BuildFlavor.appName, id: "main") {
+        WindowGroup("MacGlanz", id: "main") {
             RootView()
                 .appModels(model)
                 .task { model.agentRequests.startAgentApprovalWatcher() }
