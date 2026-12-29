@@ -15,7 +15,7 @@ struct TrashCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(loc("Trash"))
                     .font(.body.weight(.semibold))
-                Text(loc("\(BuildFlavor.appName) never empties the Trash. Open it in Finder, where macOS empties it."))
+                Text(loc("MacGlanz never empties the Trash. Open it in Finder, where macOS empties it."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

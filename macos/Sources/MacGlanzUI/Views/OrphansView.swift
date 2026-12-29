@@ -47,7 +47,7 @@ struct OrphansView: View {
             ContentUnavailableView {
                 Label(loc("Find leftovers of removed apps"), systemImage: "shippingbox")
             } description: {
-                Text(loc("\(BuildFlavor.appName) only reads your Library. Nothing is changed."))
+                Text(loc("MacGlanz only reads your Library. Nothing is changed."))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .searching:

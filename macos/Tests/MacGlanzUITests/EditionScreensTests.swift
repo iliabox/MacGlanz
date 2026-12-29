@@ -16,7 +16,6 @@ final class EditionScreensTests: XCTestCase {
         XCTAssertTrue(edition.asksForFullDiskAccess)
         XCTAssertEqual(edition.sidebarGroups, SidebarGroup.allCases)
         XCTAssertEqual(edition.activityEventTypes, AuditEventType.allCases)
-        XCTAssertEqual(BuildFlavor.appName(isMAS: false), "MacGlanz")
     }
 
     func testAppStoreEditionHidesWhatItCannotDo() {
@@ -31,6 +30,5 @@ final class EditionScreensTests: XCTestCase {
         XCTAssertFalse(edition.activityEventTypes.contains(.agentDecision))
         XCTAssertFalse(edition.activityEventTypes.contains(.appQuit))
         XCTAssertTrue(edition.activityEventTypes.contains(.itemMovedToTrash))
-        XCTAssertEqual(BuildFlavor.appName(isMAS: true), "Glanz for Mac")
     }
 }

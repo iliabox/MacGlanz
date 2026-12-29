@@ -143,7 +143,7 @@ public final class SettingsModel {
             try item.setRegistered(starts)
             return starts
         } catch AgentLoginItemError.needsApproval {
-            agentLoginItemError = loc("Allow \(BuildFlavor.appName) in System Settings → General → Login Items.")
+            agentLoginItemError = loc("Allow MacGlanz in System Settings → General → Login Items.")
             return starts
         } catch {
             agentLoginItemError = error.localizedDescription

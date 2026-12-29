@@ -54,7 +54,7 @@ Security → Full Disk Access.
 The Mac App Store requires the macOS App Sandbox. A sandboxed app reads only its own data and the
 folders you choose. It cannot manage other apps or run system tools.
 
-|  | Direct download | Mac App Store edition (Glanz for Mac) |
+|  | Direct download | Mac App Store edition |
 |---|---|---|
 | What it reads | Your home folder; Full Disk Access is optional | Only the folders you choose |
 | Large and old files, space map, duplicates, similar photos | Yes | In the chosen folders |

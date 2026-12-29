@@ -1,6 +1,6 @@
 # Політика конфіденційності
 
-Ця політика стосується MacGlanz (пряме завантаження) і Glanz for Mac (версія для Mac App Store), автор — Ilia Bulychov.
+Ця політика стосується MacGlanz — і прямого завантаження, і версії для Mac App Store. Автор — Ilia Bulychov.
 
 ## Ми нічого не збираємо
 
@@ -16,7 +16,7 @@
 | Винятки: шляхи, які ви виключили | `ignore.json` | Поки ви не приберете їх у налаштуваннях |
 | Налаштування, наприклад мова й розклад | файл налаштувань | Поки ви не видалите |
 
-## Glanz for Mac (версія для Mac App Store)
+## Версія для Mac App Store
 
 Усе перелічене лежить у власному контейнері застосунку: `~/Library/Containers/dev.aistra.macglanz.mas/Data/Library/Application Support/dev.aistra.macglanz/`, налаштування — в `~/Library/Containers/dev.aistra.macglanz.mas/Data/Library/Preferences/`.
 
@@ -24,7 +24,7 @@
 
 Щоб видалити все: закрийте застосунок, перемістіть його в Кошик і видаліть `~/Library/Containers/dev.aistra.macglanz.mas/` (у Finder: Перейти → Перейти до папки).
 
-## MacGlanz (пряме завантаження)
+## Пряме завантаження
 
 Перелічені вище файли лежать у `~/Library/Application Support/dev.aistra.macglanz/`, налаштування — в `~/Library/Preferences/dev.aistra.macglanz.plist`.
 

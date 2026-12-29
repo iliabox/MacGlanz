@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-Cette politique s’applique à MacGlanz (téléchargement direct) et à Glanz for Mac (édition Mac App Store), par Ilia Bulychov.
+Cette politique s’applique à MacGlanz, par Ilia Bulychov, en téléchargement direct comme en édition Mac App Store.
 
 ## Nous ne collectons rien
 
@@ -16,7 +16,7 @@ MacGlanz n’a **ni analyse d’audience, ni télémétrie, ni compte, ni public
 | Éléments ignorés : les chemins que vous avez exclus | `ignore.json` | Jusqu’à ce que vous les retiriez dans les réglages |
 | Réglages, comme la langue et la programmation | préférences | Jusqu’à ce que vous les supprimiez |
 
-## Glanz for Mac (édition Mac App Store)
+## Édition Mac App Store
 
 Tout ce qui précède se trouve dans le conteneur de l’app : `~/Library/Containers/dev.aistra.macglanz.mas/Data/Library/Application Support/dev.aistra.macglanz/`, les réglages dans `~/Library/Containers/dev.aistra.macglanz.mas/Data/Library/Preferences/`.
 
@@ -24,7 +24,7 @@ L’app ne lit que son conteneur et les dossiers que vous choisissez. Pour chaqu
 
 Pour tout supprimer : quittez l’app, placez-la dans la corbeille, puis supprimez `~/Library/Containers/dev.aistra.macglanz.mas/` (dans le Finder : Aller → Aller au dossier).
 
-## MacGlanz (téléchargement direct)
+## Téléchargement direct
 
 Les fichiers ci-dessus sont dans `~/Library/Application Support/dev.aistra.macglanz/`, les réglages dans `~/Library/Preferences/dev.aistra.macglanz.plist`.
 

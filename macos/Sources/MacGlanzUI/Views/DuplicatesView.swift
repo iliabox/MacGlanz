@@ -112,7 +112,7 @@ struct DuplicatesView: View {
                 Label(loc("Find duplicate files"), systemImage: "doc.on.doc")
             } description: {
                 Text(loc("""
-                    \(BuildFlavor.appName) compares the contents of files from 1 \
+                    MacGlanz compares the contents of files from 1 \
                     MB in your home folder, except Library. Nothing is changed.
                     """))
             }

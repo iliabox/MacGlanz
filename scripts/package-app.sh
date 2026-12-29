@@ -7,11 +7,11 @@
 # the system Help menu at the bundled help book (macos/Help/MacGlanz.help), and zips it.
 #
 # Usage: bash scripts/package-app.sh [--mas] [version]   (default version: local)
-#   --mas  build the Mac App Store flavor (-DMAS): app name "Glanz for Mac", fewer screens,
+#   --mas  build the Mac App Store flavor (-DMAS): fewer screens,
 #          bundle id dev.aistra.macglanz.mas, sandboxed.
 # The direct download carries LICENSE and NOTICE; the App Store flavor does not (Apple's Standard EULA).
 #
-# App Store upload package (--mas): set all three, and the script also makes "macos/mas/Glanz for Mac.pkg"
+# App Store upload package (--mas): set all three, and the script also makes macos/mas/MacGlanz.pkg
 # for Transporter; with none of them the app is signed ad hoc, for local testing only.
 #   APP_STORE_IDENTITY="Apple Distribution: <name> (<TEAMID>)"
 #   INSTALLER_IDENTITY="3rd Party Mac Developer Installer: <name> (<TEAMID>)"
@@ -70,8 +70,7 @@ if [ "${MAS}" = "1" ]; then
         exit 1
     fi
     BUNDLE_ID="dev.aistra.macglanz.mas"
-    APP_NAME="Glanz for Mac"
-    HELP_BOOK="GlanzForMac"
+    HELP_BOOK="MacGlanzAppStore"
     EXTRA_SWIFTC_FLAGS=(-Xswiftc -DMAS -Xswiftc -DSANDBOX)
     MAS_ENTITLEMENTS=(--entitlements ../xcode/AppStore.entitlements)
 fi

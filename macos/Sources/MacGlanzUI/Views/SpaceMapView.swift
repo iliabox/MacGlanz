@@ -115,7 +115,7 @@ struct SpaceMapView: View {
             ContentUnavailableView {
                 Label(loc("Build a map of \(storageMap.selectedSpaceMapTarget?.title ?? "")"), systemImage: "square.grid.3x3.square")
             } description: {
-                Text(loc("\(BuildFlavor.appName) only reads folder sizes. Nothing is changed."))
+                Text(loc("MacGlanz only reads folder sizes. Nothing is changed."))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .building:
@@ -201,7 +201,7 @@ private struct TreemapTileView: View {
                 HStack(spacing: 4) {
                     if node.isProtected, !isFolded {
                         Image(systemName: "lock.fill")
-                            .accessibilityLabel(loc("Protected: \(BuildFlavor.appName) never moves this."))
+                            .accessibilityLabel(loc("Protected: MacGlanz never moves this."))
                     }
                     Text(title)
                         .lineLimit(1)

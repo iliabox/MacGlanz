@@ -21,7 +21,7 @@ public struct SettingsView: View {
 
     private var menuBarExplanation: String {
         loc("""
-            Processor, memory, free space, battery and Trash at a glance. \(BuildFlavor.appName) \
+            Processor, memory, free space, battery and Trash at a glance. MacGlanz \
             keeps running there when its window closes.
             """)
     }
@@ -69,10 +69,10 @@ public struct SettingsView: View {
                 }
                 Text(edition.hasMenuBarItem
                     ? loc("""
-                        Runs while \(BuildFlavor.appName) or its menu bar item is open, \
+                        Runs while MacGlanz or its menu bar item is open, \
                         and waits while the Mac is on battery or in Low Power Mode.
                         """)
-                    : loc("Runs while \(BuildFlavor.appName) is open, and waits while the Mac is on battery or in Low Power Mode."))
+                    : loc("Runs while MacGlanz is open, and waits while the Mac is on battery or in Low Power Mode."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -103,7 +103,7 @@ public struct SettingsView: View {
     private var menuBarSection: some View {
         Section(loc("Menu Bar")) {
             Toggle(isOn: Binding(get: { settings.showsMenuBarItem }, set: { settings.setShowsMenuBarItem($0) })) {
-                Text(loc("Show \(BuildFlavor.appName) in the menu bar"))
+                Text(loc("Show MacGlanz in the menu bar"))
                 Text(menuBarExplanation)
             }
             .disabled(settings.isSettingManaged(.menuBarItem))
@@ -111,7 +111,7 @@ public struct SettingsView: View {
             if settings.canStartAgentAtLogin {
                 Toggle(isOn: Binding(get: { settings.agentStartsAtLogin }, set: { settings.setAgentStartsAtLogin($0) })) {
                     Text(loc("Start the menu bar agent at login"))
-                    Text(loc("Only when you turn it on; \(BuildFlavor.appName) never registers itself silently."))
+                    Text(loc("Only when you turn it on; MacGlanz never registers itself silently."))
                 }
                 .disabled(settings.isSettingManaged(.agentStartsAtLogin))
                 managedNote(.agentStartsAtLogin)
@@ -175,7 +175,7 @@ public struct SettingsView: View {
                 LabeledContent {
                     Button(loc("Restart Now")) { settings.restartToApplyLanguage() }
                 } label: {
-                    Text(loc("The new language applies after \(BuildFlavor.appName) restarts."))
+                    Text(loc("The new language applies after MacGlanz restarts."))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -200,14 +200,14 @@ struct OnboardingSheet: View {
             Image(systemName: "sparkles")
                 .font(.system(size: 40, weight: .semibold))
                 .foregroundStyle(.tint)
-            Text(loc("Welcome to \(BuildFlavor.appName)"))
+            Text(loc("Welcome to MacGlanz"))
                 .font(.title.bold())
             VStack(alignment: .leading, spacing: 14) {
                 point("trash", loc("Nothing is deleted permanently: everything goes to the Trash first."))
                 point("doc.text.magnifyingglass", loc("Every file shows its path, size and the rule that found it."))
                 point("lock.shield", edition.asksForFullDiskAccess
-                    ? loc("Full Disk Access lets \(BuildFlavor.appName) read caches and logs. It never needs your password.")
-                    : loc("\(BuildFlavor.appName) only looks at folders you choose. You can remove a folder at any time in Settings."))
+                    ? loc("Full Disk Access lets MacGlanz read caches and logs. It never needs your password.")
+                    : loc("MacGlanz only looks at folders you choose. You can remove a folder at any time in Settings."))
             }
             HStack(spacing: 12) {
                 if edition.asksForFullDiskAccess {

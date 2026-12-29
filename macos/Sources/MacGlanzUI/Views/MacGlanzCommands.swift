@@ -17,7 +17,7 @@ public struct MacGlanzCommands: Commands {
     public var body: some Commands {
         // Replaced here, not in AppKit: SwiftUI rebuilds the menu and would bring its own item back.
         CommandGroup(replacing: .appInfo) {
-            Button(loc("About \(BuildFlavor.appName)"), action: showAbout)
+            Button(loc("About MacGlanz"), action: showAbout)
         }
         CommandGroup(after: .help) {
             Link(loc("Privacy Policy"), destination: AppMetadata.privacyPolicyURL)

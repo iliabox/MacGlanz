@@ -3,7 +3,7 @@
 SPDX-License-Identifier: GPL-3.0-only
 
 These Terms apply to the open-source code and the direct downloads of MacGlanz. The App
-Store edition, Glanz for Mac, comes under
+Store edition comes under
 [Apple's Standard EULA](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) instead.
 
 By downloading, installing, or using MacGlanz from this repository or as a direct download

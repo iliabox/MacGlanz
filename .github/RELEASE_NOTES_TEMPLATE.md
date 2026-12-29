@@ -24,7 +24,7 @@ in 7 languages (en, uk, pt-PT, es, fr, de, it).
 
 - Anything unusual about this release: known issues, migration steps, behavior changes.
 - Direct download requires macOS 26 or later on Apple Silicon (Liquid Glass; latest tested: 27.3). The Mac App Store edition
-  ("Glanz for Mac") works only in the folders you choose and comes under Apple's Standard EULA:
+  works only in the folders you choose and comes under Apple's Standard EULA:
   https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## Downloads
