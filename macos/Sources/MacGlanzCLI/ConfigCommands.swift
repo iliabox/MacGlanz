@@ -5,7 +5,7 @@ import Foundation
 import MacGlanzCore
 
 /// `macglanz-cli config show|validate` (SPEC-020 REQ-MDM-04/05): the effective configuration with
-/// the source of every key (`managed` file, `profile` or `defaults write`, `user`), and strict validation
+/// the source of every key (`managed` file, `profile`, `user`), and strict validation
 /// of a config file — one invalid key exits 1 and names the key.
 struct ConfigCommand {
     struct Dependencies {

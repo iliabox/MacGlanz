@@ -40,7 +40,8 @@ public struct SystemManagedPreferences: ManagedPreferenceSource {
     }
 }
 
-/// The managed file over the profile over `defaults write`, key by key (SPEC-020 REQ-MDM-03).
+/// The managed file over the profile, key by key (SPEC-020 REQ-MDM-03). `defaults write` pins only what
+/// has no control of its own; the rest of it is a default under the person's choice.
 public final class LayeredManagedConfigReader: ManagedConfigReading {
     private let file: any ManagedConfigReading
     private let preferences: any ManagedPreferenceSource
@@ -51,9 +52,13 @@ public final class LayeredManagedConfigReader: ManagedConfigReading {
     }
 
     public func managedConfig() -> ManagedConfig? {
-        let layers = [file.managedConfig(), forced.config, written.config].compactMap { $0 }
+        let layers = [file.managedConfig(), forced.config, written.config?.withoutPersonalSettings].compactMap { $0 }
         guard let top = layers.first else { return nil }
         return layers.dropFirst().reduce(top) { $0.filled(from: $1) }
+    }
+
+    public var preferenceDefaults: PreferenceDefaults {
+        written.config?.preferenceDefaults ?? PreferenceDefaults()
     }
 
     public var lastWarning: String? {

@@ -52,6 +52,20 @@ final class ManagedLanguageTests: XCTestCase {
         XCTAssertEqual(launchLanguages, before)
     }
 
+    func testAWrittenDefaultLanguageAppliesOnlyWhileThePersonHasNotChosen() {
+        let values = InMemoryPreferenceValues()
+        let store = DefaultsPreferencesStore(values: values, defaults: PreferenceDefaults(language: .german))
+
+        store.applyDefaultLanguage()
+        XCTAssertEqual(launchLanguages, ["de"])
+
+        UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+        let before = launchLanguages
+        store.setLanguage(.french)
+        store.applyDefaultLanguage()
+        XCTAssertEqual(launchLanguages, before)
+    }
+
     /// macOS decides which strings to load, so this starts a real app bundle built from the
     /// preference code. It has a bundle id of its own, so no real settings are touched.
     func testAnAppComesUpInThePinnedLanguageAndThenInTheChosenOneAgain() throws {

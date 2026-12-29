@@ -22,6 +22,8 @@ public struct Engine: Sendable {
     public let homeDirectory: URL
     public let managedReader: LayeredManagedConfigReader
     public let managed: ManagedConfig?
+    /// What `defaults write` set as starting values for the person's own settings.
+    public let preferenceDefaults: PreferenceDefaults
     /// Why the managed config was rejected, when it was.
     public let managedWarning: String?
     public let restrictions: CleanRestrictions
@@ -79,6 +81,7 @@ public struct Engine: Sendable {
         self.homeDirectory = home
         self.managedReader = managedReader
         self.managed = managed
+        self.preferenceDefaults = managedReader.preferenceDefaults
         self.managedWarning = managedReader.lastWarning
         self.restrictions = restrictions
         self.ignore = ignore

@@ -55,9 +55,11 @@ enum CompositionRoot {
     /// The real `AppServices` for the app's model, built from the shared infrastructure.
     private static func makeServices(_ infra: Infra) -> AppServices {
         let engine = infra.engine
-        let preferences = ManagedPreferencesStore(base: DefaultsPreferencesStore(), managed: engine.managed)
+        let own = DefaultsPreferencesStore(defaults: engine.preferenceDefaults)
+        let preferences = ManagedPreferencesStore(base: own, managed: engine.managed)
         menuBarPreferences = preferences
         // Before the model exists: macOS settles the language at the first localized string.
+        own.applyDefaultLanguage()
         preferences.applyManagedLanguage()
         return AppServices(
             cleaning: cleaning(infra, engine: engine),

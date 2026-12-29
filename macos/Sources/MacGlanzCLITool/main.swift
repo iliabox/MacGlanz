@@ -116,7 +116,9 @@ func makeTool() -> CommandLineTool {
             appVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? AppConstants.version
         ),
         automation: .init(
-            preferences: ManagedPreferencesStore(base: DefaultsPreferencesStore.shared(), managed: engine.managed),
+            preferences: ManagedPreferencesStore(
+                base: DefaultsPreferencesStore.shared(defaults: engine.preferenceDefaults), managed: engine.managed
+            ),
             managedConfig: engine.managedReader,
             // The MAS build cannot use launchd (sandbox): no job manager is wired there.
             launchdJobs: launchdJobs(store: engine.store, home: home),

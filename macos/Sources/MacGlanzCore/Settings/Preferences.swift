@@ -138,6 +138,27 @@ extension UserDefaults: PreferenceValues {
     public func setValue(_ value: [String]?, forKey key: String) { set(value, forKey: key) }
 }
 
+/// What `defaults write` set under the managed-config key names (SPEC-020 REQ-MDM-03): where the
+/// person has not chosen yet, this applies. It locks nothing.
+public struct PreferenceDefaults: Sendable, Equatable {
+    public var language: AppLanguage?
+    public var dryRun: Bool?
+    public var schedule: ScheduleSettings?
+    public var menuBarItem: Bool?
+    public var agentStartsAtLogin: Bool?
+
+    public init(
+        language: AppLanguage? = nil, dryRun: Bool? = nil, schedule: ScheduleSettings? = nil,
+        menuBarItem: Bool? = nil, agentStartsAtLogin: Bool? = nil
+    ) {
+        self.language = language
+        self.dryRun = dryRun
+        self.schedule = schedule
+        self.menuBarItem = menuBarItem
+        self.agentStartsAtLogin = agentStartsAtLogin
+    }
+}
+
 /// Preferences in the app's own defaults domain.
 public final class DefaultsPreferencesStore: PreferencesStore {
     public static let languageKey = "MacGlanzLanguage"
@@ -151,17 +172,29 @@ public final class DefaultsPreferencesStore: PreferencesStore {
     static let appleLanguagesKey = "AppleLanguages"
 
     private let values: any PreferenceValues
+    private let defaults: PreferenceDefaults
 
-    public init(values: any PreferenceValues = UserDefaults.standard) {
+    public init(values: any PreferenceValues = UserDefaults.standard, defaults: PreferenceDefaults = PreferenceDefaults()) {
         self.values = values
+        self.defaults = defaults
+    }
+
+    /// Makes this launch speak the `defaults write` language while the person has not chosen one. The
+    /// app calls it before its first localized string.
+    public func applyDefaultLanguage() {
+        guard values.stringValue(forKey: Self.languageKey) == nil, let language = defaults.language else { return }
+        ProcessLanguage.use(language)
     }
 
     /// The defaults domain of the app.
     public static let appDomain = "dev.aistra.macglanz"
 
     /// The app's settings for a separate program such as `macglanz-cli`, whose own domain is another one.
-    public static func shared(ownBundleID: String? = Bundle.main.bundleIdentifier) -> DefaultsPreferencesStore {
-        DefaultsPreferencesStore(values: suiteName(ownBundleID: ownBundleID).flatMap(UserDefaults.init(suiteName:)) ?? .standard)
+    public static func shared(
+        ownBundleID: String? = Bundle.main.bundleIdentifier, defaults: PreferenceDefaults = PreferenceDefaults()
+    ) -> DefaultsPreferencesStore {
+        let values = suiteName(ownBundleID: ownBundleID).flatMap(UserDefaults.init(suiteName:)) ?? .standard
+        return DefaultsPreferencesStore(values: values, defaults: defaults)
     }
 
     /// nil inside the app itself: macOS does not open a program's own domain by name.
@@ -170,15 +203,16 @@ public final class DefaultsPreferencesStore: PreferencesStore {
     }
 
     public var language: AppLanguage {
-        values.stringValue(forKey: Self.languageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
+        values.stringValue(forKey: Self.languageKey).flatMap(AppLanguage.init(rawValue:)) ?? defaults.language ?? .system
     }
 
-    public var dryRun: Bool { values.boolValue(forKey: Self.dryRunKey) ?? false }
+    public var dryRun: Bool { values.boolValue(forKey: Self.dryRunKey) ?? defaults.dryRun ?? false }
 
     /// Sets `AppleLanguages` in MacGlanz's own domain only; the system's list is never changed.
     public func setLanguage(_ language: AppLanguage) {
         guard let code = language.code else {
-            values.removeObject(forKey: Self.languageKey)
+            // With a written default, "system" has to be kept as a choice, or the default would return.
+            values.setValue(defaults.language == nil ? nil : language.rawValue, forKey: Self.languageKey)
             values.removeObject(forKey: Self.appleLanguagesKey)
             return
         }
@@ -186,7 +220,7 @@ public final class DefaultsPreferencesStore: PreferencesStore {
         values.setValue([code], forKey: Self.appleLanguagesKey)
     }
 
-    public var showsMenuBarItem: Bool { values.boolValue(forKey: Self.menuBarKey) ?? false }
+    public var showsMenuBarItem: Bool { values.boolValue(forKey: Self.menuBarKey) ?? defaults.menuBarItem ?? false }
 
     public var allowsShredding: Bool { values.boolValue(forKey: Self.shredderKey) ?? false }
 
@@ -195,7 +229,7 @@ public final class DefaultsPreferencesStore: PreferencesStore {
     }
 
     public var schedule: ScheduleSettings {
-        guard let data = values.dataValue(forKey: Self.scheduleKey) else { return ScheduleSettings() }
+        guard let data = values.dataValue(forKey: Self.scheduleKey) else { return defaults.schedule ?? ScheduleSettings() }
         return (try? JSONDecoder().decode(ScheduleSettings.self, from: data)) ?? ScheduleSettings()
     }
 
@@ -207,7 +241,7 @@ public final class DefaultsPreferencesStore: PreferencesStore {
         values.setValue(shows, forKey: Self.menuBarKey)
     }
 
-    public var agentStartsAtLogin: Bool { values.boolValue(forKey: Self.agentLoginKey) ?? false }
+    public var agentStartsAtLogin: Bool { values.boolValue(forKey: Self.agentLoginKey) ?? defaults.agentStartsAtLogin ?? false }
 
     public func setAgentStartsAtLogin(_ starts: Bool) {
         values.setValue(starts, forKey: Self.agentLoginKey)

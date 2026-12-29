@@ -22,7 +22,7 @@ public protocol ManagedSettingsReporting: Sendable {
 }
 
 /// `PreferencesStore` with a managed config overlaid (SPEC-020 REQ-MDM-02/03). The config is what
-/// `LayeredManagedConfigReader` read from the file, a profile and `defaults write`; the base store is
+/// `LayeredManagedConfigReader` read from the file and a profile; the base store is
 /// the person's own settings. Managed keys are locked: getters return the managed value and
 /// setters ignore writes (the UI disables the controls, the CLI exits 1).
 public final class ManagedPreferencesStore: PreferencesStore, ManagedSettingsReporting {

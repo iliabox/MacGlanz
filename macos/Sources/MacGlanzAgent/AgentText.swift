@@ -28,12 +28,16 @@ struct AgentText {
         locale = Locale(components: components)
     }
 
-    /// What the managed config pins (SPEC-020): the app applies it to its own process only, so the
-    /// agent reads it from the same file, profile and defaults.
+    /// What the managed config pins, else a `defaults write` language the person has not replaced
+    /// (SPEC-020): the app applies either to its own process only, so the agent reads the same sources.
     private static var pinnedLanguage: AppLanguage? {
-        LayeredManagedConfigReader(
+        let reader = LayeredManagedConfigReader(
             file: FileManagedConfigReader(store: FileManagerFileStore()), preferences: SystemManagedPreferences()
-        ).managedConfig()?.language
+        )
+        if let pinned = reader.managedConfig()?.language { return pinned }
+        let written = reader.preferenceDefaults.language
+        guard written != nil else { return nil }
+        return DefaultsPreferencesStore.shared(defaults: reader.preferenceDefaults).language
     }
 
     func loc(_ key: String.LocalizationValue) -> String {

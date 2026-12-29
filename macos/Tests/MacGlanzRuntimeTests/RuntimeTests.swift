@@ -152,8 +152,38 @@ final class RuntimeTests: XCTestCase {
 
         XCTAssertEqual(store.language, .french)
         XCTAssertTrue(store.dryRun)
+        XCTAssertEqual(store.lockedSettings, [.dryRun, .language])
+        XCTAssertEqual(engine.managedReader.profileSettings, [.dryRun])
+        XCTAssertEqual(engine.preferenceDefaults.menuBarItem, true)
+    }
+
+    func testADefaultsWriteAppliesUntilThePersonChoosesAndLocksNothing() {
+        let engine = engine(preferences: FakePreferences(written: [
+            "dryRun": true, "language": "de", "menuBarItem": true, "agentStartsAtLogin": true,
+            "schedule": ["frequency": "daily", "autoClean": false]
+        ]))
+        let values = InMemoryPreferenceValues()
+        let own = DefaultsPreferencesStore(values: values, defaults: engine.preferenceDefaults)
+        let store = ManagedPreferencesStore(base: own, managed: engine.managed)
+
+        XCTAssertEqual(store.lockedSettings, [])
+        XCTAssertTrue(store.dryRun)
+        XCTAssertEqual(store.language, .german)
         XCTAssertTrue(store.showsMenuBarItem)
-        XCTAssertEqual(engine.managedReader.profileSettings, [.dryRun, .menuBarItem])
+        XCTAssertTrue(store.agentStartsAtLogin)
+        XCTAssertEqual(store.schedule.frequency, .daily)
+
+        store.setDryRun(false)
+        store.setLanguage(.system)
+        store.setShowsMenuBarItem(false)
+        store.setAgentStartsAtLogin(false)
+        store.setSchedule(ScheduleSettings(frequency: .off))
+
+        XCTAssertFalse(store.dryRun)
+        XCTAssertEqual(store.language, .system)
+        XCTAssertFalse(store.showsMenuBarItem)
+        XCTAssertFalse(store.agentStartsAtLogin)
+        XCTAssertEqual(store.schedule.frequency, .off)
     }
 
     func testAProfileValueThatLoosensSafetyOrHasTheWrongTypeIsRejectedWhole() {

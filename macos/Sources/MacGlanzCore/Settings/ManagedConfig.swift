@@ -74,6 +74,22 @@ public struct ManagedConfig: Codable, Sendable, Equatable {
         }
     }
 
+    /// Without the settings the person can change in the app.
+    var withoutPersonalSettings: ManagedConfig {
+        ManagedConfig(
+            managed: managed, autoCleanCapBytes: autoCleanCapBytes, ignorePaths: ignorePaths, shredder: shredder
+        )
+    }
+
+    /// The settings the person can change in the app, as starting values.
+    var preferenceDefaults: PreferenceDefaults {
+        PreferenceDefaults(
+            language: language, dryRun: dryRun,
+            schedule: schedule.map { ScheduleSettings(frequency: $0.frequency, autoClean: $0.autoClean) },
+            menuBarItem: menuBarItem, agentStartsAtLogin: agentStartsAtLogin
+        )
+    }
+
     /// This config, with what it leaves open taken from `lower`.
     func filled(from lower: ManagedConfig) -> ManagedConfig {
         ManagedConfig(
