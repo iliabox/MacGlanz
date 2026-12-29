@@ -105,17 +105,26 @@ public struct RetentionPolicy: Sendable, Equatable {
         self.weekly = weekly
     }
 
-    /// The snapshots to keep, newest first.
+    /// The snapshots to keep, newest first: the two newest, then the last one of each of `daily`
+    /// days, and before those the last one of each of `weekly` weeks.
     public func select(_ snapshots: [DiskSnapshot]) -> [DiskSnapshot] {
+        let calendar = Calendar(identifier: .iso8601)
         var kept: [DiskSnapshot] = []
+        var days: Set<Date> = []
         var weeks: Set<String> = []
         for (index, snapshot) in snapshots.sorted(by: { $0.takenAt > $1.takenAt }).enumerated() {
-            if index < daily {
-                kept.append(snapshot)
+            let day = calendar.startOfDay(for: snapshot.takenAt)
+            var keeps = index < 2
+            if days.contains(day) {
+                // An earlier scan of a day already kept.
+            } else if days.count < daily {
+                days.insert(day)
+                keeps = true
             } else if weeks.count < weekly, let key = Self.weekKey(of: snapshot.takenAt), !weeks.contains(key) {
                 weeks.insert(key)
-                kept.append(snapshot)
+                keeps = true
             }
+            if keeps { kept.append(snapshot) }
         }
         return kept
     }
