@@ -100,6 +100,7 @@ final class CLINewCommandsTests: XCTestCase {
         let jsonCode = await json.run("duplicates", "--json")
         XCTAssertEqual(jsonCode, .success)
         XCTAssertTrue(json.console.output.contains("\"copies\""), json.console.output)
+        XCTAssertTrue(json.console.output.contains("\"reclaimableBytes\""), json.console.output)
     }
 
     func testUninstallListsLeftoversAndYesMovesAppAndLeftovers() async {

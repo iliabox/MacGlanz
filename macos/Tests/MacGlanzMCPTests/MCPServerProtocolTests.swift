@@ -205,6 +205,7 @@ final class MCPServerProtocolTests: XCTestCase {
         let payload = harness.toolJSON(await harness.callTool("duplicates", ["minSize": 1]))
         let groups = payload?["groups"]?.arrayValue
         XCTAssertEqual(groups?.first?["hash"]?.stringValue, "abc")
+        XCTAssertEqual(groups?.first?["reclaimableBytes"]?.intValue, 10)
         XCTAssertEqual(groups?.first?["copies"]?.arrayValue?.compactMap { $0.stringValue }, ["/Users/test/b.bin"])
         XCTAssertEqual(payload?["warnings"]?.arrayValue?.compactMap { $0.stringValue }, ["unreadable"])
     }

@@ -29,18 +29,25 @@ public struct DuplicateGroup: Identifiable, Sendable, Equatable {
     public let size: Int64
     public let original: URL
     public let copies: [URL]
+    /// The files, the original among them, that free less than `size`: they share their space on
+    /// disk (REQ-DUP-07).
+    public let sharing: [URL: Int64]
 
-    public init(hash: String, size: Int64, original: URL, copies: [URL]) {
+    public init(hash: String, size: Int64, original: URL, copies: [URL], sharing: [URL: Int64] = [:]) {
         self.hash = hash
         self.size = size
         self.original = original
         self.copies = copies
+        self.sharing = sharing
     }
 
     public var id: String { hash }
 
-    /// Space freed if every copy goes, the original staying.
-    public var reclaimableBytes: Int64 { size * Int64(copies.count) }
+    /// Removing this file of the group frees at least this much.
+    public func freeableBytes(of file: URL) -> Int64 { sharing[file] ?? size }
+
+    /// Space freed at least if every copy goes, the original staying.
+    public var reclaimableBytes: Int64 { copies.reduce(0) { $0 + freeableBytes(of: $1) } }
 }
 
 /// The groups found and what could not be read.

@@ -115,6 +115,67 @@ final class DuplicateFinderTests: XCTestCase {
         XCTAssertEqual(withACopy.groups.first.map { $0.reclaimableBytes == $0.size }, true)
     }
 
+    /// Three files of one size; `b` is a clone of `a`, `c` is a plain copy.
+    private func withAClone() -> (MockFileStore, [String: String]) {
+        let fileSystem = MockFileStore()
+        let paths = ["/Users/test/a", "/Users/test/b", "/Users/test/c"]
+        for path in paths { fileSystem.addFile(path, size: 10) }
+        fileSystem.setClones(["/Users/test/a", "/Users/test/b"], id: 7)
+        return (fileSystem, Dictionary(uniqueKeysWithValues: paths.map { ($0, "h") }))
+    }
+
+    func testClonesAreReadOnce() async {
+        let (fileSystem, hashes) = withAClone()
+        let (finder, hasher) = finder(fileSystem, hashes: hashes)
+
+        let result = await finder.findDuplicates(ScanContext())
+
+        XCTAssertEqual(hasher.hashedPaths.sorted(), ["/Users/test/a", "/Users/test/c"])
+        XCTAssertEqual(result.groups.first?.copies.map(PathMath.path(of:)), ["/Users/test/b", "/Users/test/c"])
+    }
+
+    func testACloneOfAFileThatCannotBeReadIsReadItself() async {
+        let (fileSystem, all) = withAClone()
+        let (finder, hasher) = finder(fileSystem, hashes: all.filter { $0.key != "/Users/test/a" })
+
+        let result = await finder.findDuplicates(ScanContext())
+
+        XCTAssertEqual(hasher.hashedPaths.sorted(), ["/Users/test/a", "/Users/test/b", "/Users/test/c"])
+        XCTAssertEqual(result.groups.first.map { PathMath.path(of: $0.original) }, "/Users/test/b")
+        XCTAssertEqual(result.warnings.count, 1)
+    }
+
+    func testClonesAreReadWhenTheFileReadForThemChangedMeanwhile() async {
+        let (fileSystem, hashes) = withAClone()
+        let base = FakeHasher(hashes)
+        let finder = DuplicateFinder(
+            fileSystem: fileSystem, hasher: WritingHasher(base: base) { fileSystem.setClones(["/Users/test/a"], id: 8) },
+            roots: [home], ignore: IgnoreList(), homeDirectory: home
+        )
+
+        _ = await finder.findDuplicates(ScanContext())
+
+        XCTAssertEqual(base.hashedPaths.sorted(), ["/Users/test/a", "/Users/test/b", "/Users/test/c"])
+    }
+
+    /// REQ-DUP-07: what a shared file frees is what the disk says, never its size.
+    func testSharedFilesPromiseOnlyWhatIsTheirOwn() async throws {
+        let (fileSystem, hashes) = withAClone()
+        fileSystem.setFreeableLimit("/Users/test/a", 0)
+        fileSystem.setFreeableLimit("/Users/test/b", 4)
+        fileSystem.setFreeableLimit("/Users/test/c", 99)
+        let (finder, _) = finder(fileSystem, hashes: hashes)
+
+        let result = await finder.findDuplicates(ScanContext())
+        let report = await finder.scan(ScanContext())
+
+        let group = try XCTUnwrap(result.groups.first)
+        XCTAssertEqual(group.freeableBytes(of: group.original), 0)
+        XCTAssertEqual(group.copies.map(group.freeableBytes(of:)), [4, 10])
+        XCTAssertEqual(group.reclaimableBytes, 14)
+        XCTAssertEqual(report.items.map(\.size), [4, 10])
+    }
+
     func testFindsDuplicatesByContentAndKeepsFirstAlphabetically() async {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/a.txt", size: 3)
@@ -374,4 +435,15 @@ private struct SerialHasher: Hashing {
 
     func hash(_ url: URL) throws -> String { try base.hash(url) }
     func readsSeveralAtOnce(under url: URL) -> Bool { false }
+}
+
+/// Runs `write` after each file it hashes, as another program could.
+private struct WritingHasher: Hashing {
+    let base: FakeHasher
+    let write: @Sendable () -> Void
+
+    func hash(_ url: URL) throws -> String {
+        defer { write() }
+        return try base.hash(url)
+    }
 }

@@ -223,9 +223,16 @@ private struct DuplicateRow: View {
             .toggleStyle(.checkbox)
             .labelsHidden()
             .disabled(isKept)
-            Text(paths.displayPath(path))
-                .lineLimit(1)
-                .truncationMode(.middle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(paths.displayPath(path))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if group.freeableBytes(of: path) < group.size {
+                    Text(loc("Shares disk space: removing it is sure to free only \(group.freeableBytes(of: path).byteString)."))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Spacer(minLength: 8)
             if isKept {
                 Label(loc("Kept"), systemImage: "checkmark.seal.fill")

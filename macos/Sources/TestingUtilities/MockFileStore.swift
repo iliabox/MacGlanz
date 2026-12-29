@@ -39,6 +39,8 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         var overwritten: [OverwriteCall] = []
         var failWrites = false
         var identities: [String: FileIdentity] = [:]
+        var freeableLimits: [String: Int64] = [:]
+        var clones: [String: CloneIdentity] = [:]
         var hardLinked: Set<String> = []
         var sparse: Set<String> = []
         var volumes: Set<String> = []
@@ -135,6 +137,28 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
     /// Makes the path look like another file than the one scanned (test setup).
     public func setIdentity(_ path: String, _ identity: FileIdentity) {
         state.withLock { $0.identities[PathMath.normalized(path)] = identity }
+    }
+
+    /// Makes removing the path free only this much (test setup).
+    public func setFreeableLimit(_ path: String, _ bytes: Int64) {
+        state.withLock { $0.freeableLimits[PathMath.normalized(path)] = bytes }
+    }
+
+    public func freeableLimit(of url: URL) -> Int64? {
+        let path = PathMath.path(of: url)
+        return state.withLock { $0.freeableLimits[path] }
+    }
+
+    /// Makes the paths clones of one another (test setup).
+    public func setClones(_ paths: [String], id: UInt64) {
+        state.withLock { state in
+            for path in paths { state.clones[PathMath.normalized(path)] = CloneIdentity(device: 1, id: id) }
+        }
+    }
+
+    public func cloneIdentity(of url: URL) -> CloneIdentity? {
+        let path = PathMath.path(of: url)
+        return state.withLock { $0.clones[path] }
     }
 
     public func identity(of url: URL) throws -> FileIdentity? {

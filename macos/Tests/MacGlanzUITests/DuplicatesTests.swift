@@ -23,6 +23,24 @@ final class DuplicatesTests: XCTestCase {
         hash: "v", size: 5_000, original: url("/Users/test/a/clip.mov"), copies: [url("/Users/test/z/clip.mov")]
     )
 
+    /// SPEC-006 REQ-DUP-07: a clone adds nothing to what the marked copies are said to free.
+    func testMarkedCopiesAreCountedByWhatTheyFree() async throws {
+        let paths = ["/Users/test/a", "/Users/test/b", "/Users/test/c"].map(Self.url)
+        let group = DuplicateGroup(
+            hash: "c", size: 1_000, original: paths[0], copies: [paths[1], paths[2]], sharing: [paths[1]: 0]
+        )
+        let model = try JunkFixture(duplicateFinder: StubDuplicateFinder(DuplicateResult(groups: [group], warnings: [])))
+            .makeModel()
+        await model.duplicates.findDuplicates()
+
+        model.duplicates.selectAllDuplicatesExceptKeepers()
+
+        XCTAssertEqual(model.duplicates.duplicatesToMoveCount, 2)
+        XCTAssertEqual(model.duplicates.duplicatesToMoveSize, 1_000)
+        model.duplicates.itemsRemoved([paths[2]])
+        XCTAssertEqual(model.duplicates.duplicateGroups.first?.reclaimableBytes, 0)
+    }
+
     private func fixture(dryRun: Bool = false) -> JunkFixture {
         let paths = [Self.photos, Self.video].flatMap { [$0.original] + $0.copies }
         return JunkFixture(
