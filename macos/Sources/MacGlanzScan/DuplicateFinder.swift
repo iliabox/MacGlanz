@@ -113,21 +113,27 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         let workers: ParallelWalk
     }
 
+    /// How much of one pass over the files each of them is, and who hears how far the pass is.
+    private struct Pass: Sendable {
+        let weight: @Sendable (Candidate) -> Int64
+        let progress: @Sendable (Double) -> Void
+    }
+
     /// `read` for each file, several at once where that is faster, warnings in the order of the files.
-    /// `progress` hears how much of the total `weight` is done, never going back.
+    /// The progress of the pass never goes back.
     private func read(
-        _ files: [Candidate], reading: Reading, weight: @escaping @Sendable (Candidate) -> Int64, warnings: inout [String],
-        progress: @escaping @Sendable (Double) -> Void, _ read: @escaping @Sendable (Candidate) throws -> String
+        _ files: [Candidate], reading: Reading, pass: Pass, warnings: inout [String],
+        _ read: @escaping @Sendable (Candidate) throws -> String
     ) -> [(file: Candidate, value: String)] {
-        let total = Double(max(files.reduce(0) { $0 + weight($1) }, 1))
+        let total = Double(max(files.reduce(0) { $0 + pass.weight($1) }, 1))
         let done = Mutex<Int64>(0)
         let one = { @Sendable (file: Candidate) -> (file: Candidate, value: Result<String, any Error>)? in
             guard !reading.workers.isCancelled else { return nil }
             let value = Result { try read(file) }
             // Inside the lock, so the bar hears the values in the order they were added up.
             done.withLock {
-                $0 += weight(file)
-                progress(Double($0) / total)
+                $0 += pass.weight(file)
+                pass.progress(Double($0) / total)
             }
             return (file, value)
         }
@@ -149,7 +155,8 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     private func sameEnds(
         _ files: [Candidate], reading: Reading, warnings: inout [String], progress: @escaping @Sendable (Double) -> Void
     ) -> [Candidate] {
-        let ends = read(files, reading: reading, weight: { _ in 1 }, warnings: &warnings, progress: progress) {
+        let pass = Pass(weight: { _ in 1 }, progress: progress)
+        let ends = read(files, reading: reading, pass: pass, warnings: &warnings) {
             $0.length > Self.shortFile ? try self.hasher.fingerprint($0.path) : ""
         }
         let alike = Dictionary(grouping: ends) {
@@ -161,7 +168,8 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     private func hashes(
         of files: [Candidate], reading: Reading, warnings: inout [String], progress: @escaping @Sendable (Double) -> Void
     ) -> [GroupKey: [Candidate]] {
-        let read = read(files, reading: reading, weight: { $0.length }, warnings: &warnings, progress: progress) {
+        let pass = Pass(weight: { $0.length }, progress: progress)
+        let read = read(files, reading: reading, pass: pass, warnings: &warnings) {
             try self.hasher.hash($0.path)
         }
         return Dictionary(grouping: read) { GroupKey(size: $0.file.size, hash: $0.value) }.mapValues { $0.map(\.file) }
