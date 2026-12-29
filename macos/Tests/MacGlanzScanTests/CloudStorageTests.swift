@@ -47,6 +47,17 @@ final class CloudStorageTests: XCTestCase {
         XCTAssertTrue(report.unreadable.isEmpty)
     }
 
+    func testOnlineOnlyFilesCountTheirContentNotTheEmptyPlaceOnDisk() async throws {
+        let store = MockFileStore()
+        let icloud = "/Users/test/Library/Mobile Documents/com~apple~CloudDocs"
+        store.addDatalessFile("\(icloud)/Work/big.mov", logicalSize: 5_000)
+        let report = await analyze(store, flags: FakeFlags(["\(icloud)/Work/big.mov"]))
+        let folder = try XCTUnwrap(report.folders.first)
+        XCTAssertEqual(folder.onlineOnlyBytes, 5_000)
+        XCTAssertEqual(folder.subfolders.first?.onlineOnlyBytes, 5_000)
+        XCTAssertEqual(folder.localBytes, 0)
+    }
+
     func testBreaksDownByTopLevelSubfolder() async throws {
         let store = MockFileStore()
         let icloud = "/Users/test/Library/Mobile Documents/com~apple~CloudDocs"

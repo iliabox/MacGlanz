@@ -6,7 +6,7 @@ import Foundation
 /// One file inside a cloud-synced folder (SPEC-018 §4).
 public struct CloudItem: Sendable, Equatable, Codable {
     public let path: String
-    /// Bytes on the local disk; for online-only items this is the small local placeholder.
+    /// Bytes on the local disk; about nothing for an online-only item.
     public let size: Int64
     /// True for "online-only" items that are not downloaded (REQ-CLD-03).
     public let onlineOnly: Bool
@@ -35,11 +35,15 @@ public struct CloudSubfolderReport: Sendable, Equatable, Codable {
 
 /// One cloud-sync folder's report (SPEC-018 §4).
 public struct CloudFolderReport: Sendable, Equatable, Codable {
+    public static let iCloudDrive = "iCloud Drive"
+    /// Only iCloud Drive: the system gives other apps no way to remove another provider's downloads.
+    public var canEvict: Bool { provider == Self.iCloudDrive }
+
     public let provider: String
     public let path: String
     /// Bytes of downloaded (local) files.
     public let localBytes: Int64
-    /// Bytes of online-only files (as reported locally).
+    /// Length of the content of online-only files: what the cloud holds and this disk does not.
     public let onlineOnlyBytes: Int64
     public let fileCount: Int
     /// Estimate of what evicting local copies could reclaim: the local bytes (REQ-CLD-04).

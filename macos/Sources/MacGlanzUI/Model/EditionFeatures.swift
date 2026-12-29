@@ -28,6 +28,8 @@ public struct EditionFeatures: Sendable {
     /// Removing a local copy runs `brctl`, which refuses a sandboxed process (REQ-MAS-09).
     public var evictsCloudDownloads: Bool { !isMAS }
 
+    func offersEviction(in folder: CloudFolderReport) -> Bool { evictsCloudDownloads && folder.canEvict }
+
     /// The sidebar groups with a module in them; an empty heading is not shown.
     public var sidebarGroups: [SidebarGroup] {
         SidebarGroup.allCases.filter { group in AppSection.visible(isMAS: isMAS).contains { $0.group == group } }
@@ -80,8 +82,8 @@ public struct EditionFeatures: Sendable {
         isMAS
             ? loc("Shows what the cloud folders inside your chosen folders take up. Nothing is changed.")
             : loc("""
-                Read-only analysis. “Evict download” asks the system to remove only that one local copy; \
-                the file stays in the cloud.
+                Read-only analysis. For iCloud Drive, “Evict download” asks the system to remove only that one local \
+                copy; the file stays in the cloud.
                 """)
     }
 

@@ -29,7 +29,10 @@ public struct FileManagerFileSystem: FileSystemProviding {
         }
         if values.isRegularFile == true {
             let size = values.totalFileAllocatedSize ?? values.fileSize ?? 0
-            return FileAttributes(kind: .file, size: Int64(size), modifiedAt: values.contentModificationDate)
+            return FileAttributes(
+                kind: .file, size: Int64(size), modifiedAt: values.contentModificationDate,
+                logicalSize: values.fileSize.map { Int64($0) }
+            )
         }
         return FileAttributes(kind: .other)
     }
