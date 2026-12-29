@@ -11,7 +11,7 @@ import Observation
 public final class AgentRequestsModel {
     struct Dependencies {
         let approvals: any AgentApprovalBridging
-        let policies: any AgentPolicyStoring
+        let policies: any AgentPolicyReading
         /// The menu bar agent, which carries the person's answers to the assistant; nil where the build has none.
         let helper: (any AgentLoginItemControlling)?
         let notifier: any RunNotifying

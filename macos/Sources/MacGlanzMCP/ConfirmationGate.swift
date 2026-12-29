@@ -7,7 +7,7 @@ import MacGlanzCore
 /// The human's say over a destructive call: the request on their screen and their answer to it.
 struct ConfirmationGate: Sendable {
     let confirmations: ConfirmationService
-    let policies: any AgentPolicyStoring
+    let policies: any AgentPolicyReading
     let approvals: any AgentApprovalBridging
     /// The yes comes from the running app, never from a file.
     let human: any HumanApprovalChecking

@@ -33,11 +33,18 @@ public struct AgentPolicy: Identifiable, Codable, Sendable, Equatable {
     }
 }
 
-/// Where agent policies are stored: locally on the Mac, never sent anywhere (CON-06).
-public protocol AgentPolicyStoring: Sendable {
+/// The agent policies as they are read: the agent's server and the menu bar.
+public protocol AgentPolicyReading: Sendable {
     func policies() throws -> [AgentPolicy]
-    func add(_ policy: AgentPolicy) throws
-    func revoke(id: UUID, at date: Date) throws
     /// The active policy with this id, or nil when unknown or revoked.
     func activePolicy(id: UUID) throws -> AgentPolicy?
 }
+
+/// Making and revoking policies: only what the person runs does it.
+public protocol AgentPolicyWriting: Sendable {
+    func add(_ policy: AgentPolicy) throws
+    func revoke(id: UUID, at date: Date) throws
+}
+
+/// Where agent policies are stored: locally on the Mac, never sent anywhere (CON-06).
+public protocol AgentPolicyStoring: AgentPolicyReading, AgentPolicyWriting {}

@@ -7,8 +7,8 @@ import MacGlanzMCP
 import TestingUtilities
 import XCTest
 
-/// The agent's server only reads the history: it is given a type that cannot write it. This file
-/// stops compiling if the server asks for more.
+/// The agent's server only reads the history and the policies: it is given types that cannot write
+/// them. This file stops compiling if the server asks for more.
 final class ReadOnlyRolesTests: XCTestCase {
     private struct HistoryReader: HistoryReading {
         func operations() throws -> [CleanOperation] { [] }
@@ -19,6 +19,22 @@ final class ReadOnlyRolesTests: XCTestCase {
         let services = CleaningToolServices(cleaner: UnusedCleaner(), history: HistoryReader())
 
         XCTAssertTrue(try services.history.operations().isEmpty)
+    }
+
+    private struct PolicyReader: AgentPolicyReading {
+        func policies() throws -> [AgentPolicy] { [] }
+        func activePolicy(id: UUID) throws -> AgentPolicy? { nil }
+    }
+
+    /// An agent cannot give itself a policy: the server has no way to add one.
+    func testApprovalNeedsOnlyToReadThePolicies() throws {
+        let services = ApprovalServices(policies: PolicyReader(), approvals: StubApprovalBridge(), human: UnusedHuman())
+
+        XCTAssertTrue(try services.policies.policies().isEmpty)
+    }
+
+    private struct UnusedHuman: HumanApprovalChecking {
+        func isApproved(_ key: String) async -> Bool { false }
     }
 
     private struct UnusedCleaner: Cleaning {

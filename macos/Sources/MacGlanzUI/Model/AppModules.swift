@@ -203,7 +203,7 @@ public struct AutomationModules: Sendable {
     /// The local channel on which the MCP server publishes actions waiting for the human (SPEC-016 §5).
     public let approvals: any AgentApprovalBridging
     /// The pre-authorizations for assistants, which count once the person allows them (REQ-MCP-13).
-    public let policies: any AgentPolicyStoring
+    public let policies: any AgentPolicyReading
     /// What runs now, so the schedule leaves the data of running programs alone (SPEC-013 §7).
     public let activity: any ActivityChecking
 
@@ -211,7 +211,7 @@ public struct AutomationModules: Sendable {
         power: any PowerStateReading,
         notifier: any RunNotifying,
         approvals: any AgentApprovalBridging,
-        policies: any AgentPolicyStoring,
+        policies: any AgentPolicyReading,
         activity: any ActivityChecking
     ) {
         self.activity = activity

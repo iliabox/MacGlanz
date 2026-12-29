@@ -83,12 +83,12 @@ public struct CleaningToolServices: Sendable {
 
 /// The human's side of a destructive call.
 public struct ApprovalServices: Sendable {
-    public let policies: any AgentPolicyStoring
+    public let policies: any AgentPolicyReading
     public let approvals: any AgentApprovalBridging
     public let human: any HumanApprovalChecking
 
     public init(
-        policies: any AgentPolicyStoring,
+        policies: any AgentPolicyReading,
         approvals: any AgentApprovalBridging,
         human: any HumanApprovalChecking
     ) {
