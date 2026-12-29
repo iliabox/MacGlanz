@@ -56,6 +56,7 @@ final class ShredTests: XCTestCase {
 
     private struct StubFinder: SimilarPhotoFinding {
         let result: SimilarPhotoResult
+        func status(ofRoot root: URL) -> PhotoFolderStatus { .searched }
         func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult { result }
     }
 

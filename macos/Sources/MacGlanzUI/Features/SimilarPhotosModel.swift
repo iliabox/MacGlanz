@@ -13,6 +13,15 @@ struct SimilarPhotosState {
     var marked: Set<String> = []
 }
 
+/// A folder as the Similar Photos card lists it.
+public struct PhotoFolderRow: Identifiable, Sendable, Equatable {
+    public let folder: URL
+    public let status: PhotoFolderStatus
+    /// ~/Pictures while nothing else is chosen; there is nothing to remove then.
+    public let isDefault: Bool
+    public var id: String { PathMath.path(of: folder) }
+}
+
 /// Similar photos (SPEC-017): the groups found and the copies the person marked.
 @MainActor
 @Observable
@@ -22,9 +31,14 @@ public final class SimilarPhotosModel: ItemListingFeature {
         let finder: (any SimilarPhotoFinding)?
         /// The App Store edition looks only at the chosen folders; empty means everywhere usual.
         let chosenFolders: @MainActor () -> [URL]
+        /// The regular edition's own choice; nil in the App Store edition, where Settings has the folders.
+        let preferences: (any PhotoFolderPreference)?
+        let homeDirectory: URL
     }
 
     var state = SimilarPhotosState()
+    /// Empty in the App Store edition.
+    public private(set) var folderRows: [PhotoFolderRow] = []
     private(set) var searchTask: Task<Void, Never>?
     private let session: CleanSession
     private let dependencies: Dependencies?
@@ -32,6 +46,61 @@ public final class SimilarPhotosModel: ItemListingFeature {
     init(session: CleanSession, _ dependencies: Dependencies?) {
         self.session = session
         self.dependencies = dependencies
+        refreshFolders()
+    }
+
+    /// True where the card lets the person choose the folders.
+    public var choosesFolders: Bool { dependencies?.preferences != nil }
+
+    /// False when none of the chosen folders can be searched, so a search would look like it found nothing.
+    public var hasFolderToSearch: Bool {
+        !choosesFolders || folderRows.contains { $0.status == .searched }
+    }
+
+    /// Looks at the folders again, e.g. after a drive was connected.
+    public func refreshFolders() {
+        guard let dependencies, let preferences = dependencies.preferences, let finder = dependencies.finder else { return }
+        let chosen = preferences.photoFolders.map { URL(filePath: $0, directoryHint: .isDirectory) }
+        let folders = chosen.isEmpty ? [Self.pictures(dependencies)] : chosen
+        folderRows = folders.map {
+            PhotoFolderRow(folder: $0, status: finder.status(ofRoot: $0), isDefault: chosen.isEmpty)
+        }
+    }
+
+    /// The first folder added joins ~/Pictures, which the card showed until then.
+    public func addFolder(_ folder: URL) {
+        let path = PathMath.path(of: folder.resolvingSymlinksInPath())
+        var paths = folderRows.map(\.id)
+        guard !paths.contains(path) else { return }
+        paths.append(path)
+        choose(paths)
+    }
+
+    /// Removing the last folder brings ~/Pictures back.
+    public func removeFolder(_ row: PhotoFolderRow) {
+        choose(folderRows.map(\.id).filter { $0 != row.id })
+    }
+
+    /// Saves the choice and drops the results, which may come from a folder no longer chosen.
+    private func choose(_ paths: [String]) {
+        guard let dependencies, let preferences = dependencies.preferences, !isFindingSimilarPhotos, !session.isCleaning
+        else { return }
+        preferences.setPhotoFolders(paths == [PathMath.path(of: Self.pictures(dependencies))] ? [] : paths)
+        state = SimilarPhotosState()
+        refreshFolders()
+    }
+
+    private static func pictures(_ dependencies: Dependencies) -> URL {
+        dependencies.homeDirectory.appending(path: "Pictures", directoryHint: .isDirectory)
+    }
+
+    /// Where to look now; nil when the chosen folders are all out of reach.
+    private func searchRoots() -> [URL]? {
+        guard choosesFolders else { return dependencies?.chosenFolders() ?? [] }
+        refreshFolders()
+        // An empty list would mean ~/Pictures to the finder, which the person did not choose.
+        let roots = folderRows.filter { $0.status == .searched }.map(\.folder)
+        return roots.isEmpty ? nil : roots
     }
 
     public var isFindingSimilarPhotos: Bool {
@@ -47,10 +116,12 @@ public final class SimilarPhotosModel: ItemListingFeature {
     public static let minSimilarPhotoSize: Int64 = 512 * 1024
 
     public func findSimilarPhotos() async {
-        guard let finder = dependencies?.finder, !isFindingSimilarPhotos, !Task.isCancelled else { return }
+        guard let finder = dependencies?.finder, !isFindingSimilarPhotos, !Task.isCancelled,
+              let roots = searchRoots()
+        else { return }
         let before = state.phase
         state.phase = .searching(progress: 0)
-        let result = await finder.find(roots: dependencies?.chosenFolders() ?? [], minSize: Self.minSimilarPhotoSize)
+        let result = await finder.find(roots: roots, minSize: Self.minSimilarPhotoSize)
         // A stopped search leaves what was there before it.
         guard !Task.isCancelled else {
             state.phase = before

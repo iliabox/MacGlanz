@@ -99,6 +99,12 @@ public final class ManagedPreferencesStore: PreferencesStore, ManagedSettingsRep
         base.setSchedule(stored)
     }
 
+    public var photoFolders: [String] { base.photoFolders }
+
+    public func setPhotoFolders(_ paths: [String]) {
+        base.setPhotoFolders(paths)
+    }
+
     public var agentStartsAtLogin: Bool { managed?.agentStartsAtLogin ?? base.agentStartsAtLogin }
 
     public func setAgentStartsAtLogin(_ starts: Bool) {

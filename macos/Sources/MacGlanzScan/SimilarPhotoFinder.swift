@@ -61,6 +61,10 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
         var seen: Set<String> = []
         var candidates: [Candidate] = []
         for root in effectiveRoots where !Self.isInPackage(root) {
+            // A folder that cannot be listed (a drive just pulled out, access refused) is said, not skipped.
+            if status(ofRoot: root) == .searched, (try? fileSystem.contentsOfDirectory(at: root)) == nil {
+                warnings.append("Skipped \(PathMath.path(of: root)): the folder could not be read")
+            }
             let found = walk.workers.run { collect(WalkLocation(root: root), depth: 0, walk: walk) }
             candidates += found.filter { $0.size >= minSize && seen.insert($0.path).inserted }
         }
@@ -94,6 +98,16 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
         [url, url.resolvingSymlinksInPath()].contains { spelling in
             spelling.pathComponents.contains { LargeOldFilesScanner.isPackage(URL(filePath: $0)) }
         }
+    }
+
+    public func status(ofRoot root: URL) -> PhotoFolderStatus {
+        let location = WalkLocation(root: root)
+        let checker = ProtectedPaths.Checker(homeDirectory: homeDirectory)
+        if !checker.canEnter(location) || PathMath.isInTrash(standardizedPath: location.path) || Self.isInPackage(root) {
+            return .offLimits
+        }
+        if ignoreSource.current.isIgnored(standardizedPath: location.path) { return .ignored }
+        return (try? fileSystem.attributes(of: root))?.kind == .directory ? .searched : .missing
     }
 
     /// Groups photos so that every two in a group are within `maxDistance` (REQ-PHO-02).

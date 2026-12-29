@@ -46,7 +46,7 @@ final class EditionScreensTests: XCTestCase {
         let edition = EditionFeatures(isMAS: false)
 
         XCTAssertTrue(edition.duplicatesExplanation.contains("home folder"))
-        XCTAssertTrue(edition.similarPhotosSubtitle.contains("~/Pictures"))
+        XCTAssertTrue(edition.similarPhotosSubtitle.contains("folders below"))
         XCTAssertTrue(edition.storageSubtitle.contains("your disk"))
         XCTAssertEqual(edition.spaceMapTargetLabel, "Disk")
         XCTAssertTrue(edition.cloudExplanation.contains("Evict download"))

@@ -64,7 +64,11 @@ extension CloudModel.Dependencies {
 
 extension SimilarPhotosModel.Dependencies {
     init(_ services: AppServices, chosenFolders: @escaping @MainActor () -> [URL]) {
-        self.init(finder: services.storage.similarPhotoFinder, chosenFolders: chosenFolders)
+        self.init(
+            finder: services.storage.similarPhotoFinder, chosenFolders: chosenFolders,
+            preferences: services.storage.folderGrants == nil ? services.settings.preferences : nil,
+            homeDirectory: services.homeDirectory
+        )
     }
 }
 

@@ -60,6 +60,13 @@ public final class InMemoryPreferenceValues: PreferenceValues, @unchecked Sendab
 
 /// Preferences in memory, for the model's tests.
 public final class InMemoryPreferencesStore: PreferencesStore {
+    private let folders = Mutex<[String]>([])
+    public var photoFolders: [String] { folders.withLock { $0 } }
+
+    public func setPhotoFolders(_ paths: [String]) {
+        folders.withLock { $0 = paths }
+    }
+
     private struct Values {
         var language: AppLanguage
         var dryRun: Bool

@@ -11,10 +11,10 @@ import XCTest
 /// SPEC-017: the similar-photos finder on a fake file tree and a fake pixel reader — grouping,
 /// placeholders never downloaded, corrupt files skipped, Live Photo companions reported.
 final class SimilarPhotoFinderTests: XCTestCase {
-    private let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+    let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
 
     /// Programmed pixel buffers by path; paths not in the map read as nil (corrupt/unsupported).
-    private final class FakePixels: ImagePixelReading, @unchecked Sendable {
+    final class FakePixels: ImagePixelReading, @unchecked Sendable {
         private let state = Mutex<(buffers: [String: PixelBuffer], readPaths: [String])>(([:], []))
         /// Runs on every decode, on the searching task.
         let onRead: @Sendable () -> Void
@@ -33,14 +33,14 @@ final class SimilarPhotoFinderTests: XCTestCase {
         var readPaths: [String] { state.withLock { $0.readPaths } }
     }
 
-    private final class FakeFlags: CloudFileFlagReading {
+    final class FakeFlags: CloudFileFlagReading {
         let onlineOnly: Set<String>
         init(_ onlineOnly: Set<String> = []) { self.onlineOnly = onlineOnly }
         func isOnlineOnly(_ url: URL) -> Bool { onlineOnly.contains(PathMath.path(of: url)) }
     }
 
     /// A simple synthetic scene buffer (bright square on dark background).
-    private func scene(_ seed: UInt8 = 240) -> PixelBuffer {
+    func scene(_ seed: UInt8 = 240) -> PixelBuffer {
         let width = 64
         let height = 64
         var pixels = [UInt8](repeating: 20, count: width * height * 4)
@@ -69,7 +69,7 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertEqual(result.groups.first?.photos.map(\.freeableSize), [1000, 0])
     }
 
-    private func finder(_ store: MockFileStore, _ pixels: FakePixels, flags: FakeFlags = FakeFlags()) -> SimilarPhotoFinder {
+    func finder(_ store: MockFileStore, _ pixels: FakePixels, flags: FakeFlags = FakeFlags()) -> SimilarPhotoFinder {
         SimilarPhotoFinder(
             fileSystem: store, pixels: pixels, flags: flags, ignore: IgnoreList(), homeDirectory: home
         )
@@ -437,33 +437,5 @@ private final class RunningTask: Sendable {
 
     func cancel() {
         task.withLock { $0?.cancel() }
-    }
-}
-
-/// What a folder the person chose may hold.
-extension SimilarPhotoFinderTests {
-    func testTheTrashOfADriveIsNotSearched() async {
-        let store = MockFileStore()
-        let paths = ["/Volumes/Card/a.jpg", "/Volumes/Card/.Trashes/501/b.jpg"]
-        for path in paths { store.addFile(path, size: 1000) }
-        let pixels = FakePixels(Dictionary(uniqueKeysWithValues: paths.map { ($0, scene()) }))
-
-        let result = await finder(store, pixels).find(roots: [URL(filePath: "/Volumes/Card")], minSize: 0)
-
-        XCTAssertEqual(pixels.readPaths, [paths[0]])
-        XCTAssertEqual(result.groups, [])
-    }
-
-    func testAFolderInsideAPhotoLibraryIsNotSearched() async {
-        let store = MockFileStore()
-        let inside = "/Users/test/Pictures/Photos Library.photoslibrary/originals"
-        store.addFile(inside + "/a.jpg", size: 1000)
-        store.addFile(inside + "/b.jpg", size: 1000)
-        let pixels = FakePixels([inside + "/a.jpg": scene(), inside + "/b.jpg": scene()])
-
-        let result = await finder(store, pixels).find(roots: [URL(filePath: inside)], minSize: 0)
-
-        XCTAssertEqual(pixels.readPaths, [])
-        XCTAssertEqual(result.groups, [])
     }
 }
