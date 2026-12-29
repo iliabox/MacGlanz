@@ -439,3 +439,31 @@ private final class RunningTask: Sendable {
         task.withLock { $0?.cancel() }
     }
 }
+
+/// What a folder the person chose may hold.
+extension SimilarPhotoFinderTests {
+    func testTheTrashOfADriveIsNotSearched() async {
+        let store = MockFileStore()
+        let paths = ["/Volumes/Card/a.jpg", "/Volumes/Card/.Trashes/501/b.jpg"]
+        for path in paths { store.addFile(path, size: 1000) }
+        let pixels = FakePixels(Dictionary(uniqueKeysWithValues: paths.map { ($0, scene()) }))
+
+        let result = await finder(store, pixels).find(roots: [URL(filePath: "/Volumes/Card")], minSize: 0)
+
+        XCTAssertEqual(pixels.readPaths, [paths[0]])
+        XCTAssertEqual(result.groups, [])
+    }
+
+    func testAFolderInsideAPhotoLibraryIsNotSearched() async {
+        let store = MockFileStore()
+        let inside = "/Users/test/Pictures/Photos Library.photoslibrary/originals"
+        store.addFile(inside + "/a.jpg", size: 1000)
+        store.addFile(inside + "/b.jpg", size: 1000)
+        let pixels = FakePixels([inside + "/a.jpg": scene(), inside + "/b.jpg": scene()])
+
+        let result = await finder(store, pixels).find(roots: [URL(filePath: inside)], minSize: 0)
+
+        XCTAssertEqual(pixels.readPaths, [])
+        XCTAssertEqual(result.groups, [])
+    }
+}
