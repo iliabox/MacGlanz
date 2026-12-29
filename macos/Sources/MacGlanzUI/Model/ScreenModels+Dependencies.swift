@@ -53,8 +53,12 @@ extension PerformanceModel.Dependencies {
 }
 
 extension CloudModel.Dependencies {
-    init(_ services: AppServices) {
-        self.init(analyzer: services.storage.cloudAnalyzer, evictor: services.storage.cloudEvictor, homeDirectory: services.homeDirectory)
+    init(_ services: AppServices, edition: EditionFeatures = EditionFeatures()) {
+        self.init(
+            analyzer: services.storage.cloudAnalyzer,
+            evictor: edition.evictsCloudDownloads ? services.storage.cloudEvictor : nil,
+            homeDirectory: services.homeDirectory
+        )
     }
 }
 
@@ -140,10 +144,11 @@ extension HistoryModel.Dependencies {
 }
 
 extension DiskHistoryModel.Dependencies {
-    init(_ services: AppServices) {
+    init(_ services: AppServices, edition: EditionFeatures = EditionFeatures()) {
         self.init(
-            store: services.records.snapshotStore, capturer: services.records.snapshotCapturer, homeDirectory: services.homeDirectory,
-            clock: services.clock
+            store: edition.tracksDiskChanges ? services.records.snapshotStore : nil,
+            capturer: edition.tracksDiskChanges ? services.records.snapshotCapturer : nil,
+            homeDirectory: services.homeDirectory, clock: services.clock
         )
     }
 }

@@ -9,6 +9,7 @@ import SwiftUI
 /// the bulk buttons. Marked copies go to the Trash together.
 struct DuplicatesView: View {
     @Environment(CleanSession.self) private var session
+    private let edition = EditionFeatures()
     @Environment(DuplicatesModel.self) private var duplicates
     @Environment(SimilarPhotosModel.self) private var similarPhotos
 
@@ -44,9 +45,7 @@ struct DuplicatesView: View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(
                 title: loc("Similar Photos"),
-                subtitle: loc(
-                    "Near-identical photos in ~/Pictures, except your Photos library. One photo of each group always stays."
-                )
+                subtitle: edition.similarPhotosSubtitle
             ) {
                 if similarPhotos.isFindingSimilarPhotos {
                     ProgressView()
@@ -111,10 +110,7 @@ struct DuplicatesView: View {
             ContentUnavailableView {
                 Label(loc("Find duplicate files"), systemImage: "doc.on.doc")
             } description: {
-                Text(loc("""
-                    MacGlanz compares the contents of files from 1 \
-                    MB in your home folder, except Library. Nothing is changed.
-                    """))
+                Text(edition.duplicatesExplanation)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .searching(let progress):

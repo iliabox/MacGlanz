@@ -13,12 +13,13 @@ struct StorageView: View {
     }
 
     @State private var tab = Tab.map
+    private let edition = EditionFeatures()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             PageHeader(
                 title: loc("Storage"),
-                subtitle: loc("See what takes space: a map of your disk, large files and duplicates.")
+                subtitle: edition.storageSubtitle
             ) {
                 Picker(loc("View"), selection: $tab) {
                     Text(loc("Space Map")).tag(Tab.map)
@@ -43,6 +44,7 @@ struct StorageView: View {
 /// folder to open it; the context menu offers Quick Look, Reveal, Ignore and Move to Trash.
 struct SpaceMapView: View {
     @Environment(SpaceMapModel.self) private var storageMap
+    private let edition = EditionFeatures()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -71,7 +73,7 @@ struct SpaceMapView: View {
 
     private var targetMenu: some View {
         Picker(
-            loc("Disk"),
+            edition.spaceMapTargetLabel,
             selection: Binding(
                 get: { storageMap.selectedSpaceMapTarget?.id ?? "" },
                 set: { storageMap.selectSpaceMapTarget($0) }

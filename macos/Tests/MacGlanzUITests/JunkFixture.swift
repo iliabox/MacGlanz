@@ -154,13 +154,17 @@ struct JunkFixture {
     var folderGrants: FolderGrantStore?
 
     func makeModel() throws -> AppModel {
+        AppModel(services: try makeServices())
+    }
+
+    func makeServices() throws -> AppServices {
         let fileSystem = MockFileStore()
         for item in items { fileSystem.addFile(PathMath.path(of: item.path), size: item.size) }
         let cleaner = Cleaner.testing(
             trash: trash, history: history, fileSystem: fileSystem, ignore: ignoreStore, homeDirectory: Self.home, audit: audit
         )
         let settings = ManagedPreferencesStore(base: preferences, managed: managed)
-        let services = AppServices(
+        return AppServices(
             cleaning: try cleaningModules(cleaner: cleaner),
             storage: storageModules(),
             applications: applicationsModules(),
@@ -173,7 +177,6 @@ struct JunkFixture {
             clock: MockClock(now),
             filePresenter: filePresenter
         )
-        return AppModel(services: services)
     }
 
     private func cleaningModules(cleaner: any Cleaning) throws -> CleaningModules {

@@ -59,6 +59,8 @@ folders you choose. It cannot manage other apps or run system tools.
 | What it reads | Your home folder; Full Disk Access is optional | Only the folders you choose |
 | Large and old files, space map, duplicates, similar photos | Yes | In the chosen folders |
 | Cloud storage usage | Yes | Where a chosen folder contains the cloud folders |
+| Remove the local copy of a cloud file | Yes | — |
+| Changes: what grew or shrank between scans | Yes | — |
 | Trash, History and Undo, activity log, ignore list, preview | Yes | Yes |
 | Shredder (off by default), scheduled scan while the app is open | Yes | Yes |
 | System junk, browser data, automatic cleaning, extra rules | Yes | — |

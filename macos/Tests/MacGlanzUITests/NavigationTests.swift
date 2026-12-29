@@ -211,8 +211,8 @@ final class AppStoreSectionsTests: XCTestCase {
     func testTheAppStoreEditionHidesWhatNeedsTheRealLibrary() {
         let shown = AppSection.visible(isMAS: true)
 
-        XCTAssertEqual(shown, [.smartScan, .storage, .cloud, .history, .changes, .settings])
-        for hidden in [AppSection.cleanup, .applications, .performance, .privacy] {
+        XCTAssertEqual(shown, [.smartScan, .storage, .cloud, .history, .settings])
+        for hidden in [AppSection.cleanup, .applications, .performance, .privacy, .changes] {
             XCTAssertFalse(shown.contains(hidden))
         }
     }
