@@ -10,9 +10,9 @@ MacGlanz has **no analytics, no telemetry, no accounts and no ads**, and it make
 
 | What | File or folder | How long |
 |---|---|---|
-| History of cleans: paths, sizes and where each item went in the Trash, for Undo | `history.json` | Until you delete it |
+| History of cleans: paths, sizes and where each item went in the Trash, for Undo | `history.json` | 90 days; older cleans are removed at the next clean |
 | Activity log: scans, cleans, Undo, settings changes and other actions, with file paths where they apply | `audit.jsonl` | 90 days; older entries are removed when the app starts |
-| Disk snapshots, saved after a Smart Scan for the Changes screen: paths and sizes of up to 100,000 largest files | `snapshots/` | The 30 newest, plus one a week for 12 more weeks |
+| Disk snapshots, saved after a Smart Scan for the Changes screen: paths and sizes of up to 100,000 largest files | `snapshots/` | The two newest, the last of each day for 30 days, then one a week for 12 weeks |
 | Ignored items: the paths you excluded | `ignore.json` | Until you remove them in Settings |
 | Settings, such as language and schedule | preferences | Until you delete them |
 
@@ -30,7 +30,7 @@ The files above are in `~/Library/Application Support/dev.aistra.macglanz/`, set
 
 | What | File or folder | How long |
 |---|---|---|
-| Scan reports saved by `macglanz-cli` and `macglanz-mcp` | `reports/` | Until you delete them |
+| Scan reports saved by `macglanz-cli` and `macglanz-mcp` | `reports/` | 90 days; older ones are removed when a new one is saved |
 | AI assistant requests, your answers and allowed policies | `mcp-pending.json`, `mcp-decisions.json`, `agent-policies.json` | A request until it is answered or replaced; the last 100 answers; policies until you revoke them |
 
 Full Disk Access is optional. It lets the app read caches and logs, and you can turn it off in System Settings → Privacy & Security → Full Disk Access. MacGlanz also reads browser data and the list of app permissions on your Mac to show them; this stays on your Mac.

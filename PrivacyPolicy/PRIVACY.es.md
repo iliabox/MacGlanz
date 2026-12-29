@@ -10,9 +10,9 @@ MacGlanz **no tiene analítica, telemetría, cuentas ni anuncios** y **no hace n
 
 | Qué | Archivo o carpeta | Cuánto tiempo |
 |---|---|---|
-| Historial de limpiezas: rutas, tamaños y lugar de cada elemento en la Papelera, para deshacer | `history.json` | Hasta que lo borres |
+| Historial de limpiezas: rutas, tamaños y lugar de cada elemento en la Papelera, para deshacer | `history.json` | 90 días; las limpiezas más antiguas se borran en la siguiente limpieza |
 | Registro de actividad: análisis, limpiezas, deshacer, cambios de ajustes y otras acciones, con rutas de archivos cuando corresponde | `audit.jsonl` | 90 días; las entradas más antiguas se eliminan al abrir la app |
-| Instantáneas del disco tras un análisis inteligente para la pantalla «Cambios»: rutas y tamaños de hasta 100 000 archivos más grandes | `snapshots/` | Las 30 más recientes y una por semana durante 12 semanas más |
+| Instantáneas del disco tras un análisis inteligente para la pantalla «Cambios»: rutas y tamaños de hasta 100 000 archivos más grandes | `snapshots/` | Las dos más recientes, la última de cada día durante 30 días y una por semana durante 12 semanas |
 | Exclusiones: las rutas que has excluido | `ignore.json` | Hasta que las quites en Ajustes |
 | Ajustes, como el idioma y la programación | preferencias | Hasta que los borres |
 
@@ -30,7 +30,7 @@ Los archivos anteriores están en `~/Library/Application Support/dev.aistra.macg
 
 | Qué | Archivo o carpeta | Cuánto tiempo |
 |---|---|---|
-| Informes de análisis guardados por `macglanz-cli` y `macglanz-mcp` | `reports/` | Hasta que los borres |
+| Informes de análisis guardados por `macglanz-cli` y `macglanz-mcp` | `reports/` | 90 días; los más antiguos se borran al guardar uno nuevo |
 | Solicitudes de asistentes de IA, tus respuestas y las políticas permitidas | `mcp-pending.json`, `mcp-decisions.json`, `agent-policies.json` | Una solicitud hasta que se responde o se sustituye; las 100 últimas respuestas; las políticas hasta que las revoques |
 
 El acceso total al disco es opcional. Permite a la app leer cachés y registros, y puedes desactivarlo en Ajustes del Sistema → Privacidad y seguridad → Acceso total al disco. MacGlanz también lee los datos de los navegadores y la lista de permisos de las apps de tu Mac para mostrarlos; todo queda en tu Mac.

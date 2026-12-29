@@ -24,9 +24,9 @@
   <h2>What is kept on your Mac, and for how long</h2>
   <table>
     <tr><th>What</th><th>File or folder</th><th>How long</th></tr>
-    <tr><td>History of cleans: paths, sizes and where each item went in the Trash, for Undo</td><td><code>history.json</code></td><td>Until you delete it</td></tr>
+    <tr><td>History of cleans: paths, sizes and where each item went in the Trash, for Undo</td><td><code>history.json</code></td><td>90 days; older cleans are removed at the next clean</td></tr>
     <tr><td>Activity log: scans, cleans, Undo, settings changes and other actions, with file paths where they apply</td><td><code>audit.jsonl</code></td><td>90 days; older entries are removed when the app starts</td></tr>
-    <tr><td>Disk snapshots, saved after a Smart Scan for the Changes screen: paths and sizes of up to 100,000 largest files</td><td><code>snapshots/</code></td><td>The 30 newest, plus one a week for 12 more weeks</td></tr>
+    <tr><td>Disk snapshots, saved after a Smart Scan for the Changes screen: paths and sizes of up to 100,000 largest files</td><td><code>snapshots/</code></td><td>The two newest, the last of each day for 30 days, then one a week for 12 weeks</td></tr>
     <tr><td>Ignored items: the paths you excluded</td><td><code>ignore.json</code></td><td>Until you remove them in Settings</td></tr>
     <tr><td>Settings, such as language and schedule</td><td>preferences</td><td>Until you delete them</td></tr>
   </table>
@@ -38,7 +38,7 @@
   <p>The files above are in <code>~/Library/Application Support/dev.aistra.macglanz/</code>, settings in <code>~/Library/Preferences/dev.aistra.macglanz.plist</code>.</p>
   <table>
     <tr><th>What</th><th>File or folder</th><th>How long</th></tr>
-    <tr><td>Scan reports saved by <code>macglanz-cli</code> and <code>macglanz-mcp</code></td><td><code>reports/</code></td><td>Until you delete them</td></tr>
+    <tr><td>Scan reports saved by <code>macglanz-cli</code> and <code>macglanz-mcp</code></td><td><code>reports/</code></td><td>90 days; older ones are removed when a new one is saved</td></tr>
     <tr><td>AI assistant requests, your answers and allowed policies</td><td><code>mcp-pending.json</code>, <code>mcp-decisions.json</code>, <code>agent-policies.json</code></td><td>A request until it is answered or replaced; the last 100 answers; policies until you revoke them</td></tr>
   </table>
   <p>Full Disk Access is optional. It lets the app read caches and logs, and you can turn it off in System Settings → Privacy &amp; Security → Full Disk Access. MacGlanz also reads browser data and the list of app permissions on your Mac to show them; this stays on your Mac.</p>

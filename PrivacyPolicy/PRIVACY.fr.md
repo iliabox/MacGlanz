@@ -10,9 +10,9 @@ MacGlanz n’a **ni analyse d’audience, ni télémétrie, ni compte, ni public
 
 | Quoi | Fichier ou dossier | Durée |
 |---|---|---|
-| Historique des nettoyages : chemins, tailles et emplacement dans la Corbeille, pour annuler | `history.json` | Jusqu’à ce que vous le supprimiez |
+| Historique des nettoyages : chemins, tailles et emplacement dans la Corbeille, pour annuler | `history.json` | 90 jours ; les nettoyages plus anciens sont supprimés au nettoyage suivant |
 | Journal d’activité : analyses, nettoyages, annulations, changements de réglages et autres actions, avec les chemins des fichiers le cas échéant | `audit.jsonl` | 90 jours ; les entrées plus anciennes sont supprimées au démarrage de l’app |
-| Instantanés du disque après une analyse intelligente pour l’écran « Modifications » : chemins et tailles d’au plus 100 000 plus gros fichiers | `snapshots/` | Les 30 plus récents, puis un par semaine pendant 12 semaines |
+| Instantanés du disque après une analyse intelligente pour l’écran « Modifications » : chemins et tailles d’au plus 100 000 plus gros fichiers | `snapshots/` | Les deux plus récents, le dernier de chaque jour pendant 30 jours, puis un par semaine pendant 12 semaines |
 | Exclusions : les chemins que vous avez exclus | `ignore.json` | Jusqu’à ce que vous les retiriez dans les réglages |
 | Réglages, comme la langue et la planification | préférences | Jusqu’à ce que vous les supprimiez |
 
@@ -30,7 +30,7 @@ Les fichiers ci-dessus sont dans `~/Library/Application Support/dev.aistra.macgl
 
 | Quoi | Fichier ou dossier | Durée |
 |---|---|---|
-| Rapports d’analyse enregistrés par `macglanz-cli` et `macglanz-mcp` | `reports/` | Jusqu’à ce que vous les supprimiez |
+| Rapports d’analyse enregistrés par `macglanz-cli` et `macglanz-mcp` | `reports/` | 90 jours ; les plus anciens sont supprimés quand un nouveau est enregistré |
 | Demandes d’assistants IA, vos réponses et les règles autorisées | `mcp-pending.json`, `mcp-decisions.json`, `agent-policies.json` | Une demande jusqu’à sa réponse ou son remplacement ; les 100 dernières réponses ; les règles jusqu’à leur révocation |
 
 L’accès complet au disque est facultatif. Il permet à l’app de lire les caches et les journaux ; vous pouvez le désactiver dans Réglages Système → Confidentialité et sécurité → Accès complet au disque. MacGlanz lit aussi les données des navigateurs et la liste des autorisations des apps de votre Mac pour les afficher ; tout reste sur votre Mac.

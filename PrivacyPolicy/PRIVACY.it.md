@@ -10,9 +10,9 @@ MacGlanz **non ha analisi, telemetria, account né pubblicità** e **non effettu
 
 | Cosa | File o cartella | Per quanto |
 |---|---|---|
-| Cronologia delle pulizie: percorsi, dimensioni e posizione nel Cestino, per annullare | `history.json` | Finché non la elimini |
+| Cronologia delle pulizie: percorsi, dimensioni e posizione nel Cestino, per annullare | `history.json` | 90 giorni; le pulizie più vecchie vengono rimosse alla pulizia successiva |
 | Registro attività: scansioni, pulizie, annullamenti, modifiche alle impostazioni e altre azioni, con i percorsi dei file quando serve | `audit.jsonl` | 90 giorni; le voci più vecchie vengono rimosse all’avvio dell’app |
-| Istantanee del disco dopo una scansione intelligente per la schermata «Modifiche»: percorsi e dimensioni di al massimo 100.000 file più grandi | `snapshots/` | Le 30 più recenti, poi una a settimana per altre 12 settimane |
+| Istantanee del disco dopo una scansione intelligente per la schermata «Modifiche»: percorsi e dimensioni di al massimo 100.000 file più grandi | `snapshots/` | Le due più recenti, l’ultima di ogni giorno per 30 giorni, poi una a settimana per 12 settimane |
 | Esclusioni: i percorsi che hai escluso | `ignore.json` | Finché non li rimuovi nelle impostazioni |
 | Impostazioni, come lingua e pianificazione | preferenze | Finché non le elimini |
 
@@ -30,7 +30,7 @@ I file sopra sono in `~/Library/Application Support/dev.aistra.macglanz/`, le im
 
 | Cosa | File o cartella | Per quanto |
 |---|---|---|
-| Rapporti di scansione salvati da `macglanz-cli` e `macglanz-mcp` | `reports/` | Finché non li elimini |
+| Rapporti di scansione salvati da `macglanz-cli` e `macglanz-mcp` | `reports/` | 90 giorni; i più vecchi vengono rimossi quando se ne salva uno nuovo |
 | Richieste degli assistenti IA, le tue risposte e le regole consentite | `mcp-pending.json`, `mcp-decisions.json`, `agent-policies.json` | Una richiesta finché non riceve risposta o viene sostituita; le ultime 100 risposte; le regole finché non le revochi |
 
 L’accesso completo al disco è facoltativo. Permette all’app di leggere cache e registri; puoi disattivarlo in Impostazioni di Sistema → Privacy e sicurezza → Accesso completo al disco. MacGlanz legge anche i dati dei browser e l’elenco dei permessi delle app sul tuo Mac per mostrarli; tutto resta sul Mac.
