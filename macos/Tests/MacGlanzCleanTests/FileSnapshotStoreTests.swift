@@ -78,4 +78,32 @@ final class FileSnapshotStoreTests: XCTestCase {
         try snapshotStore.prune(keeping: .default)
         XCTAssertTrue(try snapshotStore.snapshots().isEmpty)
     }
+
+    /// A snapshot file is written once and never changed, and reading a hundred thousand entries
+    /// takes a while: each file is read once, however often the screens ask.
+    func testEachSnapshotFileIsReadOnce() throws {
+        let store = MockFileStore()
+        try makeStore(store).save(snap(at: now))
+        let snapshotStore = makeStore(store)
+        XCTAssertEqual(try snapshotStore.snapshots(), [snap(at: now)])
+
+        let file = try XCTUnwrap(store.written.first?.url)
+        store.addFileData(file.path(percentEncoded: false), Data("not read again".utf8))
+
+        XCTAssertEqual(try snapshotStore.snapshots(), [snap(at: now)])
+        try snapshotStore.prune(keeping: .default)
+        XCTAssertEqual(try snapshotStore.snapshots(), [snap(at: now)])
+    }
+
+    /// What was removed from the folder is gone from the answer too.
+    func testARemovedSnapshotIsForgotten() throws {
+        let store = MockFileStore()
+        let snapshotStore = makeStore(store)
+        try snapshotStore.save(snap(at: now))
+        XCTAssertEqual(try snapshotStore.snapshots().count, 1)
+
+        try store.removeItem(at: try XCTUnwrap(store.written.first?.url))
+
+        XCTAssertTrue(try snapshotStore.snapshots().isEmpty)
+    }
 }
