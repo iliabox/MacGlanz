@@ -54,7 +54,7 @@ public struct ScanningServices: Sendable {
 /// Cleaning and putting back.
 public struct CleaningToolServices: Sendable {
     public let cleaner: any Cleaning
-    public let history: any HistoryStore
+    public let history: any HistoryReading
     /// What the managed config allows a clean to do (SPEC-022 REQ-SEC-07).
     public let restrictions: CleanRestrictions
     /// Measures an item again right before a policy clean (SPEC-022 REQ-SEC-06); nil keeps the plan's sizes.
@@ -66,7 +66,7 @@ public struct CleaningToolServices: Sendable {
 
     public init(
         cleaner: any Cleaning,
-        history: any HistoryStore,
+        history: any HistoryReading,
         restrictions: CleanRestrictions = .none,
         diskIndex: (any DiskIndexing)? = nil,
         activity: (any ActivityChecking)? = nil,

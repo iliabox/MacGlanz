@@ -7,7 +7,7 @@ import MacGlanzCore
 /// `macglanz-cli history` (SPEC-011 REQ-CLI-05): the same history as the app, newest first.
 struct HistoryCommand {
     struct Dependencies {
-        let history: any HistoryStore
+        let history: any HistoryReading
         let console: any Console
     }
 
@@ -43,7 +43,7 @@ struct HistoryCommand {
 struct UndoCommand {
     struct Dependencies {
         let cleaner: any Cleaning
-        let history: any HistoryStore
+        let history: any HistoryReading
         let console: any Console
     }
 

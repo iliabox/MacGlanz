@@ -175,7 +175,7 @@ struct HistoryTool: MCPTool {
         "history", "List past clean operations, newest first. Read-only."
     )
 
-    private let history: any HistoryStore
+    private let history: any HistoryReading
 
     init(_ context: ToolContext) {
         history = context.services.cleaning.history

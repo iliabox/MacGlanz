@@ -10,7 +10,7 @@ import Observation
 @Observable
 public final class HistoryModel {
     struct Dependencies {
-        let history: any HistoryStore
+        let history: any HistoryReading
         let cleaner: any Cleaning
     }
 

@@ -139,14 +139,21 @@ public protocol TrashService: Sendable {
     func restore(_ trashURL: URL, to destination: URL) throws -> URL
 }
 
-/// Where clean operations are recorded for undo (SPEC-004 §5).
-public protocol HistoryStore: Sendable {
-    func record(_ operation: CleanOperation) throws
+/// The clean history as it is read: the History screen, the CLI and the agent's tools.
+public protocol HistoryReading: Sendable {
     func operations() throws -> [CleanOperation]
     func operation(id: UUID) throws -> CleanOperation?
+}
+
+/// Writing the clean history: only what cleans and undoes does it.
+public protocol HistoryRecording: Sendable {
+    func record(_ operation: CleanOperation) throws
     /// Records that the operation was undone so it is never undone twice. An unknown id changes nothing.
     func markUndone(id: UUID, at date: Date) throws
 }
+
+/// Where clean operations are recorded for undo (SPEC-004 §5).
+public protocol HistoryStore: HistoryReading, HistoryRecording {}
 
 /// The Cleaner as the UI sees it (SPEC-001 §5).
 public protocol Cleaning: Sendable {

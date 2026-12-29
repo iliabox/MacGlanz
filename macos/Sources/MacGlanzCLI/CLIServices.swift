@@ -34,7 +34,7 @@ public struct CLIServices: Sendable {
 public struct CleaningServices: Sendable {
     public let modules: any ScanModuleProviding
     public let cleaner: any Cleaning
-    public let history: any HistoryStore
+    public let history: any HistoryReading
     /// Stored scan reports, so `clean --report <id>` works (SPEC-011 §10).
     public let reportStore: (any ReportStore)?
     /// What the managed config allows a clean to do (SPEC-022 REQ-SEC-07).
@@ -44,7 +44,7 @@ public struct CleaningServices: Sendable {
     public init(
         modules: any ScanModuleProviding,
         cleaner: any Cleaning,
-        history: any HistoryStore,
+        history: any HistoryReading,
         reportStore: (any ReportStore)? = nil,
         restrictions: CleanRestrictions,
         clock: any Clock = SystemClock()

@@ -7,7 +7,7 @@ import MacGlanzCore
 struct MCPResource: Sendable {
     let uri: String
     let name: String
-    let read: @Sendable (ToolRouter, any HistoryStore) async throws -> String
+    let read: @Sendable (ToolRouter, any HistoryReading) async throws -> String
 
     static let all: [MCPResource] = [
         MCPResource(uri: "macglanz://health", name: "Health") { router, _ in try await router.call("health", [:]) },

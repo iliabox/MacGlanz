@@ -10,7 +10,7 @@ public struct CleaningModules: Sendable {
     public let cleaner: any Cleaning
     public let junkRules: RuleSet
     /// Read by the History screen; the Cleaner writes to the same store.
-    public let history: any HistoryStore
+    public let history: any HistoryReading
     /// What the managed config allows an automatic clean to take (SPEC-022 REQ-SEC-07).
     public let restrictions: CleanRestrictions
     /// The user's ignore list; scanners and the Cleaner read the same store.
@@ -25,7 +25,7 @@ public struct CleaningModules: Sendable {
         smartScanner: any Scanning,
         cleaner: any Cleaning,
         junkRules: RuleSet,
-        history: any HistoryStore,
+        history: any HistoryReading,
         restrictions: CleanRestrictions = .none,
         ignoreStore: any IgnoreListStore,
         shredder: any FileShredding,

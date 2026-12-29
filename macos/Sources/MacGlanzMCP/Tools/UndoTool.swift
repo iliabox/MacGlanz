@@ -14,7 +14,7 @@ struct UndoTool: MCPTool {
     )
 
     private let cleaner: any Cleaning
-    private let history: any HistoryStore
+    private let history: any HistoryReading
     private let gate: ConfirmationGate
     private let audit: any AuditLogging
     private let homeDirectory: URL
