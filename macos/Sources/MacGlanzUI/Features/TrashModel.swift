@@ -53,6 +53,12 @@ public final class TrashModel {
         Task { await refreshTrashSize() }
     }
 
+    /// The window's periodic check. Measuring walks the whole Trash, so it waits while another app
+    /// is in front; coming back re-checks at once (`startActivationWatcher`).
+    public func recheckWhileInUse(appIsActive: Bool) {
+        if appIsActive { recheckTrash() }
+    }
+
     /// Watches app activation: coming back from Finder (where the Trash is emptied and files on
     /// disk change) re-checks the Trash and re-reads disk usage, so neither goes stale.
     public func startActivationWatcher() {

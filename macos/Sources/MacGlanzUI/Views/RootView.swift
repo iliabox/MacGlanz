@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import AppKit
 import SwiftUI
 
 /// The main window: sidebar + detail (REQ-UI-01/02), onboarding and confirmations.
@@ -69,7 +70,7 @@ public struct RootView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(30))
                 await model.disk.refreshDiskUsage()
-                model.trash.recheckTrash()
+                model.trash.recheckWhileInUse(appIsActive: NSApp.isActive)
             }
         }
     }

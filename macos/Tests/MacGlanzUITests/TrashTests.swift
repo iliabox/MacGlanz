@@ -11,6 +11,19 @@ import XCTest
 /// size and opens the Trash in Finder, where macOS empties it.
 @MainActor
 final class TrashTests: XCTestCase {
+    /// The window looks at the Trash again every 30 seconds, which walks all of it. While another
+    /// app is in front nobody is looking, and coming back re-checks at once.
+    func testThePeriodicCheckLeavesTheTrashAloneWhileAnotherAppIsInFront() throws {
+        let model = try JunkFixture().makeModel()
+        let revision = model.trash.trashRevision
+
+        model.trash.recheckWhileInUse(appIsActive: false)
+        XCTAssertEqual(model.trash.trashRevision, revision)
+
+        model.trash.recheckWhileInUse(appIsActive: true)
+        XCTAssertGreaterThan(model.trash.trashRevision, revision)
+    }
+
     func testScanShowsTheTrashSize() async throws {
         let fixture = JunkFixture(trashSize: 7_000)
         let model = try fixture.makeModel()
