@@ -20,14 +20,14 @@ final class HistoryTests: XCTestCase {
         )
     }
 
-    func testHistoryListsPastCleansNewestFirst() throws {
+    func testHistoryListsPastCleansNewestFirst() async throws {
         let fixture = JunkFixture()
         try fixture.history.record(operation(at: 1_000, size: 10))
         try fixture.history.record(operation(at: 3_000, size: 30))
         try fixture.history.record(operation(at: 2_000, size: 20))
         let model = try fixture.makeModel()
 
-        model.pastCleans.loadHistory()
+        await model.pastCleans.loadHistory()
 
         XCTAssertEqual(model.pastCleans.history.map(\.freedBytes), [30, 20, 10])
         XCTAssertTrue(model.pastCleans.history.allSatisfy(model.pastCleans.canUndo))
@@ -78,11 +78,11 @@ final class HistoryTests: XCTestCase {
         XCTAssertFalse(model.pastCleans.canUndo(empty))
     }
 
-    func testUndoDisappearsOnceTheTrashIsEmptied() throws {
+    func testUndoDisappearsOnceTheTrashIsEmptied() async throws {
         let fixture = JunkFixture()
         try fixture.history.record(operation(at: 1_000, size: 10))
         let model = try fixture.makeModel()
-        model.pastCleans.loadHistory()
+        await model.pastCleans.loadHistory()
         let recorded = try XCTUnwrap(model.pastCleans.history.first)
 
         XCTAssertTrue(model.pastCleans.canUndo(recorded))
@@ -90,11 +90,11 @@ final class HistoryTests: XCTestCase {
         XCTAssertFalse(model.pastCleans.canUndo(recorded), "an emptied Trash leaves nothing to put back")
     }
 
-    func testRecheckTrashBumpsTheRevisionSoViewsReevaluate() throws {
+    func testRecheckTrashBumpsTheRevisionSoViewsReevaluate() async throws {
         let fixture = JunkFixture()
         try fixture.history.record(operation(at: 1_000, size: 10))
         let model = try fixture.makeModel()
-        model.pastCleans.loadHistory()
+        await model.pastCleans.loadHistory()
         let revision = model.trash.trashRevision
 
         fixture.trashInspector.empty()

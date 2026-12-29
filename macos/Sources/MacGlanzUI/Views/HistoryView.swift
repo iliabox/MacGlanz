@@ -46,7 +46,11 @@ struct HistoryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if pastCleans.history.isEmpty {
+                if pastCleans.isLoading && pastCleans.history.isEmpty {
+                    ProgressView(loc("Reading the history…"))
+                        .frame(maxWidth: .infinity)
+                        .card()
+                } else if pastCleans.history.isEmpty {
                     ContentUnavailableView {
                         Label(loc("No cleans yet"), systemImage: AppSection.history.symbol)
                     } description: {
@@ -72,7 +76,7 @@ struct HistoryView: View {
                 }
             }
         }
-        .onAppear { pastCleans.loadHistory() }
+        .task { await pastCleans.loadHistory() }
     }
 }
 
@@ -97,7 +101,9 @@ struct HistoryRow: View {
             Text(operation.freedBytes.byteString)
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
-            if pastCleans.canUndo(operation) {
+            if pastCleans.undoing == operation.id {
+                BusyLine(title: loc("Putting back…"))
+            } else if pastCleans.canUndo(operation) {
                 Button(loc("Undo")) { pastCleans.startUndo(operation.id) }
                     .buttonStyle(.glass)
             }

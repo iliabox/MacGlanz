@@ -68,10 +68,10 @@ final class ActivityTests: XCTestCase {
         let model = try fixture.makeModel()
         await model.activityLog.loadActivity()
 
-        model.activityLog.verifyActivityLog()
+        await model.activityLog.verifyActivityLog()
         XCTAssertEqual(model.activityLog.activityVerification, .valid(lines: 1))
 
-        let exported = try JSONDecoder().decode([JSONValue].self, from: model.activityLog.activityExport())
+        let exported = try JSONDecoder().decode([JSONValue].self, from: await model.activityLog.activityExport())
         XCTAssertEqual(exported.first?["event"]?.stringValue, "undo")
         XCTAssertEqual(exported.first?["details"]?.objectValue?["restored"]?.stringValue, "2")
     }
@@ -82,7 +82,7 @@ final class ActivityTests: XCTestCase {
         let model = try fixture.makeModel()
         await model.activityLog.loadActivity()
 
-        let pdf = model.activityLog.activityPDFExport()
+        let pdf = await model.activityLog.activityPDFExport()
 
         XCTAssertEqual(pdf, fixture.auditRenderer.pdfBytes, "the model renders through the injected port")
         guard let document = fixture.auditRenderer.rendered.first else {

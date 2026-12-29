@@ -174,3 +174,18 @@ struct SymbolTile: View {
             .accessibilityHidden(true)
     }
 }
+
+/// A small spinner with what is being done, next to the button that started it.
+struct BusyLine: View {
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text(title)
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .combine)
+    }
+}

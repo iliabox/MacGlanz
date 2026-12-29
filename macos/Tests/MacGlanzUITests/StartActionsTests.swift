@@ -73,10 +73,10 @@ final class StartActionsTests: XCTestCase {
         XCTAssertEqual(fixture.filePresenter.revealed, [[Self.log.path]])
     }
 
-    func testAHistoryThatCannotBeReadIsAWarningNotACrash() throws {
+    func testAHistoryThatCannotBeReadIsAWarningNotACrash() async throws {
         let model = try JunkFixture(history: UnreadableHistory()).makeModel()
 
-        model.pastCleans.loadHistory()
+        await model.pastCleans.loadHistory()
 
         XCTAssertEqual(model.scanWarnings, ["History could not be read."])
     }

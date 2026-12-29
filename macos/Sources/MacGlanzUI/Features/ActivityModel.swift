@@ -25,6 +25,9 @@ public final class ActivityModel {
     public var activityFilter: AuditEventType?
     public var activitySearch = ""
     public internal(set) var activityVerification: AuditVerification?
+    public internal(set) var isLoading = false
+    public internal(set) var isVerifying = false
+    public internal(set) var isExporting = false
     private let dependencies: Dependencies?
 
     init(_ dependencies: Dependencies?) {
@@ -34,8 +37,9 @@ public final class ActivityModel {
     /// Reads the log off the main thread.
     public func loadActivity() async {
         guard let log = dependencies?.audit else { return }
-        let events = await Task.detached { (try? log.events()) ?? [] }.value
-        activity = events.sorted { $0.time > $1.time }
+        isLoading = true
+        defer { isLoading = false }
+        activity = await Task.detached { ((try? log.events()) ?? []).sorted { $0.time > $1.time } }.value
     }
 
     public var visibleActivity: [AuditEvent] {
@@ -48,13 +52,41 @@ public final class ActivityModel {
     }
 
     /// Checks that no line was edited (REQ-AUD-07).
-    public func verifyActivityLog() {
-        activityVerification = dependencies?.audit.verify()
+    public func verifyActivityLog() async {
+        guard let log = dependencies?.audit, !isVerifying else { return }
+        isVerifying = true
+        defer { isVerifying = false }
+        activityVerification = await Task.detached { log.verify() }.value
     }
 
-    /// The visible events as a JSON array, for support or records (REQ-AUD-04).
-    public func activityExport() -> Data {
-        let entries = visibleActivity.map { event in
+    /// Whether a PDF can be made at all: previews have no renderer.
+    public var canExportPDF: Bool { dependencies?.renderer != nil }
+
+    /// The visible events as a JSON array, for support or records (REQ-AUD-04). Encoded off the main
+    /// thread, and only when asked for: a long log takes a while.
+    public func activityExport() async -> Data {
+        let events = visibleActivity
+        isExporting = true
+        defer { isExporting = false }
+        return await Task.detached { Self.json(events) }.value
+    }
+
+    /// The audit report as PDF bytes (REQ-AUD-05): app version, rules fingerprint and the visible
+    /// events. Empty when no renderer is wired (previews, tests without a fake).
+    public func activityPDFExport() async -> Data {
+        guard let dependencies, let renderer = dependencies.renderer else { return Data() }
+        let document = AuditReportDocument(
+            appName: "MacGlanz", appVersion: dependencies.appVersion,
+            rulesSummary: Self.rulesSummary(dependencies.rules),
+            generatedAt: dependencies.clock.now(), events: visibleActivity
+        )
+        isExporting = true
+        defer { isExporting = false }
+        return await Task.detached { (try? renderer.renderPDF(document)) ?? Data() }.value
+    }
+
+    private nonisolated static func json(_ events: [AuditEvent]) -> Data {
+        let entries = events.map { event in
             ActivityExportEntry(
                 timestamp: event.time.formatted(.iso8601), event: event.type.rawValue,
                 actor: event.actor.rawValue, details: event.details
@@ -63,18 +95,6 @@ public final class ActivityModel {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return (try? encoder.encode(entries)) ?? Data()
-    }
-
-    /// The audit report as PDF bytes (REQ-AUD-05): app version, rules fingerprint and the visible
-    /// events. Empty when no renderer is wired (previews, tests without a fake).
-    public func activityPDFExport() -> Data {
-        guard let dependencies, let renderer = dependencies.renderer else { return Data() }
-        let document = AuditReportDocument(
-            appName: "MacGlanz", appVersion: dependencies.appVersion,
-            rulesSummary: Self.rulesSummary(dependencies.rules),
-            generatedAt: dependencies.clock.now(), events: visibleActivity
-        )
-        return (try? renderer.renderPDF(document)) ?? Data()
     }
 
     /// "N rules (id, id, …)" — the rules fingerprint printed into the report (REQ-AUD-05).

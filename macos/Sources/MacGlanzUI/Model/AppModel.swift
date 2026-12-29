@@ -101,7 +101,7 @@ public final class AppModel {
         trash.didReturn = { [weak self] in await self?.disk.refreshDiskUsage() }
         pastCleans.didUndo = { [weak self] id, failures in await self?.didUndo(id, failures: failures) }
         session.didClean = { [weak self] operation in
-            self?.finishCleaning(operation)
+            await self?.finishCleaning(operation)
             await self?.trash.refreshTrashSize()
         }
     }

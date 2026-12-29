@@ -16,6 +16,10 @@ public final class HistoryModel {
 
     /// Past clean operations, newest first.
     public internal(set) var history: [CleanOperation] = []
+    /// The history file is being read: it can hold many thousand items.
+    public internal(set) var isLoading = false
+    /// The operation an undo is putting back now.
+    public internal(set) var undoing: CleanOperation.ID?
     /// Runs after an undo, with the number of files that could not be put back.
     @ObservationIgnored var didUndo: @MainActor (CleanOperation.ID, Int) async -> Void = { _, _ in }
     private let session: CleanSession
@@ -29,12 +33,17 @@ public final class HistoryModel {
     }
 
     /// Reads the history again. A history that cannot be read shows as a warning, not a crash.
-    public func loadHistory() {
+    public func loadHistory() async {
         guard let dependencies else { return }
+        isLoading = true
+        defer { isLoading = false }
+        let reader = dependencies.history
         do {
-            history = try dependencies.history.operations()
-                .filter { !$0.dryRun }
-                .sorted { $0.startedAt > $1.startedAt }
+            history = try await Task.detached {
+                try reader.operations()
+                    .filter { !$0.dryRun }
+                    .sorted { $0.startedAt > $1.startedAt }
+            }.value
         } catch {
             session.warnings.append(loc("History could not be read."))
         }
@@ -45,7 +54,7 @@ public final class HistoryModel {
         // Reading trashRevision ties the button to Trash re-checks: when the Trash is
         // emptied in Finder, recheckTrash() bumps it and the Undo disappears.
         _ = trash.trashRevision
-        return operation.isUndoable && !session.isCleaning && stillInTrash(operation)
+        return operation.isUndoable && undoing == nil && !session.isCleaning && stillInTrash(operation)
     }
 
     /// Undo is offered only while at least one moved item is still in the Trash; emptying the
@@ -67,8 +76,10 @@ public final class HistoryModel {
         guard let dependencies, let operation = history.first(where: { $0.id == operationID }), canUndo(operation) else {
             return
         }
+        undoing = operationID
+        defer { undoing = nil }
         let results = await dependencies.cleaner.undo(operation)
-        loadHistory()
+        await loadHistory()
         await didUndo(operationID, results.filter { $0.error != nil }.count)
     }
 }

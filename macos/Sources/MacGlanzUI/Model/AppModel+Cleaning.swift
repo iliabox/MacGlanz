@@ -21,7 +21,7 @@ extension AppModel {
         guard let dependencies, case .finished(let operation) = cleanPhase else { return }
         let results = await dependencies.cleaner.undo(operation)
         session.phase = .undone(failures: results.filter { $0.error != nil }.count)
-        pastCleans.loadHistory()
+        await pastCleans.loadHistory()
         await smartScan.scan()
         for feature in listings { await feature.itemsRestored() }
     }
@@ -37,13 +37,13 @@ extension AppModel {
         await disk.refreshDiskUsage()
     }
 
-    func finishCleaning(_ operation: CleanOperation) {
+    func finishCleaning(_ operation: CleanOperation) async {
         removeFromLists(operation.movedResults.map(\.originalPath))
         cleanup.forget(operation.movedResults.map(\.itemID))
         // A clean from any screen leaves Smart Scan showing what is left, even before a scan.
         smartScan.showRemaining()
         session.phase = .finished(operation)
-        pastCleans.loadHistory()
+        await pastCleans.loadHistory()
         Task { await disk.refreshDiskUsage() }
     }
 

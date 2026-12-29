@@ -11,6 +11,8 @@ struct ActivityView: View {
     @Environment(ActivityModel.self) private var activityLog
     @State private var isExporting = false
     @State private var isExportingPDF = false
+    /// The bytes being saved, made when the button is pressed.
+    @State private var export = Data()
 
     var body: some View {
         @Bindable var activityLog = self.activityLog
@@ -27,19 +29,41 @@ struct ActivityView: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: 240)
                 Spacer()
-                Button(loc("Verify Log"), systemImage: "checkmark.shield") { activityLog.verifyActivityLog() }
-                    .buttonStyle(.glass)
-                Button(loc("Export…"), systemImage: "square.and.arrow.up") { isExporting = true }
-                    .buttonStyle(.glass)
-                    .disabled(activityLog.visibleActivity.isEmpty)
-                Button(loc("Export PDF…"), systemImage: "doc.richtext") { isExportingPDF = true }
-                    .buttonStyle(.glass)
-                    .disabled(activityLog.visibleActivity.isEmpty || activityLog.activityPDFExport().isEmpty)
+                Button(loc("Verify Log"), systemImage: "checkmark.shield") {
+                    Task { await activityLog.verifyActivityLog() }
+                }
+                .buttonStyle(.glass)
+                .disabled(activityLog.isVerifying)
+                Button(loc("Export…"), systemImage: "square.and.arrow.up") {
+                    Task {
+                        export = await activityLog.activityExport()
+                        isExporting = true
+                    }
+                }
+                .buttonStyle(.glass)
+                .disabled(activityLog.visibleActivity.isEmpty || activityLog.isExporting)
+                Button(loc("Export PDF…"), systemImage: "doc.richtext") {
+                    Task {
+                        export = await activityLog.activityPDFExport()
+                        isExportingPDF = true
+                    }
+                }
+                .buttonStyle(.glass)
+                .disabled(activityLog.visibleActivity.isEmpty || !activityLog.canExportPDF || activityLog.isExporting)
+            }
+            if activityLog.isVerifying {
+                BusyLine(title: loc("Checking the log…"))
+            }
+            if activityLog.isExporting {
+                BusyLine(title: loc("Preparing the file…"))
             }
             if let verification = activityLog.activityVerification {
                 verificationLabel(verification)
             }
-            if activityLog.visibleActivity.isEmpty {
+            if activityLog.isLoading && activityLog.activity.isEmpty {
+                ProgressView(loc("Reading the activity log…"))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if activityLog.visibleActivity.isEmpty {
                 ContentUnavailableView(loc("No activity yet"), systemImage: "list.bullet.rectangle")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -53,11 +77,11 @@ struct ActivityView: View {
         }
         .task { await activityLog.loadActivity() }
         .fileExporter(
-            isPresented: $isExporting, document: JSONExport(data: activityLog.activityExport()),
+            isPresented: $isExporting, document: JSONExport(data: export),
             contentType: .json, defaultFilename: "MacGlanz Activity"
         ) { _ in }
         .fileExporter(
-            isPresented: $isExportingPDF, document: PDFExport(data: activityLog.activityPDFExport()),
+            isPresented: $isExportingPDF, document: PDFExport(data: export),
             contentType: .pdf, defaultFilename: "MacGlanz Audit Report"
         ) { _ in }
     }
