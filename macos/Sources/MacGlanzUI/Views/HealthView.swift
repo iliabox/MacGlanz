@@ -63,7 +63,7 @@ struct HealthView: View {
     private func smartCard(_ smart: DiskSmartStatus?) -> some View {
         HealthCard(
             title: loc("Disk SMART"), symbol: "checkmark.shield",
-            value: smart?.health ?? loc("Not reported by this disk"),
+            value: smart.map { SystemTexts.smartVerdict($0.health) } ?? loc("Not reported by this disk"),
             detail: nil, fraction: nil
         )
     }

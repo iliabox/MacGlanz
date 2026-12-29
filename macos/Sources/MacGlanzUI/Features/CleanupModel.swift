@@ -80,7 +80,7 @@ public final class CleanupModel: ItemListingFeature {
                     displayPath: displayPath(of: item.path),
                     size: item.size,
                     ruleID: item.ruleID,
-                    ruleSummary: item.ruleID.flatMap { summaries[$0] },
+                    ruleSummary: item.ruleID.flatMap { summaries[$0] }.map(SystemTexts.ruleSummary),
                     isIncluded: isJunkItemIncluded(item.id),
                     skipReason: item.skipReason
                 )
