@@ -64,17 +64,18 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
             let found = walk.workers.run { collect(WalkLocation(root: root), depth: 0, walk: walk) }
             candidates += found.filter { $0.size >= minSize && seen.insert($0.path).inserted }
         }
-        for candidate in candidates {
-            if Task.isCancelled { break }
-            if flags.isOnlineOnly(candidate.url) {
-                // Never downloaded, never compared (REQ-PHO-07).
-                placeholders.append(SimilarPhoto(
-                    path: candidate.path, size: candidate.size, width: 0, height: 0, hash: "", iCloudPlaceholder: true
-                ))
-            } else if let photo = photo(candidate) {
-                photos.append(photo)
-            } else {
-                warnings.append("Skipped \(candidate.path): unsupported or corrupt image")
+        // Decoding is nearly all of the search, so several photos are read at once.
+        let images = candidates
+        let read = walk.workers.run {
+            walk.workers.map(images, atDepth: 0) { candidate in
+                walk.workers.isCancelled ? nil : reading(candidate)
+            }
+        }
+        for case let reading? in read {
+            switch reading {
+            case let .photo(photo): photos.append(photo)
+            case let .placeholder(photo): placeholders.append(photo)
+            case let .unreadable(path): warnings.append("Skipped \(path): unsupported or corrupt image")
             }
         }
         let groups = group(photos)
@@ -100,17 +101,29 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
             .map { SimilarPhotoGroup(hash: $0[0].hash, photos: $0) }
     }
 
-    /// The decoded and hashed photo; nil when it cannot be decoded.
-    private func photo(_ candidate: Candidate) -> SimilarPhoto? {
-        guard let buffer = pixels.pixels(of: candidate.url) else { return nil }
+    private enum Reading: Sendable {
+        case photo(SimilarPhoto)
+        case placeholder(SimilarPhoto)
+        case unreadable(path: String)
+    }
+
+    /// Decodes and hashes one photo, unless its content is not on this disk.
+    private func reading(_ candidate: Candidate) -> Reading {
+        if flags.isOnlineOnly(candidate.url) {
+            // Never downloaded, never compared (REQ-PHO-07).
+            return .placeholder(SimilarPhoto(
+                path: candidate.path, size: candidate.size, width: 0, height: 0, hash: "", iCloudPlaceholder: true
+            ))
+        }
+        guard let buffer = pixels.pixels(of: candidate.url) else { return .unreadable(path: candidate.path) }
         let hash = algorithm == .phash
             ? ImageHashing.phash(buffer.pixels, width: buffer.width, height: buffer.height)
             : ImageHashing.dhash(buffer.pixels, width: buffer.width, height: buffer.height)
-        return SimilarPhoto(
+        return .photo(SimilarPhoto(
             path: candidate.path, size: candidate.size, width: buffer.width, height: buffer.height,
             hash: String(hash, radix: 16), iCloudPlaceholder: false,
             livePhotoCompanion: candidate.hasMovie ? livePhotoCompanion(of: candidate.url) : nil
-        )
+        ))
     }
 
     /// The `.mov` sibling of a Live Photo image, when present (kept together, REQ-PHO-06).

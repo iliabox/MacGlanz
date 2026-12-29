@@ -214,33 +214,6 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertTrue(pixels.readPaths.isEmpty)
     }
 
-    func testACancelledSearchDecodesNothingMore() async {
-        let store = MockFileStore()
-        for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name).jpg", size: 1_000_000) }
-        let pixels = FakePixels([:], onRead: { withUnsafeCurrentTask { $0?.cancel() } })
-        let finder = finder(store, pixels)
-
-        let task = Task { await finder.find(roots: [], minSize: 1) }
-        let result = await task.value
-
-        XCTAssertEqual(pixels.readPaths, ["/Users/test/Pictures/a.jpg"])
-        XCTAssertEqual(result, SimilarPhotoResult(), "half a search is not a result")
-    }
-
-    func testACancelledSearchStopsWalking() async {
-        let store = MockFileStore()
-        for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name)/notes.txt", size: 1) }
-        let running = RunningTask()
-        let fileSystem = CancellingFileSystem(base: store, onList: { running.cancel() })
-        let finder = SimilarPhotoFinder(
-            fileSystem: fileSystem, pixels: FakePixels([:]), flags: FakeFlags(), ignore: IgnoreList(), homeDirectory: home
-        )
-
-        await running.run { _ = await finder.find(roots: [], minSize: 1) }
-
-        XCTAssertEqual(fileSystem.listings, 1)
-    }
-
     /// A 9×8 picture whose dHash is `hash`: each pixel darker than the one before where the bit is set.
     private func picture(hash: UInt64) -> PixelBuffer {
         var pixels: [UInt8] = []
@@ -363,6 +336,40 @@ final class SimilarPhotoFinderTests: XCTestCase {
 
         let asRoot = await finder.find(roots: [URL(filePath: library)], minSize: 1)
         XCTAssertEqual(asRoot, SimilarPhotoResult(), "not even when asked for by name")
+    }
+}
+
+extension SimilarPhotoFinderTests {
+    func testACancelledSearchDecodesNothingMore() async {
+        let store = MockFileStore()
+        for index in 100..<200 { store.addFile("/Users/test/Pictures/\(index).jpg", size: 1_000_000) }
+        let running = RunningTask()
+        let pixels = FakePixels([:], onRead: { running.cancel() })
+        let finder = finder(store, pixels)
+        let result = Mutex<SimilarPhotoResult?>(nil)
+
+        await running.run {
+            let found = await finder.find(roots: [], minSize: 1)
+            result.withLock { $0 = found }
+        }
+
+        // Each thread may have been inside a photo of its own when the first one was cancelled.
+        XCTAssertLessThanOrEqual(pixels.readPaths.count, ProcessInfo.processInfo.activeProcessorCount)
+        XCTAssertEqual(result.withLock { $0 }, SimilarPhotoResult(), "half a search is not a result")
+    }
+
+    func testACancelledSearchStopsWalking() async {
+        let store = MockFileStore()
+        for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name)/notes.txt", size: 1) }
+        let running = RunningTask()
+        let fileSystem = CancellingFileSystem(base: store, onList: { running.cancel() })
+        let finder = SimilarPhotoFinder(
+            fileSystem: fileSystem, pixels: FakePixels([:]), flags: FakeFlags(), ignore: IgnoreList(), homeDirectory: home
+        )
+
+        await running.run { _ = await finder.find(roots: [], minSize: 1) }
+
+        XCTAssertEqual(fileSystem.listings, 1)
     }
 }
 
