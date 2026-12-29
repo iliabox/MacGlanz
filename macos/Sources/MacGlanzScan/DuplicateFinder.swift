@@ -47,30 +47,35 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     public func findDuplicates(
         _ context: ScanContext, progress: @escaping @Sendable (Double) -> Void = { _ in }
     ) async -> DuplicateResult {
-        var walk = Walk(ignore: ignoreSource.current, minSize: max(1, context.minSize > 0 ? context.minSize : minSize))
+        let walk = Walk(
+            ignore: ignoreSource.current, minSize: max(1, context.minSize > 0 ? context.minSize : minSize),
+            excluded: excluded.map { PathMath.path(of: $0) },
+            checker: ProtectedPaths.Checker(homeDirectory: homeDirectory), workers: ParallelWalk()
+        )
+        var found = Found()
         for root in context.roots.isEmpty ? roots : context.roots {
-            collect(root, depth: 0, walk: &walk)
+            found.add(walk.workers.run { collect(WalkLocation(root: root), depth: 0, walk: walk) })
         }
-        let sameSize = Self.repeatingSizes(distinctFiles(Self.repeatingSizes(walk.files)))
+        let sameSize = Self.repeatingSizes(distinctFiles(Self.repeatingSizes(found.files)))
         var hashed: [GroupKey: [Candidate]] = [:]
-        let alike = sameEnds(sameSize, warnings: &walk.warnings)
+        let alike = sameEnds(sameSize, warnings: &found.warnings)
         for (offset, file) in alike.enumerated() {
             if Task.isCancelled { break }
             do {
                 hashed[GroupKey(size: file.size, hash: try hasher.hash(file.path)), default: []].append(file)
             } catch {
-                walk.warnings.append(Self.unreadable(file, error))
+                found.warnings.append(Self.unreadable(file, error))
             }
             progress(Double(offset + 1) / Double(alike.count))
         }
         progress(1)
         let groups = hashed.compactMap { key, files -> DuplicateGroup? in
-            let sorted = files.sorted { ($1.names, PathMath.path(of: $0.path)) < ($0.names, PathMath.path(of: $1.path)) }.map(\.path)
+            let sorted = files.sorted { ($1.names, $0.text) < ($0.names, $1.text) }.map(\.path)
             guard let original = sorted.first, sorted.count > 1 else { return nil }
             return DuplicateGroup(hash: key.hash, size: key.size, original: original, copies: Array(sorted.dropFirst()))
         }
         .sorted { ($0.reclaimableBytes, $1.hash) > ($1.reclaimableBytes, $0.hash) }
-        return DuplicateResult(groups: groups, warnings: walk.warnings)
+        return DuplicateResult(groups: groups, warnings: found.warnings)
     }
 
     /// Every copy as an item; the originals are never in the report.
@@ -90,8 +95,10 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         let hash: String
     }
 
-    private struct Candidate {
+    private struct Candidate: Sendable {
         let path: URL
+        /// `PathMath.path(of:)`, which asks the disk and so is asked only once.
+        let text: String
         let size: Int64
         /// Bytes of content. `size` is rounded to whole blocks, so files of different lengths share it.
         let length: Int64
@@ -117,7 +124,7 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     }
 
     private static func unreadable(_ file: Candidate, _ error: any Error) -> String {
-        "Could not read \(PathMath.path(of: file.path)): \(String(describing: error))"
+        "Could not read \(file.text): \(String(describing: error))"
     }
 
     private struct Ends: Hashable {
@@ -139,7 +146,7 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     private func distinctFiles(_ files: [Candidate]) -> [Candidate] {
         var found: [FileIdentity: Int] = [:]
         var distinct: [Candidate] = []
-        for file in files.sorted(by: { PathMath.path(of: $0.path) < PathMath.path(of: $1.path) }) {
+        for file in files.sorted(by: { $0.text < $1.text }) {
             if Task.isCancelled { break }
             if let identity = fileSystem.identityOrNil(of: file.path) {
                 if let index = found[identity] {
@@ -153,43 +160,64 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         return distinct
     }
 
-    private struct Walk {
+    private struct Walk: Sendable {
         let ignore: IgnoreList
         let minSize: Int64
-        var files: [Candidate] = []
-        var warnings: [String] = []
+        let excluded: [String]
+        let checker: ProtectedPaths.Checker
+        let workers: ParallelWalk
     }
 
-    private func collect(_ path: URL, depth: Int, walk: inout Walk) {
-        guard depth < Self.maxDepth, !Task.isCancelled, canEnter(path, ignore: walk.ignore),
-              let attributes = try? fileSystem.attributes(of: path) else { return }
-        switch attributes.kind {
-        case .file:
-            guard attributes.size >= walk.minSize, !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
-            walk.files.append(Candidate(path: path, size: attributes.size, length: attributes.logicalSize))
-        case .directory where LargeOldFilesScanner.isPackage(path):
-            return
-        case .directory:
-            do {
-                let isTop = PathMath.path(of: path) == "/"
-                for child in try fileSystem.contentsOfDirectory(at: path) {
-                    if isTop, DiskIndex.magicFolders.contains(PathMath.path(of: child)) { continue }
-                    collect(child, depth: depth + 1, walk: &walk)
-                }
-            } catch MacGlanzError.notFound {
-                return
-            } catch {
-                walk.warnings.append("Could not read \(PathMath.path(of: path)): \(String(describing: error))")
-            }
-        case .symbolicLink, .other:
-            return
+    /// What one entry and everything below it gave.
+    private struct Found: Sendable {
+        var files: [Candidate] = []
+        var warnings: [String] = []
+
+        mutating func add(_ other: Found) {
+            files += other.files
+            warnings += other.warnings
         }
     }
 
-    private func canEnter(_ path: URL, ignore: IgnoreList) -> Bool {
-        !excluded.contains { PathMath.isSameOrDescendant(path, of: $0) }
-            && ProtectedPaths.canEnter(path, homeDirectory: homeDirectory)
-            && !ignore.isIgnored(path: path)
-            && !PathMath.isInTrash(path)
+    private func collect(_ location: WalkLocation, depth: Int, walk: Walk) -> Found {
+        let path = location.url
+        var found = Found()
+        guard depth < Self.maxDepth, !walk.workers.isCancelled, canEnter(location, walk: walk),
+              let attributes = try? fileSystem.attributes(of: path) else { return found }
+        switch attributes.kind {
+        case .file:
+            guard attributes.size >= walk.minSize, !walk.checker.isProtected(location) else { return found }
+            found.files.append(
+                Candidate(path: path, text: location.path, size: attributes.size, length: attributes.logicalSize)
+            )
+        case .directory where LargeOldFilesScanner.isPackage(path):
+            break
+        case .directory:
+            do {
+                var children = try fileSystem.contentsOfDirectory(at: path)
+                if location.path == "/" {
+                    children.removeAll { DiskIndex.magicFolders.contains(PathMath.path(of: $0)) }
+                }
+                for part in walk.workers.map(children, atDepth: depth, {
+                    collect(location.entry($0), depth: depth + 1, walk: walk)
+                }) {
+                    found.add(part)
+                }
+            } catch MacGlanzError.notFound {
+                return found
+            } catch {
+                found.warnings.append("Could not read \(PathMath.path(of: path)): \(String(describing: error))")
+            }
+        case .symbolicLink, .other:
+            break
+        }
+        return found
+    }
+
+    private func canEnter(_ location: WalkLocation, walk: Walk) -> Bool {
+        !walk.excluded.contains { PathMath.isSameOrDescendant(location.path, of: $0) }
+            && walk.checker.canEnter(location)
+            && !walk.ignore.isIgnored(standardizedPath: location.path)
+            && !PathMath.isInTrash(standardizedPath: location.path)
     }
 }
