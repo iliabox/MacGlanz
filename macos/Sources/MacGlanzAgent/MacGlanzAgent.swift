@@ -56,33 +56,36 @@ final class AgentDelegate: NSObject, NSApplicationDelegate {
 /// The agent's popover: the status fields and the quick actions (REQ-MBA-02/03/06).
 struct AgentPopover: View {
     let model: AgentModel
+    private var text: AgentText { model.text }
     private static let refreshInterval = Duration.seconds(5)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: "MacGlanz").font(.headline)
             if let status = model.status {
-                row("Processor", "cpu", status.cpuPercent.map { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) })
-                row("Memory", "memorychip", "\(status.ramUsedBytes.byteString) used")
-                row("Startup Disk", "internaldrive", "\(status.freeDiskBytes.byteString) available")
+                row(text.loc("Processor"), "cpu", status.cpuPercent.map { text.percent($0 / 100) })
+                row(text.loc("Memory"), "memorychip", text.loc("\(text.bytes(status.ramUsedBytes)) used"))
+                row(text.loc("Startup Disk"), "internaldrive", text.loc("\(text.bytes(status.freeDiskBytes)) available"))
                 if let battery = status.batteryPercent {
-                    row("Battery", "battery.75", (Double(battery) / 100).formatted(.percent))
+                    row(text.loc("Battery"), "battery.75", text.percent(Double(battery) / 100))
                 }
-                row("Network", "network", status.networkBytesPerSecond.map { "\($0.byteString)/s" })
-                row("Trash", "trash", model.isFromApp ? status.trashBytes.byteString : nil)
+                row(text.loc("Network"), "network", status.networkBytesPerSecond.map { text.loc("\(text.bytes($0))/s") })
+                row(text.loc("Trash"), "trash", model.isFromApp ? text.bytes(status.trashBytes) : nil)
                 if !status.appRunning {
-                    Text(verbatim: "MacGlanz is not running").font(.caption).foregroundStyle(.secondary)
+                    Text(text.loc("MacGlanz is not running")).font(.caption).foregroundStyle(.secondary)
                 }
             } else {
-                ProgressView("Reading…")
+                ProgressView(text.loc("Reading…"))
             }
             Divider()
-            Button("Open MacGlanz") { Task { await model.openApp() } }
-            Button("Quit Agent") { NSApp.terminate(nil) }
+            Button(text.loc("Open MacGlanz")) { Task { await model.openApp() } }
+            Button(text.loc("Quit Agent")) { NSApp.terminate(nil) }
         }
         .buttonStyle(.borderless)
+        // As wide as the longest row needs: some languages do not fit 260 points.
+        .frame(minWidth: 232)
+        .fixedSize(horizontal: true, vertical: false)
         .padding(14)
-        .frame(width: 260)
         .task {
             while !Task.isCancelled {
                 await model.refresh()
@@ -93,9 +96,10 @@ struct AgentPopover: View {
 
     private func row(_ title: String, _ symbol: String, _ value: String?) -> some View {
         HStack {
-            Label(title, systemImage: symbol)
+            // Never cut off: the popover widens instead.
+            Label(title, systemImage: symbol).fixedSize()
             Spacer(minLength: 12)
-            Text(value ?? "—").monospacedDigit().foregroundStyle(.secondary)
+            Text(value ?? "—").monospacedDigit().foregroundStyle(.secondary).fixedSize()
         }
         .font(.callout)
         .accessibilityElement(children: .combine)
@@ -110,6 +114,8 @@ final class AgentModel {
     private(set) var status: AgentStatus?
     /// False when the figures are the agent's own, which have no Trash size.
     private(set) var isFromApp = false
+    /// Read again at every refresh, so a language chosen in MacGlanz shows without restarting the agent.
+    private(set) var text = AgentText()
 
     @ObservationIgnored private let client: AgentXPCClient
     @ObservationIgnored private let localMetrics = LocalAgentMetrics()
@@ -119,6 +125,7 @@ final class AgentModel {
     }
 
     func refresh() async {
+        text = AgentText()
         let fromApp = await client.status()
         isFromApp = fromApp != nil
         status = fromApp ?? localMetrics.status(appRunning: Self.isAppRunning)

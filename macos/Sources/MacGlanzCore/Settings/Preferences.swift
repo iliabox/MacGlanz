@@ -32,6 +32,30 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable, Codable {
         case .italian: "Italiano"
         }
     }
+
+    /// The one of the app's languages that macOS picks for this list of preferred ones; English when none fits.
+    public static func resolved(from preferred: [String]) -> AppLanguage {
+        let codes = allCases.compactMap(\.code)
+        return Bundle.preferredLocalizations(from: codes, forPreferences: preferred).first
+            .flatMap(AppLanguage.init(rawValue:)) ?? .english
+    }
+
+    /// The language MacGlanz speaks, as a separate program sees it: a language an administrator pinned,
+    /// else what macOS picks from the app's domain.
+    public static func ofApp(pinned: AppLanguage?, domain: String = DefaultsPreferencesStore.appDomain) -> AppLanguage {
+        guard let pinned else { return resolved(from: preferredLanguages(ofDomain: domain)) }
+        guard pinned == .system else { return pinned }
+        let global = UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)
+        return resolved(from: global?[DefaultsPreferencesStore.appleLanguagesKey] as? [String] ?? [])
+    }
+
+    /// The languages a program of another defaults domain prefers, for the menu bar agent: the choice in
+    /// MacGlanz's Settings or in System Settings for MacGlanz, else the system's list.
+    public static func preferredLanguages(ofDomain domain: String = DefaultsPreferencesStore.appDomain) -> [String] {
+        CFPreferencesAppSynchronize(domain as CFString)
+        return CFPreferencesCopyAppValue(DefaultsPreferencesStore.appleLanguagesKey as CFString, domain as CFString)
+            as? [String] ?? Locale.preferredLanguages
+    }
 }
 
 /// The language of the running program only; nothing is saved.

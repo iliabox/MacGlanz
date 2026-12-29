@@ -96,7 +96,7 @@ targets:
       - path: macos/Sources/MacGlanzAgent
     dependencies:
       - package: MacGlanzPackage
-        products: [MacGlanzCore, MacGlanzSystem]
+        products: [MacGlanzCore, MacGlanzClean, MacGlanzSystem]
     settings:
       base:
         INFOPLIST_FILE: xcode/Agent-Info.plist

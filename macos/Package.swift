@@ -75,8 +75,8 @@ let package = Package(
         // app over XPC, or reads light metrics itself when the app is not running.
         .executableTarget(
             name: "MacGlanzAgent",
-            dependencies: ["MacGlanzCore", "MacGlanzSystem"],
-            resources: [.copy("Resources")],
+            dependencies: ["MacGlanzCore", "MacGlanzClean", "MacGlanzSystem"],
+            resources: [.process("Resources")],
             swiftSettings: strictSettings
         ),
         // The `macglanz-cli` command layer (SPEC-011): parsing and commands over Core protocols only.
