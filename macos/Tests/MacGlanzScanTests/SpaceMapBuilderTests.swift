@@ -44,6 +44,25 @@ final class SpaceMapBuilderTests: XCTestCase {
         XCTAssertEqual(try child(try child(map.root, "Music"), "x").size, 1000)
     }
 
+    /// Boxes show what things take; what removal frees is summed beside it, and shrinks with a removal.
+    func testSharedSpaceIsCountedApart() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Movies/a.mov", size: 500)
+        fileSystem.addFile("/Users/test/Movies/clone.mov", size: 500)
+        fileSystem.setFreeableLimit("/Users/test/Movies/clone.mov", 0)
+        fileSystem.addFile("/Users/test/Editor.app/binary", size: 300)
+        fileSystem.setFreeableLimit("/Users/test/Editor.app/binary", 10)
+
+        let map = await build(fileSystem)
+        let movies = try child(map.root, "Movies")
+
+        XCTAssertEqual([movies.size, movies.freeableSize], [1000, 500])
+        XCTAssertEqual(try child(map.root, "Editor.app").freeableSize, 10)
+        XCTAssertEqual([map.root.size, map.root.freeableSize], [1300, 510])
+        let after = map.root.removing(try child(movies, "clone.mov").path)
+        XCTAssertEqual([after.size, after.freeableSize], [800, 510])
+    }
+
     func testSmallChildrenAreFoldedIntoOneNode() async throws {
         let fileSystem = MockFileStore()
         for index in 1...5 { fileSystem.addFile("/Users/test/f\(index)", size: Int64(index * 100)) }

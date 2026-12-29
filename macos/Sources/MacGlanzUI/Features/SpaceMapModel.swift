@@ -165,7 +165,7 @@ public final class SpaceMapModel: ItemListingFeature {
             PendingConfirmation(
                 kind: .moveSpaceItemToTrash(path: node.id),
                 title: loc("Move “\(node.name)” to the Trash?"),
-                message: loc("It will free \(node.size.byteString). You can put it back with Undo or from History."),
+                message: loc("It will free \(node.freeableSize.byteString). You can put it back with Undo or from History."),
                 confirmTitle: loc("Move to Trash"),
                 isDestructive: false
             )
@@ -180,7 +180,7 @@ public final class SpaceMapModel: ItemListingFeature {
     /// The user has confirmed; the Cleaner still checks every path (SPEC-001).
     public func moveSpaceItemToTrash(path: String) async {
         guard let node = spaceNode(id: path), canMoveSpaceNodeToTrash(node) else { return }
-        await session.move([ScanItem(path: node.path, size: node.size, category: .other)])
+        await session.move([ScanItem(path: node.path, size: node.freeableSize, category: .other, diskSize: node.size)])
     }
 
     /// What came back shows on the map again.
