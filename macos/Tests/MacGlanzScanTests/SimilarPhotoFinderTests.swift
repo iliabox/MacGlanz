@@ -135,6 +135,22 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertFalse(pixels2.readPaths.contains("/Users/test/Pictures/IMG_1.mov"), "the .mov companion is never decoded")
     }
 
+    func testOnlyACompanionThatIsListedIsAskedFor() async {
+        let store = MockFileStore()
+        for name in ["a.heic", "A.MOV", "b.heic"] { store.addFile("/Users/test/Pictures/\(name)", size: 1_000_000) }
+        let fileSystem = CancellingFileSystem(base: store, onList: {})
+        let finder = SimilarPhotoFinder(
+            fileSystem: fileSystem,
+            pixels: FakePixels(["/Users/test/Pictures/a.heic": scene(), "/Users/test/Pictures/b.heic": scene()]),
+            flags: FakeFlags(), ignore: IgnoreList(), homeDirectory: home
+        )
+
+        _ = await finder.find(roots: [], minSize: 1)
+
+        XCTAssertFalse(fileSystem.asked.contains("/Users/test/Pictures/b.mov"), "no disk question for a file not there")
+        XCTAssertTrue(fileSystem.asked.contains("/Users/test/Pictures/a.mov"))
+    }
+
     func testPHashAlgorithmGroupsTheSameSceneWhenOptedIn() async throws {
         let store = MockFileStore()
         store.addFile("/Users/test/Pictures/a.heic", size: 2_000_000)
@@ -214,13 +230,13 @@ final class SimilarPhotoFinderTests: XCTestCase {
     func testACancelledSearchStopsWalking() async {
         let store = MockFileStore()
         for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name)/notes.txt", size: 1) }
-        let fileSystem = CancellingFileSystem(base: store)
+        let running = RunningTask()
+        let fileSystem = CancellingFileSystem(base: store, onList: { running.cancel() })
         let finder = SimilarPhotoFinder(
             fileSystem: fileSystem, pixels: FakePixels([:]), flags: FakeFlags(), ignore: IgnoreList(), homeDirectory: home
         )
 
-        let task = Task { await finder.find(roots: [], minSize: 1) }
-        _ = await task.value
+        await running.run { _ = await finder.find(roots: [], minSize: 1) }
 
         XCTAssertEqual(fileSystem.listings, 1)
     }
@@ -350,27 +366,56 @@ final class SimilarPhotoFinderTests: XCTestCase {
     }
 }
 
-/// Cancels the searching task at the first folder it lists.
+/// Tells of every folder listed and records which entries are asked about.
 private final class CancellingFileSystem: FileSystemProviding {
     private let base: MockFileStore
     private let count = Mutex(0)
+    private let onList: @Sendable () -> Void
 
-    init(base: MockFileStore) {
+    init(base: MockFileStore, onList: @escaping @Sendable () -> Void) {
         self.base = base
+        self.onList = onList
     }
 
     var listings: Int { count.withLock { $0 } }
+    /// The paths whose attributes were read.
+    var asked: [String] { paths.withLock { $0 } }
+    private let paths = Mutex<[String]>([])
 
     func contentsOfDirectory(at url: URL) throws -> [URL] {
         count.withLock { $0 += 1 }
-        withUnsafeCurrentTask { $0?.cancel() }
+        onList()
         return try base.contentsOfDirectory(at: url)
     }
 
-    func attributes(of url: URL) throws -> FileAttributes { try base.attributes(of: url) }
+    func attributes(of url: URL) throws -> FileAttributes {
+        paths.withLock { $0.append(PathMath.path(of: url)) }
+        return try base.attributes(of: url)
+    }
     func data(contentsOf url: URL) throws -> Data { try base.data(contentsOf: url) }
     func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
         try base.readChunks(of: url, size: size, body)
     }
     func identity(of url: URL) throws -> FileIdentity? { try base.identity(of: url) }
+}
+
+/// A task that fakes can cancel from whatever thread calls them.
+private final class RunningTask: Sendable {
+    private let task = Mutex<Task<Void, Never>?>(nil)
+
+    /// Runs `body` as a task that `cancel` reaches from its first step on.
+    func run(_ body: @escaping @Sendable () async -> Void) async {
+        let (start, signal) = AsyncStream.makeStream(of: Void.self)
+        let running = Task {
+            for await _ in start {}
+            await body()
+        }
+        task.withLock { $0 = running }
+        signal.finish()
+        await running.value
+    }
+
+    func cancel() {
+        task.withLock { $0?.cancel() }
+    }
 }
