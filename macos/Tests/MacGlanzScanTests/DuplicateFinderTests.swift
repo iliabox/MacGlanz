@@ -115,6 +115,32 @@ final class DuplicateFinderTests: XCTestCase {
         XCTAssertEqual(withACopy.groups.first.map { $0.reclaimableBytes == $0.size }, true)
     }
 
+    /// Three files of one size and content.
+    private func threeAlike() -> (MockFileStore, [String: String]) {
+        let fileSystem = MockFileStore()
+        let paths = ["/Users/test/a", "/Users/test/b", "/Users/test/c"]
+        for path in paths { fileSystem.addFile(path, size: 10) }
+        return (fileSystem, Dictionary(uniqueKeysWithValues: paths.map { ($0, "h") }))
+    }
+
+    /// REQ-DUP-07: what a shared file frees is what the disk says, never its size.
+    func testSharedFilesPromiseOnlyWhatIsTheirOwn() async throws {
+        let (fileSystem, hashes) = threeAlike()
+        fileSystem.setFreeableLimit("/Users/test/a", 0)
+        fileSystem.setFreeableLimit("/Users/test/b", 4)
+        fileSystem.setFreeableLimit("/Users/test/c", 99)
+        let (finder, _) = finder(fileSystem, hashes: hashes)
+
+        let result = await finder.findDuplicates(ScanContext())
+        let report = await finder.scan(ScanContext())
+
+        let group = try XCTUnwrap(result.groups.first)
+        XCTAssertEqual(group.freeableBytes(of: group.original), 0)
+        XCTAssertEqual(group.copies.map(group.freeableBytes(of:)), [4, 10])
+        XCTAssertEqual(group.reclaimableBytes, 14)
+        XCTAssertEqual(report.items.map(\.size), [4, 10])
+    }
+
     func testFindsDuplicatesByContentAndKeepsFirstAlphabetically() async {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/a.txt", size: 3)

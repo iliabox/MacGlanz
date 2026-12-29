@@ -90,6 +90,7 @@ struct DuplicatesTool: MCPTool {
         let groups: [JSONValue] = result.groups.map { group in
             [
                 "hash": .string(group.hash), "size": .int(group.size),
+                "reclaimableBytes": .int(group.reclaimableBytes),
                 "original": .string(PathMath.path(of: group.original)),
                 "copies": .array(group.copies.map { .string(PathMath.path(of: $0)) })
             ]

@@ -80,11 +80,22 @@ public protocol FileIdentityReading: Sendable {
     func identity(of url: URL) throws -> FileIdentity?
 }
 
+/// What files share on disk: APFS clones and hard links (SPEC-006 REQ-DUP-07).
+public protocol CloneReading: Sendable {
+    /// Removing this name of the file frees at least this much; nil when it frees the whole file.
+    func freeableLimit(of url: URL) -> Int64?
+}
+
+extension CloneReading {
+    /// Knows of nothing shared.
+    public func freeableLimit(of url: URL) -> Int64? { nil }
+}
+
 /// Read-only file-system access, so scanners can be tested without touching real files.
 /// Implementations throw `MacGlanzError.notFound` / `.permissionDenied` for those cases.
 /// A class that needs only some of this asks for those roles.
 public protocol FileSystemProviding: FileAttributesReading, DirectoryListing, FileDataReading,
-    ChunkedFileReading, FileIdentityReading {}
+    ChunkedFileReading, FileIdentityReading, CloneReading {}
 
 extension FileIdentityReading {
     /// The identity for a new `ScanItem`; nil when it cannot be read.

@@ -125,7 +125,7 @@ public final class DuplicatesModel: ItemListingFeature {
         let items = duplicateGroups.flatMap { group in
             Self.files(of: group)
                 .filter { isDuplicateMarked($0, in: group) }
-                .map { ScanItem(path: $0, size: group.size, category: .duplicates) }
+                .map { ScanItem(path: $0, size: group.freeableBytes(of: $0), category: .duplicates) }
         }
         knownToMove = items
         return items
@@ -183,7 +183,10 @@ public final class DuplicatesModel: ItemListingFeature {
                 return nil
             }
             if let kept = duplicateKeepers[group.id], moved.contains(kept) { duplicateKeepers[group.id] = nil }
-            return DuplicateGroup(hash: group.hash, size: group.size, original: first, copies: Array(left.dropFirst()))
+            return DuplicateGroup(
+                hash: group.hash, size: group.size, original: first, copies: Array(left.dropFirst()),
+                sharing: group.sharing
+            )
         }
         markedDuplicates.subtract(moved)
     }

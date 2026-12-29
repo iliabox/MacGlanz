@@ -33,6 +33,10 @@ public struct FileManagerFileStore: FileStore {
         try fileSystem.identity(of: url)
     }
 
+    public func freeableLimit(of url: URL) -> Int64? {
+        fileSystem.freeableLimit(of: url)
+    }
+
     public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
         try fileSystem.readChunks(of: url, size: size, body)
     }

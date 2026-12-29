@@ -1561,6 +1561,46 @@
         }
       }
     },
+    "Shares disk space: removing it is sure to free only %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilt sich Speicherplatz: Beim Entfernen werden nur %@ sicher frei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte espacio en disco: al eliminarlo solo es seguro que se liberen %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partage de l’espace disque : sa suppression ne libère à coup sûr que %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condivide spazio su disco: rimuovendolo si liberano con certezza solo %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilha espaço no disco: ao removê-lo, só é certo libertar %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ділить місце на диску: після видалення напевно звільниться лише %@."
+          }
+        }
+      }
+    },
     "Show MacGlanz in the menu bar" : {
       "localizations" : {
         "de" : {

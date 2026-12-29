@@ -53,10 +53,13 @@ private struct GroupDTO: Encodable {
     let size: Int64
     let original: String
     let copies: [String]
+    /// At least what removing every copy frees; less than size times copies for clones.
+    let reclaimableBytes: Int64
 
     init(_ group: DuplicateGroup) {
         size = group.size
         original = CLIText.path(group.original)
         copies = group.copies.map(CLIText.path)
+        reclaimableBytes = group.reclaimableBytes
     }
 }

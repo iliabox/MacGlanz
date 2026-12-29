@@ -10,7 +10,8 @@ import Synchronization
 /// and whose first and last bytes agree, group by hash. Hard links to one file are one file under several names, not copies.
 /// In each group the first path alphabetically is the original and is never offered
 /// (REQ-DUP-03), except that a file with more hard-linked names comes first: moving one of them
-/// frees nothing. Read only; packages (.app, Photos libraries…) are never opened, so a file
+/// frees nothing. Clones are copies, but their size is not promised back (REQ-DUP-07).
+/// Read only; packages (.app, Photos libraries…) are never opened, so a file
 /// inside one is never offered, and protected, excluded, ignored and trashed paths are skipped.
 public final class DuplicateFinder: Scanning, DuplicateFinding {
     public static let maxDepth = 32
@@ -18,7 +19,7 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     /// The app's smallest file, so the list is not flooded with tiny copies.
     public static let appMinimumSize: Int64 = 1_048_576
 
-    private let fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading
+    private let fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading & CloneReading
     private let hasher: any Hashing
     private let roots: [URL]
     private let excluded: [URL]
@@ -29,7 +30,7 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
 
     /// `minSize` is the default smallest file checked; empty files are never duplicates.
     public init(
-        fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading, hasher: any Hashing,
+        fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading & CloneReading, hasher: any Hashing,
         roots: [URL], excluding: [URL] = [],
         ignore: any IgnoreListProviding, homeDirectory: URL,
         minSize: Int64 = 1, clock: any Clock = SystemClock()
@@ -68,7 +69,10 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         let groups = hashed.compactMap { key, files -> DuplicateGroup? in
             let sorted = files.sorted { ($1.names, $0.text) < ($0.names, $1.text) }.map(\.path)
             guard let original = sorted.first, sorted.count > 1 else { return nil }
-            return DuplicateGroup(hash: key.hash, size: key.size, original: original, copies: Array(sorted.dropFirst()))
+            return DuplicateGroup(
+                hash: key.hash, size: key.size, original: original, copies: Array(sorted.dropFirst()),
+                sharing: sharing(sorted, size: key.size)
+            )
         }
         .sorted { ($0.reclaimableBytes, $1.hash) > ($1.reclaimableBytes, $0.hash) }
         return DuplicateResult(groups: groups, warnings: found.warnings)
@@ -80,7 +84,10 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         let result = await findDuplicates(context, progress: progress)
         let items = result.groups.flatMap { group in
             group.copies.map {
-                ScanItem(path: $0, size: group.size, category: .duplicates, fileID: fileSystem.identityOrNil(of: $0))
+                ScanItem(
+                    path: $0, size: group.freeableBytes(of: $0), category: .duplicates,
+                    fileID: fileSystem.identityOrNil(of: $0)
+                )
             }
         }
         return ScanReport(module: name, items: items, startedAt: startedAt, finishedAt: clock.now(), warnings: result.warnings)
@@ -173,6 +180,15 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
             try self.hasher.hash($0.path)
         }
         return Dictionary(grouping: read) { GroupKey(size: $0.file.size, hash: $0.value) }.mapValues { $0.map(\.file) }
+    }
+
+    /// The files that free less than their size.
+    private func sharing(_ files: [URL], size: Int64) -> [URL: Int64] {
+        var sharing: [URL: Int64] = [:]
+        for file in files {
+            if let limit = fileSystem.freeableLimit(of: file), limit < size { sharing[file] = max(0, limit) }
+        }
+        return sharing
     }
 
     private static func unreadable(_ file: Candidate, _ error: any Error) -> String {
