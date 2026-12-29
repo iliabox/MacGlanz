@@ -43,6 +43,31 @@ final class DuplicatesTests: XCTestCase {
         fixture.trash.calls.moved.map { PathMath.path(of: $0) }.sorted()
     }
 
+    /// The screen reads what is marked several times on every redraw, and a search can find
+    /// thousands of groups: the list is worked out once until a mark or a kept copy changes.
+    func testWhatIsMarkedIsWorkedOutOnceUntilItChanges() async throws {
+        let groups = (0..<2_000).map { index in
+            DuplicateGroup(
+                hash: "\(index)", size: 10, original: Self.url("/Users/test/a/\(index)"),
+                copies: [Self.url("/Users/test/b/\(index)")]
+            )
+        }
+        let model = try JunkFixture(duplicateFinder: StubDuplicateFinder(DuplicateResult(groups: groups, warnings: [])))
+            .makeModel()
+        await model.duplicates.findDuplicates()
+        model.duplicates.selectAllDuplicatesExceptKeepers()
+        let clock = ContinuousClock()
+
+        let first = clock.measure { _ = model.duplicates.duplicatesToMoveCount }
+        let again = clock.measure { for _ in 0..<3 { _ = model.duplicates.duplicatesToMoveSize } }
+
+        XCTAssertLessThan(again, first)
+        model.duplicates.toggleDuplicate(Self.url("/Users/test/b/0"), in: groups[0])
+        XCTAssertEqual(model.duplicates.duplicatesToMoveCount, 1_999)
+        model.duplicates.keepDuplicate(Self.url("/Users/test/b/1"), in: groups[1])
+        XCTAssertEqual(model.duplicates.duplicatesToMoveCount, 1_998)
+    }
+
     func testNothingIsSearchedUntilAsked() throws {
         let fixture = fixture()
         let model = try fixture.makeModel()

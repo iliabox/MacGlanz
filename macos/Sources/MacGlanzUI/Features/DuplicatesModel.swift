@@ -24,12 +24,20 @@ public final class DuplicatesModel: ItemListingFeature {
     }
 
     public internal(set) var duplicatePhase: DuplicatePhase = .idle
-    public internal(set) var duplicateGroups: [DuplicateGroup] = []
+    public internal(set) var duplicateGroups: [DuplicateGroup] = [] {
+        didSet { knownToMove = nil }
+    }
     public internal(set) var duplicateWarnings: [String] = []
     /// Group id → path of the copy kept, when it is not the group's first.
-    var duplicateKeepers: [String: String] = [:]
+    var duplicateKeepers: [String: String] = [:] {
+        didSet { knownToMove = nil }
+    }
     /// Copies the person marked, by path. Empty right after a search.
-    var markedDuplicates: Set<String> = []
+    var markedDuplicates: Set<String> = [] {
+        didSet { knownToMove = nil }
+    }
+    /// `duplicatesToMove` as last worked out; nil after a change of what it comes from.
+    @ObservationIgnored private var knownToMove: [ScanItem]?
     private let session: CleanSession
     private let dependencies: Dependencies?
 
@@ -108,13 +116,19 @@ public final class DuplicatesModel: ItemListingFeature {
         duplicateGroups.reduce(0) { $0 + $1.copies.count }
     }
 
-    /// Every marked copy; a group's kept copy is never in it.
+    /// Every marked copy; a group's kept copy is never in it. Worked out once until something
+    /// changes: the screen reads it several times on every redraw.
     var duplicatesToMove: [ScanItem] {
-        duplicateGroups.flatMap { group in
+        // Read even when the answer is known, so the screen is drawn again when one of them changes.
+        _ = (duplicateGroups, duplicateKeepers, markedDuplicates)
+        if let knownToMove { return knownToMove }
+        let items = duplicateGroups.flatMap { group in
             Self.files(of: group)
                 .filter { isDuplicateMarked($0, in: group) }
                 .map { ScanItem(path: $0, size: group.size, category: .duplicates) }
         }
+        knownToMove = items
+        return items
     }
 
     public var duplicatesToMoveCount: Int { duplicatesToMove.count }
