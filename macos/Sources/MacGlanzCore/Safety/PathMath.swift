@@ -66,7 +66,16 @@ public enum PathMath {
 
     /// Items inside a Trash folder are never cleaned again.
     public static func isInTrash(_ url: URL) -> Bool {
-        url.standardizedFileURL.pathComponents.contains { $0 == ".Trash" || $0 == ".Trashes" }
+        url.standardizedFileURL.pathComponents.contains(where: isTrashFolder)
+    }
+
+    /// `isInTrash(_:)` for a caller that already has `path(of:)`, as a walk does.
+    public static func isInTrash(standardizedPath: String) -> Bool {
+        standardizedPath.split(separator: "/").contains { isTrashFolder(String($0)) }
+    }
+
+    private static func isTrashFolder(_ name: String) -> Bool {
+        name == ".Trash" || name == ".Trashes"
     }
 
     /// Expands a leading `~` with the given home folder.

@@ -37,7 +37,13 @@ public struct IgnoreList: Codable, Sendable, Equatable {
     /// Case is ignored, as on the Mac's disk: `~/library/x` and `~/Library/x` are one folder.
     public func isIgnored(path url: URL) -> Bool {
         guard !paths.isEmpty else { return false }
-        let path = PathMath.path(of: url).lowercased()
+        return isIgnored(standardizedPath: PathMath.path(of: url))
+    }
+
+    /// `isIgnored(path:)` for a caller that already has `PathMath.path(of:)`, as a walk does.
+    public func isIgnored(standardizedPath: String) -> Bool {
+        guard !paths.isEmpty else { return false }
+        let path = standardizedPath.lowercased()
         return paths.contains { PathMath.isSameOrDescendant(path, of: $0.lowercased()) }
     }
 

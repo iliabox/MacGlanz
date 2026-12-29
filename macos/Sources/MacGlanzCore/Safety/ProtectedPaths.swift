@@ -41,20 +41,7 @@ public enum ProtectedPaths {
         _ url: URL,
         homeDirectory: URL
     ) -> Bool {
-        let candidates = variants(of: url)
-        guard !candidates.isEmpty else { return true }
-        let home = PathMath.path(of: homeDirectory).lowercased()
-        let exact = Set(exactPaths.map { $0.lowercased() } + homeFolders.map { PathMath.normalized(home + "/" + $0.lowercased()) }
-            + sharedLibraryFolders.map { home + "/library/" + $0.lowercased() })
-        return candidates.contains { candidate in
-            exact.contains(candidate) || isInProtectedTree(candidate, home: home) || isAncestorOfProtectedSubtree(candidate, home: home)
-        }
-    }
-
-    /// A folder that holds a protected subtree is protected as a whole (SPEC-022 REQ-SEC-10): moving
-    /// it would move what is inside. Generic, so a subtree added to the list protects its parents too.
-    private static func isAncestorOfProtectedSubtree(_ candidate: String, home: String) -> Bool {
-        homeSubtrees.contains { PathMath.isSameOrDescendant(home + "/" + $0.lowercased(), of: candidate) }
+        Checker(homeDirectory: homeDirectory).isProtected(candidates: variants(of: url))
     }
 
     /// True when a cleaning rule may be rooted here (SPEC-021): the folder can be entered (not
@@ -79,24 +66,61 @@ public enum ProtectedPaths {
     /// Folders protected only as a whole (`/Applications`, `~/Documents`…) can be entered; their
     /// contents may be reported, the folders themselves never.
     public static func canEnter(_ url: URL, homeDirectory: URL) -> Bool {
-        let candidates = variants(of: url)
-        guard !candidates.isEmpty else { return false }
-        let home = PathMath.path(of: homeDirectory).lowercased()
-        return !candidates.contains { isInProtectedTree($0, home: home) }
+        Checker(homeDirectory: homeDirectory).canEnter(candidates: variants(of: url))
     }
 
-    /// At or below a system prefix, a personal-data folder in ~/Library or an Apple container.
-    /// `candidate` and `home` are lowercased paths.
-    private static func isInProtectedTree(_ candidate: String, home: String) -> Bool {
-        if prefixes.contains(where: { PathMath.isSameOrDescendant(candidate, of: $0.lowercased()) }) { return true }
-        if homeSubtrees.contains(where: { PathMath.isSameOrDescendant(candidate, of: home + "/" + $0.lowercased()) }) {
-            return true
+    /// The lists made ready for one home folder, so that a walk over millions of entries does not
+    /// build them again for each. The static functions above ask through it too.
+    public struct Checker: Sendable {
+        private let exact: Set<String>
+        private let trees: [String]
+        private let subtrees: [String]
+        private let containerFolders: [String]
+
+        public init(homeDirectory: URL) {
+            let home = PathMath.path(of: homeDirectory).lowercased()
+            exact = Set(exactPaths.map { $0.lowercased() } + homeFolders.map { PathMath.normalized(home + "/" + $0.lowercased()) }
+                + sharedLibraryFolders.map { home + "/library/" + $0.lowercased() })
+            subtrees = homeSubtrees.map { home + "/" + $0.lowercased() }
+            trees = prefixes.map { $0.lowercased() } + subtrees
+            containerFolders = ["containers", "group containers"].map { home + "/library/" + $0 + "/" }
         }
-        return ["containers", "group containers"].contains { folder in
-            let containers = home + "/library/" + folder + "/"
-            guard candidate.hasPrefix(containers) else { return false }
-            let container = candidate.dropFirst(containers.count).prefix { $0 != "/" }
-            return container.hasPrefix(appleContainerID) || container.contains("." + appleContainerID)
+
+        public func isProtected(_ location: WalkLocation) -> Bool {
+            isProtected(candidates: location.variants)
+        }
+
+        public func canEnter(_ location: WalkLocation) -> Bool {
+            canEnter(candidates: location.variants)
+        }
+
+        /// `candidates` are `variants(of:)`; none at all counts as protected.
+        func isProtected(candidates: [String]) -> Bool {
+            guard !candidates.isEmpty else { return true }
+            return candidates.contains { candidate in
+                exact.contains(candidate) || isInProtectedTree(candidate) || isAncestorOfProtectedSubtree(candidate)
+            }
+        }
+
+        func canEnter(candidates: [String]) -> Bool {
+            !candidates.isEmpty && !candidates.contains(where: isInProtectedTree)
+        }
+
+        /// A folder that holds a protected subtree is protected as a whole (SPEC-022 REQ-SEC-10): moving
+        /// it would move what is inside. Generic, so a subtree added to the list protects its parents too.
+        private func isAncestorOfProtectedSubtree(_ candidate: String) -> Bool {
+            subtrees.contains { PathMath.isSameOrDescendant($0, of: candidate) }
+        }
+
+        /// At or below a system prefix, a personal-data folder in ~/Library or an Apple container.
+        /// `candidate` is a lowercased path.
+        private func isInProtectedTree(_ candidate: String) -> Bool {
+            if trees.contains(where: { PathMath.isSameOrDescendant(candidate, of: $0) }) { return true }
+            return containerFolders.contains { containers in
+                guard candidate.hasPrefix(containers) else { return false }
+                let container = candidate.dropFirst(containers.count).prefix { $0 != "/" }
+                return container.hasPrefix(appleContainerID) || container.contains("." + appleContainerID)
+            }
         }
     }
 
