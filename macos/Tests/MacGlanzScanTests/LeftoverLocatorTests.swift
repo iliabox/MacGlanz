@@ -20,6 +20,23 @@ final class LeftoverLocatorTests: XCTestCase {
         return locator.leftovers(for: app).map { PathMath.path(of: $0.path) }
     }
 
+    func testALeftoverSaysWhatItTakesAndWhatRemovalFrees() {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Caches/com.example.app/blob", size: 700)
+        fileSystem.setFreeableLimit("/Users/test/Library/Caches/com.example.app/blob", 40)
+        let locator = LeftoverLocator(
+            fileSystem: fileSystem, diskIndex: DiskIndex(fileSystem: fileSystem),
+            homeDirectory: URL(filePath: "/Users/test", directoryHint: .isDirectory)
+        )
+        let app = AppInfo(bundleID: "com.example.app", name: "Example", path: URL(filePath: "/Applications/Example.app"))
+
+        let found = locator.leftovers(for: app)
+
+        XCTAssertEqual(found.map(\.size), [700])
+        XCTAssertEqual(found.map(\.freeableSize), [40])
+        XCTAssertEqual(found.map { $0.compared(for: app, with: []).freeableSize }, [40])
+    }
+
     func testLeftoversReturnsOnlyExistingPathsInTheStandardPlaces() {
         let fileSystem = MockFileStore()
         let all = [

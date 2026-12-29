@@ -50,6 +50,11 @@ enum CLIText {
         return String(repeating: " ", count: max(0, 10 - size.count)) + size + "  " + path(url)
     }
 
+    /// Said after a row whose removal frees less than the size shown.
+    static func shared(_ bytes: Int64, freeable: Int64) -> String {
+        freeable < bytes ? "  (sure to free only \(size(freeable)))" : ""
+    }
+
     /// Failed items are a failure, skipped ones are not (SPEC-011), unless a damaged ignore list
     /// stopped everything: a script must not take that for a finished clean.
     static func exitCode(of operation: CleanOperation, console: any Console) -> ExitCode {

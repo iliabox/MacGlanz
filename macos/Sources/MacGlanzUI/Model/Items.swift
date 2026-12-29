@@ -118,7 +118,10 @@ public struct InstalledApp: Identifiable, Hashable, Sendable {
     public let id: String
     public let name: String
     public let version: String
+    /// What the bundle takes on disk.
     public let size: Int64
+    /// What removing it is sure to free.
+    public let freeableSize: Int64
     /// Nil when Spotlight does not know.
     public let lastUsed: Date?
     public let isUnused: Bool
@@ -130,8 +133,9 @@ public struct InstalledApp: Identifiable, Hashable, Sendable {
 
     public init(
         id: String, name: String, version: String, size: Int64, lastUsed: Date?, isUnused: Bool, tint: Color,
-        isReadOnly: Bool = false, path: URL? = nil
+        isReadOnly: Bool = false, path: URL? = nil, freeableSize: Int64? = nil
     ) {
+        self.freeableSize = freeableSize ?? size
         self.id = id
         self.name = name
         self.version = version

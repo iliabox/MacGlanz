@@ -70,7 +70,7 @@ public final class ApplicationsModel: ItemListingFeature {
                 id: info.id, name: info.name, version: info.version, size: info.size, lastUsed: info.lastUsed,
                 isUnused: info.lastUsed.map { now.timeIntervalSince($0) >= Self.unusedAfter } ?? false,
                 tint: Self.tint(for: info),
-                isReadOnly: info.isApple || info.isSystem, path: info.path
+                isReadOnly: info.isApple || info.isSystem, path: info.path, freeableSize: info.freeableSize
             )
         }
         if selectedAppID.map({ id in !apps.contains { $0.id == id } }) ?? true {
@@ -185,8 +185,9 @@ public final class ApplicationsModel: ItemListingFeature {
         guard let info = selectedAppInfo else { return [] }
         let leftovers = selectedAppLeftovers
             .filter(isLeftoverChecked)
-            .map { ScanItem(path: $0.path, size: $0.size, category: .appLeftovers) }
-        return [ScanItem(path: info.path, size: info.size, category: .other)] + leftovers
+            .map { ScanItem(path: $0.path, size: $0.freeableSize, category: .appLeftovers, diskSize: $0.size) }
+        let app = ScanItem(path: info.path, size: info.freeableSize, category: .other, diskSize: info.size)
+        return [app] + leftovers
     }
 
     func itemsRemoved(_ paths: [URL]) {

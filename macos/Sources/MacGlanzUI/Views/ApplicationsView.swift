@@ -200,7 +200,7 @@ private struct RealParts: View {
     var body: some View {
         VStack(spacing: 0) {
             Divider()
-            row(title: loc("Application"), detail: nil, note: nil, size: app.size) {
+            row(title: loc("Application"), detail: nil, note: nil, sizes: DiskSizes(onDisk: app.size, freeable: app.freeableSize)) {
                 Image(systemName: "checkmark")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.tint)
@@ -209,7 +209,7 @@ private struct RealParts: View {
                 Divider()
                 row(
                     title: leftover.path.lastPathComponent, detail: paths.displayPath(leftover.path),
-                    note: note(for: leftover), size: leftover.size
+                    note: note(for: leftover), sizes: DiskSizes(onDisk: leftover.size, freeable: leftover.freeableSize)
                 ) {
                     Toggle(
                         loc("Move to Trash"),
@@ -244,7 +244,7 @@ private struct RealParts: View {
     }
 
     private func row(
-        title: String, detail: String?, note: String?, size: Int64, @ViewBuilder mark: () -> some View
+        title: String, detail: String?, note: String?, sizes: DiskSizes, @ViewBuilder mark: () -> some View
     ) -> some View {
         HStack(spacing: 8) {
             mark()
@@ -265,9 +265,10 @@ private struct RealParts: View {
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                SharedSpaceNote(size: sizes.onDisk, freeable: sizes.freeable)
             }
             Spacer()
-            Text(size.byteString)
+            Text(sizes.onDisk.byteString)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
         }

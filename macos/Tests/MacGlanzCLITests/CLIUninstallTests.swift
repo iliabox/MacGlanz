@@ -61,6 +61,20 @@ final class CLIUninstallTests: XCTestCase {
         XCTAssertEqual(all.moved.count, 3)
     }
 
+    func testSharedSpaceIsSaidAndNotPromised() async {
+        let shared = Leftover(path: URL(filePath: "/Users/test/Library/Caches/com.example.App"), size: 5000, freeableSize: 0)
+        let cloned = AppInfo(
+            bundleID: "com.example.App", name: "Example", path: URL(filePath: "/Applications/Example.app"), size: 9000,
+            freeableSize: 100
+        )
+
+        let result = await uninstall(cloned, answers: ["n"], leftovers: [shared])
+
+        XCTAssertTrue(result.console.errors.contains("(sure to free only 100 bytes)"), result.console.errors)
+        XCTAssertTrue(result.console.errors.contains("(sure to free only Zero kB)"), result.console.errors)
+        XCTAssertTrue(result.console.questions.joined().contains("(100 bytes)"), result.console.questions.joined())
+    }
+
     func testASecondCopyOfTheAppKeepsTheSharedFiles() async {
         let copy = app("com.example.App", path: "/Applications/Example 2.app")
 

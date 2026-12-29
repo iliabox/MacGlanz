@@ -9,15 +9,22 @@ public struct AppInfo: Identifiable, Sendable, Equatable, Codable {
     public let name: String
     public let path: URL
     public let version: String
+    /// What the bundle takes on disk.
     public let size: Int64
+    /// What removing it is sure to free: less when it shares space through clones or hard links.
+    public let freeableSize: Int64
     public let lastUsed: Date?
 
-    public init(bundleID: String, name: String, path: URL, version: String = "", size: Int64 = 0, lastUsed: Date? = nil) {
+    public init(
+        bundleID: String, name: String, path: URL, version: String = "", size: Int64 = 0, lastUsed: Date? = nil,
+        freeableSize: Int64? = nil
+    ) {
         self.bundleID = bundleID
         self.name = name
         self.path = path
         self.version = version
         self.size = size
+        self.freeableSize = freeableSize ?? size
         self.lastUsed = lastUsed
     }
 
@@ -67,14 +74,18 @@ public struct Leftover: Identifiable, Sendable, Equatable {
     }
 
     public let path: URL
+    /// What the item takes on disk.
     public let size: Int64
+    /// What removing it is sure to free: less when it shares space through clones or hard links.
+    public let freeableSize: Int64
     public let match: Match
     /// Another installed app with the same bundle id or name (whichever matched), which may use the item.
     public let sharedWith: URL?
 
-    public init(path: URL, size: Int64, match: Match = .bundleID, sharedWith: URL? = nil) {
+    public init(path: URL, size: Int64, match: Match = .bundleID, sharedWith: URL? = nil, freeableSize: Int64? = nil) {
         self.path = path
         self.size = size
+        self.freeableSize = freeableSize ?? size
         self.match = match
         self.sharedWith = sharedWith
     }
@@ -87,7 +98,7 @@ public struct Leftover: Identifiable, Sendable, Equatable {
         let key = { (info: AppInfo) in (match == .bundleID ? info.bundleID : info.name).lowercased() }
         let wanted = key(app)
         let other = wanted.isEmpty ? nil : installed.first { $0.id != app.id && key($0) == wanted }
-        return Leftover(path: path, size: size, match: match, sharedWith: other?.path)
+        return Leftover(path: path, size: size, match: match, sharedWith: other?.path, freeableSize: freeableSize)
     }
 
     public var id: String { PathMath.path(of: path) }

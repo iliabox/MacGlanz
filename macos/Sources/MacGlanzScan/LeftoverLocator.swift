@@ -55,7 +55,8 @@ public struct LeftoverLocator: LeftoverLocating {
                   !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory),
                   let kind = try? fileSystem.attributes(of: path).kind, kind == .file || kind == .directory
             else { return nil }
-            return Leftover(path: path, size: diskIndex.size(of: path), match: place.key)
+            let sizes = diskIndex.sizes(of: path)
+            return Leftover(path: path, size: sizes.onDisk, match: place.key, freeableSize: sizes.freeable)
         }
     }
 
