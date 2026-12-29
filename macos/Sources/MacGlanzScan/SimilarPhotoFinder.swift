@@ -12,7 +12,7 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
     public static let maxDepth = 12
     /// Image extensions decoded through ImageIO (REQ-PHO-05): HEIC/HEIF, JPEG, PNG, common RAW.
     public static let imageExtensions: Set<String> = [
-        "heic", "heif", "jpg", "jpeg", "png", "dng", "cr2", "cr3", "nef", "arw", "orf", "rw2"
+        "heic", "heif", "hif", "jpg", "jpeg", "png", "dng", "cr2", "cr3", "nef", "arw", "orf", "rw2"
     ]
     /// The `.mov` companion of a Live Photo, kept together with its image (REQ-PHO-06).
     public static let livePhotoCompanionExtension = "mov"
