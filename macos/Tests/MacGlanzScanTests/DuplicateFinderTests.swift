@@ -161,6 +161,18 @@ final class DuplicateFinderTests: XCTestCase {
         XCTAssertEqual(hasher.hashedPaths.sorted(), ["/Users/test/b", "/Users/test/c"])
     }
 
+    func testFilesOfDifferentLengthsAreNotReadThoughTheyTakeTheSameSpace() async {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/a", size: 4096)
+        fileSystem.addFile("/Users/test/c", size: 4096)
+        fileSystem.addFile("/Users/test/d", size: 8192)
+        let (finder, hasher) = finder(LengthFileSystem(base: fileSystem, lengths: ["/Users/test/a": 100]), hashes: [:])
+
+        _ = await finder.findDuplicates(ScanContext())
+
+        XCTAssertEqual(hasher.hashedPaths, [])
+    }
+
     func testUniqueFilesProduceNoItems() async {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/a", size: 10)
@@ -315,4 +327,23 @@ private final class IdentityFileSystem: FileSystemProviding {
         questions.withLock { $0.append(PathMath.path(of: url)) }
         return known ? try base.identity(of: url) : nil
     }
+}
+
+/// Gives chosen files a length of their own, shorter than the blocks they take.
+private struct LengthFileSystem: FileSystemProviding {
+    let base: MockFileStore
+    let lengths: [String: Int64]
+
+    func attributes(of url: URL) throws -> FileAttributes {
+        let found = try base.attributes(of: url)
+        guard let length = lengths[PathMath.path(of: url)] else { return found }
+        return FileAttributes(kind: found.kind, size: found.size, logicalSize: length)
+    }
+
+    func contentsOfDirectory(at url: URL) throws -> [URL] { try base.contentsOfDirectory(at: url) }
+    func data(contentsOf url: URL) throws -> Data { try base.data(contentsOf: url) }
+    func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        try base.readChunks(of: url, size: size, body)
+    }
+    func identity(of url: URL) throws -> FileIdentity? { try base.identity(of: url) }
 }

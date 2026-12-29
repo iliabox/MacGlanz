@@ -4,8 +4,8 @@
 import Foundation
 import MacGlanzCore
 
-/// Finds files with the same content (SPEC-006): group by size, hash only sizes that repeat,
-/// group by hash. Hard links to one file are one file under several names, not copies.
+/// Finds files with the same content (SPEC-006): group by size on disk and length, hash only those
+/// that repeat, group by hash. Hard links to one file are one file under several names, not copies.
 /// In each group the first path alphabetically is the original and is never offered
 /// (REQ-DUP-03), except that a file with more hard-linked names comes first: moving one of them
 /// frees nothing. Read only; packages (.app, Photos libraries…) are never opened, so a file
@@ -91,12 +91,19 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     private struct Candidate {
         let path: URL
         let size: Int64
+        /// Bytes of content. `size` is rounded to whole blocks, so files of different lengths share it.
+        let length: Int64
         /// How many of the paths found are this file: more than one for hard links.
         var names = 1
     }
 
+    private struct Sizes: Hashable {
+        let onDisk: Int64
+        let length: Int64
+    }
+
     private static func repeatingSizes(_ files: [Candidate]) -> [Candidate] {
-        Dictionary(grouping: files, by: \.size).values.filter { $0.count > 1 }.flatMap { $0 }
+        Dictionary(grouping: files) { Sizes(onDisk: $0.size, length: $0.length) }.values.filter { $0.count > 1 }.flatMap { $0 }
     }
 
     /// One entry for each file on disk, under its first path alphabetically: paths with the same
@@ -131,7 +138,7 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         switch attributes.kind {
         case .file:
             guard attributes.size >= walk.minSize, !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
-            walk.files.append(Candidate(path: path, size: attributes.size))
+            walk.files.append(Candidate(path: path, size: attributes.size, length: attributes.logicalSize))
         case .directory where LargeOldFilesScanner.isPackage(path):
             return
         case .directory:
