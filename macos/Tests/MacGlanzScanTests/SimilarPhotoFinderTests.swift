@@ -342,7 +342,9 @@ final class SimilarPhotoFinderTests: XCTestCase {
             XCTAssertEqual(shuffled, inOrder)
         }
     }
+}
 
+extension SimilarPhotoFinderTests {
     func testPhotoLibrariesAreNeverOpened() async throws {
         let store = MockFileStore()
         let library = "/Users/test/Pictures/Photos Library.photoslibrary"
@@ -362,9 +364,7 @@ final class SimilarPhotoFinderTests: XCTestCase {
         let asRoot = await finder.find(roots: [URL(filePath: library)], minSize: 1)
         XCTAssertEqual(asRoot, SimilarPhotoResult(), "not even when asked for by name")
     }
-}
 
-extension SimilarPhotoFinderTests {
     func testACancelledSearchDecodesNothingMore() async {
         let store = MockFileStore()
         for index in 100..<200 { store.addFile("/Users/test/Pictures/\(index).jpg", size: 1_000_000) }
