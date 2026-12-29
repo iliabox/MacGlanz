@@ -131,7 +131,7 @@ let package = Package(
         ),
         .testTarget(
             name: "MacGlanzRuntimeTests",
-            dependencies: ["MacGlanzRuntime", "MacGlanzCore"],
+            dependencies: ["MacGlanzRuntime", "MacGlanzCore", "TestingUtilities"],
             swiftSettings: strictSettings
         ),
         .testTarget(

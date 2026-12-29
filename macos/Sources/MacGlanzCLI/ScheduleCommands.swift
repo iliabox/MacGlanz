@@ -88,7 +88,7 @@ struct ScheduleCommand {
     /// A managed schedule is locked: `schedule set/remove` on it fails (SPEC-020 §6, REQ-MDM-02).
     private static func ensureScheduleNotManaged(_ dependencies: Dependencies) throws {
         if dependencies.managedConfig?.managedConfig()?.schedule != nil {
-            throw CommandFailure.runtime("The schedule is managed by your organization (managed-config.json).")
+            throw CommandFailure.runtime("The schedule is managed by your organization.")
         }
     }
 

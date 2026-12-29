@@ -10,6 +10,8 @@ public struct RuntimeEnvironment: Sendable {
     /// History, audit log, ignore list and the other local stores; tests pass a temporary folder.
     public let supportDirectory: URL
     public let managedConfigFile: URL
+    /// What a profile or `defaults write` pins; tests pass their own.
+    public let managedPreferences: any ManagedPreferenceSource
     /// The App Store edition scans only the folders the person chose.
     public let chosenRoots: (@Sendable () -> [URL])?
     public let ruleLoading: Engine.RuleLoading
@@ -20,6 +22,7 @@ public struct RuntimeEnvironment: Sendable {
         homeDirectory: URL,
         supportDirectory: URL = RuntimeEnvironment.defaultSupportDirectory(),
         managedConfigFile: URL = ManagedConfig.defaultFileLocation(),
+        managedPreferences: any ManagedPreferenceSource = SystemManagedPreferences(),
         chosenRoots: (@Sendable () -> [URL])? = nil,
         ruleLoading: Engine.RuleLoading = .perRequest,
         auditRetention: TimeInterval? = nil
@@ -27,6 +30,7 @@ public struct RuntimeEnvironment: Sendable {
         self.homeDirectory = homeDirectory
         self.supportDirectory = supportDirectory
         self.managedConfigFile = managedConfigFile
+        self.managedPreferences = managedPreferences
         self.chosenRoots = chosenRoots
         self.ruleLoading = ruleLoading
         self.auditRetention = auditRetention

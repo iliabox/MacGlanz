@@ -25,7 +25,7 @@ public struct ManagedSchedule: Codable, Sendable, Equatable {
 }
 
 /// The admin-pinned configuration (SPEC-020 REQ-MDM-01). Every key is optional: `nil` = not
-/// managed. Precedence: this file > MDM managed preferences > user defaults.
+/// managed. Precedence: managed-config.json > configuration profile > `defaults write` > user defaults.
 public struct ManagedConfig: Codable, Sendable, Equatable {
     public var managed: Bool?
     public var dryRun: Bool?
@@ -55,6 +55,41 @@ public struct ManagedConfig: Codable, Sendable, Equatable {
 
     private enum CodingKeys: String, CodingKey, CaseIterable {
         case managed, dryRun, schedule, autoCleanCapBytes, ignorePaths, language, menuBarItem, agentStartsAtLogin, shredder
+    }
+
+    /// The key names of the schema, the same in the file and in a profile.
+    static let keys = CodingKeys.allCases.map(\.rawValue)
+
+    /// True when this config has a value for the setting.
+    public func pins(_ setting: ManagedSetting) -> Bool {
+        switch setting {
+        case .dryRun: dryRun != nil
+        case .schedule: schedule != nil
+        case .autoCleanCapBytes: autoCleanCapBytes != nil
+        case .ignorePaths: ignorePaths != nil
+        case .language: language != nil
+        case .menuBarItem: menuBarItem != nil
+        case .agentStartsAtLogin: agentStartsAtLogin != nil
+        case .shredder: shredder != nil
+        }
+    }
+
+    /// This config, with what it leaves open taken from `lower`.
+    func filled(from lower: ManagedConfig) -> ManagedConfig {
+        ManagedConfig(
+            managed: managed ?? lower.managed, dryRun: dryRun ?? lower.dryRun, schedule: schedule ?? lower.schedule,
+            autoCleanCapBytes: autoCleanCapBytes ?? lower.autoCleanCapBytes, ignorePaths: ignorePaths ?? lower.ignorePaths,
+            language: language ?? lower.language, menuBarItem: menuBarItem ?? lower.menuBarItem,
+            agentStartsAtLogin: agentStartsAtLogin ?? lower.agentStartsAtLogin, shredder: shredder ?? lower.shredder
+        )
+    }
+
+    /// The same strict rules for values from preferences (REQ-MDM-03); a value JSON cannot say is wrong.
+    static func validate(preferences: [String: Any]) throws -> ManagedConfig {
+        guard JSONSerialization.isValidJSONObject(preferences) else {
+            throw ManagedConfigError.invalid("a value is of a type no key takes")
+        }
+        return try validate(json: JSONSerialization.data(withJSONObject: preferences))
     }
 
     /// `/Library/Application Support/<bundle-id>/managed-config.json` (REQ-MDM-01): admin-writable;
@@ -97,4 +132,10 @@ public protocol ManagedConfigReading: Sendable {
     func managedConfig() -> ManagedConfig?
     /// Why the last read produced nil because of a problem (missing files are not warnings).
     var lastWarning: String? { get }
+    /// The pinned settings that come from a profile or `defaults write`, not from the file.
+    var profileSettings: [ManagedSetting] { get }
+}
+
+extension ManagedConfigReading {
+    public var profileSettings: [ManagedSetting] { [] }
 }

@@ -3,6 +3,7 @@
 
 import Foundation
 import MacGlanzCore
+import TestingUtilities
 import XCTest
 @testable import MacGlanzRuntime
 
@@ -31,10 +32,21 @@ final class RuntimeTests: XCTestCase {
         try Data(text.utf8).write(to: url)
     }
 
-    private func engine(rules: Engine.RuleLoading = .perRequest, auditRetention: TimeInterval? = nil) -> Engine {
+    /// Stands for a configuration profile and `defaults write`, so no real defaults are read.
+    private struct FakePreferences: ManagedPreferenceSource, @unchecked Sendable {
+        var forced: [String: Any] = [:]
+        var written: [String: Any] = [:]
+        func forcedPreferences(_ keys: [String]) -> [String: Any] { forced.filter { keys.contains($0.key) } }
+        func writtenPreferences(_ keys: [String]) -> [String: Any] { written.filter { keys.contains($0.key) } }
+    }
+
+    private func engine(
+        rules: Engine.RuleLoading = .perRequest, auditRetention: TimeInterval? = nil,
+        preferences: FakePreferences = FakePreferences()
+    ) -> Engine {
         Engine(environment: RuntimeEnvironment(
             homeDirectory: home, supportDirectory: support, managedConfigFile: managedFile,
-            ruleLoading: rules, auditRetention: auditRetention
+            managedPreferences: preferences, ruleLoading: rules, auditRetention: auditRetention
         ))
     }
 
@@ -108,5 +120,67 @@ final class RuntimeTests: XCTestCase {
         try engine.ignore.add(path: home.appending(path: "Junk"))
         let names = try FileManager.default.contentsOfDirectory(atPath: support.path(percentEncoded: false))
         XCTAssertEqual(names.sorted(), ["audit.jsonl", "ignore.json"])
+    }
+
+    /// The store the programs put over the person's own settings, here over a dry run turned off.
+    private func settings(over engine: Engine) -> ManagedPreferencesStore {
+        ManagedPreferencesStore(base: InMemoryPreferencesStore(dryRun: false), managed: engine.managed)
+    }
+
+    func testAProfilePinsSettingsAndReachesTheCleaner() {
+        let engine = engine(preferences: FakePreferences(forced: [
+            "dryRun": true, "language": "de", "schedule": ["frequency": "daily", "autoClean": false],
+            "autoCleanCapBytes": 1024, "ignorePaths": ["~/Junk/keep"]
+        ]))
+        let store = settings(over: engine)
+
+        XCTAssertTrue(store.dryRun)
+        XCTAssertEqual(store.language, .german)
+        XCTAssertEqual(store.schedule.frequency, .daily)
+        XCTAssertEqual(store.lockedSettings, [.dryRun, .schedule, .autoCleanCapBytes, .ignorePaths, .language])
+        XCTAssertEqual(engine.restrictions, CleanRestrictions(forceDryRun: true, autoCleanCap: 1024))
+        XCTAssertTrue(engine.ignore.current.isIgnored(path: home.appending(path: "Junk/keep/a.log")))
+    }
+
+    func testTheFileWinsOverTheProfileWhichWinsOverDefaultsWrite() throws {
+        try write(#"{"language":"fr"}"#, to: managedFile)
+        let engine = engine(preferences: FakePreferences(
+            forced: ["language": "de", "dryRun": true],
+            written: ["language": "it", "dryRun": false, "menuBarItem": true]
+        ))
+        let store = settings(over: engine)
+
+        XCTAssertEqual(store.language, .french)
+        XCTAssertTrue(store.dryRun)
+        XCTAssertTrue(store.showsMenuBarItem)
+        XCTAssertEqual(engine.managedReader.profileSettings, [.dryRun, .menuBarItem])
+    }
+
+    func testAProfileValueThatLoosensSafetyOrHasTheWrongTypeIsRejectedWhole() {
+        for bad: [String: Any] in [["shredder": true], ["language": "tlh"], ["menuBarItem": "yes"], ["ignorePaths": Date()]] {
+            let engine = engine(preferences: FakePreferences(forced: bad.merging(["dryRun": true]) { first, _ in first }))
+
+            XCTAssertNil(engine.managed, "\(bad)")
+            XCTAssertNotNil(engine.managedWarning, "\(bad)")
+        }
+    }
+
+    func testABadDefaultsWriteCannotCancelWhatTheProfileForces() {
+        let engine = engine(preferences: FakePreferences(forced: ["dryRun": true], written: ["shredder": true]))
+
+        XCTAssertTrue(engine.restrictions.forceDryRun)
+        XCTAssertNotNil(engine.managedWarning)
+        XCTAssertFalse(settings(over: engine).allowsShredding)
+    }
+
+    func testTheSystemReadsOnlyTheNamedKeysOfItsDomain() {
+        // A domain of its own, always the same: macOS leaves an empty file for every domain used.
+        let domain = "dev.aistra.macglanz.profileprobe"
+        UserDefaults.standard.setPersistentDomain(["dryRun": true, "other": 1], forName: domain)
+        defer { UserDefaults.standard.removePersistentDomain(forName: domain) }
+        let system = SystemManagedPreferences(domain: domain)
+
+        XCTAssertEqual(system.writtenPreferences(["dryRun", "language"]).keys.sorted(), ["dryRun"])
+        XCTAssertTrue(system.forcedPreferences(["dryRun"]).isEmpty)
     }
 }

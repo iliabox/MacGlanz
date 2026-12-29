@@ -16,7 +16,11 @@ final class CLIConfigTests: XCTestCase {
     /// A managed-config reader stub: fresh instance per test, returns a fixed config.
     private final class StubManagedConfig: ManagedConfigReading {
         let config: ManagedConfig?
-        init(_ config: ManagedConfig?) { self.config = config }
+        let profileSettings: [ManagedSetting]
+        init(_ config: ManagedConfig?, profile: [ManagedSetting] = []) {
+            self.config = config
+            profileSettings = profile
+        }
         func managedConfig() -> ManagedConfig? { config }
         var lastWarning: String? { nil }
     }
@@ -34,7 +38,7 @@ final class CLIConfigTests: XCTestCase {
         let files: [String: Data]
         let tool: CommandLineTool
 
-        init(managed: ManagedConfig?, files: [String: Data] = [:]) {
+        init(managed: ManagedConfig?, profile: [ManagedSetting] = [], files: [String: Data] = [:]) {
             self.files = files
             let store = MockFileStore()
             let cleaner = Cleaner.testing(
@@ -49,7 +53,7 @@ final class CLIConfigTests: XCTestCase {
                 }, audit: NoAuditLog(),
                 policies: StubAgentPolicyStore(), approvals: StubApprovalBridge(),
                 preferences: prefs,
-                managedConfig: StubManagedConfig(managed), restrictions: .none,
+                managedConfig: StubManagedConfig(managed, profile: profile), restrictions: .none,
                 homeDirectory: CLITestsHome.home, currentDirectory: CLITestsHome.cwd
             ))
         }
@@ -81,6 +85,14 @@ final class CLIConfigTests: XCTestCase {
         XCTAssertEqual(code, .success)
         XCTAssertTrue(harness.console.output.contains("\"source\" : \"managed\""), harness.console.output)
         XCTAssertTrue(harness.console.output.contains("\"key\" : \"dryRun\""), harness.console.output)
+    }
+
+    func testConfigShowSaysWhichKeysAProfilePins() async {
+        let harness = Harness(managed: ManagedConfig(dryRun: true, language: .german), profile: [.language])
+        let code = await harness.run("config", "show")
+        XCTAssertEqual(code, .success)
+        XCTAssertTrue(harness.console.output.contains("dryRun = true (managed)"), harness.console.output)
+        XCTAssertTrue(harness.console.output.contains("language = de (profile)"), harness.console.output)
     }
 
     func testConfigValidateExitsOneAndNamesTheKey() async {

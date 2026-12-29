@@ -20,7 +20,7 @@ public struct Engine: Sendable {
     public let fileSystem: FileManagerFileSystem
     public let store: FileManagerFileStore
     public let homeDirectory: URL
-    public let managedReader: FileManagedConfigReader
+    public let managedReader: LayeredManagedConfigReader
     public let managed: ManagedConfig?
     /// Why the managed config was rejected, when it was.
     public let managedWarning: String?
@@ -51,7 +51,10 @@ public struct Engine: Sendable {
         DiskIndex.removeObsoleteCache(store: store, at: file(DiskIndex.obsoleteCacheLocation()))
         // SPEC-020: the managed config is never written by MacGlanz; its ignorePaths are read-only
         // additions to the ignore list.
-        let managedReader = FileManagedConfigReader(fileURL: environment.managedConfigFile, store: store)
+        let managedReader = LayeredManagedConfigReader(
+            file: FileManagedConfigReader(fileURL: environment.managedConfigFile, store: store),
+            preferences: environment.managedPreferences
+        )
         let managed = managedReader.managedConfig()
         let ignore = FileIgnoreListStore.withManagedPaths(
             managed, fileURL: file(FileIgnoreListStore.defaultLocation()), store: store, homeDirectory: home

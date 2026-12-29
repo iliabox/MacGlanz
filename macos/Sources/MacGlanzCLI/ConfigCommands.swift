@@ -5,7 +5,7 @@ import Foundation
 import MacGlanzCore
 
 /// `macglanz-cli config show|validate` (SPEC-020 REQ-MDM-04/05): the effective configuration with
-/// the source of every key (managed file / MDM profile / user defaults), and strict validation
+/// the source of every key (`managed` file, `profile` or `defaults write`, `user`), and strict validation
 /// of a config file — one invalid key exits 1 and names the key.
 struct ConfigCommand {
     struct Dependencies {
@@ -27,26 +27,31 @@ struct ConfigCommand {
     private func show(json: Bool) throws -> ExitCode {
         let managed = dependencies.managedConfig?.managedConfig()
         let preferences = dependencies.preferences
+        let profile = dependencies.managedConfig?.profileSettings ?? []
+        func source(_ setting: ManagedSetting) -> String {
+            guard managed?.pins(setting) == true else { return "user" }
+            return profile.contains(setting) ? "profile" : "managed"
+        }
         var rows: [ConfigRowDTO] = []
         if let preferences {
             rows = [
-                ConfigRowDTO(key: "language", value: preferences.language.rawValue, source: source(managed?.language != nil)),
-                ConfigRowDTO(key: "dryRun", value: "\(preferences.dryRun)", source: source(managed?.dryRun != nil)),
+                ConfigRowDTO(key: "language", value: preferences.language.rawValue, source: source(.language)),
+                ConfigRowDTO(key: "dryRun", value: "\(preferences.dryRun)", source: source(.dryRun)),
                 ConfigRowDTO(
                     key: "schedule",
                     value: "\(preferences.schedule.frequency.rawValue), autoClean=\(preferences.schedule.autoClean)",
-                    source: source(managed?.schedule != nil)
+                    source: source(.schedule)
                 ),
                 ConfigRowDTO(key: "autoCleanCapBytes", value: managed?.autoCleanCapBytes.map(String.init) ?? "default",
-                             source: source(managed?.autoCleanCapBytes != nil)),
+                             source: source(.autoCleanCapBytes)),
                 ConfigRowDTO(key: "ignorePaths", value: managed?.ignorePaths?.joined(separator: ", ") ?? "[]",
-                             source: source(managed?.ignorePaths != nil)),
+                             source: source(.ignorePaths)),
                 ConfigRowDTO(key: "menuBarItem", value: "\(preferences.showsMenuBarItem)",
-                             source: source(managed?.menuBarItem != nil)),
+                             source: source(.menuBarItem)),
                 ConfigRowDTO(key: "agentStartsAtLogin", value: "\(preferences.agentStartsAtLogin)",
-                             source: source(managed?.agentStartsAtLogin != nil)),
+                             source: source(.agentStartsAtLogin)),
                 ConfigRowDTO(key: "shredder", value: "\(preferences.allowsShredding)",
-                             source: source(managed?.shredder != nil))
+                             source: source(.shredder))
             ]
         }
         if json {
@@ -56,10 +61,6 @@ struct ConfigCommand {
             dependencies.console.write(lines.joined(separator: "\n") + "\n")
         }
         return .success
-    }
-
-    private func source(_ isManaged: Bool) -> String {
-        isManaged ? "managed" : "user"
     }
 
     /// Checks a config file (default: the managed-config location); exits 1 naming the key.

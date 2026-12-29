@@ -141,8 +141,8 @@ public final class DefaultsPreferencesStore: PreferencesStore {
     }
 
     /// nil inside the app itself: macOS does not open a program's own domain by name.
-    public static func suiteName(ownBundleID: String?) -> String? {
-        ownBundleID == appDomain ? nil : appDomain
+    public static func suiteName(ownBundleID: String?, domain: String = appDomain) -> String? {
+        ownBundleID == domain ? nil : domain
     }
 
     public var language: AppLanguage {
