@@ -73,9 +73,9 @@ public struct DiskIndex: DiskIndexing {
         let rootPath = PathMath.path(of: path)
         let skipped = Self.skippedFolders(from: rootPath).union(excluded.map { PathMath.path(of: $0) })
         let walk = Walk(skipped: skipped, workers: ParallelWalk())
-        var sum = walk.workers.run { sum(of: path, at: rootPath, depth: 0, walk: walk) }
-        sum.complete = sum.complete && !Task.isCancelled
-        return sum
+        var total = walk.workers.run { sum(of: path, at: rootPath, depth: 0, walk: walk) }
+        total.complete = total.complete && !Task.isCancelled
+        return total
     }
 
     /// The newest change among the files in a folder, or of the folder itself when it holds none.

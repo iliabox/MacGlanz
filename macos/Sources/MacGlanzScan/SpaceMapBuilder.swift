@@ -36,9 +36,9 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
             checker: ProtectedPaths.Checker(homeDirectory: homeDirectory), workers: ParallelWalk()
         )
         let found = walk.workers.run { node(at: location, depth: 0, walk: walk) }
-        let node = found.node
+        let top = found.node
             ?? SpaceNode(path: root, size: 0, kind: .directory, isProtected: walk.checker.isProtected(location))
-        return SpaceMap(root: node, warnings: found.warnings)
+        return SpaceMap(root: top, warnings: found.warnings)
     }
 
     private struct Walk: Sendable {

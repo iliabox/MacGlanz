@@ -36,3 +36,15 @@ custom_rules:
     match_kinds: typeidentifier
     message: "Take the screen's model from the environment, not the whole AppModel."
     severity: error
+  # A local named like a method its closure calls: newer Swift takes the method, the Swift in Xcode 26
+  # (CodeQL builds with it) takes the local and does not compile.
+  local_named_like_the_method_it_calls:
+    name: "Local named like the method its closure calls"
+    regex: '(?:let|var) (\w+) = [^\n{]*\{[^{}\n]*(?<![.\w])\1\('
+    message: "Rename the local: a closure in its value calls a method of the same name."
+    severity: error
+  local_named_like_a_method_called_before_it:
+    name: "Local named like a method called in the closure before it"
+    regex: '\{[^{}\n]*(?<![.\w])(\w+)\([^\n]*\}\n\s*(?:let|var) \1\b'
+    message: "Rename the local: the closure above calls a method of the same name."
+    severity: error
