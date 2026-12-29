@@ -9,7 +9,8 @@ import MacGlanzCore
 public struct FileManagerFileSystem: FileSystemProviding {
     static let keys: [URLResourceKey] = [
         .isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .totalFileAllocatedSizeKey, .fileSizeKey,
-        .contentModificationDateKey, .isVolumeKey
+        .contentModificationDateKey, .isVolumeKey,
+        .linkCountKey, .mayShareFileContentKey
     ]
 
     private static let keySet = Set(keys)
@@ -36,9 +37,11 @@ public struct FileManagerFileSystem: FileSystemProviding {
         }
         if values.isRegularFile == true {
             let size = values.totalFileAllocatedSize ?? values.fileSize ?? 0
+            // The two keys come with the listing, so only a file that shares something is asked about.
+            let isShared = (values.linkCount ?? 1) > 1 || values.mayShareFileContent == true
             return FileAttributes(
                 kind: .file, size: Int64(size), modifiedAt: values.contentModificationDate,
-                logicalSize: values.fileSize.map { Int64($0) }
+                logicalSize: values.fileSize.map { Int64($0) }, freeable: isShared ? freeableLimit(of: url) : nil
             )
         }
         return FileAttributes(kind: .other)

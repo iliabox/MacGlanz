@@ -103,7 +103,7 @@ private extension ScanItem {
     func skipped(as reason: SkipReason) -> ScanItem {
         ScanItem(
             id: id, path: path, size: size, category: category, ruleID: ruleID, discoveredAt: discoveredAt,
-            modifiedAt: modifiedAt, skipReason: reason, fileID: fileID
+            modifiedAt: modifiedAt, skipReason: reason, fileID: fileID, diskSize: diskSize
         )
     }
 }

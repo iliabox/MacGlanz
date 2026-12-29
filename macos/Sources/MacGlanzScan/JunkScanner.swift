@@ -86,7 +86,8 @@ public final class JunkScanner: Scanning {
         switch attributes.kind {
         case .file:
             if rules.rule(for: path)?.id == rule.id {
-                report(path, size: attributes.size, rule: rule, into: &found)
+                let sizes = DiskSizes(onDisk: attributes.size, freeable: attributes.freeable)
+                report(path, sizes: sizes, rule: rule, into: &found)
             }
         case .directory:
             visitDirectory(path, rule: rule, depth: depth, into: &found)
@@ -103,7 +104,7 @@ public final class JunkScanner: Scanning {
         // When an earlier rule owns the whole folder, that rule reports it.
         guard owner.id == rule.id else { return }
         if canReportWhole(path, for: rule) {
-            report(path, size: index.size(of: path), rule: rule, into: &found)
+            report(path, sizes: index.sizes(of: path), rule: rule, into: &found)
         } else {
             walk(path, rule: rule, depth: depth, into: &found)
         }
@@ -118,10 +119,12 @@ public final class JunkScanner: Scanning {
             && !ignore.containsIgnoredPath(within: directory)
     }
 
-    private func report(_ path: URL, size: Int64, rule: PathRule, into found: inout Findings) {
-        guard size > 0, size >= found.minSize, !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
+    private func report(_ path: URL, sizes: DiskSizes, rule: PathRule, into found: inout Findings) {
+        guard sizes.onDisk > 0, sizes.onDisk >= found.minSize,
+              !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
         let item = ScanItem(
-            path: path, size: size, category: .systemJunk, ruleID: rule.id, fileID: fileSystem.identityOrNil(of: path)
+            path: path, size: sizes.freeable, category: .systemJunk, ruleID: rule.id,
+            fileID: fileSystem.identityOrNil(of: path), diskSize: sizes.onDisk
         )
         guard !ignore.isIgnored(item), !ignore.isIgnoredResolving(path: path) else { return }
         found.items.append(item)

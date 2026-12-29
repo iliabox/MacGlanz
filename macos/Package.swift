@@ -126,7 +126,7 @@ let package = Package(
         ),
         .testTarget(
             name: "MacGlanzSystemTests",
-            dependencies: ["MacGlanzCore", "MacGlanzClean", "MacGlanzSystem", "TestingUtilities"],
+            dependencies: ["MacGlanzCore", "MacGlanzClean", "MacGlanzScan", "MacGlanzSystem", "TestingUtilities"],
             swiftSettings: strictSettings
         ),
         .testTarget(

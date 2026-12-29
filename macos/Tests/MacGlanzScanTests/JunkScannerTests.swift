@@ -47,6 +47,24 @@ final class JunkScannerTests: XCTestCase {
         XCTAssertEqual(report.totalBytes, 2048)
     }
 
+    func testFoldersAndFilesPromiseOnlyWhatRemovalFrees() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Library/Caches/com.example.app/own", size: 1000)
+        fileSystem.addFile("/Users/test/Library/Caches/com.example.app/clone", size: 4000)
+        fileSystem.setFreeableLimit("/Users/test/Library/Caches/com.example.app/clone", 300)
+        fileSystem.addFile("/Users/test/Library/Logs/linked.log", size: 500)
+        fileSystem.setFreeableLimit("/Users/test/Library/Logs/linked.log", 0)
+        let rules = [
+            try rule("caches.all", root: "~/Library/Caches"), try rule("logs.flat", root: "~/Library/Logs", pattern: "*.log")
+        ]
+
+        let report = await scan(fileSystem, rules)
+
+        XCTAssertEqual(report.items.map(\.size), [1300, 0])
+        XCTAssertEqual(report.items.map(\.diskSize), [5000, 500])
+        XCTAssertEqual(report.totalBytes, 1300)
+    }
+
     func testSingleFilePatternsReportFilesOneByOne() async throws {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Library/Logs/a.log", size: 10)
