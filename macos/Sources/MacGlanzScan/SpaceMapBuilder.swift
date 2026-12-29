@@ -37,9 +37,9 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
         let walk = Walk(
             ignore: ignoreSource.current,
             skipped: Set(Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(location.path, of: $0) }),
-            checker: ProtectedPaths.Checker(homeDirectory: homeDirectory)
+            checker: ProtectedPaths.Checker(homeDirectory: homeDirectory), workers: ParallelWalk()
         )
-        let found = node(at: location, depth: 0, walk: walk)
+        let found = walk.workers.run { node(at: location, depth: 0, walk: walk) }
         let node = found.node
             ?? SpaceNode(path: root, size: 0, kind: .directory, isProtected: walk.checker.isProtected(location))
         return SpaceMap(root: node, warnings: found.warnings)
@@ -50,6 +50,7 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
         /// Folders never walked into from this root.
         let skipped: Set<String>
         let checker: ProtectedPaths.Checker
+        let workers: ParallelWalk
     }
 
     /// What one entry and everything below it gave.
@@ -62,7 +63,7 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
     /// read as a file or folder.
     private func node(at location: WalkLocation, depth: Int, walk: Walk) -> Found {
         let path = location.url
-        guard !Task.isCancelled, !walk.ignore.isIgnored(standardizedPath: location.path),
+        guard !walk.workers.isCancelled, !walk.ignore.isIgnored(standardizedPath: location.path),
               !walk.skipped.contains(location.path) else { return Found() }
         let attributes: FileAttributes
         do {
@@ -104,7 +105,7 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
         } catch {
             return ([], ["Could not read \(PathMath.path(of: directory.url)): \(String(describing: error))"])
         }
-        let found = paths.map {
+        let found = walk.workers.map(paths, atDepth: depth) {
             node(at: directory.entry($0), depth: depth + 1, walk: walk)
         }
         return (found.compactMap(\.node).filter { $0.size > 0 }, found.flatMap(\.warnings))

@@ -67,7 +67,7 @@ public final class LargeOldFilesScanner: Scanning {
         var found = Findings()
         let walk = Walk(
             limits: limits, excluded: excluded.map { PathMath.path(of: $0) }, ignore: ignore,
-            checker: ProtectedPaths.Checker(homeDirectory: homeDirectory)
+            checker: ProtectedPaths.Checker(homeDirectory: homeDirectory), workers: ParallelWalk()
         )
         for (offset, root) in roots.enumerated() {
             if Task.isCancelled { break }
@@ -75,7 +75,7 @@ public final class LargeOldFilesScanner: Scanning {
             if !canEnter(location, walk: walk) {
                 found.warnings.append("Skipped \(location.path): it is protected or ignored")
             } else {
-                found.add(entries(of: location, depth: 0, walk: walk))
+                found.add(walk.workers.run { entries(of: location, depth: 0, walk: walk) })
             }
             progress(Double(offset + 1) / Double(max(roots.count, 1)))
         }
@@ -108,11 +108,12 @@ public final class LargeOldFilesScanner: Scanning {
         let excluded: [String]
         let ignore: IgnoreList
         let checker: ProtectedPaths.Checker
+        let workers: ParallelWalk
     }
 
     private func entries(of directory: WalkLocation, depth: Int, walk: Walk) -> Findings {
         var found = Findings()
-        guard depth < Self.maxDepth, !Task.isCancelled else { return found }
+        guard depth < Self.maxDepth, !walk.workers.isCancelled else { return found }
         let children: [URL]
         do {
             children = try fileSystem.contentsOfDirectory(at: directory.url)
@@ -122,7 +123,7 @@ public final class LargeOldFilesScanner: Scanning {
             found.warnings.append("Could not read \(directory.url.path(percentEncoded: false)): \(String(describing: error))")
             return found
         }
-        let parts = children.map { child in
+        let parts = walk.workers.map(children, atDepth: depth) { child in
             let location = directory.entry(child)
             return canEnter(location, walk: walk) ? visit(location, depth: depth + 1, walk: walk) : Findings()
         }

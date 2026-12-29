@@ -56,9 +56,9 @@ public struct DiskIndex: DiskIndexing {
         let rootPath = PathMath.path(of: path)
         let skipped = Set(Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(rootPath, of: $0) }
             + excluded.map { PathMath.path(of: $0) })
-        var walk = Walk()
-        let bytes = size(of: path, at: rootPath, depth: 0, skipped: skipped, walk: &walk)
-        return (bytes, walk.complete && !Task.isCancelled)
+        let walk = Walk(skipped: skipped, workers: ParallelWalk())
+        let sum = walk.workers.run { sum(of: path, at: rootPath, depth: 0, walk: walk) }
+        return (sum.bytes, sum.complete && !Task.isCancelled)
     }
 
     /// The newest change among the files in a folder, or of the folder itself when it holds none.
@@ -92,37 +92,43 @@ public struct DiskIndex: DiskIndexing {
         }
     }
 
-    /// Whether anything was left out of the sum.
-    private struct Walk {
+    private struct Walk: Sendable {
+        let skipped: Set<String>
+        let workers: ParallelWalk
+    }
+
+    /// `complete` is false when anything was left out of the sum.
+    private struct Sum: Sendable {
+        var bytes: Int64 = 0
         var complete = true
     }
 
     /// `location` is `path` as text, to compare with the skipped folders.
-    private func size(of path: URL, at location: String, depth: Int, skipped: Set<String>, walk: inout Walk) -> Int64 {
-        guard !Task.isCancelled, let attributes = try? fileSystem.attributes(of: path) else {
-            walk.complete = false
-            return 0
+    private func sum(of path: URL, at location: String, depth: Int, walk: Walk) -> Sum {
+        guard !walk.workers.isCancelled, let attributes = try? fileSystem.attributes(of: path) else {
+            return Sum(complete: false)
         }
         switch attributes.kind {
         case .file:
-            return attributes.size
+            return Sum(bytes: attributes.size)
         case .directory:
             // A disk mounted inside the folder (a simulator image, say) has its own space: its
             // file on this disk is counted where it lies.
-            if depth > 0, attributes.isVolume { return 0 }
+            if depth > 0, attributes.isVolume { return Sum() }
             guard depth < Self.maxDepth, let children = try? fileSystem.contentsOfDirectory(at: path) else {
-                walk.complete = false
-                return 0
+                return Sum(complete: false)
             }
-            var total: Int64 = 0
-            for child in children {
+            let parts = walk.workers.map(children, atDepth: depth) { child in
                 let entry = PathMath.path(appending: child.lastPathComponent, to: location)
-                guard !skipped.contains(entry) else { continue }
-                total += size(of: child, at: entry, depth: depth + 1, skipped: skipped, walk: &walk)
+                guard !walk.skipped.contains(entry) else { return Sum() }
+                return sum(of: child, at: entry, depth: depth + 1, walk: walk)
             }
-            return total
+            return parts.reduce(into: Sum()) { total, part in
+                total.bytes += part.bytes
+                total.complete = total.complete && part.complete
+            }
         case .symbolicLink, .other:
-            return 0
+            return Sum()
         }
     }
 }

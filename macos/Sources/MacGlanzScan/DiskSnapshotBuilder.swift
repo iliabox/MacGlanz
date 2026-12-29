@@ -27,15 +27,29 @@ public struct DiskSnapshotBuilder: SnapshotCapturing {
     }
 
     public func capture(root: URL, takenAt: Date) async -> DiskSnapshot {
-        var collected: [PathSize] = []
-        walk(at: WalkLocation(root: root), depth: 0, ignore: ignoreSource.current, collected: &collected)
-        let top = collected.sorted { $0.size > $1.size }.prefix(maxEntries)
-        let entries = top.sorted { $0.path < $1.path }
+        let walk = Walk(ignore: ignoreSource.current, workers: ParallelWalk())
+        let location = WalkLocation(root: root)
+        let collected = walk.workers.run {
+            var collected: [PathSize] = []
+            self.walk(at: location, depth: 0, walk: walk, collected: &collected)
+            return collected
+        }
+        let entries = largest(collected).sorted { $0.path < $1.path }
         return DiskSnapshot(takenAt: takenAt, entries: entries)
     }
 
-    private func walk(at location: WalkLocation, depth: Int, ignore: IgnoreList, collected: inout [PathSize]) {
-        guard !Task.isCancelled, !ignore.isIgnored(standardizedPath: location.path) else { return }
+    private struct Walk: Sendable {
+        let ignore: IgnoreList
+        let workers: ParallelWalk
+    }
+
+    /// The path decides between files of one size, so the same disk gives the same snapshot.
+    private func largest(_ entries: [PathSize]) -> [PathSize] {
+        Array(entries.sorted { $0.size == $1.size ? $0.path < $1.path : $0.size > $1.size }.prefix(maxEntries))
+    }
+
+    private func walk(at location: WalkLocation, depth: Int, walk: Walk, collected: inout [PathSize]) {
+        guard !walk.workers.isCancelled, !walk.ignore.isIgnored(standardizedPath: location.path) else { return }
         let attributes: FileAttributes
         do {
             attributes = try fileSystem.attributes(of: location.url)
@@ -50,8 +64,20 @@ public struct DiskSnapshotBuilder: SnapshotCapturing {
         case .directory:
             guard depth < Self.maxDepth,
                   let children = try? fileSystem.contentsOfDirectory(at: location.url) else { return }
-            for child in children {
-                walk(at: location.entry(child), depth: depth + 1, ignore: ignore, collected: &collected)
+            guard depth < ParallelWalk.depth else {
+                for child in children {
+                    self.walk(at: location.entry(child), depth: depth + 1, walk: walk, collected: &collected)
+                }
+                return
+            }
+            let parts = walk.workers.map(children, atDepth: depth) { child in
+                var part: [PathSize] = []
+                self.walk(at: location.entry(child), depth: depth + 1, walk: walk, collected: &part)
+                // No part can give more than the whole keeps.
+                return part.count > maxEntries ? largest(part) : part
+            }
+            for part in parts {
+                collected += part
             }
         case .symbolicLink, .other:
             return
