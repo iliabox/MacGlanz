@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import Foundation
-import MacGlanzClean
+@testable import MacGlanzClean
 import MacGlanzCore
 import TestingUtilities
 import XCTest
@@ -20,6 +20,21 @@ final class FileAuditLogTests: XCTestCase {
     private func lines(_ store: MockFileStore) throws -> [String] {
         let text = try XCTUnwrap(String(data: store.data(contentsOf: file), encoding: .utf8))
         return text.split(separator: "\n").map(String.init)
+    }
+
+    /// Verify Log hashes every line, and a long log has tens of thousands. Compared with writing the
+    /// digits through `String(format:)`, which is what made it slow, so no number of seconds counts.
+    func testHashingALineDoesNotFormatItByteByByte() {
+        XCTAssertEqual(FileAuditLog.hash("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        let lines = (0..<5_000).map { "line \($0)" }
+        let clock = ContinuousClock()
+
+        let formatting = clock.measure {
+            for _ in lines { _ = (0..<32).map { String(format: "%02x", UInt8($0)) }.joined() }
+        }
+        let hashing = clock.measure { for line in lines { _ = FileAuditLog.hash(line) } }
+
+        XCTAssertLessThan(hashing, formatting / 3)
     }
 
     func testEachEventIsOneJSONLine() throws {

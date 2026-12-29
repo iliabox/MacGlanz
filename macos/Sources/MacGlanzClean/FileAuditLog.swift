@@ -137,8 +137,17 @@ public final class FileAuditLog: AuditLogStore {
     }
 
     static func hash(_ line: String) -> String {
-        SHA256.hash(data: Data(line.utf8)).map { String(format: "%02x", $0) }.joined()
+        // By hand: `String(format:)` for each byte takes most of the time of checking a long log.
+        var text: [UInt8] = []
+        text.reserveCapacity(SHA256.byteCount * 2)
+        for byte in SHA256.hash(data: Data(line.utf8)) {
+            text.append(hexDigits[Int(byte >> 4)])
+            text.append(hexDigits[Int(byte & 0x0F)])
+        }
+        return String(decoding: text, as: UTF8.self)
     }
+
+    private static let hexDigits = [UInt8]("0123456789abcdef".utf8)
 
     static func lines(of url: URL, store: any SharedFileAccess) throws -> [String] {
         guard store.exists(url) else { return [] }
