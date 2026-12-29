@@ -24,7 +24,7 @@ struct JunkReviewList: View {
                 if skipped > 0 {
                     // SPEC-021 REQ-TMP-05: the skipped count is distinct, and Clean never
                     // touches these files.
-                    Text(String(format: loc("%1$lld files skipped (in use or recently modified)"), skipped))
+                    Text(loc("\(skipped) files skipped (in use or recently modified)"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 4)
