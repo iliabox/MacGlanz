@@ -94,6 +94,18 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertEqual(result.groups, [])
     }
 
+    /// Cameras such as Sony and Canon name their HEIF files `.HIF`.
+    func testCameraHEIFFilesAreSearched() async throws {
+        let store = MockFileStore()
+        let paths = ["/Users/test/Pictures/DSC00001.HIF", "/Users/test/Pictures/IMG_0002.hif"]
+        for path in paths { store.addFile(path, size: 2_000_000) }
+        let pixels = FakePixels(Dictionary(uniqueKeysWithValues: paths.map { ($0, scene()) }))
+
+        let result = await finder(store, pixels).find(roots: [], minSize: 1)
+
+        XCTAssertEqual(result.groups.first?.photos.map(\.path), paths)
+    }
+
     func testCorruptAndUnsupportedFilesAreSkippedWithWarning() async throws {
         let store = MockFileStore()
         store.addFile("/Users/test/Pictures/corrupt.jpg", size: 1_000_000) // not in the pixel map → nil
