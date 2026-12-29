@@ -20,8 +20,17 @@ public final class DiskHistoryModel {
     /// Newest first; empty until the first snapshot is stored.
     public internal(set) var diskSnapshots: [DiskSnapshot] = []
     /// Which two snapshots the Changes view diffs, as indices into `diskSnapshots`.
-    public var changesOlderIndex = 1
-    public var changesNewerIndex = 0
+    public var changesOlderIndex = 1 {
+        didSet { Task { await compare() } }
+    }
+    public var changesNewerIndex = 0 {
+        didSet { Task { await compare() } }
+    }
+    /// Snapshots are being read or compared: each holds up to a hundred thousand files.
+    public private(set) var isLoading = false
+    /// The diff of the two chosen snapshots grouped by top-level folder (REQ-HST-02/03), nil when
+    /// there is nothing to diff. Kept, because a screen reads it each time it draws.
+    public private(set) var changesSummary: ChangesSummary?
     private let events: EventLog
     private let dependencies: Dependencies?
 
@@ -37,28 +46,49 @@ public final class DiskHistoryModel {
         guard let dependencies, let capturer = dependencies.capturer, let store = dependencies.store else { return }
         let snapshot = await capturer.capture(root: dependencies.homeDirectory, takenAt: dependencies.clock.now())
         do {
-            try store.save(snapshot)
-            try? store.prune(keeping: .default)
+            try await Task.detached {
+                try store.save(snapshot)
+                try? store.prune(keeping: .default)
+            }.value
             events.record(.snapshotSaved, actor: actor, ["entries": "\(snapshot.entries.count)"])
         } catch {
             events.record(.snapshotStoreCorrupt, actor: actor, ["error": String(describing: error)])
         }
-        loadDiskHistory()
+        await loadDiskHistory()
     }
 
     /// Reads the stored snapshots, newest first. An unreadable store shows as empty and is
     /// logged (SPEC-014 §6); the next completed scan stores a fresh snapshot, rebuilding it.
-    public func loadDiskHistory() {
+    public func loadDiskHistory() async {
         guard let store = dependencies?.store else {
             diskSnapshots = []
             return
         }
+        isLoading = true
         do {
-            diskSnapshots = try store.snapshots()
+            diskSnapshots = try await Task.detached { try store.snapshots() }.value
         } catch {
             diskSnapshots = []
             events.record(.snapshotStoreCorrupt, ["error": String(describing: error)])
         }
+        await compare()
+    }
+
+    /// Works out `changesSummary` off the main thread. A choice made meanwhile wins.
+    private func compare() async {
+        guard let pair = changesSnapshots, let home = dependencies?.homeDirectory else {
+            changesSummary = nil
+            isLoading = false
+            return
+        }
+        isLoading = true
+        let chosen = (changesOlderIndex, changesNewerIndex)
+        let summary = await Task.detached {
+            ChangesSummary.summarize(DiskDiffer().diff(pair.older, pair.newer), home: home)
+        }.value
+        guard chosen == (changesOlderIndex, changesNewerIndex) else { return }
+        changesSummary = summary
+        isLoading = false
     }
 
     /// The two snapshots the Changes view diffs, older first; nil with fewer than two stored
@@ -75,11 +105,5 @@ public final class DiskHistoryModel {
     public var changesDiff: DiskDiff? {
         guard let pair = changesSnapshots else { return nil }
         return DiskDiffer().diff(pair.older, pair.newer)
-    }
-
-    /// The diff grouped by top-level folder (REQ-HST-02/03), nil when there is nothing to diff.
-    public var changesSummary: ChangesSummary? {
-        guard let diff = changesDiff, let dependencies else { return nil }
-        return ChangesSummary.summarize(diff, home: dependencies.homeDirectory)
     }
 }

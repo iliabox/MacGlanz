@@ -34,6 +34,9 @@ struct ChangesView: View {
                     .fixedSize()
                 }
             }
+            if diskHistory.isLoading {
+                BusyLine(title: loc("Comparing scans…"))
+            }
             if let summary = diskHistory.changesSummary {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
@@ -46,7 +49,7 @@ struct ChangesView: View {
                     }
                     .padding(.bottom, 24)
                 }
-            } else {
+            } else if !diskHistory.isLoading {
                 ContentUnavailableView {
                     Label(loc("No previous snapshot"), systemImage: AppSection.changes.symbol)
                 } description: {
@@ -56,8 +59,9 @@ struct ChangesView: View {
                 .card()
             }
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .padding(24)
-        .onAppear { diskHistory.loadDiskHistory() }
+        .task { await diskHistory.loadDiskHistory() }
     }
 
     /// "+2.0 GB" / "-1.5 GB".

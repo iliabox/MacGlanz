@@ -164,6 +164,7 @@ private struct BrowserCard: View {
                 }
                 .buttonStyle(.borderless)
                 .font(.caption)
+                .help(loc("macOS opens Privacy & Security: click “Full Disk Access” in the list there."))
             } else {
                 Text(item.files.isEmpty ? loc("Nothing found") : item.size.byteString)
                     .monospacedDigit()

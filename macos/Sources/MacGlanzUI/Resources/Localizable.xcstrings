@@ -22085,6 +22085,86 @@
           }
         }
       }
+    },
+    "Comparing scans…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scans werden verglichen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparando análisis…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparaison des analyses…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confronto delle scansioni…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A comparar análises…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порівнюються сканування…"
+          }
+        }
+      }
+    },
+    "macOS opens Privacy & Security: click “Full Disk Access” in the list there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS öffnet „Datenschutz & Sicherheit“: Klicke dort in der Liste auf „Festplattenvollzugriff“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS abre Privacidad y seguridad: allí, haz clic en «Acceso total al disco» en la lista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ouvre Confidentialité et sécurité : cliquez-y sur « Accès complet au disque » dans la liste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS apre Privacy e sicurezza: lì fai clic su “Accesso completo al disco” nell’elenco."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS abre Privacidade e segurança: aí, clique em “Acesso total ao disco” na lista."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS відкриває «Приватність і безпека»: натисніть там у списку «Повний доступ до диска»."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -89,10 +89,10 @@ final class DiskHistoryTests: XCTestCase {
         XCTAssertFalse(fixture.audit.recorded.contains { $0.type == .snapshotSaved })
     }
 
-    func testWithoutAStoreTheHistoryIsEmpty() throws {
+    func testWithoutAStoreTheHistoryIsEmpty() async throws {
         let model = try JunkFixture().makeModel()
 
-        model.diskHistory.loadDiskHistory()
+        await model.diskHistory.loadDiskHistory()
 
         XCTAssertEqual(model.diskHistory.diskSnapshots, [])
     }
@@ -103,7 +103,7 @@ final class DiskHistoryTests: XCTestCase {
         let store = InMemorySnapshotStore([newer, older])
         let fixture = fixture(store: store)
         let model = try fixture.makeModel()
-        model.diskHistory.loadDiskHistory()
+        await model.diskHistory.loadDiskHistory()
         XCTAssertEqual(model.diskHistory.diskSnapshots.map(\.takenAt), [newer.takenAt, older.takenAt], "newest first")
         let diff = try XCTUnwrap(model.diskHistory.changesDiff)
         XCTAssertEqual(diff.grown, [DiskDiff.Change(path: "/Users/test/x", delta: 2)])
@@ -113,7 +113,7 @@ final class DiskHistoryTests: XCTestCase {
         let store = InMemorySnapshotStore([DiskSnapshot(takenAt: now, entries: [])])
         let fixture = fixture(store: store)
         let model = try fixture.makeModel()
-        model.diskHistory.loadDiskHistory()
+        await model.diskHistory.loadDiskHistory()
         XCTAssertNil(model.diskHistory.changesDiff)
     }
 
@@ -129,7 +129,7 @@ final class DiskHistoryTests: XCTestCase {
         let store = InMemorySnapshotStore([newer, older])
         let fixture = fixture(store: store)
         let model = try fixture.makeModel()
-        model.diskHistory.loadDiskHistory()
+        await model.diskHistory.loadDiskHistory()
         let summary = try XCTUnwrap(model.diskHistory.changesSummary)
         XCTAssertEqual(summary.totalDelta, 2_500_000_000)
         XCTAssertEqual(summary.folders.map(\.folder), ["Downloads", "Documents"])

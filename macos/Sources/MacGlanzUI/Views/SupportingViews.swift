@@ -221,6 +221,11 @@ struct OnboardingSheet: View {
                     .keyboardShortcut(.defaultAction)
             }
             .controlSize(.large)
+            if edition.asksForFullDiskAccess {
+                Text(loc("macOS opens Privacy & Security: click “Full Disk Access” in the list there."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(32)
         .frame(width: 460)

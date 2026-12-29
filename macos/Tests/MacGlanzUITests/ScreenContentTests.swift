@@ -227,14 +227,14 @@ final class ScreenContentTests: XCTestCase {
         try assertShows(ActivityView(), empty: empty, filled: filled)
     }
 
-    func testChangesShowsTheDifference() throws {
+    func testChangesShowsTheDifference() async throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let older = DiskSnapshot(takenAt: now - 86_400, entries: [])
         let newer = DiskSnapshot(takenAt: now, entries: [PathSize(path: "/Users/test/Downloads/big.dmg", size: 5_000)])
         let empty = try JunkFixture(snapshotStore: InMemorySnapshotStore()).makeModel()
-        empty.diskHistory.loadDiskHistory()
+        await empty.diskHistory.loadDiskHistory()
         let filled = try JunkFixture(snapshotStore: InMemorySnapshotStore([newer, older])).makeModel()
-        filled.diskHistory.loadDiskHistory()
+        await filled.diskHistory.loadDiskHistory()
 
         try assertShows(ChangesView(), empty: empty, filled: filled)
     }
