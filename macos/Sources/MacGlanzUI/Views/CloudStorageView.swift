@@ -7,11 +7,15 @@ import SwiftUI
 
 /// The Cloud Storage screen (SPEC-018): what the cloud-sync folders occupy locally, which files
 /// are online-only, and a per-item "Evict download" that goes through the OS (`brctl evict`).
-/// The analysis is read-only; nothing is evicted automatically.
+/// The analysis is read-only; nothing is evicted automatically. The App Store edition has no
+/// eviction (SPEC-023).
 public struct CloudStorageView: View {
     @Environment(CloudModel.self) private var cloud
+    private let edition: EditionFeatures
 
-    public init() {}
+    public init(edition: EditionFeatures = EditionFeatures()) {
+        self.edition = edition
+    }
 
     public var body: some View {
         ScrollView {
@@ -19,7 +23,7 @@ public struct CloudStorageView: View {
                 header
                 if let report = cloud.cloudReport {
                     if report.folders.isEmpty && report.unreadable.isEmpty {
-                        Text(loc("No cloud-synced folders found in your home folder."))
+                        Text(edition.noCloudFoldersText)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(report.folders, id: \.path) { folder in
@@ -53,9 +57,7 @@ public struct CloudStorageView: View {
             Button(loc("Analyze again")) {
                 Task { await cloud.runCloudStorageAnalysis() }
             }
-            Text(loc(
-                "Read-only analysis. “Evict download” asks the system to remove only that one local copy; the file stays in the cloud."
-            ))
+            Text(edition.cloudExplanation)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -75,8 +77,10 @@ public struct CloudStorageView: View {
                 GridRow {
                     Text(loc("Files")).foregroundStyle(.secondary)
                     Text("\(folder.fileCount)")
-                    Text(loc("Reclaimable if evicted (estimate)")).foregroundStyle(.secondary)
-                    Text(folder.reclaimableBytes.byteString)
+                    if edition.evictsCloudDownloads {
+                        Text(loc("Reclaimable if evicted (estimate)")).foregroundStyle(.secondary)
+                        Text(folder.reclaimableBytes.byteString)
+                    }
                 }
             }
             .font(.callout)
@@ -102,10 +106,12 @@ public struct CloudStorageView: View {
                                 Text(item.size.byteString).font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button(loc("Evict download")) {
-                                cloud.evictCloudItem(item)
+                            if edition.evictsCloudDownloads {
+                                Button(loc("Evict download")) {
+                                    cloud.evictCloudItem(item)
+                                }
+                                .buttonStyle(.bordered)
                             }
-                            .buttonStyle(.bordered)
                         }
                     }
                 }

@@ -19115,6 +19115,206 @@
           }
         }
       }
+    },
+    "See what takes space: a map of your folders, large files and duplicates." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh, was Platz braucht: eine Karte deiner Ordner, große Dateien und Duplikate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira qué ocupa espacio: un mapa de tus carpetas, archivos grandes y duplicados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyez ce qui prend de l'espace : une carte de vos dossiers, les gros fichiers et les doublons."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedi cosa occupa spazio: una mappa delle tue cartelle, file grandi e duplicati."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja o que ocupa espaço: um mapa das suas pastas, ficheiros grandes e duplicados."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подивіться, що займає місце: карта ваших папок, великі файли та дублікати."
+          }
+        }
+      }
+    },
+    "MacGlanz compares the contents of files from 1 MB in the folders you choose. Nothing is changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz vergleicht den Inhalt von Dateien ab 1 MB in den Ordnern, die du auswählst. Nichts wird geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz compara el contenido de los archivos a partir de 1 MB en las carpetas que elijas. No se modifica nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz compare le contenu des fichiers à partir de 1 Mo dans les dossiers que vous choisissez. Rien n'est modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz confronta il contenuto dei file da 1 MB nelle cartelle che scegli. Non viene modificato nulla."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacGlanz compara o conteúdo dos ficheiros a partir de 1 MB nas pastas que escolher. Nada é alterado."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz порівнює вміст файлів від 1 МБ у вибраних вами папках. Нічого не змінюється."
+          }
+        }
+      }
+    },
+    "Near-identical photos in the folders you choose, except your Photos library. One photo of each group always stays." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast identische Fotos in den Ordnern, die du auswählst, außer deiner Fotomediathek. Ein Foto jeder Gruppe bleibt immer erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos casi idénticas en las carpetas que elijas, excepto tu fototeca. Siempre se conserva una foto de cada grupo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos presque identiques dans les dossiers que vous choisissez, sauf votre photothèque. Une photo de chaque groupe est toujours conservée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto quasi identiche nelle cartelle che scegli, esclusa la tua libreria di Foto. Di ogni gruppo resta sempre una foto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografias quase idênticas nas pastas que escolher, exceto a sua fototeca. Fica sempre uma fotografia de cada grupo."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Майже однакові фото у вибраних вами папках, крім медіатеки «Фото». Одне фото з кожної групи завжди лишається."
+          }
+        }
+      }
+    },
+    "Shows what the cloud folders inside your chosen folders take up. Nothing is changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wie viel Platz die Cloud-Ordner in deinen ausgewählten Ordnern belegen. Nichts wird geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cuánto ocupan las carpetas en la nube que están dentro de las carpetas elegidas. No se modifica nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique la place occupée par les dossiers cloud situés dans les dossiers choisis. Rien n'est modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra quanto occupano le cartelle cloud all'interno delle cartelle scelte. Non viene modificato nulla."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra o espaço ocupado pelas pastas na nuvem dentro das pastas escolhidas. Nada é alterado."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує, скільки займають хмарні папки всередині вибраних вами папок. Нічого не змінюється."
+          }
+        }
+      }
+    },
+    "No cloud-synced folders found." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine synchronisierten Cloud-Ordner gefunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han encontrado carpetas sincronizadas con la nube."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun dossier synchronisé avec le cloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna cartella sincronizzata con il cloud."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foram encontradas pastas sincronizadas com a nuvem."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Папок, синхронізованих із хмарою, не знайдено."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

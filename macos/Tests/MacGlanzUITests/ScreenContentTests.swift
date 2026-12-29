@@ -239,6 +239,26 @@ final class ScreenContentTests: XCTestCase {
         try assertShows(ChangesView(), empty: empty, filled: filled)
     }
 
+    /// SPEC-023: the App Store edition draws the cloud folders without the evict button.
+    func testCloudStorageDiffersByEdition() async throws {
+        let model = try JunkFixture(cloudAnalyzer: OneFolderAnalyzer()).makeModel()
+        await model.cloud.runCloudStorageAnalysis()
+
+        let direct = try pixels(CloudStorageView(edition: EditionFeatures(isMAS: false)), model)
+        let appStore = try pixels(CloudStorageView(edition: EditionFeatures(isMAS: true)), model)
+        XCTAssertNotEqual(direct, appStore)
+    }
+
+    private struct OneFolderAnalyzer: CloudStorageAnalyzing {
+        func analyze(home: URL) async -> CloudStorageReport {
+            CloudStorageReport(folders: [CloudFolderReport(
+                provider: "iCloud Drive", path: "/Users/test/Cloud",
+                localBytes: 3_000, onlineOnlyBytes: 0, fileCount: 1, reclaimableBytes: 3_000, subfolders: [],
+                evictableItems: [CloudItem(path: "/Users/test/Cloud/a.pdf", size: 3_000, onlineOnly: false)]
+            )])
+        }
+    }
+
     func testSettingsShowsTheSwitches() throws {
         let empty = try JunkFixture().makeModel()
         let filled = try JunkFixture().makeModel()

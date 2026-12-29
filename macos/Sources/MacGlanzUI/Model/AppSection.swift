@@ -83,11 +83,11 @@ public enum AppSection: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// False for modules that cannot work in the sandboxed App Store edition (SPEC-023 §4): they
-    /// need the real `~/Library`, other apps or other programs. They are hidden, not disabled.
+    /// need the real `~/Library` or home folder, other apps or other programs. They are hidden, not disabled.
     public var existsInAppStoreEdition: Bool {
         switch self {
-        case .cleanup, .applications, .performance, .privacy: false
-        case .smartScan, .storage, .cloud, .history, .changes, .settings: true
+        case .cleanup, .applications, .performance, .privacy, .changes: false
+        case .smartScan, .storage, .cloud, .history, .settings: true
         }
     }
 
