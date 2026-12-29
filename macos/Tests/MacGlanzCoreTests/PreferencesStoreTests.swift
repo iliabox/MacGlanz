@@ -98,7 +98,7 @@ final class PreferencesStoreTests: XCTestCase {
     /// The typed accessors keep one plist type per key. A throwaway suite, removed afterwards,
     /// so the real settings are never touched.
     func testTheTypedDefaultsAccessorsKeepEachPlistType() throws {
-        let suite = "dev.aistra.macglanz.tests-\(UUID().uuidString)"
+        let suite = TestDomain.make()
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
 

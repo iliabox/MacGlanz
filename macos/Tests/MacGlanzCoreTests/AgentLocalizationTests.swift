@@ -70,7 +70,7 @@ final class AgentLocalizationTests: XCTestCase {
 
     /// The choice in Settings is `AppleLanguages` in MacGlanz's domain; without one, the system's list applies.
     func testTheAgentReadsTheLanguagesOfTheAppsDomain() {
-        let domain = "dev.aistra.macglanz.tests.\(UUID().uuidString)"
+        let domain = TestDomain.make()
         let key = "AppleLanguages" as CFString
         defer {
             CFPreferencesSetAppValue(key, nil, domain as CFString)
@@ -88,7 +88,7 @@ final class AgentLocalizationTests: XCTestCase {
 
     /// SPEC-020: a language an administrator pinned wins, as it does in the app.
     func testAPinnedLanguageWinsOverTheChoiceInTheApp() {
-        let domain = "dev.aistra.macglanz.tests.\(UUID().uuidString)"
+        let domain = TestDomain.make()
         let key = "AppleLanguages" as CFString
         CFPreferencesSetAppValue(key, ["es"] as CFArray, domain as CFString)
         defer {
