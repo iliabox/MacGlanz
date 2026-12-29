@@ -16,6 +16,7 @@ final class SimilarPhotosUITests: XCTestCase {
     private final class StubFinder: SimilarPhotoFinding {
         let result: SimilarPhotoResult
         init(_ result: SimilarPhotoResult) { self.result = result }
+        func status(ofRoot root: URL) -> PhotoFolderStatus { .searched }
         func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult { result }
     }
 
@@ -44,6 +45,7 @@ final class SimilarPhotosUITests: XCTestCase {
         let result: SimilarPhotoResult
         let blocks = Mutex(false)
         init(_ result: SimilarPhotoResult) { self.result = result }
+        func status(ofRoot root: URL) -> PhotoFolderStatus { .searched }
         func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult {
             guard blocks.withLock({ $0 }) else { return result }
             // A test that never stops the search ends on its own.
@@ -183,5 +185,116 @@ final class SimilarPhotosUITests: XCTestCase {
         let (model, _) = try makeModel()
         model.similarPhotos.toggleSimilarPhotoMark(placeholder)
         XCTAssertFalse(model.similarPhotos.isSimilarPhotoMarked(placeholder))
+    }
+}
+
+/// SPEC-017 REQ-PHO-08: the folders the person chooses in the regular edition.
+@MainActor
+final class SimilarPhotoFoldersTests: XCTestCase {
+    private final class RecordingFinder: SimilarPhotoFinding {
+        let searched = Mutex<[[String]]>([])
+        let unreachable = Mutex<Set<String>>([])
+        func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult {
+            searched.withLock { $0.append(roots.map { PathMath.path(of: $0) }) }
+            return SimilarPhotoResult()
+        }
+        func status(ofRoot root: URL) -> PhotoFolderStatus {
+            unreachable.withLock { $0.contains(PathMath.path(of: root)) } ? .missing : .searched
+        }
+    }
+
+    private let drive = URL(filePath: "/Volumes/Card", directoryHint: .isDirectory)
+    private let finder = RecordingFinder()
+    private let preferences = InMemoryPreferencesStore()
+
+    private func makeModel() throws -> AppModel {
+        try JunkFixture(preferences: preferences, similarPhotoFinder: finder).makeModel()
+    }
+
+    func testPicturesIsSearchedUntilFoldersAreChosen() async throws {
+        let model = try makeModel()
+        XCTAssertTrue(model.similarPhotos.choosesFolders)
+        let row = try XCTUnwrap(model.similarPhotos.folderRows.first)
+        XCTAssertTrue(row.isDefault)
+        XCTAssertTrue(row.id.hasSuffix("/Pictures"))
+
+        await model.similarPhotos.findSimilarPhotos()
+
+        XCTAssertEqual(finder.searched.withLock { $0 }, [[row.id]])
+    }
+
+    func testAnAddedFolderJoinsPicturesAndIsRemembered() async throws {
+        let model = try makeModel()
+        let pictures = try XCTUnwrap(model.similarPhotos.folderRows.first).id
+
+        model.similarPhotos.addFolder(drive)
+        model.similarPhotos.addFolder(drive)
+
+        XCTAssertEqual(model.similarPhotos.folderRows.map(\.id), [pictures, "/Volumes/Card"])
+        XCTAssertFalse(model.similarPhotos.folderRows.contains { $0.isDefault })
+        XCTAssertEqual(try makeModel().similarPhotos.folderRows, model.similarPhotos.folderRows)
+        await model.similarPhotos.findSimilarPhotos()
+        XCTAssertEqual(finder.searched.withLock { $0 }, [[pictures, "/Volumes/Card"]])
+    }
+
+    func testRemovingEveryAddedFolderBringsPicturesBack() throws {
+        let model = try makeModel()
+        model.similarPhotos.addFolder(drive)
+
+        model.similarPhotos.removeFolder(model.similarPhotos.folderRows[1])
+
+        XCTAssertEqual(preferences.photoFolders, [])
+        XCTAssertEqual(model.similarPhotos.folderRows.map(\.isDefault), [true])
+    }
+
+    func testPicturesCanBeRemovedOnceAnotherFolderIsChosen() throws {
+        let model = try makeModel()
+        model.similarPhotos.addFolder(drive)
+
+        model.similarPhotos.removeFolder(model.similarPhotos.folderRows[0])
+
+        XCTAssertEqual(preferences.photoFolders, ["/Volumes/Card"])
+    }
+
+    func testChangingTheFoldersDropsTheResults() async throws {
+        let model = try makeModel()
+        await model.similarPhotos.findSimilarPhotos()
+
+        model.similarPhotos.addFolder(drive)
+
+        XCTAssertEqual(model.similarPhotos.state.phase, .idle)
+    }
+
+    func testAMissingDriveIsShownAndNotReplacedByPictures() async throws {
+        preferences.setPhotoFolders(["/Volumes/Card"])
+        finder.unreachable.withLock { $0 = ["/Volumes/Card"] }
+        let model = try makeModel()
+
+        XCTAssertEqual(model.similarPhotos.folderRows.map(\.status), [.missing])
+        XCTAssertFalse(model.similarPhotos.hasFolderToSearch)
+        await model.similarPhotos.findSimilarPhotos()
+        XCTAssertEqual(finder.searched.withLock { $0 }, [])
+        XCTAssertEqual(model.similarPhotos.state.phase, .idle)
+
+        finder.unreachable.withLock { $0 = [] }
+        model.similarPhotos.refreshFolders()
+        XCTAssertTrue(model.similarPhotos.hasFolderToSearch)
+    }
+
+    func testTheAppStoreEditionKeepsItsGrants() async throws {
+        var fixture = JunkFixture(preferences: preferences, similarPhotoFinder: finder)
+        let file = FileManager.default.temporaryDirectory.appending(path: "g-\(UUID()).json")
+        addTeardownBlock { try? FileManager.default.removeItem(at: file) }
+        fixture.folderGrants = FolderGrantStore(fileURL: file, resolver: FolderGrantsModelTests.PathBookmarks())
+        let model = try fixture.makeModel()
+
+        model.similarPhotos.addFolder(drive)
+        await model.similarPhotos.findSimilarPhotos()
+
+        XCTAssertFalse(model.similarPhotos.choosesFolders)
+        XCTAssertTrue(model.similarPhotos.hasFolderToSearch)
+        XCTAssertEqual(model.similarPhotos.folderRows, [])
+        XCTAssertEqual(preferences.photoFolders, [])
+        XCTAssertEqual(finder.searched.withLock { $0 }, [[]])
     }
 }

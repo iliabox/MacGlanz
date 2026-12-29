@@ -62,9 +62,21 @@ public struct SimilarPhotoResult: Sendable, Equatable, Codable {
     }
 }
 
+/// Whether a folder chosen for Similar Photos would be searched now, and if not, why.
+public enum PhotoFolderStatus: Sendable, Equatable {
+    case searched
+    /// Deleted, moved or on a drive that is not connected.
+    case missing
+    /// On the person's ignore list (REQ-SAF-03).
+    case ignored
+    /// A protected place, the Trash, or a photo library and what is inside one.
+    case offLimits
+}
+
 /// Finds near-identical photos under the given roots (SPEC-017 §5). Read-only; never uploads.
 public protocol SimilarPhotoFinding: Sendable {
     func find(roots: [URL], minSize: Int64) async -> SimilarPhotoResult
+    func status(ofRoot root: URL) -> PhotoFolderStatus
 }
 
 /// The perceptual hash algorithm: dHash by default, pHash as a

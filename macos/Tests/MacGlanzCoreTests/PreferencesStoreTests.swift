@@ -63,6 +63,19 @@ final class PreferencesStoreTests: XCTestCase {
         XCTAssertTrue(DefaultsPreferencesStore(values: values).dryRun)
     }
 
+    func testPhotoFoldersAreRememberedAlsoUnderAManagedConfig() {
+        let values = InMemoryPreferenceValues()
+        let store = ManagedPreferencesStore(base: DefaultsPreferencesStore(values: values))
+        XCTAssertEqual(store.photoFolders, [])
+
+        store.setPhotoFolders(["/Volumes/Card"])
+        XCTAssertEqual(DefaultsPreferencesStore(values: values).photoFolders, ["/Volumes/Card"])
+        XCTAssertEqual(store.photoFolders, ["/Volumes/Card"])
+
+        store.setPhotoFolders([])
+        XCTAssertNil(values.stringArrayValue(forKey: DefaultsPreferencesStore.photoFoldersKey))
+    }
+
     func testALanguageIsIdentifiedByItsRawValue() {
         XCTAssertEqual(AppLanguage.allCases.map(\.id), AppLanguage.allCases.map(\.rawValue))
         XCTAssertEqual(AppLanguage.system.id, "system")

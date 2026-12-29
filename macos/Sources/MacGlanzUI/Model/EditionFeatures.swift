@@ -75,7 +75,10 @@ public struct EditionFeatures: Sendable {
                 Near-identical photos in the folders you choose, except your Photos library. \
                 One photo of each group always stays.
                 """)
-            : loc("Near-identical photos in ~/Pictures, except your Photos library. One photo of each group always stays.")
+            : loc("""
+                Near-identical photos in the folders below, except your Photos library. \
+                One photo of each group always stays.
+                """)
     }
 
     var cloudExplanation: String {

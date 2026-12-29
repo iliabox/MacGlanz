@@ -9,13 +9,17 @@ import SwiftUI
 @MainActor
 enum FolderPicker {
     static func choose(for folders: FoldersModel) {
+        if let url = pick(message: loc("Choose the folder MacGlanz may look at")) { folders.addFolder(url) }
+    }
+
+    static func pick(message: String) -> URL? {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.prompt = loc("Choose a folder")
-        panel.message = loc("Choose the folder MacGlanz may look at")
-        if panel.runModal() == .OK, let url = panel.url { folders.addFolder(url) }
+        panel.message = message
+        return panel.runModal() == .OK ? panel.url : nil
     }
 }
 

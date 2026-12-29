@@ -11489,46 +11489,6 @@
         }
       }
     },
-    "Near-identical photos in ~/Pictures, except your Photos library. One photo of each group always stays." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fast identische Fotos in ~/Pictures, außer deiner Fotomediathek. Ein Foto jeder Gruppe bleibt immer erhalten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotos casi idénticas en ~/Pictures, excepto tu fototeca. Siempre se conserva una foto de cada grupo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photos presque identiques dans ~/Pictures, sauf votre photothèque. Une photo de chaque groupe est toujours conservée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto quasi identiche in ~/Pictures, esclusa la tua libreria di Foto. Di ogni gruppo resta sempre una foto."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotografias quase idênticas em ~/Pictures, exceto a sua fototeca. Fica sempre uma fotografia de cada grupo."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Майже однакові фото в ~/Pictures, крім медіатеки «Фото». Одне фото з кожної групи завжди лишається."
-          }
-        }
-      }
-    },
     "Needs Full Disk Access" : {
       "localizations" : {
         "de" : {
@@ -22202,6 +22162,206 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS відкриває «Приватність і безпека»: натисніть там у списку «Повний доступ до диска»."
+          }
+        }
+      }
+    },
+    "Near-identical photos in the folders below, except your Photos library. One photo of each group always stays." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahezu identische Fotos in den Ordnern unten, außer in deiner Fotos-Mediathek. Ein Foto jeder Gruppe bleibt immer erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos casi idénticas en las carpetas de abajo, excepto en tu fototeca de Fotos. Siempre se conserva una foto de cada grupo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos quasi identiques dans les dossiers ci-dessous, à l’exception de votre photothèque. Une photo de chaque groupe est toujours conservée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto quasi identiche nelle cartelle qui sotto, esclusa la libreria di Foto. Una foto di ogni gruppo resta sempre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografias quase idênticas nas pastas abaixo, exceto na fototeca da app Fotografias. Uma fotografia de cada grupo fica sempre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Майже однакові фото в папках нижче, крім медіатеки «Фото». Одне фото з кожної групи завжди залишається."
+          }
+        }
+      }
+    },
+    "Choose a folder with photos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Ordner mit Fotos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una carpeta con fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un dossier contenant des photos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una cartella con foto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma pasta com fotografias"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть папку з фото"
+          }
+        }
+      }
+    },
+    "Not found. Is the drive connected?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gefunden. Ist das Laufwerk angeschlossen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encuentra. ¿Está conectado el disco?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introuvable. Le disque est-il connecté ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non trovata. Il disco è collegato?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não encontrada. O disco está ligado?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не знайдено. Чи під’єднано диск?"
+          }
+        }
+      }
+    },
+    "On your ignore list, not searched" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf der Ausnahmeliste, wird nicht durchsucht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está en la lista de exclusiones, no se busca en ella"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans votre liste d’exclusions, pas de recherche ici"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nell’elenco delle esclusioni, non viene cercata"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está na lista de exclusões, não é pesquisada"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У списку винятків, пошук тут не виконується"
+          }
+        }
+      }
+    },
+    "MacGlanz does not search this place" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz durchsucht diesen Ort nicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz no busca en este lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz ne cherche pas à cet emplacement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz non cerca in questa posizione"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacGlanz não pesquisa neste local"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacGlanz не шукає в цьому місці"
           }
         }
       }

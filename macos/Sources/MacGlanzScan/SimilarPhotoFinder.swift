@@ -60,7 +60,11 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
         )
         var seen: Set<String> = []
         var candidates: [Candidate] = []
-        for root in effectiveRoots {
+        for root in effectiveRoots where !Self.isInPackage(root) {
+            // A folder that cannot be listed (a drive just pulled out, access refused) is said, not skipped.
+            if status(ofRoot: root) == .searched, (try? fileSystem.contentsOfDirectory(at: root)) == nil {
+                warnings.append("Skipped \(PathMath.path(of: root)): the folder could not be read")
+            }
             let found = walk.workers.run { collect(WalkLocation(root: root), depth: 0, walk: walk) }
             candidates += found.filter { $0.size >= minSize && seen.insert($0.path).inserted }
         }
@@ -86,6 +90,24 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
             placeholders: placeholders.sorted { $0.path < $1.path },
             warnings: warnings.sorted()
         )
+    }
+
+    /// True for a package and for any folder inside one, such as a folder of a Photos library,
+    /// also when a symbolic link leads there.
+    static func isInPackage(_ url: URL) -> Bool {
+        [url, url.resolvingSymlinksInPath()].contains { spelling in
+            spelling.pathComponents.contains { LargeOldFilesScanner.isPackage(URL(filePath: $0)) }
+        }
+    }
+
+    public func status(ofRoot root: URL) -> PhotoFolderStatus {
+        let location = WalkLocation(root: root)
+        let checker = ProtectedPaths.Checker(homeDirectory: homeDirectory)
+        if !checker.canEnter(location) || PathMath.isInTrash(standardizedPath: location.path) || Self.isInPackage(root) {
+            return .offLimits
+        }
+        if ignoreSource.current.isIgnored(standardizedPath: location.path) { return .ignored }
+        return (try? fileSystem.attributes(of: root))?.kind == .directory ? .searched : .missing
     }
 
     /// Groups photos so that every two in a group are within `maxDistance` (REQ-PHO-02).
@@ -150,12 +172,13 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
     }
 
     /// The image files in and below a folder; symlinks never followed, protected and ignored paths
-    /// skipped. Packages are never opened: a photo moved out of a Photos library would damage the library.
+    /// and the Trash skipped. Packages are never opened: a photo moved out of a Photos library would damage the library.
     private func collect(_ location: WalkLocation, depth: Int, walk: Walk) -> [Candidate] {
         guard depth <= Self.maxDepth, !walk.workers.isCancelled, !LargeOldFilesScanner.isPackage(location.url),
               // Read-only walk: protected-as-a-whole folders (~/Pictures…) may be entered; the Cleaner
               // still refuses to move anything protected. Only protected trees (Keychains, Mail…) are skipped.
               walk.checker.canEnter(location), !walk.ignore.isIgnored(standardizedPath: location.path),
+              !PathMath.isInTrash(standardizedPath: location.path),
               var entries = try? fileSystem.contentsOfDirectory(at: location.url) else { return [] }
         if location.path == "/" {
             entries.removeAll { DiskIndex.magicFolders.contains(PathMath.path(of: $0)) }

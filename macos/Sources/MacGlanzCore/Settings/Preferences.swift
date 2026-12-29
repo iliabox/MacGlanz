@@ -105,8 +105,16 @@ public protocol SchedulePreference: Sendable {
     func setSchedule(_ schedule: ScheduleSettings)
 }
 
+/// The folders Similar Photos searches in the regular edition (SPEC-017 REQ-PHO-08).
+public protocol PhotoFolderPreference: Sendable {
+    /// Paths; empty means ~/Pictures.
+    var photoFolders: [String] { get }
+    func setPhotoFolders(_ paths: [String])
+}
+
 /// The user's settings that change how MacGlanz behaves (docs/04 v0.1).
-public protocol PreferencesStore: LanguagePreference, MenuBarPreferences, SafetyPreferences, SchedulePreference {}
+public protocol PreferencesStore: LanguagePreference, MenuBarPreferences, SafetyPreferences, SchedulePreference,
+    PhotoFolderPreference {}
 
 /// Quits and starts MacGlanz again, so a new language takes effect.
 public protocol AppRelaunching: Sendable {
@@ -167,6 +175,7 @@ public final class DefaultsPreferencesStore: PreferencesStore {
     public static let shredderKey = "MacGlanzShredder"
     public static let scheduleKey = "MacGlanzSchedule"
     public static let agentLoginKey = "MacGlanzAgentStartsAtLogin"
+    public static let photoFoldersKey = "MacGlanzPhotoFolders"
 
     /// The key macOS reads for an app's own language list.
     static let appleLanguagesKey = "AppleLanguages"
@@ -249,6 +258,12 @@ public final class DefaultsPreferencesStore: PreferencesStore {
 
     public func setDryRun(_ dryRun: Bool) {
         values.setValue(dryRun, forKey: Self.dryRunKey)
+    }
+
+    public var photoFolders: [String] { values.stringArrayValue(forKey: Self.photoFoldersKey) ?? [] }
+
+    public func setPhotoFolders(_ paths: [String]) {
+        values.setValue(paths.isEmpty ? nil : paths, forKey: Self.photoFoldersKey)
     }
 }
 

@@ -11,10 +11,10 @@ import XCTest
 /// SPEC-017: the similar-photos finder on a fake file tree and a fake pixel reader — grouping,
 /// placeholders never downloaded, corrupt files skipped, Live Photo companions reported.
 final class SimilarPhotoFinderTests: XCTestCase {
-    private let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
+    let home = URL(filePath: "/Users/test", directoryHint: .isDirectory)
 
     /// Programmed pixel buffers by path; paths not in the map read as nil (corrupt/unsupported).
-    private final class FakePixels: ImagePixelReading, @unchecked Sendable {
+    final class FakePixels: ImagePixelReading, @unchecked Sendable {
         private let state = Mutex<(buffers: [String: PixelBuffer], readPaths: [String])>(([:], []))
         /// Runs on every decode, on the searching task.
         let onRead: @Sendable () -> Void
@@ -33,14 +33,14 @@ final class SimilarPhotoFinderTests: XCTestCase {
         var readPaths: [String] { state.withLock { $0.readPaths } }
     }
 
-    private final class FakeFlags: CloudFileFlagReading {
+    final class FakeFlags: CloudFileFlagReading {
         let onlineOnly: Set<String>
         init(_ onlineOnly: Set<String> = []) { self.onlineOnly = onlineOnly }
         func isOnlineOnly(_ url: URL) -> Bool { onlineOnly.contains(PathMath.path(of: url)) }
     }
 
     /// A simple synthetic scene buffer (bright square on dark background).
-    private func scene(_ seed: UInt8 = 240) -> PixelBuffer {
+    func scene(_ seed: UInt8 = 240) -> PixelBuffer {
         let width = 64
         let height = 64
         var pixels = [UInt8](repeating: 20, count: width * height * 4)
@@ -69,7 +69,7 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertEqual(result.groups.first?.photos.map(\.freeableSize), [1000, 0])
     }
 
-    private func finder(_ store: MockFileStore, _ pixels: FakePixels, flags: FakeFlags = FakeFlags()) -> SimilarPhotoFinder {
+    func finder(_ store: MockFileStore, _ pixels: FakePixels, flags: FakeFlags = FakeFlags()) -> SimilarPhotoFinder {
         SimilarPhotoFinder(
             fileSystem: store, pixels: pixels, flags: flags, ignore: IgnoreList(), homeDirectory: home
         )

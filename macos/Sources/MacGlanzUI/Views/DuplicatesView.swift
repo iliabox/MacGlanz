@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Ilia Bulychov
 // SPDX-License-Identifier: GPL-3.0-only
 
+import AppKit
 import MacGlanzCore
 import SwiftUI
 
@@ -57,9 +58,10 @@ struct DuplicatesView: View {
                         similarPhotos.startFindingSimilarPhotos()
                     }
                     .buttonStyle(.glass)
-                    .disabled(session.isCleaning)
+                    .disabled(session.isCleaning || !similarPhotos.hasFolderToSearch)
                 }
             }
+            if similarPhotos.choosesFolders { SimilarPhotoFolders() }
             if case .ready = similarPhotos.state.phase, !similarPhotos.similarPhotoGroups.isEmpty {
                 List {
                     ForEach(similarPhotos.similarPhotoGroups) { group in
@@ -158,6 +160,62 @@ struct DuplicatesView: View {
             Button(session.moveFilesActionTitle) { duplicates.requestMoveDuplicatesToTrash() }
                 .buttonStyle(.glassProminent)
                 .disabled(duplicates.duplicatesToMoveCount == 0 || session.isCleaning || session.isScanning)
+        }
+    }
+}
+
+/// The folders Similar Photos searches, with the buttons that change them.
+private struct SimilarPhotoFolders: View {
+    @Environment(CleanSession.self) private var session
+    @Environment(PathsModel.self) private var paths
+    @Environment(SimilarPhotosModel.self) private var similarPhotos
+
+    private let drives = NSWorkspace.shared.notificationCenter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(similarPhotos.folderRows) { row in
+                HStack(spacing: 8) {
+                    Image(systemName: row.status == .searched ? "folder" : "exclamationmark.triangle")
+                        .accessibilityHidden(true)
+                    Text(paths.displayPath(row.folder))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    if let note = note(for: row.status) {
+                        Text(note)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                    Spacer()
+                    if !row.isDefault {
+                        Button(loc("Remove")) { similarPhotos.removeFolder(row) }
+                            .buttonStyle(.borderless)
+                            .disabled(isBusy)
+                    }
+                }
+            }
+            Button(loc("Add Folder…"), systemImage: "plus") {
+                if let url = FolderPicker.pick(message: loc("Choose a folder with photos")) {
+                    similarPhotos.addFolder(url)
+                }
+            }
+            .buttonStyle(.borderless)
+            .disabled(isBusy)
+        }
+        .card(padding: 10)
+        .onAppear { similarPhotos.refreshFolders() }
+        .onReceive(drives.publisher(for: NSWorkspace.didMountNotification)) { _ in similarPhotos.refreshFolders() }
+        .onReceive(drives.publisher(for: NSWorkspace.didUnmountNotification)) { _ in similarPhotos.refreshFolders() }
+    }
+
+    private var isBusy: Bool { similarPhotos.isFindingSimilarPhotos || session.isCleaning }
+
+    private func note(for status: PhotoFolderStatus) -> String? {
+        switch status {
+        case .searched: nil
+        case .missing: loc("Not found. Is the drive connected?")
+        case .ignored: loc("On your ignore list, not searched")
+        case .offLimits: loc("MacGlanz does not search this place")
         }
     }
 }
