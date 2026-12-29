@@ -43,6 +43,7 @@ enum CompositionRoot {
     static func makeModel() -> AppModel {
         let infra = makeInfra()
         let model = AppModel(services: makeServices(infra))
+        model.workFeed = infra.engine.workFeed
         // The App Store build has no agent.
         if !BuildFlavor.isMAS { agentLink = AgentLink(model: model) }
         model.settings.applyManagedAgentSetting()

@@ -48,7 +48,7 @@ private struct InstalledAppsView: View {
         @Bindable var applications = self.applications
         Group {
             if !applications.hasLoadedApps {
-                ProgressView(loc("Reading installed apps…"))
+                LoadingView(title: loc("Reading installed apps…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if applications.apps.isEmpty {
                 ContentUnavailableView {

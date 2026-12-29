@@ -62,6 +62,8 @@ public final class AppModel {
     let screens: ScreenModels
     let dependencies: Dependencies?
     let events: EventLog
+    /// What is being read now, shown while something long runs; nil in previews.
+    public var workFeed: WorkFeed?
 
     /// Real app: `AppModel(services:)` takes its junk categories from the rules.
     /// Previews and tests: no services, sample data. The real app never gets the sample storage:

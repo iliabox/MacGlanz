@@ -51,7 +51,7 @@ struct OrphansView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .searching:
-            ProgressView(loc("Looking for leftovers…"))
+            LoadingView(title: loc("Looking for leftovers…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready where orphans.orphans.isEmpty:
             ContentUnavailableView(loc("No leftovers found."), systemImage: "checkmark.circle")

@@ -66,6 +66,9 @@ struct ScanHeroCard: View {
             Spacer(minLength: 0)
             ScanButton()
         }
+        .safeAreaInset(edge: .bottom, spacing: 8) {
+            if session.isScanning { WorkingPathLine() }
+        }
         .card(padding: 28)
     }
 

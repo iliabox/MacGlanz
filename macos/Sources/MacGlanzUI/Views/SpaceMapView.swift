@@ -121,7 +121,7 @@ struct SpaceMapView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .building:
-            ProgressView(loc("Building the map…"))
+            LoadingView(title: loc("Building the map…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
             if storageMap.currentSpaceNode?.children.isEmpty ?? true {

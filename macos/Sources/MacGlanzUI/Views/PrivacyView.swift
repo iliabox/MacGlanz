@@ -87,7 +87,7 @@ struct BrowserDataView: View {
                     footer
                 }
             } else {
-                ProgressView(loc("Looking for browser data…"))
+                LoadingView(title: loc("Looking for browser data…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }

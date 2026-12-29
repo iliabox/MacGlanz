@@ -36,7 +36,7 @@ public struct CloudStorageView: View {
                         Text(path).font(.caption.monospaced()).foregroundStyle(.secondary)
                     }
                 } else if cloud.isCloudAnalysisRunning {
-                    ProgressView()
+                    LoadingView(title: loc("Reading cloud folders…"))
                 }
                 if let error = cloud.cloudEvictError {
                     Text(error).foregroundStyle(.red).font(.caption)

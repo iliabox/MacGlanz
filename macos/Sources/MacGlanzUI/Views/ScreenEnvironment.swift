@@ -7,7 +7,8 @@ extension View {
     /// Puts every screen's model into the environment: a view asks only for the ones it shows.
     /// The coordinator itself is for the window's shell.
     public func appModels(_ model: AppModel) -> some View {
-        environment(model)
+        environment(\.workFeed, model.workFeed)
+            .environment(model)
             .environment(model.session)
             .environment(model.smartScan)
             .environment(model.navigation)

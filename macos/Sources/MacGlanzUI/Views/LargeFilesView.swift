@@ -30,6 +30,7 @@ struct LargeFilesView: View {
                     .labelsHidden()
                     .fixedSize()
                 }
+                if session.isScanning { WorkingPathLine() }
                 CleanResultBanner()
                 if let shredError = shredder.shredError {
                     Label(shredError, systemImage: "exclamationmark.triangle.fill")

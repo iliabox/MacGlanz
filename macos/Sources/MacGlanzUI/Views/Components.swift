@@ -67,6 +67,7 @@ extension PageHeader where Trailing == EmptyView {
 
 /// Floating Liquid Glass bar with a running total and the primary action.
 struct ActionBar: View {
+    @Environment(CleanSession.self) private var session
     let summary: String
     let buttonTitle: String
     let isEnabled: Bool
@@ -77,6 +78,10 @@ struct ActionBar: View {
             Text(summary)
                 .font(.callout)
                 .monospacedDigit()
+            if case let .cleaning(progress) = session.phase {
+                ProgressView(value: progress)
+                    .frame(width: 140)
+            }
             Button(buttonTitle, action: action)
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
@@ -172,20 +177,5 @@ struct SymbolTile: View {
             .frame(width: side, height: side)
             .background(tint.opacity(0.15), in: .rect(cornerRadius: side * 0.28, style: .continuous))
             .accessibilityHidden(true)
-    }
-}
-
-/// A small spinner with what is being done, next to the button that started it.
-struct BusyLine: View {
-    let title: String
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ProgressView().controlSize(.small)
-            Text(title)
-        }
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .accessibilityElement(children: .combine)
     }
 }

@@ -18,6 +18,8 @@ public struct Engine: Sendable {
     }
 
     public let fileSystem: FileManagerFileSystem
+    /// What `fileSystem` reads now.
+    public let workFeed = WorkFeed()
     public let store: FileManagerFileStore
     public let homeDirectory: URL
     public let managedReader: LayeredManagedConfigReader
@@ -42,7 +44,7 @@ public struct Engine: Sendable {
     public let leftoverLocator: LeftoverLocator
 
     public init(environment: RuntimeEnvironment) {
-        let fileSystem = FileManagerFileSystem()
+        let fileSystem = FileManagerFileSystem(feed: workFeed)
         let store = FileManagerFileStore()
         let home = environment.homeDirectory
         // The same file names as each store's default, in the chosen folder.

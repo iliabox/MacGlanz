@@ -88,6 +88,7 @@ struct DuplicatesView: View {
             } else if case .ready = similarPhotos.state.phase {
                 ContentUnavailableView(loc("No similar photos found."), systemImage: "checkmark.circle")
             }
+            if similarPhotos.isFindingSimilarPhotos { WorkingPathLine() }
             if !similarPhotos.similarPhotoPlaceholders.isEmpty {
                 let skipped = similarPhotos.similarPhotoPlaceholders.count
                 Label(loc("\(skipped) iCloud-only photos were not downloaded and were not compared."),
@@ -114,9 +115,12 @@ struct DuplicatesView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .searching(let progress):
-            ProgressView(value: progress) { Text(loc("Comparing files…")) }
-                .frame(maxWidth: 360)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 8) {
+                ProgressView(value: progress) { Text(loc("Comparing files…")) }
+                WorkingPathLine()
+            }
+            .frame(maxWidth: 420)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready where duplicates.duplicateGroups.isEmpty:
             ContentUnavailableView(loc("No duplicates found."), systemImage: "checkmark.circle")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

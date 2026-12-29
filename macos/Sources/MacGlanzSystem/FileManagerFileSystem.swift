@@ -12,7 +12,12 @@ public struct FileManagerFileSystem: FileSystemProviding {
         .contentModificationDateKey, .isVolumeKey
     ]
 
-    public init() {}
+    private let feed: WorkFeed?
+
+    /// `feed` hears which folder or large file is being read.
+    public init(feed: WorkFeed? = nil) {
+        self.feed = feed
+    }
 
     public func attributes(of url: URL) throws -> FileAttributes {
         let values: URLResourceValues
@@ -44,6 +49,7 @@ public struct FileManagerFileSystem: FileSystemProviding {
     }
 
     public func contentsOfDirectory(at url: URL) throws -> [URL] {
+        feed?.note(url)
         do {
             return try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: Self.keys, options: [])
         } catch {
@@ -61,6 +67,7 @@ public struct FileManagerFileSystem: FileSystemProviding {
 
     /// Holds one chunk in memory at a time, whatever the size of the file.
     public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
+        feed?.note(url)
         do {
             let file = try FileHandle(forReadingFrom: url)
             defer { try? file.close() }

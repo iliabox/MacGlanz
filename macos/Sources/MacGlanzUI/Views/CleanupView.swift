@@ -37,6 +37,7 @@ struct CleanupView: View {
                         }
                         .buttonStyle(.glass)
                     }
+                    if session.isScanning { WorkingPathLine() }
                     CleanResultBanner()
                     VStack(spacing: 0) {
                         ForEach(cleanup.junk) { item in
