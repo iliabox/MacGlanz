@@ -39,7 +39,9 @@ struct ChangesView: View {
             }
             if let summary = diskHistory.changesSummary {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    // Lazy, here and in the cards: two snapshots can differ by tens of thousands of
+                    // files, and building every row froze the window.
+                    LazyVStack(alignment: .leading, spacing: 16) {
                         Text(loc("Total: \(Self.signed(summary.totalDelta))"))
                             .font(.title3.bold())
                             .card(padding: 16)
@@ -83,7 +85,7 @@ private struct FolderChangesCard: View {
     let folder: FolderChanges
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        LazyVStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label(folder.folder, systemImage: "folder")
                     .font(.headline)
