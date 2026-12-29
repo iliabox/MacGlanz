@@ -150,6 +150,10 @@ Official MacGlanz releases are free and will stay free, including the App Store 
 
 MacGlanz is a non-commercial project maintained in spare time. Issues are read, but there is no promised response time. Security reports come first: see [SECURITY.md](SECURITY.md).
 
+## Support
+
+Write to glanz@aistra.dev or see [SUPPORT.md](SUPPORT.md).
+
 ## License, privacy, trademarks
 
 - **License:** [GPL-3.0-only](LICENSE) for this repository and the direct downloads, with
