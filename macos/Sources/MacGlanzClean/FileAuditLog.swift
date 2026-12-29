@@ -144,7 +144,7 @@ public final class FileAuditLog: AuditLogStore {
             text.append(hexDigits[Int(byte >> 4)])
             text.append(hexDigits[Int(byte & 0x0F)])
         }
-        return String(decoding: text, as: UTF8.self)
+        return String(bytes: text, encoding: .utf8) ?? ""
     }
 
     private static let hexDigits = [UInt8]("0123456789abcdef".utf8)
