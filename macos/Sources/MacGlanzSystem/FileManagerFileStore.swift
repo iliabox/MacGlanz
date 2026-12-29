@@ -37,6 +37,10 @@ public struct FileManagerFileStore: FileStore {
         fileSystem.freeableLimit(of: url)
     }
 
+    public func cloneIdentity(of url: URL) -> CloneIdentity? {
+        fileSystem.cloneIdentity(of: url)
+    }
+
     public func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
         try fileSystem.readChunks(of: url, size: size, body)
     }

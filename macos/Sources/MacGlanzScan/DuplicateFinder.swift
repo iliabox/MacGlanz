@@ -10,8 +10,8 @@ import Synchronization
 /// and whose first and last bytes agree, group by hash. Hard links to one file are one file under several names, not copies.
 /// In each group the first path alphabetically is the original and is never offered
 /// (REQ-DUP-03), except that a file with more hard-linked names comes first: moving one of them
-/// frees nothing. Clones are copies, but their size is not promised back (REQ-DUP-07).
-/// Read only; packages (.app, Photos libraries…) are never opened, so a file
+/// frees nothing. Clones are copies, but their size is not promised back, and clones of one file
+/// are read once (REQ-DUP-07, REQ-DUP-08). Read only; packages (.app, Photos libraries…) are never opened, so a file
 /// inside one is never offered, and protected, excluded, ignored and trashed paths are skipped.
 public final class DuplicateFinder: Scanning, DuplicateFinding {
     public static let maxDepth = 32
@@ -175,11 +175,47 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     private func hashes(
         of files: [Candidate], reading: Reading, warnings: inout [String], progress: @escaping @Sendable (Double) -> Void
     ) -> [GroupKey: [Candidate]] {
+        let families = families(of: files, workers: reading.workers)
+        let hash = { @Sendable (file: Candidate) in try self.hasher.hash(file.path) }
         let pass = Pass(weight: { $0.length }, progress: progress)
-        let read = read(files, reading: reading, pass: pass, warnings: &warnings) {
-            try self.hasher.hash($0.path)
+        var hashed = read(families.map(\.first), reading: reading, pass: pass, warnings: &warnings, hash)
+        let values = Dictionary(hashed.map { ($0.file.text, $0.value) }) { first, _ in first }
+        var unproven: [Candidate] = []
+        for family in families where !family.clones.isEmpty {
+            // Asked again: the file read may have changed since it was found to be a clone.
+            if let value = values[family.first.text], fileSystem.cloneIdentity(of: family.first.path) == family.identity {
+                hashed += family.clones.map { ($0, value) }
+            } else {
+                unproven += family.clones
+            }
         }
-        return Dictionary(grouping: read) { GroupKey(size: $0.file.size, hash: $0.value) }.mapValues { $0.map(\.file) }
+        // The bar has arrived by now; it does not start over for these.
+        let quiet = Pass(weight: { _ in 0 }, progress: { _ in })
+        hashed += read(unproven, reading: reading, pass: quiet, warnings: &warnings, hash)
+        return Dictionary(grouping: hashed) { GroupKey(size: $0.file.size, hash: $0.value) }.mapValues { $0.map(\.file) }
+    }
+
+    /// A file to read and the clones of it, which need no reading: they hold the same data.
+    private struct Family {
+        let first: Candidate
+        let identity: CloneIdentity?
+        var clones: [Candidate] = []
+    }
+
+    private func families(of files: [Candidate], workers: ParallelWalk) -> [Family] {
+        var found: [CloneIdentity: Int] = [:]
+        var families: [Family] = []
+        for file in files {
+            if workers.isCancelled { break }
+            let identity = fileSystem.cloneIdentity(of: file.path)
+            if let identity, let index = found[identity], families[index].first.length == file.length {
+                families[index].clones.append(file)
+                continue
+            }
+            if let identity { found[identity] = families.count }
+            families.append(Family(first: file, identity: identity))
+        }
+        return families
     }
 
     /// The files that free less than their size.

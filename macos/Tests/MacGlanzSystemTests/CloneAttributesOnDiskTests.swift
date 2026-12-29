@@ -6,7 +6,7 @@ import MacGlanzCore
 import MacGlanzSystem
 import XCTest
 
-/// SPEC-006 REQ-DUP-07 against the APFS of the temporary folder.
+/// SPEC-006 REQ-DUP-07/08 against the APFS of the temporary folder.
 final class CloneAttributesOnDiskTests: XCTestCase {
     private var root = URL(filePath: "/")
     private let fileSystem = FileManagerFileSystem()
@@ -35,23 +35,27 @@ final class CloneAttributesOnDiskTests: XCTestCase {
         return url
     }
 
-    func testAPlainFileFreesItsWholeSize() throws {
+    func testAPlainFileFreesItsWholeSizeAndIsNobodysClone() throws {
         let plain = try file("plain")
 
         XCTAssertNil(fileSystem.freeableLimit(of: plain))
+        XCTAssertNil(fileSystem.cloneIdentity(of: plain))
     }
 
-    func testClonesFreeNothing() throws {
+    func testClonesFreeNothingAndShareOneIdentity() throws {
         let original = try file("original")
         let copy = try clone(original, "copy")
 
         XCTAssertEqual(fileSystem.freeableLimit(of: original), 0)
         XCTAssertEqual(fileSystem.freeableLimit(of: copy), 0)
+        XCTAssertNotNil(fileSystem.cloneIdentity(of: copy))
+        XCTAssertEqual(fileSystem.cloneIdentity(of: original), fileSystem.cloneIdentity(of: copy))
     }
 
-    func testAChangedCloneFreesOnlyWhatItWrote() throws {
+    func testAChangedCloneFreesOnlyWhatItWroteAndLosesTheIdentity() throws {
         let original = try file("original")
         let copy = try clone(original, "copy")
+        _ = try clone(original, "untouched")
         let handle = try FileHandle(forWritingTo: copy)
         try handle.write(contentsOf: Data("changed".utf8))
         try handle.synchronize()
@@ -60,6 +64,26 @@ final class CloneAttributesOnDiskTests: XCTestCase {
         let limit = try XCTUnwrap(fileSystem.freeableLimit(of: copy))
         XCTAssertGreaterThan(limit, 0)
         XCTAssertLessThan(limit, Int64(length))
+        XCTAssertNotEqual(fileSystem.cloneIdentity(of: copy), fileSystem.cloneIdentity(of: original))
+    }
+
+    /// The clone ID stays the same until the written page is flushed, so it is flushed before asking.
+    func testAWriteThroughAMappingThatWasNotFlushedIsNoticed() throws {
+        let original = try file("original")
+        let copy = try clone(original, "copy")
+        _ = try clone(original, "untouched")
+        let descriptor = open(copy.path(percentEncoded: false), O_RDWR)
+        defer { close(descriptor) }
+        let mapped = try XCTUnwrap(mmap(nil, length, PROT_READ | PROT_WRITE, MAP_SHARED, descriptor, 0))
+        XCTAssertNotEqual(mapped, MAP_FAILED)
+        defer { munmap(mapped, length) }
+        let byte = mapped.assumingMemoryBound(to: UInt8.self)
+        byte.pointee = ~byte.pointee
+
+        let identity = fileSystem.cloneIdentity(of: copy)
+
+        XCTAssertNotNil(fileSystem.cloneIdentity(of: original))
+        XCTAssertNotEqual(identity, fileSystem.cloneIdentity(of: original))
     }
 
     /// Moving one of two names of a file frees nothing, wherever the other name is.
@@ -70,10 +94,12 @@ final class CloneAttributesOnDiskTests: XCTestCase {
         XCTAssertEqual(fileSystem.freeableLimit(of: original), 0)
     }
 
-    func testAMissingFileFreesNothing() {
+    func testAMissingFileOrAFolderGivesNoIdentity() {
         let missing = root.appending(component: "missing")
 
         XCTAssertEqual(fileSystem.freeableLimit(of: missing), 0)
+        XCTAssertNil(fileSystem.cloneIdentity(of: missing))
+        XCTAssertNil(fileSystem.cloneIdentity(of: root))
     }
 
     func testTheFileStoreAnswersAsTheFileSystemDoes() throws {
@@ -82,5 +108,6 @@ final class CloneAttributesOnDiskTests: XCTestCase {
         let store = FileManagerFileStore()
 
         XCTAssertEqual(store.freeableLimit(of: copy), 0)
+        XCTAssertEqual(store.cloneIdentity(of: copy), fileSystem.cloneIdentity(of: original))
     }
 }

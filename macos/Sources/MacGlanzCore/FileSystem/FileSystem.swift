@@ -80,15 +80,29 @@ public protocol FileIdentityReading: Sendable {
     func identity(of url: URL) throws -> FileIdentity?
 }
 
-/// What files share on disk: APFS clones and hard links (SPEC-006 REQ-DUP-07).
+/// The data a file holds on disk, the same for clones of one another.
+public struct CloneIdentity: Hashable, Sendable {
+    public let device: Int64
+    public let id: UInt64
+
+    public init(device: Int64, id: UInt64) {
+        self.device = device
+        self.id = id
+    }
+}
+
+/// What files share on disk: APFS clones and hard links (SPEC-006 REQ-DUP-07, REQ-DUP-08).
 public protocol CloneReading: Sendable {
     /// Removing this name of the file frees at least this much; nil when it frees the whole file.
     func freeableLimit(of url: URL) -> Int64?
+    /// Equal only for files proven to have the same contents; nil when nothing is proven.
+    func cloneIdentity(of url: URL) -> CloneIdentity?
 }
 
 extension CloneReading {
     /// Knows of nothing shared.
     public func freeableLimit(of url: URL) -> Int64? { nil }
+    public func cloneIdentity(of url: URL) -> CloneIdentity? { nil }
 }
 
 /// Read-only file-system access, so scanners can be tested without touching real files.
