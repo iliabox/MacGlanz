@@ -15,14 +15,18 @@ public struct FileAttributes: Sendable, Equatable {
     public let kind: Kind
     /// Bytes taken on disk for a regular file, 0 for anything else.
     public let size: Int64
+    /// Length of the content. More than `size` for a file whose content is not on this disk.
+    public let logicalSize: Int64
     /// Last change of the content, when known.
     public let modifiedAt: Date?
     /// A folder where another disk is mounted.
     public let isVolume: Bool
 
-    public init(kind: Kind, size: Int64 = 0, modifiedAt: Date? = nil, isVolume: Bool = false) {
+    public init(kind: Kind, size: Int64 = 0, modifiedAt: Date? = nil, isVolume: Bool = false,
+                logicalSize: Int64? = nil) {
         self.kind = kind
         self.size = size
+        self.logicalSize = logicalSize ?? size
         self.modifiedAt = modifiedAt
         self.isVolume = isVolume
     }

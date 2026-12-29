@@ -129,7 +129,7 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
             fileCount += 1
             let onlineOnly = flags.isOnlineOnly(item.url)
             if onlineOnly {
-                onlineOnlyBytes += item.size
+                onlineOnlyBytes += item.logicalSize
             } else {
                 localBytes += item.size
                 evictable.append(CloudItem(path: PathMath.path(of: item.url), size: item.size, onlineOnly: false))
@@ -137,7 +137,7 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
             let top = topLevelComponent(of: item.url, under: folder)
             var sub = subfolders[top, default: SubfolderTotals()]
             if onlineOnly {
-                sub.onlineOnlyBytes += item.size
+                sub.onlineOnlyBytes += item.logicalSize
             } else {
                 sub.localBytes += item.size
             }
@@ -176,6 +176,8 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
     private struct WalkItem {
         let url: URL
         let size: Int64
+        /// What an online-only file holds; on disk it takes about nothing.
+        let logicalSize: Int64
     }
 
     /// Running totals of one top-level subfolder.
@@ -193,7 +195,7 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
             guard let attributes = try? fileSystem.attributes(of: entry) else { continue }
             switch attributes.kind {
             case .file:
-                visit(WalkItem(url: entry, size: attributes.size))
+                visit(WalkItem(url: entry, size: attributes.size, logicalSize: attributes.logicalSize))
             case .directory:
                 walk(entry, depth: depth + 1, into: visit)
             case .symbolicLink, .other:
