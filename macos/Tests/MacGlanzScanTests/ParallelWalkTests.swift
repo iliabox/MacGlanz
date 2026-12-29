@@ -50,7 +50,7 @@ final class ParallelWalkTests: XCTestCase {
         XCTAssertFalse(index.complete, "a locked folder is left out")
     }
 
-    func testFilesOfOneSizeAreKeptByPath() async {
+    func testFilesOfOneSizeAreKeptInTheOrderOfTheListing() async {
         let fileSystem = MockFileStore()
         for name in ["c", "a", "d", "b"] {
             fileSystem.addFile("/Users/test/" + name, size: 5)

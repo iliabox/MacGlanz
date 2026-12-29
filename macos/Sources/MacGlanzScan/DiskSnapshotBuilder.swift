@@ -43,9 +43,9 @@ public struct DiskSnapshotBuilder: SnapshotCapturing {
         let workers: ParallelWalk
     }
 
-    /// The path decides between files of one size, so the same disk gives the same snapshot.
+    /// The largest first; files of one size stay in the order of the walk, as `sorted` keeps it.
     private func largest(_ entries: [PathSize]) -> [PathSize] {
-        Array(entries.sorted { $0.size == $1.size ? $0.path < $1.path : $0.size > $1.size }.prefix(maxEntries))
+        Array(entries.sorted { $0.size > $1.size }.prefix(maxEntries))
     }
 
     private func walk(at location: WalkLocation, depth: Int, walk: Walk, collected: inout [PathSize]) {
