@@ -10,11 +10,11 @@ MacGlanz n’a **ni analyse d’audience, ni télémétrie, ni compte, ni public
 
 | Quoi | Fichier ou dossier | Durée |
 |---|---|---|
-| Historique des nettoyages : chemins, tailles et emplacement dans la corbeille, pour annuler | `history.json` | Jusqu’à ce que vous le supprimiez |
+| Historique des nettoyages : chemins, tailles et emplacement dans la Corbeille, pour annuler | `history.json` | Jusqu’à ce que vous le supprimiez |
 | Journal d’activité : analyses, nettoyages, annulations, changements de réglages et autres actions, avec les chemins des fichiers le cas échéant | `audit.jsonl` | 90 jours ; les entrées plus anciennes sont supprimées au démarrage de l’app |
-| Instantanés du disque après un Smart Scan pour l’écran des changements : chemins et tailles d’au plus 100 000 plus gros fichiers | `snapshots/` | Les 30 plus récents, puis un par semaine pendant 12 semaines |
-| Éléments ignorés : les chemins que vous avez exclus | `ignore.json` | Jusqu’à ce que vous les retiriez dans les réglages |
-| Réglages, comme la langue et la programmation | préférences | Jusqu’à ce que vous les supprimiez |
+| Instantanés du disque après une analyse intelligente pour l’écran « Modifications » : chemins et tailles d’au plus 100 000 plus gros fichiers | `snapshots/` | Les 30 plus récents, puis un par semaine pendant 12 semaines |
+| Exclusions : les chemins que vous avez exclus | `ignore.json` | Jusqu’à ce que vous les retiriez dans les réglages |
+| Réglages, comme la langue et la planification | préférences | Jusqu’à ce que vous les supprimiez |
 
 ## Édition Mac App Store
 
@@ -22,7 +22,7 @@ Tout ce qui précède se trouve dans le conteneur de l’app : `~/Library/Contai
 
 L’app ne lit que son conteneur et les dossiers que vous choisissez. Pour chaque dossier choisi, elle conserve son nom et un signet à portée de sécurité (`folder-grants.json`), pour que le choix survive à un redémarrage. Retirez un dossier dans Réglages → Dossiers et le signet est supprimé.
 
-Pour tout supprimer : quittez l’app, placez-la dans la corbeille, puis supprimez `~/Library/Containers/dev.aistra.macglanz.mas/` (dans le Finder : Aller → Aller au dossier).
+Pour tout supprimer : quittez l’app, placez-la dans la Corbeille, puis supprimez `~/Library/Containers/dev.aistra.macglanz.mas/` (dans le Finder : Aller → Aller au dossier).
 
 ## Téléchargement direct
 
@@ -37,16 +37,16 @@ L’accès complet au disque est facultatif. Il permet à l’app de lire les ca
 
 ### Pour tout supprimer
 
-1. Désactivez dans les réglages le lancement de l’agent de la barre des menus à l’ouverture de session. Si vous avez créé une programmation avec l’outil en ligne de commande, exécutez `macglanz-cli schedule remove`.
-2. Quittez MacGlanz et placez-le dans la corbeille.
+1. Désactivez dans les réglages le lancement de l’agent de la barre des menus à la connexion. Si vous avez créé une planification avec l’outil en ligne de commande, exécutez `macglanz-cli schedule remove`.
+2. Quittez MacGlanz et placez-le dans la Corbeille.
 3. Supprimez le dossier `~/Library/Application Support/dev.aistra.macglanz/` et le fichier `~/Library/Preferences/dev.aistra.macglanz.plist`.
 4. Retirez MacGlanz de l’accès complet au disque dans Réglages Système.
 
 ## En dehors de l’app
 
-Les fichiers placés dans la corbeille y restent jusqu’à ce qu’elle soit vidée. Les rapports exportés restent là où vous les avez enregistrés. Les liens vers cette politique, vers GitHub et, dans le téléchargement direct uniquement, vers Buy Me a Coffee s’ouvrent dans votre navigateur quand vous cliquez ; ces sites ont leurs propres politiques de confidentialité.
+Les fichiers placés dans la Corbeille y restent jusqu’à ce qu’elle soit vidée. Les rapports exportés restent là où vous les avez enregistrés. Les liens vers cette politique, vers GitHub et, dans le téléchargement direct uniquement, vers Buy Me a Coffee s’ouvrent dans votre navigateur quand vous cliquez ; ces sites ont leurs propres politiques de confidentialité.
 
-Questions: glanz@aistra.dev — [GitHub](https://github.com/iliabox/MacGlanz).
+Questions : glanz@aistra.dev — [GitHub](https://github.com/iliabox/MacGlanz).
 
 ---
 

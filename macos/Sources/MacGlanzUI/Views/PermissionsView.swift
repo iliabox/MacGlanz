@@ -17,16 +17,24 @@ struct PermissionsView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
             content
-            HStack(spacing: 8) {
-                ForEach(PermissionPage.allCases, id: \.self) { page in
-                    Button(page.title, systemImage: page.symbol) {
-                        if let url = page.url { openURL(url) }
-                    }
-                    .buttonStyle(.glass)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { pageButtons }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), alignment: .leading)], alignment: .leading) {
+                    pageButtons
                 }
             }
         }
         .task { await privacy.loadPermissions() }
+    }
+
+    private var pageButtons: some View {
+        ForEach(PermissionPage.allCases, id: \.self) { page in
+            Button(page.title, systemImage: page.symbol) {
+                if let url = page.url { openURL(url) }
+            }
+            .buttonStyle(.glass)
+            .fixedSize()
+        }
     }
 
     @ViewBuilder private var content: some View {

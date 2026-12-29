@@ -12,8 +12,8 @@ MacGlanz **non ha analisi, telemetria, account né pubblicità** e **non effettu
 |---|---|---|
 | Cronologia delle pulizie: percorsi, dimensioni e posizione nel Cestino, per annullare | `history.json` | Finché non la elimini |
 | Registro attività: scansioni, pulizie, annullamenti, modifiche alle impostazioni e altre azioni, con i percorsi dei file quando serve | `audit.jsonl` | 90 giorni; le voci più vecchie vengono rimosse all’avvio dell’app |
-| Istantanee del disco dopo una Smart Scan per la schermata delle modifiche: percorsi e dimensioni di al massimo 100.000 file più grandi | `snapshots/` | Le 30 più recenti, poi una a settimana per altre 12 settimane |
-| Elementi ignorati: i percorsi che hai escluso | `ignore.json` | Finché non li rimuovi nelle impostazioni |
+| Istantanee del disco dopo una scansione intelligente per la schermata «Modifiche»: percorsi e dimensioni di al massimo 100.000 file più grandi | `snapshots/` | Le 30 più recenti, poi una a settimana per altre 12 settimane |
+| Esclusioni: i percorsi che hai escluso | `ignore.json` | Finché non li rimuovi nelle impostazioni |
 | Impostazioni, come lingua e pianificazione | preferenze | Finché non le elimini |
 
 ## Edizione Mac App Store

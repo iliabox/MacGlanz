@@ -31,6 +31,7 @@ struct ChangesView: View {
                         }
                     }
                     .labelsHidden()
+                    .fixedSize()
                 }
             }
             if let summary = diskHistory.changesSummary {

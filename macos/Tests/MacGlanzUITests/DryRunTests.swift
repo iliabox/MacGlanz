@@ -42,6 +42,7 @@ final class DryRunTests: XCTestCase {
         XCTAssertNotEqual(model.session.cleanActionTitle(dryRun: true), model.session.cleanActionTitle(dryRun: false))
         XCTAssertEqual(model.session.cleanActionTitle, model.session.cleanActionTitle(dryRun: true))
         XCTAssertEqual(model.session.moveFilesActionTitle, model.session.cleanActionTitle(dryRun: true))
+        XCTAssertTrue(model.session.cleanTitle(size: "4 GB").contains("4 GB"))
     }
 
     func testCheckingJunkNeedsNoConfirmationAndMovesNothing() async throws {

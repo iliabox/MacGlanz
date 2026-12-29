@@ -70,13 +70,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita o MacGlanz em Definições do Sistema → Geral → Itens de início de sessão."
+            "value" : "Permita o MacGlanz em Definições do Sistema → Geral → Início de sessão e extensões."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дозвольте MacGlanz у Системних параметрах → Загальні → Елементи входу."
+            "value" : "Дозвольте MacGlanz у Системних параметрах → Загальні → Автозапуск і розширення."
           }
         }
       }
@@ -236,7 +236,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усе, що зробив MacGlanz, новіші події згори. Журнал зберігається лише на цьому Mac."
+            "value" : "Усе, що зробив MacGlanz, найновіше згори. Журнал зберігається лише на цьому Mac."
           }
         }
       }
@@ -316,7 +316,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGlanz порівнює вміст файлів від 1 МБ у вашій домівці, крім Library. Нічого не змінюється."
+            "value" : "MacGlanz порівнює вміст файлів від 1 МБ у вашій домашній папці, крім Library. Нічого не змінюється."
           }
         }
       }
@@ -436,7 +436,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGlanz ніколи не очищає Кошик. Відкрийте його у Finder, де його очищає macOS."
+            "value" : "MacGlanz ніколи не очищає Смітник. Відкрийте його у Finder, де його очищає macOS."
           }
         }
       }
@@ -956,7 +956,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У Кошик нічого не переміщено."
+            "value" : "У Смітник нічого не переміщено."
           }
         }
       }
@@ -1116,7 +1116,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Знайдено лише за назвою, тож перевірте, що це від цієї програми"
+            "value" : "Знайдено лише за назвою, тож перевірте, що це стосується саме цього застосунку"
           }
         }
       }
@@ -1156,7 +1156,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Залишено на місці через межу %1$@ за один запуск: %2$lld"
+            "value" : "Залишено на місці через ліміт %1$@ за один запуск: %2$lld"
           }
         }
       }
@@ -1396,7 +1396,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Процесор, пам'ять, вільне місце, акумулятор і Кошик з першого погляду. Коли вікно закрите, MacGlanz і далі працює там."
+            "value" : "Процесор, пам’ять, вільне місце, акумулятор і Смітник — одним поглядом. Коли вікно закрите, MacGlanz і далі працює там."
           }
         }
       }
@@ -1470,7 +1470,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar o %@"
+            "value" : "Sair de %@"
           }
         },
         "uk" : {
@@ -1498,7 +1498,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S’exécute tant que MacGlanz est ouvert, et attend si le Mac est sur batterie ou en mode économie d’énergie."
+            "value" : "S’exécute tant que MacGlanz est ouvert, et attend si le Mac est sur batterie ou en mode Économie d’énergie."
           }
         },
         "it" : {
@@ -1510,13 +1510,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "É executada enquanto o MacGlanz está aberto e aguarda se o Mac estiver a usar a bateria ou no modo de poupança de energia."
+            "value" : "É executada enquanto o MacGlanz está aberto e aguarda se o Mac estiver a usar a bateria ou no modo de baixo consumo."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виконується, поки MacGlanz відкритий, і чекає, коли Mac працює від акумулятора або в режимі низького енергоспоживання."
+            "value" : "Працює, поки відкрито MacGlanz; коли Mac живиться від акумулятора або ввімкнено режим економії заряду, чекає."
           }
         }
       }
@@ -1532,31 +1532,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciona mientras MacGlanz o su ítem de la barra de menús esté abierto, y espera mientras el Mac use la batería o el modo de bajo consumo."
+            "value" : "Funciona mientras MacGlanz o su elemento de la barra de menús estén abiertos, y espera mientras el Mac use la batería o el modo de bajo consumo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonctionne tant que MacGlanz ou son élément de barre des menus est ouvert, et attend tant que le Mac est sur batterie ou en mode économie d’énergie."
+            "value" : "Fonctionne tant que MacGlanz ou son élément de barre des menus est ouvert, et attend tant que le Mac est sur batterie ou en mode Économie d’énergie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funziona finché MacGlanz o la sua voce nella barra dei menu è aperta, e attende finché il Mac è a batteria o in modalità di risparmio energetico."
+            "value" : "Funziona finché MacGlanz o la sua icona nella barra dei menu sono attivi, e attende finché il Mac è a batteria o in modalità Risparmio energetico."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciona enquanto o MacGlanz ou o seu item na barra de menus estiver aberto, e espera enquanto o Mac estiver a bateria ou em modo de baixo consumo."
+            "value" : "Funciona enquanto o MacGlanz ou o seu item na barra de menus estiver aberto, e espera enquanto o Mac estiver a usar a bateria ou em modo de baixo consumo."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Працює, поки відкрито MacGlanz або його пункт у рядку меню, і чекає, поки Mac працює від батареї чи в режимі енергозбереження."
+            "value" : "Працює, поки відкрито MacGlanz або його пункт у рядку меню; коли Mac живиться від акумулятора або ввімкнено режим економії заряду, чекає."
           }
         }
       }
@@ -1612,13 +1612,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El asistente solo recibe tu respuesta mientras el agente de la barra de menús está activo. Activa «Iniciar el agente de la barra de menú al iniciar sesión» en Ajustes."
+            "value" : "El asistente solo recibe tu respuesta mientras el agente de la barra de menús está activo. Activa «Iniciar el agente de la barra de menús al iniciar sesión» en Ajustes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’assistant ne reçoit votre réponse que lorsque l’agent de la barre des menus est actif. Activez « Lancer l’agent de la barre de menu à la connexion » dans les réglages."
+            "value" : "L’assistant ne reçoit votre réponse que lorsque l’agent de la barre des menus est actif. Activez « Lancer l’agent de la barre des menus à la connexion » dans les réglages."
           }
         },
         "it" : {
@@ -1630,13 +1630,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O assistente só recebe a sua resposta enquanto o agente da barra de menus estiver ativo. Ative “Iniciar o agente da barra de menus no início de sessão” nas Definições."
+            "value" : "O assistente só recebe a sua resposta enquanto o agente da barra de menus estiver ativo. Ative «Iniciar o agente da barra de menus no início de sessão» nas Definições."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Помічник отримає вашу відповідь, лише поки працює агент у рядку меню. Увімкніть «Запускати агента рядка меню під час входу» у Налаштуваннях."
+            "value" : "Асистент отримає вашу відповідь, лише поки працює агент у рядку меню. Увімкніть «Запускати агента рядка меню під час входу» в Налаштуваннях."
           }
         }
       }
@@ -1644,39 +1644,141 @@
     "The hash chain matches: %lld entries checked." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Hash-Kette stimmt: %lld Einträge geprüft."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Hash-Kette stimmt: %lld Eintrag geprüft."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Hash-Kette stimmt: %lld Einträge geprüft."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The hash chain matches: %lld entry checked."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The hash chain matches: %lld entries checked."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La cadena de hashes coincide: %lld entradas comprobadas."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La cadena de hashes coincide: %lld entrada comprobada."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La cadena de hashes coincide: %lld entradas comprobadas."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La chaîne de hachage concorde : %lld entrées vérifiées."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La chaîne de hachage concorde : %lld entrée vérifiée."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La chaîne de hachage concorde : %lld entrées vérifiées."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La catena di hash corrisponde: %lld voci controllate."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La catena di hash corrisponde: %lld voce controllata."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La catena di hash corrisponde: %lld voci controllate."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A cadeia de hashes corresponde: %lld entradas verificadas."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A cadeia de hashes corresponde: %lld entrada verificada."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A cadeia de hashes corresponde: %lld entradas verificadas."
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ланцюжок хешів збігається: перевірено записів: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ланцюжок хешів збігається: перевірено записів: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ланцюжок хешів збігається: перевірено записів: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ланцюжок хешів збігається: перевірено записів: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ланцюжок хешів збігається: перевірено записів: %lld."
+                }
+              }
+            }
           }
         }
       }
@@ -2477,42 +2579,144 @@
         }
       }
     },
-    "%1$lld files skipped (in use or recently modified)" : {
+    "%lld files skipped (in use or recently modified)" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld Dateien übersprungen (in Verwendung oder kürzlich geändert)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei übersprungen (in Verwendung oder kürzlich geändert)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien übersprungen (in Verwendung oder kürzlich geändert)"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file skipped (in use or recently modified)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files skipped (in use or recently modified)"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld archivos omitidos (en uso o modificados recientemente)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld archivo omitido (en uso o modificado recientemente)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld archivos omitidos (en uso o modificados recientemente)"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld fichiers ignorés (utilisés ou récemment modifiés)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fichier ignoré (utilisé ou récemment modifié)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fichiers ignorés (utilisés ou récemment modifiés)"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld file saltati (in uso o modificati di recente)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file saltato (in uso o modificato di recente)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file saltati (in uso o modificati di recente)"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld ficheiros ignorados (em uso ou modificados recentemente)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ficheiro ignorado (em uso ou modificado recentemente)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ficheiros ignorados (em uso ou modificados recentemente)"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld файлів пропущено (використовуються або нещодавно змінені)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld файл пропущено (використовується або нещодавно змінений)"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld файли пропущено (використовуються або нещодавно змінені)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld файлів пропущено (використовуються або нещодавно змінені)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld файлів пропущено (використовуються або нещодавно змінені)"
+                }
+              }
+            }
           }
         }
       }
@@ -2560,39 +2764,141 @@
     "%lld cycles" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Zyklen"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zyklus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zyklen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cycle"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cycles"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ciclos"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ciclo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ciclos"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld cycles"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cycle"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cycles"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld cicli"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ciclo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cicli"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ciclos"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ciclo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ciclos"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Циклів: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld цикл"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld цикли"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld циклів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld циклів"
+                }
+              }
+            }
           }
         }
       }
@@ -2600,39 +2906,141 @@
     "%lld files to review" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zu prüfende Dateien: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zu prüfende Dateien: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zu prüfende Dateien: %lld"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file to review"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files to review"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivos por revisar: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Archivos por revisar: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Archivos por revisar: %lld"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichiers à vérifier : %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Fichiers à vérifier : %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Fichiers à vérifier : %lld"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File da controllare: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "File da controllare: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "File da controllare: %lld"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ficheiros a rever: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ficheiros a rever: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ficheiros a rever: %lld"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Файлів для перегляду: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld файл для перегляду"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld файли для перегляду"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld файлів для перегляду"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld файлів для перегляду"
+                }
+              }
+            }
           }
         }
       }
@@ -2640,39 +3048,141 @@
     "%lld iCloud-only photos were not downloaded and were not compared." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Nur-iCloud-Fotos wurden nicht geladen und nicht verglichen."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Nur-iCloud-Foto wurde nicht geladen und nicht verglichen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Nur-iCloud-Fotos wurden nicht geladen und nicht verglichen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld iCloud-only photo was not downloaded and was not compared."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld iCloud-only photos were not downloaded and were not compared."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fotos solo de iCloud no se descargaron y no se compararon."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto solo de iCloud no se descargó ni se comparó."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos solo de iCloud no se descargaron ni se compararon."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld photos iCloud uniquement n’ont pas été téléchargées et n’ont pas été comparées."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo iCloud uniquement n’a pas été téléchargée ni comparée."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos iCloud uniquement n’ont pas été téléchargées ni comparées."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld foto solo su iCloud non sono state scaricate e non sono state confrontate."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto solo su iCloud non è stata scaricata né confrontata."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto solo su iCloud non sono state scaricate né confrontate."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fotografias apenas no iCloud não foram descarregadas e não foram comparadas."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotografia apenas no iCloud não foi descarregada nem comparada."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotografias apenas no iCloud não foram descarregadas nem comparadas."
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld фото лише в iCloud не завантажувалися і не порівнювалися."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фото, що є лише в iCloud, не завантажено й не порівняно."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фото, що є лише в iCloud, не завантажено й не порівняно."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фото, що є лише в iCloud, не завантажено й не порівняно."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фото, що є лише в iCloud, не завантажено й не порівняно."
+                }
+              }
+            }
           }
         }
       }
@@ -2680,39 +3190,141 @@
     "%lld local snapshots" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld lokale Schnappschüsse"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lokaler Schnappschuss"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lokale Schnappschüsse"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld local snapshot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld local snapshots"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld instantáneas locales"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instantánea local"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instantáneas locales"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld instantanés locaux"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instantané local"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instantanés locaux"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld istantanee locali"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld istantanea locale"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld istantanee locali"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld instantâneos locais"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instantâneo local"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld instantâneos locais"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальних знімків: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld локальний знімок"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld локальні знімки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld локальних знімків"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld локальних знімків"
+                }
+              }
+            }
           }
         }
       }
@@ -2720,39 +3332,141 @@
     "%lld marked" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld markiert"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld markiert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld markiert"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marked"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marked"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld marcadas"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marcada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marcadas"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld sélectionnées"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sélectionnée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sélectionnées"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld selezionate"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selezionata"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selezionate"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld marcadas"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marcada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marcadas"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld позначено"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Позначено: %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Позначено: %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Позначено: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Позначено: %lld"
+                }
+              }
+            }
           }
         }
       }
@@ -2760,39 +3474,141 @@
     "%lld marked · %@" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld markiert · %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld markiert · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld markiert · %@"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marked · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marked · %@"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld marcados · %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marcado · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld marcados · %@"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld cochés · %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld coché · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cochés · %@"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld selezionati · %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selezionato · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld selezionati · %@"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld assinalados · %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld assinalado · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld assinalados · %@"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Позначено: %1$lld · %2$@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Позначено: %lld · %@"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Позначено: %lld · %@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Позначено: %lld · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Позначено: %lld · %@"
+                }
+              }
+            }
           }
         }
       }
@@ -2842,31 +3658,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld starten bei der Anmeldung"
+            "value" : "Start bei der Anmeldung: %1$lld von %2$lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld se abren al iniciar sesión"
+            "value" : "Al iniciar sesión: %1$lld de %2$lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld sur %2$lld s’ouvrent à la connexion"
+            "value" : "Ouverture à la connexion : %1$lld sur %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld di %2$lld si avviano al login"
+            "value" : "Al login: %1$lld di %2$lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld abrem no início de sessão"
+            "value" : "No início de sessão: %1$lld de %2$lld"
           }
         },
         "uk" : {
@@ -2880,39 +3696,141 @@
     "%lld similar photos" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ähnliche Fotos"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ähnliches Foto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ähnliche Fotos"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld similar photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld similar photos"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fotos similares"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto similar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos similares"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld photos similaires"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo similaire"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos similaires"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld foto simili"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto simile"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto simili"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fotografias semelhantes"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotografia semelhante"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotografias semelhantes"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld схожих фото"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld схоже фото"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld схожі фото"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld схожих фото"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld схожих фото"
+                }
+              }
+            }
           }
         }
       }
@@ -3078,7 +3996,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додає «Знищити…» до меню великого файлу: файл видаляється повз Кошик. На SSD це не гарантує, що дані зникнуть."
+            "value" : "Додає «Знищити…» до меню великого файлу: файл видаляється повз Смітник. На SSD це не гарантує, що дані зникнуть."
           }
         }
       }
@@ -3118,7 +4036,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запит асистента ШІ"
+            "value" : "Запит ШІ-асистента"
           }
         }
       }
@@ -3358,7 +4276,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Асистент ШІ хоче очистити Mac"
+            "value" : "ШІ-асистент хоче очистити Mac"
           }
         }
       }
@@ -3518,7 +4436,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Програма"
+            "value" : "Застосунок"
           }
         }
       }
@@ -3558,7 +4476,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підтримка програми"
+            "value" : "Підтримка застосунку"
           }
         }
       }
@@ -3968,31 +4886,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karte von %@ erstellen"
+            "value" : "Karte erstellen: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea un mapa de %@"
+            "value" : "Crea un mapa: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer une carte de %@"
+            "value" : "Créer la carte : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea una mappa di %@"
+            "value" : "Crea la mappa: %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Criar um mapa de %@"
+            "value" : "Criar o mapa: %@"
           }
         },
         "uk" : {
@@ -4454,7 +5372,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuidado"
+            "value" : "Cuidados"
           }
         },
         "fr" : {
@@ -4678,7 +5596,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перевірка: %@ пішли б у Кошик. Нічого не переміщено."
+            "value" : "Перевірка: у Смітник потрапило б %@. Нічого не переміщено."
           }
         }
       }
@@ -4718,7 +5636,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перевіряю кеші, великі файли та програми…"
+            "value" : "Перевіряємо кеші, великі файли та застосунки…"
           }
         }
       }
@@ -4798,7 +5716,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перевіряє файлову систему завантажувального диска на помилки. Нічого не змінюється."
+            "value" : "Перевіряє файлову систему стартового диска на наявність помилок. Нічого не змінюється."
           }
         }
       }
@@ -4958,7 +5876,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Очистити» стає «Перевірити»: показує, що пішло б у Кошик, і нічого не переміщує."
+            "value" : "«Очистити» стає «Перевірити»: показує, що потрапило б у Смітник, і нічого не переміщує."
           }
         }
       }
@@ -5118,7 +6036,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очищені файли потрапляють до"
+            "value" : "Куди потрапляють очищені файли"
           }
         }
       }
@@ -5358,7 +6276,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очищає нещодавні програми та документи в меню Apple. Це не можна відмінити."
+            "value" : "Очищає нещодавні застосунки та документи в меню Apple. Цю дію не можна відмінити."
           }
         }
       }
@@ -5666,7 +6584,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cookie (esci dai siti web)"
+            "value" : "Cookie (ti disconnette dai siti web)"
           }
         },
         "pt-PT" : {
@@ -5888,7 +6806,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokale Time Machine-Schnappschüsse löschen"
+            "value" : "Lokale Time-Machine-Schnappschüsse löschen"
           }
         },
         "es" : {
@@ -5998,7 +6916,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зняти всі"
+            "value" : "Зняти вибір з усіх"
           }
         }
       }
@@ -6438,7 +7356,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завантаження"
+            "value" : "Викачане"
           }
         }
       }
@@ -6534,7 +7452,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las limpiezas, de la más reciente a la más antigua. Deshacer devuelve los ítems desde la Papelera."
+            "value" : "Todas las limpiezas, de la más reciente a la más antigua. Deshacer devuelve los elementos desde la Papelera."
           }
         },
         "fr" : {
@@ -6558,7 +7476,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усі очищення, найновіші першими. «Відмінити» повертає елементи з Кошика."
+            "value" : "Усі очищення, найновіші першими. «Відмінити» повертає елементи зі Смітника."
           }
         }
       }
@@ -6798,7 +7716,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файли, переміщені до Кошика"
+            "value" : "Файли, переміщені в Смітник"
           }
         }
       }
@@ -6814,13 +7732,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archivos que dejaron apps que ya no están instaladas, encontrados por su bundle ID exacto. No hay nada marcado: revísalos antes de trasladarlos."
+            "value" : "Archivos que dejaron apps que ya no están instaladas, encontrados por su ID de paquete exacto. No hay nada marcado: revísalos antes de trasladarlos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichiers laissés par des apps qui ne sont plus installées, trouvés par leur bundle ID exact. Rien n’est coché : vérifiez avant de déplacer."
+            "value" : "Fichiers laissés par des apps qui ne sont plus installées, trouvés par leur identifiant de bundle exact. Rien n’est coché : vérifiez avant de déplacer."
           }
         },
         "it" : {
@@ -6878,7 +7796,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файли від 100 МБ або не змінені понад рік і від 10 МБ."
+            "value" : "Файли від 100 МБ, а також файли від 10 МБ, які не змінювалися понад рік."
           }
         }
       }
@@ -7318,7 +8236,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Знайдено %@, які можна очистити."
+            "value" : "Знайдено, що можна очистити: %@."
           }
         }
       }
@@ -7328,7 +8246,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gibt ihren Platz sofort frei. Backups auf deinem Time Machine-Volume bleiben unberührt."
+            "value" : "Gibt ihren Platz sofort frei. Backups auf deinem Time-Machine-Volume bleiben unberührt."
           }
         },
         "es" : {
@@ -7678,7 +8596,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Домівка"
+            "value" : "Домашня папка"
           }
         }
       }
@@ -7700,7 +8618,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment va ce Mac : relevés d'état, tâches de maintenance et processus gourmands."
+            "value" : "Comment va ce Mac : relevés d’état, tâches de maintenance et processus gourmands."
           }
         },
         "it" : {
@@ -7718,7 +8636,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Як справи у цього Mac: показники здоров'я, задачі обслуговування та важкі процеси."
+            "value" : "Як почувається цей Mac: показники стану, завдання обслуговування та ресурсомісткі процеси."
           }
         }
       }
@@ -7848,37 +8766,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "es landet nicht im Papierkorb und kann nicht widerrufen werden."
+            "value" : "ohne Papierkorb und ohne Widerrufen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "no pasa por la Papelera y no se puede deshacer."
+            "value" : "sin pasar por la Papelera y sin poder deshacerlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "il ne passe pas par la Corbeille et ne peut pas être annulé."
+            "value" : "sans passer par la Corbeille et sans annulation possible."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "non passa dal Cestino e non può essere annullato."
+            "value" : "senza passare dal Cestino e senza possibilità di annullare."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "não passa pelo Lixo e não pode ser desfeito."
+            "value" : "sem passar pelo Lixo e sem poder desfazer."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "воно не потрапляє до Кошика й не може бути скасоване."
+            "value" : "тож у Смітник нічого не потрапляє й відмінити це не можна."
           }
         }
       }
@@ -7918,7 +8836,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усе йде в Кошик (%@); повернути можна через «Відмінити» або з Історії."
+            "value" : "Потрапить у Смітник (%@); повернути можна кнопкою «Відмінити» або з Історії."
           }
         }
       }
@@ -7958,7 +8876,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Звільнить %@. Повернути можна кнопкою «Відмінити» або з Історії."
+            "value" : "Буде звільнено %@. Повернути можна кнопкою «Відмінити» або з Історії."
           }
         }
       }
@@ -7974,7 +8892,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ítems: %lld"
+            "value" : "Elementos: %lld"
           }
         },
         "fr" : {
@@ -8032,7 +8950,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lixo do sistema"
+            "value" : "Ficheiros inúteis"
           }
         },
         "uk" : {
@@ -8358,7 +9276,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкривалась %@"
+            "value" : "Востаннє відкрито: %@"
           }
         }
       }
@@ -8398,7 +9316,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Останній запуск: невідомо"
+            "value" : "Востаннє відкрито: невідомо"
           }
         }
       }
@@ -8518,7 +9436,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перевірмо, що займає місце"
+            "value" : "Подивімося, що займає місце"
           }
         }
       }
@@ -8558,7 +9476,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Під ліцензією %@"
+            "value" : "Ліцензія: %@"
           }
         }
       }
@@ -8752,13 +9670,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Itens de início de sessão"
+            "value" : "Início de sessão"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вхід у систему"
+            "value" : "Автозапуск"
           }
         }
       }
@@ -8808,7 +9726,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Browserdaten werden gesucht…"
+            "value" : "Browserdaten werden gesucht …"
           }
         },
         "es" : {
@@ -8838,7 +9756,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пошук даних браузерів…"
+            "value" : "Шукаємо дані браузерів…"
           }
         }
       }
@@ -8992,13 +9910,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS tem pouca memória. Encerrar apps que não está a usar ajuda, tal como reiniciar o Mac."
+            "value" : "O macOS tem pouca memória. Sair das apps que não está a usar ajuda, tal como reiniciar o Mac."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS бракує пам'яті. Допоможе завершити застосунки, якими ви не користуєтеся, або перезавантажити Mac."
+            "value" : "macOS бракує пам’яті. Завершіть застосунки, якими не користуєтеся, або перезавантажте Mac."
           }
         }
       }
@@ -9198,7 +10116,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пам'ять"
+            "value" : "Пам’ять"
           }
         }
       }
@@ -9232,13 +10150,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pressão de memória é crítica. Encerre apps que não está a usar ou reinicie o Mac."
+            "value" : "A pressão de memória é crítica. Saia das apps que não está a usar ou reinicie o Mac."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Навантаження на пам'ять критичне. Завершіть застосунки, якими не користуєтеся, або перезавантажте Mac."
+            "value" : "Навантаження на пам’ять критичне. Завершіть застосунки, якими не користуєтеся, або перезавантажте Mac."
           }
         }
       }
@@ -9272,13 +10190,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pressão de memória é alta. Encerrar apps que não está a usar ajuda."
+            "value" : "A pressão de memória é alta. Sair das apps que não está a usar ajuda."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Навантаження на пам'ять високе. Допоможе завершити застосунки, якими ви не користуєтеся."
+            "value" : "Навантаження на пам’ять високе. Завершіть застосунки, якими не користуєтеся."
           }
         }
       }
@@ -9318,7 +10236,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Навантаження на пам'ять звичайне. macOS добре керує пам'яттю."
+            "value" : "Навантаження на пам’ять звичайне. macOS добре керує пам’яттю."
           }
         }
       }
@@ -9358,7 +10276,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Навантаження на пам'ять: критичне"
+            "value" : "Навантаження на пам’ять: критичне"
           }
         }
       }
@@ -9398,7 +10316,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Навантаження на пам'ять: високе"
+            "value" : "Навантаження на пам’ять: високе"
           }
         }
       }
@@ -9438,7 +10356,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Навантаження на пам'ять: звичайне"
+            "value" : "Навантаження на пам’ять: звичайне"
           }
         }
       }
@@ -9638,7 +10556,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перемістити «%@» у Кошик?"
+            "value" : "Перемістити «%@» у Смітник?"
           }
         }
       }
@@ -9646,39 +10564,141 @@
     "Move %lld duplicates to the Trash?" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Duplikate in den Papierkorb legen?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Duplikat in den Papierkorb legen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Duplikate in den Papierkorb legen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld duplicate to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld duplicates to the Trash?"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Trasladar %lld duplicados a la Papelera?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Trasladar %lld duplicado a la Papelera?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Trasladar %lld duplicados a la Papelera?"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placer %lld doublons dans la Corbeille ?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Placer %lld doublon dans la Corbeille ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Placer %lld doublons dans la Corbeille ?"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spostare %lld duplicati nel Cestino?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spostare %lld duplicato nel Cestino?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spostare %lld duplicati nel Cestino?"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover %lld duplicados para o Lixo?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover %lld duplicado para o Lixo?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover %lld duplicados para o Lixo?"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перемістити дублікати в Кошик (%lld шт.)?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld дублікат у Смітник?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld дублікати в Смітник?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld дублікатів у Смітник?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld дублікатів у Смітник?"
+                }
+              }
+            }
           }
         }
       }
@@ -9686,39 +10706,141 @@
     "Move %lld items to the Trash?" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Objekte in den Papierkorb legen?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekt in den Papierkorb legen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekte in den Papierkorb legen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld item to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld items to the Trash?"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Trasladar %lld ítems a la Papelera?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Trasladar %lld elemento a la Papelera?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Trasladar %lld elementos a la Papelera?"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placer %lld éléments dans la Corbeille ?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Placer %lld élément dans la Corbeille ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Placer %lld éléments dans la Corbeille ?"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spostare %lld elementi nel Cestino?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spostare %lld elemento nel Cestino?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spostare %lld elementi nel Cestino?"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover %lld itens para o Lixo?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover %lld item para o Lixo?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover %lld itens para o Lixo?"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перемістити до Кошика (%lld шт.)?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld елемент у Смітник?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld елементи в Смітник?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld елементів у Смітник?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld елементів у Смітник?"
+                }
+              }
+            }
           }
         }
       }
@@ -9726,39 +10848,141 @@
     "Move %lld leftovers to the Trash?" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Überreste in den Papierkorb legen?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Überrest in den Papierkorb legen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Überreste in den Papierkorb legen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld leftover to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld leftovers to the Trash?"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Trasladar %lld restos a la Papelera?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Trasladar %lld resto a la Papelera?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Trasladar %lld restos a la Papelera?"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placer %lld restes dans la Corbeille ?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Placer %lld reste dans la Corbeille ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Placer %lld restes dans la Corbeille ?"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spostare %lld residui nel Cestino?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spostare %lld residuo nel Cestino?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spostare %lld residui nel Cestino?"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover %lld restos para o Lixo?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover %lld resto para o Lixo?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover %lld restos para o Lixo?"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перемістити залишки в Кошик (%lld шт.)?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld залишок у Смітник?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld залишки в Смітник?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld залишків у Смітник?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld залишків у Смітник?"
+                }
+              }
+            }
           }
         }
       }
@@ -9766,39 +10990,141 @@
     "Move %lld photos to the Trash?" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Fotos in den Papierkorb verschieben?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Foto in den Papierkorb legen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fotos in den Papierkorb legen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld photo to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld photos to the Trash?"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Trasladar %lld fotos a la Papelera?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Trasladar %lld foto a la Papelera?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Trasladar %lld fotos a la Papelera?"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placer %lld photos dans la Corbeille ?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Placer %lld photo dans la Corbeille ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Placer %lld photos dans la Corbeille ?"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spostare %lld foto nel Cestino?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spostare %lld foto nel Cestino?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Spostare %lld foto nel Cestino?"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover %lld fotografias para o Lixo?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover %lld fotografia para o Lixo?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mover %lld fotografias para o Lixo?"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перемістити %lld фото у кошик?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld фото в Смітник?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld фото в Смітник?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld фото в Смітник?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перемістити %lld фото в Смітник?"
+                }
+              }
+            }
           }
         }
       }
@@ -9838,7 +11164,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перемістити до Кошика"
+            "value" : "Перемістити в Смітник"
           }
         }
       }
@@ -9860,7 +11186,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ placés dans la Corbeille. Vous pouvez annuler dans Historique."
+            "value" : "%@ placés dans la Corbeille. Vous pouvez annuler dans l’Historique."
           }
         },
         "it" : {
@@ -9878,7 +11204,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переміщено в Кошик: %@. Це можна відмінити в Історії."
+            "value" : "Переміщено в Смітник: %@. Це можна відмінити в Історії."
           }
         }
       }
@@ -9894,7 +11220,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movido a la Papelera: %@"
+            "value" : "Trasladado a la Papelera: %@"
           }
         },
         "fr" : {
@@ -9918,7 +11244,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переміщено в Кошик: %@"
+            "value" : "Переміщено в Смітник: %@"
           }
         }
       }
@@ -9958,7 +11284,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переміщено в Кошик"
+            "value" : "Переміщено в Смітник"
           }
         }
       }
@@ -10008,13 +11334,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In den Papierkorb legen …"
+            "value" : "Wird in den Papierkorb gelegt …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moviendo a la Papelera…"
+            "value" : "Trasladando a la Papelera…"
           }
         },
         "fr" : {
@@ -10038,7 +11364,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переміщення в Кошик…"
+            "value" : "Переміщуємо в Смітник…"
           }
         }
       }
@@ -10306,7 +11632,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna attività"
+            "value" : "Ancora nessuna attività"
           }
         },
         "pt-PT" : {
@@ -10398,7 +11724,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Програми не знайдено"
+            "value" : "Застосунків не знайдено"
           }
         }
       }
@@ -10438,7 +11764,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без акумулятора"
+            "value" : "Акумулятора немає"
           }
         }
       }
@@ -10478,7 +11804,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ще немає очищень"
+            "value" : "Очищень ще не було"
           }
         }
       }
@@ -11038,7 +12364,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "не відкривались понад 6 місяців"
+            "value" : "не відкривалися понад 6 місяців"
           }
         }
       }
@@ -11066,19 +12392,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non riportato da questo disco"
+            "value" : "Non comunicato da questo disco"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não reportado por este disco"
+            "value" : "Não indicado por este disco"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цим диском не повідомляється"
+            "value" : "Диск не повідомляє цих даних"
           }
         }
       }
@@ -11238,7 +12564,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нічого не видаляється назавжди: усе спершу потрапляє до Кошика."
+            "value" : "Нічого не видаляється назавжди: усе спершу потрапляє в Смітник."
           }
         }
       }
@@ -11254,25 +12580,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay exclusiones. Usa Añadir a la lista de exclusiones en un archivo para dejarlo fuera de los análisis."
+            "value" : "No hay exclusiones. Usa «Añadir a la lista de exclusiones» en un archivo para dejarlo fuera de los análisis."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune exclusion. Utilisez Ajouter à la liste d’exclusions sur un fichier pour le garder hors des analyses."
+            "value" : "Aucune exclusion. Utilisez « Ajouter à la liste d’exclusions » sur un fichier pour le garder hors des analyses."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna esclusione. Usa Aggiungi all’elenco delle esclusioni su un file per tenerlo fuori dalle scansioni."
+            "value" : "Nessuna esclusione. Usa «Aggiungi all’elenco delle esclusioni» su un file per tenerlo fuori dalle scansioni."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não há exclusões. Use Adicionar à lista de exclusões num ficheiro para o manter fora das análises."
+            "value" : "Não há exclusões. Use «Adicionar à lista de exclusões» num ficheiro para o manter fora das análises."
           }
         },
         "uk" : {
@@ -11580,7 +12906,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seuls les éléments des règles sûres, jusqu’à 10 Go par exécution, vont à la Corbeille. Vous pouvez annuler dans Historique."
+            "value" : "Seuls les éléments des règles sûres, jusqu’à 10 Go par exécution, vont à la Corbeille. Vous pouvez annuler dans l’Historique."
           }
         },
         "it" : {
@@ -11598,7 +12924,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "До Кошика потрапляють лише елементи безпечних правил, до 10 ГБ за запуск. Це можна відмінити в Історії."
+            "value" : "У Смітник потрапляють лише елементи за безпечними правилами, до 10 ГБ за запуск. Це можна відмінити в Історії."
           }
         }
       }
@@ -11798,7 +13124,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити Кошик"
+            "value" : "Відкрити Смітник"
           }
         }
       }
@@ -11838,7 +13164,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити Кошик у Finder"
+            "value" : "Відкрити Смітник у Finder"
           }
         }
       }
@@ -11912,7 +13238,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outro lixo"
+            "value" : "Outros ficheiros inúteis"
           }
         },
         "uk" : {
@@ -12346,13 +13672,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi"
+            "value" : "Esci"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar"
+            "value" : "Sair"
           }
         },
         "uk" : {
@@ -12386,13 +13712,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudere «%@»?"
+            "value" : "Uscire da «%@»?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar «%@»?"
+            "value" : "Sair de «%@»?"
           }
         },
         "uk" : {
@@ -12426,13 +13752,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi app"
+            "value" : "Esci dall’app"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar app"
+            "value" : "Sair da app"
           }
         },
         "uk" : {
@@ -12472,7 +13798,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar o MacGlanz"
+            "value" : "Sair do MacGlanz"
           }
         },
         "uk" : {
@@ -12512,7 +13838,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerre a app antes de a desinstalar."
+            "value" : "Saia da app antes de a desinstalar."
           }
         },
         "uk" : {
@@ -12552,7 +13878,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerre primeiro o navegador: os ficheiros estão em uso enquanto está aberto."
+            "value" : "Saia primeiro do navegador: os ficheiros estão em uso enquanto está aberto."
           }
         },
         "uk" : {
@@ -12608,7 +13934,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installierte Apps werden gelesen…"
+            "value" : "Installierte Apps werden gelesen …"
           }
         },
         "es" : {
@@ -12638,7 +13964,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читання встановлених програм…"
+            "value" : "Читаємо список застосунків…"
           }
         }
       }
@@ -12648,7 +13974,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berechtigungen werden gelesen…"
+            "value" : "Berechtigungen werden gelesen …"
           }
         },
         "es" : {
@@ -12678,7 +14004,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читання дозволів…"
+            "value" : "Читаємо дозволи…"
           }
         }
       }
@@ -13079,7 +14405,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відновлено з Кошика"
+            "value" : "Відновлено зі Смітника"
           }
         }
       }
@@ -13576,7 +14902,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cachés de Safari, Chrome y Firefox. Desactivado por defecto."
+            "value" : "Cachés de Safari, Chrome y Firefox. Desactivado por omisión."
           }
         },
         "fr" : {
@@ -13680,7 +15006,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Безпечно прибирати: програми створять ці файли знову, коли знадобиться. Усе спершу потрапляє до Кошика."
+            "value" : "Безпечно прибирати: застосунки створять ці файли знову, коли знадобиться. Усе спершу потрапляє в Смітник."
           }
         }
       }
@@ -14240,7 +15566,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переглядайте й прибирайте сліди, які зберігають браузери. Усе спершу йде в Кошик."
+            "value" : "Переглядайте й прибирайте сліди, які зберігають браузери. Усе спершу йде в Смітник."
           }
         }
       }
@@ -14262,7 +15588,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voyez ce qui prend de l'espace : une carte de votre disque, les gros fichiers et les doublons."
+            "value" : "Voyez ce qui prend de l’espace : une carte de votre disque, les gros fichiers et les doublons."
           }
         },
         "it" : {
@@ -14536,7 +15862,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los ítems seleccionados se trasladarán a la Papelera. Puedes restaurarlos desde el Historial."
+            "value" : "Los elementos seleccionados se trasladarán a la Papelera. Puedes restaurarlos desde el Historial."
           }
         },
         "fr" : {
@@ -14560,7 +15886,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вибране буде переміщено до Кошика. Відновити можна з Історії."
+            "value" : "Вибране буде переміщено в Смітник. Відновити можна з Історії."
           }
         }
       }
@@ -14840,7 +16166,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Знищення перезаписує файл і видаляє його повз Кошик."
+            "value" : "Знищення перезаписує файл і видаляє його повз Смітник."
           }
         }
       }
@@ -14920,7 +16246,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Від останнього сканування: %@ (%@)"
+            "value" : "З минулого сканування: %@ (%@)"
           }
         }
       }
@@ -14960,7 +16286,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Від останнього сканування: без змін"
+            "value" : "З минулого сканування: без змін"
           }
         }
       }
@@ -15160,7 +16486,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Інші дрібні (%lld)"
+            "value" : "Менші елементи (%lld)"
           }
         }
       }
@@ -15234,13 +16560,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A análise inteligente encontra lixo do sistema, ficheiros grandes e apps que não usa. Nada é removido sem a sua confirmação."
+            "value" : "A análise inteligente encontra ficheiros inúteis do sistema, ficheiros grandes e apps que não usa. Nada é removido sem a sua confirmação."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Розумне сканування знаходить системне сміття, великі файли та програми, якими ви не користуєтесь. Нічого не видаляється без вашого підтвердження."
+            "value" : "Розумне сканування знаходить системне сміття, великі файли та застосунки, якими ви не користуєтеся. Без вашого підтвердження нічого не видаляється."
           }
         }
       }
@@ -15696,13 +17022,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar el agente de la barra de menú al iniciar sesión"
+            "value" : "Iniciar el agente de la barra de menús al iniciar sesión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancer l’agent de la barre de menu à la connexion"
+            "value" : "Lancer l’agent de la barre des menus à la connexion"
           }
         },
         "it" : {
@@ -15800,7 +17126,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завантажувальний диск"
+            "value" : "Стартовий диск"
           }
         }
       }
@@ -16041,7 +17367,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Використаний простір"
+            "value" : "Зайнятий простір"
           }
         }
       }
@@ -16195,7 +17521,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lixo do sistema"
+            "value" : "Ficheiros inúteis do sistema"
           }
         },
         "uk" : {
@@ -16321,7 +17647,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тимчасові дані програм у ~/Library/Caches"
+            "value" : "Тимчасові дані застосунків у ~/Library/Caches"
           }
         }
       }
@@ -16369,39 +17695,141 @@
     "The app and %lld of its files (%@) go to the Trash. You can put them back with Undo or from History." : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App und %1$lld ihrer Dateien (%2$@) werden in den Papierkorb gelegt. Du kannst sie mit „Widerrufen“ oder im Verlauf zurückholen."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die App und %lld ihrer Dateien (%@) werden in den Papierkorb gelegt. Du kannst sie mit „Widerrufen“ oder im Verlauf zurückholen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die App und %lld ihrer Dateien (%@) werden in den Papierkorb gelegt. Du kannst sie mit „Widerrufen“ oder im Verlauf zurückholen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The app and %lld of its files (%@) go to the Trash. You can put them back with Undo or from History."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The app and %lld of its files (%@) go to the Trash. You can put them back with Undo or from History."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La app y %1$lld de sus archivos (%2$@) se trasladarán a la Papelera. Puedes recuperarlos con Deshacer o desde el Historial."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La app y %lld de sus archivos (%@) se trasladarán a la Papelera. Puedes recuperarlos con Deshacer o desde el Historial."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La app y %lld de sus archivos (%@) se trasladarán a la Papelera. Puedes recuperarlos con Deshacer o desde el Historial."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app et %1$lld de ses fichiers (%2$@) seront placés dans la Corbeille. Vous pourrez les remettre avec Annuler ou depuis l’historique."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "L’app et %lld de ses fichiers (%@) seront placés dans la Corbeille. Vous pourrez les remettre avec Annuler ou depuis l’historique."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "L’app et %lld de ses fichiers (%@) seront placés dans la Corbeille. Vous pourrez les remettre avec Annuler ou depuis l’historique."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app e %1$lld dei suoi file (%2$@) verranno spostati nel Cestino. Puoi ripristinarli con Annulla o dalla Cronologia."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "L’app e %lld dei suoi file (%@) verranno spostati nel Cestino. Puoi ripristinarli con Annulla o dalla Cronologia."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "L’app e %lld dei suoi file (%@) verranno spostati nel Cestino. Puoi ripristinarli con Annulla o dalla Cronologia."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A app e %1$lld dos seus ficheiros (%2$@) serão movidos para o Lixo. Pode repô-los com Desfazer ou a partir do Histórico."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A app e %lld dos seus ficheiros (%@) serão movidos para o Lixo. Pode repô-los com Desfazer ou a partir do Histórico."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A app e %lld dos seus ficheiros (%@) serão movidos para o Lixo. Pode repô-los com Desfazer ou a partir do Histórico."
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Застосунок і його файли (%1$lld шт., %2$@) буде переміщено в Кошик. Повернути можна кнопкою «Відмінити» або з Історії."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Застосунок і %lld його файл (%@) буде переміщено в Смітник. Повернути можна кнопкою «Відмінити» або з Історії."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Застосунок і %lld його файли (%@) буде переміщено в Смітник. Повернути можна кнопкою «Відмінити» або з Історії."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Застосунок і %lld його файлів (%@) буде переміщено в Смітник. Повернути можна кнопкою «Відмінити» або з Історії."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Застосунок і %lld його файлів (%@) буде переміщено в Смітник. Повернути можна кнопкою «Відмінити» або з Історії."
+                }
+              }
+            }
           }
         }
       }
@@ -16435,7 +17863,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A app encerra da forma habitual e pode pedir-lhe que guarde o trabalho primeiro."
+            "value" : "A app fecha-se da forma habitual e pode pedir-lhe que guarde o trabalho primeiro."
           }
         },
         "uk" : {
@@ -16497,7 +17925,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La comprobación encontró problemas. Primera ayuda de Utilidad de Discos puede repararlos."
+            "value" : "La comprobación encontró problemas. Primera Ayuda de Utilidad de Discos puede repararlos."
           }
         },
         "fr" : {
@@ -16521,7 +17949,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перевірка знайшла проблеми. Виправити їх може «Перша допомога» в Дисковій утиліті."
+            "value" : "Перевірка знайшла проблеми. Виправити їх може «Швидка допомога» в Дисковій утиліті."
           }
         }
       }
@@ -16577,7 +18005,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La copia conservada de cada grupo permanece. Puedes recuperar las fotos movidas con Deshacer o desde el Historial."
+            "value" : "La copia conservada de cada grupo permanece. Puedes recuperar las fotos trasladadas con Deshacer o desde el Historial."
           }
         },
         "fr" : {
@@ -16601,7 +18029,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Залишена копія кожної групи лишається. Переміщені фото можна повернути кнопкою «Відмінити» або з Історії."
+            "value" : "Одна копія з кожної групи лишається. Переміщені фото можна повернути кнопкою «Відмінити» або з Історії."
           }
         }
       }
@@ -16629,7 +18057,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ultima esecuzione ha recuperato una scansione persa mentre il Mac era in stop."
+            "value" : "L’ultima esecuzione ha recuperato una scansione persa mentre il Mac era in stop."
           }
         },
         "pt-PT" : {
@@ -16675,13 +18103,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O disco de arranque está quase cheio. O Lixo do sistema, o Mapa de espaço e os Duplicados podem ajudar a libertar espaço."
+            "value" : "O disco de arranque está quase cheio. Os Ficheiros inúteis do sistema, o Mapa de espaço e os Duplicados podem ajudar a libertar espaço."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завантажувальний диск майже заповнений. Звільнити місце допоможуть «Системне сміття», «Карта місця» і «Дублікати»."
+            "value" : "Стартовий диск майже заповнений. Звільнити місце допоможуть «Системне сміття», «Карта місця» і «Дублікати»."
           }
         }
       }
@@ -16801,7 +18229,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Розмір Кошика можна прочитати з повним доступом до диска."
+            "value" : "Розмір Смітника можна прочитати з повним доступом до диска."
           }
         }
       }
@@ -16817,7 +18245,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liberarán %@. Se conserva una copia de cada archivo. Puedes recuperarlos con Deshacer o desde el Historial."
+            "value" : "Se liberarán %@. Se conserva una copia de cada archivo. Puedes recuperarlos con Deshacer o desde el Historial."
           }
         },
         "fr" : {
@@ -16829,19 +18257,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libereranno %@. Resta una copia di ogni file. Puoi ripristinarli con Annulla o dalla Cronologia."
+            "value" : "Verranno liberati %@. Resta una copia di ogni file. Puoi ripristinarli con Annulla o dalla Cronologia."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libertam %@. Fica uma cópia de cada ficheiro. Pode repô-los com Desfazer ou a partir do Histórico."
+            "value" : "Isto liberta %@. Fica uma cópia de cada ficheiro. Pode repô-los com Desfazer ou a partir do Histórico."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Звільнить %@. Одна копія кожного файлу лишається. Повернути можна кнопкою «Відмінити» або з Історії."
+            "value" : "Буде звільнено %@. Одна копія кожного файлу лишається. Повернути можна кнопкою «Відмінити» або з Історії."
           }
         }
       }
@@ -16881,7 +18309,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це звільнить %@. Їх можна повернути з Кошика."
+            "value" : "Буде звільнено %@. Повернути їх можна зі Смітника."
           }
         }
       }
@@ -16897,7 +18325,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liberarán %@. Puedes recuperarlos con Deshacer o desde el Historial."
+            "value" : "Se liberarán %@. Puedes recuperarlos con Deshacer o desde el Historial."
           }
         },
         "fr" : {
@@ -16909,19 +18337,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libereranno %@. Puoi ripristinarli con Annulla o dalla Cronologia."
+            "value" : "Verranno liberati %@. Puoi ripristinarli con Annulla o dalla Cronologia."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libertam %@. Pode repô-los com Desfazer ou a partir do Histórico."
+            "value" : "Isto liberta %@. Pode repô-los com Desfazer ou a partir do Histórico."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Звільнить %@. Повернути можна кнопкою «Відмінити» або з Історії."
+            "value" : "Буде звільнено %@. Повернути можна кнопкою «Відмінити» або з Історії."
           }
         }
       }
@@ -16961,7 +18389,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це не можна відмінити. Файлу не буде ні в Кошику, ні в Історії."
+            "value" : "Це не можна відмінити. Файлу не буде ні в Смітнику, ні в Історії."
           }
         }
       }
@@ -17051,7 +18479,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokale Time Machine-Schnappschüsse"
+            "value" : "Lokale Time-Machine-Schnappschüsse"
           }
         },
         "es" : {
@@ -17201,7 +18629,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кошик"
+            "value" : "Смітник"
           }
         }
       }
@@ -17441,7 +18869,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Видаляйте програми разом із кешами, налаштуваннями та службовими файлами."
+            "value" : "Видаляйте застосунки разом із кешами, налаштуваннями та службовими файлами."
           }
         }
       }
@@ -17601,7 +19029,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перевірити завантажувальний диск"
+            "value" : "Перевірити стартовий диск"
           }
         }
       }
@@ -17881,7 +19309,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Що зросло чи зменшилося, з’явилося або зникло між двома скануваннями."
+            "value" : "Що збільшилося чи зменшилося, з’явилося або зникло між двома скануваннями."
           }
         }
       }
@@ -17915,13 +19343,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que está a usar o processador e a memória agora. Só as apps normais podem ser encerradas, da forma habitual."
+            "value" : "O que está a usar o processador e a memória agora. Só pode sair das apps normais, da forma habitual."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Що зараз навантажує процесор і пам'ять. Завершити можна лише звичайні застосунки, звичайним способом."
+            "value" : "Що зараз навантажує процесор і пам’ять. Завершити можна лише звичайні застосунки, звичайним способом."
           }
         }
       }
@@ -18089,39 +19517,141 @@
     "Put %lld items back from the Trash?" : {
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Objekte aus dem Papierkorb zurücklegen?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekt aus dem Papierkorb zurücklegen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekte aus dem Papierkorb zurücklegen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Put %lld item back from the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Put %lld items back from the Trash?"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Restaurar %lld ítems de la Papelera?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Restaurar %lld elemento de la Papelera?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Restaurar %lld elementos de la Papelera?"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remettre %lld éléments de la Corbeille à leur place ?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remettre %lld élément de la Corbeille à sa place ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remettre %lld éléments de la Corbeille à leur place ?"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ripristinare %lld elementi dal Cestino?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ripristinare %lld elemento dal Cestino?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ripristinare %lld elementi dal Cestino?"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repor %lld itens do Lixo?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Repor %lld item do Lixo?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Repor %lld itens do Lixo?"
+                }
+              }
+            }
           }
         },
         "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Повернути з Кошика (%lld шт.)?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Повернути %lld елемент зі Смітника?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Повернути %lld елементи зі Смітника?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Повернути %lld елементів зі Смітника?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Повернути %lld елементів зі Смітника?"
+                }
+              }
+            }
           }
         }
       }
@@ -18241,7 +19771,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "До цього нічого не станеться. Код діє один раз, лише для цього запиту, до %@."
+            "value" : "Поки ви цього не зробите, нічого не станеться. Код діє один раз, лише для цього запиту, до %@."
           }
         }
       }
@@ -18251,31 +19781,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichts wurde bewegt: Deine Liste ignorierter Objekte ist beschädigt und kann etwas enthalten, das du behalten möchtest."
+            "value" : "Nichts wurde bewegt: Deine Ausnahmeliste ist beschädigt und kann etwas enthalten, das du behalten möchtest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se ha movido nada: tu lista de elementos ignorados está dañada y puede incluir algo que quieres conservar."
+            "value" : "No se ha movido nada: tu lista de exclusiones está dañada y puede incluir algo que quieres conservar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’a été déplacé : votre liste d’éléments ignorés est endommagée et peut contenir un élément que vous voulez garder."
+            "value" : "Rien n’a été déplacé : votre liste d’exclusions est endommagée et peut contenir un élément que vous voulez garder."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato spostato nulla: l’elenco degli elementi ignorati è danneggiato e potrebbe contenere qualcosa che vuoi conservare."
+            "value" : "Non è stato spostato nulla: l’elenco delle esclusioni è danneggiato e potrebbe contenere qualcosa che vuoi conservare."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada foi movido: a sua lista de itens ignorados está danificada e pode incluir algo que quer manter."
+            "value" : "Nada foi movido: a sua lista de exclusões está danificada e pode incluir algo que quer manter."
           }
         },
         "uk" : {
@@ -18349,7 +19879,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignoré — modifié depuis l'analyse"
+            "value" : "Ignoré — modifié depuis l’analyse"
           }
         },
         "de" : {
@@ -18371,7 +19901,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "у файлу є ще одне ім'я, і перезапис пошкодив би його"
+            "value" : "у файлу є ще одне ім’я, і перезапис пошкодив би його"
           }
         },
         "pt-PT" : {
@@ -18389,7 +19919,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "le fichier a un autre nom, et l'écraser abîmerait celui-ci"
+            "value" : "le fichier a un autre nom, et l’écraser abîmerait celui-ci"
           }
         },
         "de" : {
@@ -18429,7 +19959,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "le fichier est bien plus grand que l'espace qu'il occupe, il ne peut donc pas être écrasé en toute sécurité"
+            "value" : "le fichier est bien plus grand que l’espace qu’il occupe, il ne peut donc pas être écrasé en toute sécurité"
           }
         },
         "de" : {
@@ -19133,7 +20663,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voyez ce qui prend de l'espace : une carte de vos dossiers, les gros fichiers et les doublons."
+            "value" : "Voyez ce qui prend de l’espace : une carte de vos dossiers, les gros fichiers et les doublons."
           }
         },
         "it" : {
@@ -19173,7 +20703,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGlanz compare le contenu des fichiers à partir de 1 Mo dans les dossiers que vous choisissez. Rien n'est modifié."
+            "value" : "MacGlanz compare le contenu des fichiers à partir de 1 Mo dans les dossiers que vous choisissez. Rien n’est modifié."
           }
         },
         "it" : {
@@ -19253,13 +20783,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indique la place occupée par les dossiers cloud situés dans les dossiers choisis. Rien n'est modifié."
+            "value" : "Indique la place occupée par les dossiers cloud situés dans les dossiers choisis. Rien n’est modifié."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra quanto occupano le cartelle cloud all'interno delle cartelle scelte. Non viene modificato nulla."
+            "value" : "Mostra quanto occupano le cartelle cloud all’interno delle cartelle scelte. Non viene modificato nulla."
           }
         },
         "pt-PT" : {
@@ -19312,6 +20842,406 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Папок, синхронізованих із хмарою, не знайдено."
+          }
+        }
+      }
+    },
+    "Safari cache" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari-Cache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de Safari"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de Safari"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache di Safari"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache do Safari"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кеш Safari"
+          }
+        }
+      }
+    },
+    "Chrome cache" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chrome-Cache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de Chrome"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de Chrome"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache di Chrome"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache do Chrome"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кеш Chrome"
+          }
+        }
+      }
+    },
+    "Firefox cache" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firefox-Cache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de Firefox"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de Firefox"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache di Firefox"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache do Firefox"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кеш Firefox"
+          }
+        }
+      }
+    },
+    "Crash and diagnostic reports" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absturz- und Diagnoseberichte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informes de fallos y de diagnóstico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapports de plantage et de diagnostic"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapporti su arresti anomali e diagnostica"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relatórios de falhas e de diagnóstico"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звіти про збої та діагностику"
+          }
+        }
+      }
+    },
+    "User application logs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Protokolle des Benutzers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros de las apps del usuario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journaux des apps de l’utilisateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log delle app dell’utente"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registos das apps do utilizador"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Журнали застосунків користувача"
+          }
+        }
+      }
+    },
+    "Temporary files in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporäre Dateien in %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos temporales en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers temporaires dans %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File temporanei in %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficheiros temporários em %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тимчасові файли в %@"
+          }
+        }
+      }
+    },
+    "Xcode build cache (DerivedData)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode-Build-Cache (DerivedData)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caché de compilación de Xcode (DerivedData)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de compilation de Xcode (DerivedData)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache di compilazione di Xcode (DerivedData)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache de compilação do Xcode (DerivedData)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кеш збірок Xcode (DerivedData)"
+          }
+        }
+      }
+    },
+    "Old Xcode archive files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alte Xcode-Archive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos antiguos de Xcode"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anciennes archives Xcode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vecchi archivi di Xcode"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos antigos do Xcode"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Старі архіви Xcode"
+          }
+        }
+      }
+    },
+    "Verified" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifiziert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifié"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificato"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificado"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірено"
+          }
+        }
+      }
+    },
+    "Failing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlerhaft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con fallos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Défaillant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In avaria"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com falhas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виходить з ладу"
           }
         }
       }

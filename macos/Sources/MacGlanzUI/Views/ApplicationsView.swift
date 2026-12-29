@@ -104,6 +104,7 @@ struct AppRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.name)
                     .font(.body.weight(.semibold))
+                    .lineLimit(1)
                 Text(lastOpened)
                     .font(.caption)
                     .foregroundStyle(.secondary)

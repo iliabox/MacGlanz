@@ -12,8 +12,8 @@ MacGlanz hat **keine Analyse, keine Telemetrie, keine Konten und keine Werbung**
 |---|---|---|
 | Verlauf der Bereinigungen: Pfade, Größen und Ort im Papierkorb, für das Widerrufen | `history.json` | Bis du ihn löschst |
 | Aktivitätsprotokoll: Scans, Bereinigungen, Widerrufen, geänderte Einstellungen und weitere Aktionen, gegebenenfalls mit Dateipfaden | `audit.jsonl` | 90 Tage; ältere Einträge werden beim Start der App entfernt |
-| Momentaufnahmen nach einem Smart Scan für die Ansicht „Änderungen“: Pfade und Größen von bis zu 100.000 größten Dateien | `snapshots/` | Die 30 neuesten und eine pro Woche für 12 weitere Wochen |
-| Ignorierte Objekte: die ausgeschlossenen Pfade | `ignore.json` | Bis du sie in den Einstellungen entfernst |
+| Momentaufnahmen nach einem Smart-Scan für die Ansicht „Änderungen“: Pfade und Größen von bis zu 100.000 größten Dateien | `snapshots/` | Die 30 neuesten und eine pro Woche für 12 weitere Wochen |
+| Ausnahmen: die ausgeschlossenen Pfade | `ignore.json` | Bis du sie in den Einstellungen entfernst |
 | Einstellungen wie Sprache und Zeitplan | Einstellungsdatei | Bis du sie löschst |
 
 ## Mac-App-Store-Version
@@ -22,7 +22,7 @@ Alles oben Genannte liegt im eigenen Container der App: `~/Library/Containers/de
 
 Die App liest nur ihren Container und die Ordner, die du wählst. Für jeden gewählten Ordner speichert sie den Namen und ein Security-Scoped Bookmark (`folder-grants.json`), damit die Wahl einen Neustart übersteht. Entfernst du einen Ordner unter Einstellungen → Ordner, wird das Bookmark gelöscht.
 
-Alles löschen: App beenden, in den Papierkorb legen und `~/Library/Containers/dev.aistra.macglanz.mas/` löschen (im Finder: Gehe zu → Gehe zum Ordner).
+Alles löschen: App beenden, in den Papierkorb legen und `~/Library/Containers/dev.aistra.macglanz.mas/` löschen (im Finder: Gehe zu → Gehe zu Ordner).
 
 ## Direktdownload
 

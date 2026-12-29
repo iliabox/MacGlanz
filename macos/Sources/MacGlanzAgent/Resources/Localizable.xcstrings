@@ -58,7 +58,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пам'ять"
+            "value" : "Пам’ять"
           }
         },
         "pt-PT" : {
@@ -104,7 +104,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завантажувальний диск"
+            "value" : "Стартовий диск"
           }
         },
         "pt-PT" : {
@@ -242,7 +242,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кошик"
+            "value" : "Смітник"
           }
         },
         "pt-PT" : {
@@ -565,13 +565,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершити агент"
+            "value" : "Завершити агента"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar o agente"
+            "value" : "Sair do agente"
           }
         },
         "es" : {
@@ -595,7 +595,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi agente"
+            "value" : "Esci dall’agente"
           }
         }
       }
