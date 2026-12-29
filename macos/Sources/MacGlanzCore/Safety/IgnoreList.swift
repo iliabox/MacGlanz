@@ -43,8 +43,13 @@ public struct IgnoreList: Codable, Sendable, Equatable {
     /// `isIgnored(path:)` for a caller that already has `PathMath.path(of:)`, as a walk does.
     public func isIgnored(standardizedPath: String) -> Bool {
         guard !paths.isEmpty else { return false }
-        let path = standardizedPath.lowercased()
-        return paths.contains { PathMath.isSameOrDescendant(path, of: $0.lowercased()) }
+        let path = Self.comparable(standardizedPath)
+        return paths.contains { PathMath.isSameOrDescendant(path, of: Self.comparable($0)) }
+    }
+
+    /// A path as the text comparisons here take it.
+    private static func comparable(_ path: String) -> String {
+        PathMath.withoutMagicPrefix(path).lowercased()
     }
 
     /// Like `isIgnored(path:)`, but a path and the ignored entries also count when they name the same
@@ -62,8 +67,8 @@ public struct IgnoreList: Codable, Sendable, Equatable {
     /// True when some ignored path lies inside `directory`, so it cannot be cleaned as a whole.
     public func containsIgnoredPath(within directory: URL) -> Bool {
         guard !paths.isEmpty else { return false }
-        let path = PathMath.path(of: directory).lowercased()
-        return paths.contains { PathMath.isSameOrDescendant($0.lowercased(), of: path) }
+        let path = Self.comparable(PathMath.path(of: directory))
+        return paths.contains { PathMath.isSameOrDescendant(Self.comparable($0), of: path) }
     }
 
     /// The last check before a move: true when moving the item would move something ignored, which

@@ -86,4 +86,23 @@ final class IgnoreListTests: XCTestCase {
 
         XCTAssertEqual(provider.current, list)
     }
+
+    func testAMagicPrefixDoesNotGetAroundTheList() {
+        let plain = IgnoreList(paths: [URL(filePath: "/Users/test/keep")])
+        let spelled = IgnoreList(paths: [URL(filePath: "/.nofollow/Users/test/keep")])
+
+        for list in [plain, spelled] {
+            for prefix in ["", "/.nofollow", "/.resolve/1"] {
+                let file = URL(filePath: prefix + "/Users/test/keep/file")
+                let item = ScanItem(path: file, size: 1, category: .systemJunk, ruleID: "x")
+                let folder = URL(filePath: prefix + "/Users/test")
+                XCTAssertTrue(list.isIgnored(path: file), file.path())
+                XCTAssertTrue(list.isIgnored(standardizedPath: prefix + "/Users/test/keep"), prefix)
+                XCTAssertTrue(list.isIgnoredResolving(path: file), file.path())
+                XCTAssertTrue(list.forbidsMoving(item), file.path())
+                XCTAssertTrue(list.containsIgnoredPath(within: folder), folder.path())
+                XCTAssertFalse(list.isIgnored(path: URL(filePath: prefix + "/Users/test/other")), prefix)
+            }
+        }
+    }
 }

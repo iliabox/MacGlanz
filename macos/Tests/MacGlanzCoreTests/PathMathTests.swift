@@ -38,4 +38,25 @@ final class PathMathTests: XCTestCase {
         XCTAssertTrue(PathMath.hasUnexpectedSymlink(base.appending(path: "link")), "the folder itself")
         XCTAssertTrue(PathMath.hasUnexpectedSymlink(base.appending(path: "link/inside")), "a folder above")
     }
+
+    func testMagicPrefixesAreTakenOff() {
+        for (spelled, plain) in [
+            ("/.nofollow/Users/x", "/Users/x"), ("/.NOFOLLOW/Users/x", "/Users/x"), ("/.resolve/1/Users/x", "/Users/x"),
+            ("/.resolve/4/.nofollow/Users/x", "/Users/x"), ("/.nofollow", "/"), ("/.resolve/1", "/"),
+            ("/.resolve/name/x", "/.resolve/name/x"), ("/.resolve", "/.resolve"), ("/.nofollowing/x", "/.nofollowing/x"),
+            ("/Users/x/.nofollow/y", "/Users/x/.nofollow/y")
+        ] {
+            XCTAssertEqual(PathMath.withoutMagicPrefix(spelled), plain, spelled)
+        }
+    }
+
+    func testALinkBehindAMagicPrefixIsStillSeen() throws {
+        let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: base.appending(path: "real"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        try FileManager.default.createSymbolicLink(at: base.appending(path: "link"), withDestinationURL: base.appending(path: "real"))
+        let spelled = "/.resolve/4" + base.appending(path: "link/inside").path(percentEncoded: false)
+
+        XCTAssertTrue(PathMath.hasUnexpectedSymlink(URL(filePath: spelled)))
+    }
 }

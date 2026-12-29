@@ -138,4 +138,40 @@ final class ProtectedPathsTests: XCTestCase {
             XCTAssertTrue(ProtectedPaths.canEnter(whole, homeDirectory: home), folder)
         }
     }
+
+    private static let magicPrefixes = ["/.nofollow", "/.NoFollow", "/.resolve/1", "/.resolve/4", "/.resolve/1/.nofollow"]
+
+    func testProtectedPlacesStayProtectedUnderTheMagicPrefixes() {
+        for prefix in Self.magicPrefixes {
+            for path in [
+                "/System/Library", "/etc/hosts", "/Users", "/Users/test/Documents", "/Users/test/Library/Keychains/login.keychain-db",
+                "/Users/test/Library/Mail/V10", "/Users/test/.ssh/id_ed25519", "/Users/test/Library/Containers/com.apple.mail/Data"
+            ] {
+                XCTAssertTrue(isProtected(prefix + path), prefix + path)
+            }
+            let keychains = URL(filePath: prefix + "/Users/test/Library/Keychains")
+            XCTAssertFalse(ProtectedPaths.canEnter(keychains, homeDirectory: home), prefix)
+            let documents = URL(filePath: prefix + "/Users/test/Documents")
+            XCTAssertFalse(ProtectedPaths.canBeRuleRoot(documents, homeDirectory: home), prefix)
+            XCTAssertFalse(isProtected(prefix + "/Users/test/Library/Caches/com.example.app"), prefix)
+        }
+    }
+
+    /// The real disk: resolving a link leaves the prefix on the answer.
+    func testALinkBehindAMagicPrefixIsFollowedToAProtectedPlace() throws {
+        let base = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let keys = base.appending(path: ".ssh", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: keys, withIntermediateDirectories: true)
+        try Data("key".utf8).write(to: keys.appending(path: "id"))
+        defer { try? FileManager.default.removeItem(at: base) }
+        let link = base.appending(path: "link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: keys)
+
+        for prefix in ["/.nofollow", "/.resolve/1"] {
+            for path in [keys.appending(path: "id"), link.appending(path: "id")] {
+                let spelled = URL(filePath: prefix + path.path(percentEncoded: false))
+                XCTAssertTrue(ProtectedPaths.isProtected(spelled, homeDirectory: base), spelled.path())
+            }
+        }
+    }
 }

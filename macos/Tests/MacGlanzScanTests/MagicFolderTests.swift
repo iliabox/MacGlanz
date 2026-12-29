@@ -117,4 +117,25 @@ final class MagicFolderTests: XCTestCase {
             XCTAssertEqual(chosen.placeholders.map(\.path), ["\(path)/data/photo.jpg"])
         }
     }
+
+    /// A magic folder chosen as the root is read, and what is protected or ignored stays so there.
+    func testProtectedAndIgnoredFilesAreNotListedUnderAChosenMagicRoot() async {
+        let fileSystem = MockFileStore()
+        let roots = ["/.nofollow/Users/test", "/.resolve/1/Users/test"]
+        for root in roots {
+            for name in ["free.bin", "keep/secret.bin", "Library/Keychains/key.bin", "Library/Mail/mail.bin"] {
+                fileSystem.addFile("\(root)/\(name)", size: Self.size)
+            }
+        }
+        let scanner = LargeOldFilesScanner(
+            fileSystem: fileSystem, index: DiskIndex(fileSystem: fileSystem), roots: [],
+            ignore: IgnoreList(paths: [folder("/Users/test/keep")]), homeDirectory: home
+        )
+
+        for root in roots {
+            let report = await scanner.scan(ScanContext(roots: [folder(root)])) { _ in }
+
+            XCTAssertEqual(report.items.map { PathMath.path(of: $0.path) }, ["\(root)/free.bin"])
+        }
+    }
 }

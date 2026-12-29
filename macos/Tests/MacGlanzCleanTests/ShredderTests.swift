@@ -61,4 +61,17 @@ final class ShredderTests: XCTestCase {
             XCTAssertEqual(error as? MacGlanzError, .notFound(URL(filePath: "/home/gone")))
         }
     }
+
+    func testRefusesProtectedPathUnderAMagicPrefix() {
+        for text in ["/.nofollow/home/.ssh/id", "/.resolve/1/home/Library/Keychains/login.keychain-db"] {
+            let store = MockFileStore()
+            store.addFileData(text, Data("x".utf8))
+            let path = URL(filePath: text)
+
+            XCTAssertThrowsError(try Shredder(store: store, homeDirectory: home).shred(path), text) { error in
+                XCTAssertEqual(error as? MacGlanzError, .protectedPath(path))
+            }
+            XCTAssertEqual(store.removed, [])
+        }
+    }
 }

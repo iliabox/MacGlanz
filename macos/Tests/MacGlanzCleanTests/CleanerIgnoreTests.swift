@@ -33,4 +33,25 @@ final class CleanerIgnoreTests: XCTestCase {
         }
         XCTAssertEqual(trash.calls.moved.map { PathMath.path(of: $0) }, ["/Users/test/Library/Caches/other"])
     }
+
+    func testAMagicPrefixDoesNotMoveWhatIsProtectedOrIgnored() async {
+        let store = MockFileStore()
+        let paths = ["/.nofollow/Users/test/Library/Keychains/login.keychain-db", "/.resolve/1/Users/test/Library/Caches/keep.db"]
+        paths.forEach { store.addFile($0, size: 10) }
+        let trash = SpyTrashService()
+        let cleaner = Cleaner.testing(
+            trash: trash, history: InMemoryHistoryStore(), fileSystem: store,
+            ignore: IgnoreList(paths: [URL(filePath: "/Users/test/Library/Caches/keep.db")]),
+            homeDirectory: URL(filePath: "/Users/test", directoryHint: .isDirectory)
+        )
+        let items = paths.map { ScanItem(path: URL(filePath: $0), size: 10, category: .systemJunk, ruleID: "test.rule") }
+
+        var operation: CleanOperation?
+        for await progress in cleaner.clean(items, confirmed: true, dryRun: false, actor: .user) {
+            if case let .finished(finished, _) = progress { operation = finished }
+        }
+
+        XCTAssertEqual(operation?.results.map(\.skipReason), [.protectedPath, .ignored])
+        XCTAssertEqual(trash.calls.moved, [])
+    }
 }

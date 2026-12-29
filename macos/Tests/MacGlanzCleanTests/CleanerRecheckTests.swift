@@ -107,6 +107,19 @@ final class CleanerRecheckTests: XCTestCase {
         XCTAssertEqual(trash.moved, [])
     }
 
+    func testAnOpenTmpFileIsKnownUnderAMagicPrefix() async throws {
+        let fix = Fixture()
+        let (item, url) = tmpItem(fix, "/.nofollow/private/tmp/work.dat", modifiedAt: Self.cleanNow.addingTimeInterval(-86_400))
+        let checker = StubOpenFileChecker(paths: ["/private/tmp/work.dat"])
+
+        let operation = await fix.run(
+            tmpCleaner(fix, trash: fix.storeTrash(), checker: checker, now: Self.cleanNow), [item]
+        )
+
+        XCTAssertEqual(operation?.results.first?.skipReason, .inUse)
+        XCTAssertTrue(fix.store.exists(url))
+    }
+
     func testTmpItemModifiedAfterScanIsSkipped() async throws {
         let fix = Fixture()
         let (item, _) = tmpItem(fix, "/private/tmp/work.dat", modifiedAt: Self.cleanNow.addingTimeInterval(-60))

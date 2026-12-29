@@ -125,7 +125,7 @@ public final class Cleaner: Cleaning {
     private func tmpUse(for items: [ScanItem]) async -> TmpUse? {
         guard items.contains(where: Self.isTmp) else { return nil }
         return TmpUse(inUse: try? await openFiles.inUsePaths().reduce(into: Set<String>()) {
-            $0.insert(PathMath.path(of: URL(filePath: $1)))
+            $0.insert(PathMath.plainPath(of: URL(filePath: $1)))
         })
     }
 
@@ -177,7 +177,7 @@ public final class Cleaner: Cleaning {
         if Self.isTmp(item), let tmp {
             // SPEC-022 REQ-SEC-04: the scan's answer is hours old. A file opened or changed since is
             // not cleaned, and when nobody can say what is open, no temporary file is.
-            guard let inUse = tmp.inUse, !inUse.contains(PathMath.path(of: item.path)) else { return .inUse }
+            guard let inUse = tmp.inUse, !inUse.contains(PathMath.plainPath(of: item.path)) else { return .inUse }
             if let modifiedAt, clock.now().timeIntervalSince(modifiedAt) < RuleSet.tmpRecentInterval { return .recentlyModified }
         }
         return nil

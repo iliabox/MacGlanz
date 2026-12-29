@@ -17,6 +17,29 @@ public enum PathMath {
         folder == "/" ? "/" + name : folder + "/" + name
     }
 
+    /// macOS also opens `<path>` as `/.nofollow<path>` and `/.resolve/<number><path>`, spellings that
+    /// resolving symbolic links leaves as they are. Gives `<path>`; other paths stay as they are.
+    /// Whatever compares paths as text compares this one, or a protected file has a second name.
+    public static func withoutMagicPrefix(_ path: String) -> String {
+        guard path.hasPrefix("/.") else { return path }
+        var components = path.split(separator: "/")[...]
+        while let first = components.first?.lowercased() {
+            if first == ".nofollow" {
+                components = components.dropFirst()
+            } else if first == ".resolve", components.dropFirst().first?.allSatisfy(\.isNumber) == true {
+                components = components.dropFirst(2)
+            } else {
+                break
+            }
+        }
+        return "/" + components.joined(separator: "/")
+    }
+
+    /// `path(of:)` of the file itself, however it was spelled.
+    public static func plainPath(of url: URL) -> String {
+        path(of: URL(filePath: withoutMagicPrefix(path(of: url))))
+    }
+
     public static func normalized(_ path: String) -> String {
         var result = path
         while result.count > 1, result.hasSuffix("/") {
@@ -42,7 +65,7 @@ public enum PathMath {
     /// is not a link. Reads the real disk, one `lstat` per path component.
     public static func hasUnexpectedSymlink(_ url: URL) -> Bool {
         var current = ""
-        for component in path(of: url).split(separator: "/") {
+        for component in withoutMagicPrefix(path(of: url)).split(separator: "/") {
             current += "/" + component
             guard !systemAliases.contains(current) else { continue }
             let values = try? URL(filePath: current).resourceValues(forKeys: [.isSymbolicLinkKey])

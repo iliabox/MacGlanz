@@ -124,19 +124,29 @@ public enum ProtectedPaths {
         }
     }
 
-    /// Lowercased spellings of the same location: as given, with symbolic links resolved,
-    /// and with the `/etc`, `/var`, `/tmp` aliases of `/private` (APFS is case-insensitive).
+    /// Lowercased spellings of the same location: as given, with symbolic links resolved, without a
+    /// `/.nofollow` or `/.resolve/<number>` prefix, and with the `/etc`, `/var`, `/tmp` aliases of
+    /// `/private` (APFS is case-insensitive).
     /// A relative path yields nothing, which counts as protected.
     static func variants(of url: URL) -> [String] {
         let standardized = PathMath.path(of: url)
         guard standardized.hasPrefix("/") else { return [] }
-        let resolved = PathMath.path(of: url.standardizedFileURL.resolvingSymlinksInPath())
-        var result: Set<String> = [standardized.lowercased(), resolved.lowercased()]
+        var spellings = [standardized, resolvedPath(of: url)]
+        let plain = PathMath.withoutMagicPrefix(standardized)
+        if plain != standardized {
+            spellings += [plain, resolvedPath(of: URL(filePath: plain))]
+        }
+        // A link can lead into a prefixed spelling, too.
+        var result = Set(spellings.flatMap { [$0, PathMath.withoutMagicPrefix($0)] }.map { $0.lowercased() })
         for path in result {
             for alias in ["/etc", "/var", "/tmp"] where PathMath.isSameOrDescendant(path, of: alias) {
                 result.insert("/private" + path)
             }
         }
         return Array(result)
+    }
+
+    private static func resolvedPath(of url: URL) -> String {
+        PathMath.path(of: url.standardizedFileURL.resolvingSymlinksInPath())
     }
 }
