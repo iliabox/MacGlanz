@@ -120,8 +120,9 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
         guard let entries = try? fileSystem.contentsOfDirectory(at: directory) else { return }
         for entry in entries.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
             if Task.isCancelled { return }
-            guard let attributes = try? fileSystem.attributes(of: entry) else { continue }
             let path = PathMath.path(of: entry)
+            guard !DiskIndex.magicFolders.contains(path),
+                  let attributes = try? fileSystem.attributes(of: entry) else { continue }
             switch attributes.kind {
             case .file:
                 guard !seen.contains(path), !ignoreSource.current.isIgnored(path: entry) else { continue }

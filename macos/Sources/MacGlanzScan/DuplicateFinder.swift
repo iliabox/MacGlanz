@@ -136,7 +136,9 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
             return
         case .directory:
             do {
+                let isTop = PathMath.path(of: path) == "/"
                 for child in try fileSystem.contentsOfDirectory(at: path) {
+                    if isTop, DiskIndex.magicFolders.contains(PathMath.path(of: child)) { continue }
                     collect(child, depth: depth + 1, walk: &walk)
                 }
             } catch MacGlanzError.notFound {

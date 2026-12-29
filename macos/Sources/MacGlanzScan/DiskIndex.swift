@@ -12,6 +12,16 @@ public struct DiskIndex: DiskIndexing {
     /// On the startup disk these hold other volumes and the APFS data volume, which is already
     /// seen through firmlinks (/Users, /Applications…); walking them would count space twice.
     static let otherVolumeFolders = ["/Volumes", "/System/Volumes"]
+    /// Folders at the top of the startup disk that lead to files by other paths: `/.nofollow` lists
+    /// the whole disk again. `ProtectedPaths` does not know a file by such a path, so no walk enters
+    /// them from above; one chosen as the root is read.
+    static let magicFolders: Set<String> = ["/.nofollow", "/.resolve", "/.vol"]
+
+    /// What a walk that adds up sizes from `rootPath` leaves out.
+    static func skippedFolders(from rootPath: String) -> Set<String> {
+        Set((otherVolumeFolders + magicFolders).filter { !PathMath.isSameOrDescendant(rootPath, of: $0) })
+    }
+
     private let fileSystem: any FileAttributesReading & DirectoryListing
 
     public init(fileSystem: any FileAttributesReading & DirectoryListing) {
@@ -54,8 +64,7 @@ public struct DiskIndex: DiskIndexing {
 
     private func walked(_ path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool) {
         let rootPath = PathMath.path(of: path)
-        let skipped = Set(Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(rootPath, of: $0) }
-            + excluded.map { PathMath.path(of: $0) })
+        let skipped = Self.skippedFolders(from: rootPath).union(excluded.map { PathMath.path(of: $0) })
         let walk = Walk(skipped: skipped, workers: ParallelWalk())
         let sum = walk.workers.run { sum(of: path, at: rootPath, depth: 0, walk: walk) }
         return (sum.bytes, sum.complete && !Task.isCancelled)

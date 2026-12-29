@@ -10,10 +10,6 @@ import MacGlanzCore
 /// folder fits in memory. A deeper folder is opened by building the map from it.
 public struct SpaceMapBuilder: SpaceMapBuilding {
     static let maxDepth = 64
-    /// On the startup disk these hold other volumes and the APFS data volume, which is already
-    /// seen through firmlinks (/Users, /Applications…); walking them would count space twice.
-    static let otherVolumeFolders = DiskIndex.otherVolumeFolders
-
     private let fileSystem: any FileAttributesReading & DirectoryListing
     private let ignoreSource: any IgnoreListProviding
     private let homeDirectory: URL
@@ -36,7 +32,7 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
         let location = WalkLocation(root: root)
         let walk = Walk(
             ignore: ignoreSource.current,
-            skipped: Set(Self.otherVolumeFolders.filter { !PathMath.isSameOrDescendant(location.path, of: $0) }),
+            skipped: DiskIndex.skippedFolders(from: location.path),
             checker: ProtectedPaths.Checker(homeDirectory: homeDirectory), workers: ParallelWalk()
         )
         let found = walk.workers.run { node(at: location, depth: 0, walk: walk) }

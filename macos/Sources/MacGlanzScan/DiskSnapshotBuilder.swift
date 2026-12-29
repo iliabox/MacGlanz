@@ -6,8 +6,8 @@ import MacGlanzCore
 
 /// Builds a `DiskSnapshot` in one read-only walk of a root folder (SPEC-015 REQ-HST-01): every
 /// file becomes a `PathSize` and only the `maxEntries` largest are kept, so a whole home folder
-/// fits in memory. Symbolic links are never followed; ignored paths and unreadable folders are
-/// skipped.
+/// fits in memory. Symbolic links are never followed; ignored paths, unreadable folders and, from
+/// above, the folders that would count space twice (`DiskIndex.skippedFolders`) are skipped.
 public struct DiskSnapshotBuilder: SnapshotCapturing {
     /// REQ-HST-01: the top N = 100k entries of the disk index go into a snapshot.
     public static let defaultMaxEntries = 100_000
@@ -27,8 +27,10 @@ public struct DiskSnapshotBuilder: SnapshotCapturing {
     }
 
     public func capture(root: URL, takenAt: Date) async -> DiskSnapshot {
-        let walk = Walk(ignore: ignoreSource.current, workers: ParallelWalk())
         let location = WalkLocation(root: root)
+        let walk = Walk(
+            ignore: ignoreSource.current, skipped: DiskIndex.skippedFolders(from: location.path), workers: ParallelWalk()
+        )
         let collected = walk.workers.run {
             var collected: [PathSize] = []
             self.walk(at: location, depth: 0, walk: walk, collected: &collected)
@@ -40,6 +42,8 @@ public struct DiskSnapshotBuilder: SnapshotCapturing {
 
     private struct Walk: Sendable {
         let ignore: IgnoreList
+        /// Folders never walked into from this root.
+        let skipped: Set<String>
         let workers: ParallelWalk
     }
 
@@ -49,7 +53,8 @@ public struct DiskSnapshotBuilder: SnapshotCapturing {
     }
 
     private func walk(at location: WalkLocation, depth: Int, walk: Walk, collected: inout [PathSize]) {
-        guard !walk.workers.isCancelled, !walk.ignore.isIgnored(standardizedPath: location.path) else { return }
+        guard !walk.workers.isCancelled, !walk.ignore.isIgnored(standardizedPath: location.path),
+              !walk.skipped.contains(location.path) else { return }
         let attributes: FileAttributes
         do {
             attributes = try fileSystem.attributes(of: location.url)

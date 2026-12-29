@@ -125,6 +125,7 @@ public final class LargeOldFilesScanner: Scanning {
         }
         let parts = walk.workers.map(children, atDepth: depth) { child in
             let location = directory.entry(child)
+            guard !DiskIndex.magicFolders.contains(location.path) else { return Findings() }
             return canEnter(location, walk: walk) ? visit(location, depth: depth + 1, walk: walk) : Findings()
         }
         for part in parts {
