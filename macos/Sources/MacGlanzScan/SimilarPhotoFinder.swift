@@ -17,7 +17,7 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
     /// The `.mov` companion of a Live Photo, kept together with its image (REQ-PHO-06).
     public static let livePhotoCompanionExtension = "mov"
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing
     private let pixels: any ImagePixelReading
     private let flags: any CloudFileFlagReading
     private let ignoreSource: any IgnoreListProviding
@@ -31,7 +31,7 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
     }
 
     public init(
-        fileSystem: any FileSystemProviding,
+        fileSystem: any FileAttributesReading & DirectoryListing,
         pixels: any ImagePixelReading,
         flags: any CloudFileFlagReading,
         ignore: any IgnoreListProviding,

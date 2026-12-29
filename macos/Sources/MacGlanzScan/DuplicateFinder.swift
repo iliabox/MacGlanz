@@ -16,7 +16,7 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     /// The app's smallest file, so the list is not flooded with tiny copies.
     public static let appMinimumSize: Int64 = 1_048_576
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading
     private let hasher: any Hashing
     private let roots: [URL]
     private let excluded: [URL]
@@ -27,7 +27,7 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
 
     /// `minSize` is the default smallest file checked; empty files are never duplicates.
     public init(
-        fileSystem: any FileSystemProviding, hasher: any Hashing, roots: [URL], excluding: [URL] = [],
+        fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading, hasher: any Hashing, roots: [URL], excluding: [URL] = [],
         ignore: any IgnoreListProviding, homeDirectory: URL,
         minSize: Int64 = 1, clock: any Clock = SystemClock()
     ) {

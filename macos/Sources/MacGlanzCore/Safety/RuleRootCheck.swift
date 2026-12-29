@@ -3,7 +3,7 @@
 
 import Foundation
 
-extension FileSystemProviding {
+extension FileAttributesReading {
     /// Why a scanner must not walk a rule's root, or nil when it may (SPEC-022 REQ-SEC-02): the root,
     /// or a folder above it, is a symbolic link, so a scan would read somewhere else than the
     /// rule says. Fails closed: the rule is skipped and the report says so.

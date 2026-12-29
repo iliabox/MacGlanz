@@ -6,11 +6,11 @@ import MacGlanzCore
 
 /// Size of `~/.Trash`, read only (SPEC-004 REQ-JNK-05).
 public struct UserTrashInspector: TrashInspecting {
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing
     private let index: any DiskIndexing
     private let homeDirectory: URL
 
-    public init(fileSystem: any FileSystemProviding, index: any DiskIndexing, homeDirectory: URL) {
+    public init(fileSystem: any FileAttributesReading & DirectoryListing, index: any DiskIndexing, homeDirectory: URL) {
         self.fileSystem = fileSystem
         self.index = index
         self.homeDirectory = homeDirectory

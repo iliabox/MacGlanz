@@ -15,7 +15,7 @@ public final class JunkScanner: Scanning {
     public static let maxDepth = 12
     public let name = "junk"
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading
     private let rules: RuleSet
     private let index: any DiskIndexing
     private let ignoreSource: any IgnoreListProviding
@@ -25,7 +25,7 @@ public final class JunkScanner: Scanning {
     private let clock: any Clock
 
     public init(
-        fileSystem: any FileSystemProviding,
+        fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading,
         rules: RuleSet,
         index: any DiskIndexing,
         ignore: any IgnoreListProviding,

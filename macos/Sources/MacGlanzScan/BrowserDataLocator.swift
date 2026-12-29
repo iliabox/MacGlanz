@@ -39,12 +39,12 @@ public struct BrowserDataLocator: BrowserDataLocating {
         }
     }
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing
     private let diskIndex: any DiskIndexing
     private let installed: any InstalledAppChecking
     private let homeDirectory: URL
 
-    public init(fileSystem: any FileSystemProviding, diskIndex: any DiskIndexing, installed: any InstalledAppChecking, homeDirectory: URL) {
+    public init(fileSystem: any FileAttributesReading & DirectoryListing, diskIndex: any DiskIndexing, installed: any InstalledAppChecking, homeDirectory: URL) {
         self.fileSystem = fileSystem
         self.diskIndex = diskIndex
         self.installed = installed

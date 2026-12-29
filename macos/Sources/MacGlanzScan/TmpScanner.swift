@@ -29,7 +29,7 @@ public struct TmpScanLimits: Sendable, Equatable {
 public final class TmpScanner: Scanning {
     public let name = "tmp"
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading
     private let rules: RuleSet
     private let ignoreSource: any IgnoreListProviding
     /// Read on every use, so a path the user ignores counts from the next scan (REQ-SAF-03).
@@ -40,7 +40,7 @@ public final class TmpScanner: Scanning {
     private let limits: TmpScanLimits
 
     public init(
-        fileSystem: any FileSystemProviding,
+        fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading,
         rules: RuleSet,
         ignore: any IgnoreListProviding,
         homeDirectory: URL,

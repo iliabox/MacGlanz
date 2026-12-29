@@ -20,9 +20,9 @@ public struct LaunchAgentFolder: Sendable {
 /// and does not say `Disabled`; overrides kept by launchd itself are not read.
 public struct LaunchAgentList: LoginItemListing {
     private let folders: [LaunchAgentFolder]
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any DirectoryListing & FileDataReading
 
-    public init(folders: [LaunchAgentFolder], fileSystem: any FileSystemProviding) {
+    public init(folders: [LaunchAgentFolder], fileSystem: any DirectoryListing & FileDataReading) {
         self.folders = folders
         self.fileSystem = fileSystem
     }

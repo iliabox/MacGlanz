@@ -13,12 +13,12 @@ public struct DiskSnapshotBuilder: SnapshotCapturing {
     public static let defaultMaxEntries = 100_000
     static let maxDepth = 64
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing
     private let ignoreSource: any IgnoreListProviding
     private let maxEntries: Int
 
     public init(
-        fileSystem: any FileSystemProviding, ignore: any IgnoreListProviding,
+        fileSystem: any FileAttributesReading & DirectoryListing, ignore: any IgnoreListProviding,
         maxEntries: Int = Self.defaultMaxEntries
     ) {
         self.fileSystem = fileSystem

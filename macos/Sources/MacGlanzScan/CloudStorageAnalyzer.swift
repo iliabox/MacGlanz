@@ -46,7 +46,7 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
     /// Cap on the per-folder evictable-item list, so huge folders stay reviewable.
     public static let maxEvictableItems = 1000
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing
     private let flags: any CloudFileFlagReading
     private let providers: [CloudProvider]
     private let chosenRoots: @Sendable () -> [URL]
@@ -54,7 +54,7 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
     /// `chosenRoots`: the folders the person chose in the App Store edition. The sandbox may not list
     /// `~/Library/CloudStorage`, so a provider folder chosen in it is found through them.
     public init(
-        fileSystem: any FileSystemProviding,
+        fileSystem: any FileAttributesReading & DirectoryListing,
         flags: any CloudFileFlagReading,
         providers: [CloudProvider] = CloudProviders.known,
         chosenRoots: @escaping @Sendable () -> [URL] = { [] }

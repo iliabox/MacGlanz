@@ -28,13 +28,13 @@ public struct OrphanFinder: OrphanFinding {
         Place(folder: agentsFolder, suffix: agentSuffix)
     ]
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading
     private let diskIndex: any DiskIndexing
     private let installed: any InstalledAppChecking
     private let homeDirectory: URL
 
     public init(
-        fileSystem: any FileSystemProviding, diskIndex: any DiskIndexing, installed: any InstalledAppChecking,
+        fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading, diskIndex: any DiskIndexing, installed: any InstalledAppChecking,
         homeDirectory: URL
     ) {
         self.fileSystem = fileSystem

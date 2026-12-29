@@ -14,14 +14,14 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
     /// seen through firmlinks (/Users, /Applications…); walking them would count space twice.
     static let otherVolumeFolders = DiskIndex.otherVolumeFolders
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing
     private let ignoreSource: any IgnoreListProviding
     private let homeDirectory: URL
     private let maxChildren: Int
     private let detailDepth: Int
 
     public init(
-        fileSystem: any FileSystemProviding, ignore: any IgnoreListProviding,
+        fileSystem: any FileAttributesReading & DirectoryListing, ignore: any IgnoreListProviding,
         homeDirectory: URL,
         maxChildren: Int = 40, detailDepth: Int = 6
     ) {

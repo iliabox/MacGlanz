@@ -10,9 +10,9 @@ import MacGlanzCore
 public final class FileAgentApprovalBridge: AgentApprovalBridging {
     private let pendingURL: URL
     private let decisionsURL: URL
-    private let store: any FileSystemProviding & FileWriting
+    private let store: any FileDataReading & FileWriting
 
-    public init(pendingURL: URL, decisionsURL: URL, store: any FileSystemProviding & FileWriting) {
+    public init(pendingURL: URL, decisionsURL: URL, store: any FileDataReading & FileWriting) {
         self.pendingURL = pendingURL
         self.decisionsURL = decisionsURL
         self.store = store
@@ -29,7 +29,7 @@ public final class FileAgentApprovalBridge: AgentApprovalBridging {
     }
 
     public static func `default`(
-        store: any FileSystemProviding & FileWriting, bundleID: String = "dev.aistra.macglanz"
+        store: any FileDataReading & FileWriting, bundleID: String = "dev.aistra.macglanz"
     ) -> FileAgentApprovalBridge {
         let locations = defaultLocations(bundleID: bundleID)
         return FileAgentApprovalBridge(pendingURL: locations.pending, decisionsURL: locations.decisions, store: store)

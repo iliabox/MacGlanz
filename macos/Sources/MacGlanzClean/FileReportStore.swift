@@ -10,10 +10,10 @@ import Synchronization
 /// kept as long as the activity log keeps its events.
 public final class FileReportStore: ReportStore {
     private let folderURL: URL
-    private let store: any FileSystemProviding & FileWriting
+    private let store: any DirectoryListing & FileDataReading & FileWriting
     private let lock = Mutex(())
 
-    public init(folderURL: URL, store: any FileSystemProviding & FileWriting) {
+    public init(folderURL: URL, store: any DirectoryListing & FileDataReading & FileWriting) {
         self.folderURL = folderURL
         self.store = store
     }

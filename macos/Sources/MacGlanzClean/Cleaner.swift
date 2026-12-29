@@ -9,7 +9,7 @@ import MacGlanzCore
 public final class Cleaner: Cleaning {
     private let trash: any TrashService
     private let history: any HistoryStore
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & FileIdentityReading
     private let ignoreSource: any IgnoreListProviding
     /// Read on every use, so a path the user ignores counts from the next scan or clean (REQ-SAF-03).
     private var ignore: IgnoreList { ignoreSource.current }
@@ -22,7 +22,7 @@ public final class Cleaner: Cleaning {
     public init(
         trash: any TrashService,
         history: any HistoryStore,
-        fileSystem: any FileSystemProviding,
+        fileSystem: any FileAttributesReading & FileIdentityReading,
         ignore: any IgnoreListProviding,
         homeDirectory: URL,
         audit: any AuditLogging,

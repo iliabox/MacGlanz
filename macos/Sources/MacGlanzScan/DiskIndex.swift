@@ -12,9 +12,9 @@ public struct DiskIndex: DiskIndexing {
     /// On the startup disk these hold other volumes and the APFS data volume, which is already
     /// seen through firmlinks (/Users, /Applications…); walking them would count space twice.
     static let otherVolumeFolders = ["/Volumes", "/System/Volumes"]
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing
 
-    public init(fileSystem: any FileSystemProviding) {
+    public init(fileSystem: any FileAttributesReading & DirectoryListing) {
         self.fileSystem = fileSystem
     }
 

@@ -32,20 +32,41 @@ public struct FileAttributes: Sendable, Equatable {
     }
 }
 
-/// Read-only file-system access, so scanners can be tested without touching real files.
-/// Implementations throw `MacGlanzError.notFound` / `.permissionDenied` for those cases.
-public protocol FileSystemProviding: Sendable {
+/// What a path is: its kind, size and date.
+public protocol FileAttributesReading: Sendable {
     func attributes(of url: URL) throws -> FileAttributes
+}
+
+/// What a folder holds.
+public protocol DirectoryListing: Sendable {
     func contentsOfDirectory(at url: URL) throws -> [URL]
+}
+
+/// The whole content of a file.
+public protocol FileDataReading: Sendable {
     func data(contentsOf url: URL) throws -> Data
+}
+
+/// The content of a file a piece at a time, for files too large to hold.
+public protocol ChunkedFileReading: Sendable {
     /// Gives the content to `body` in order, at most `size` bytes at a time; nothing for an empty file.
     func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws
+}
+
+/// Which file a path is, whatever it is called.
+public protocol FileIdentityReading: Sendable {
     /// Device and inode of the path itself, a symbolic link not followed (SPEC-022 REQ-SEC-03).
     /// `nil` when the file system cannot tell.
     func identity(of url: URL) throws -> FileIdentity?
 }
 
-extension FileSystemProviding {
+/// Read-only file-system access, so scanners can be tested without touching real files.
+/// Implementations throw `MacGlanzError.notFound` / `.permissionDenied` for those cases.
+/// A class that needs only some of this asks for those roles.
+public protocol FileSystemProviding: FileAttributesReading, DirectoryListing, FileDataReading,
+    ChunkedFileReading, FileIdentityReading {}
+
+extension FileIdentityReading {
     /// The identity for a new `ScanItem`; nil when it cannot be read.
     public func identityOrNil(of url: URL) -> FileIdentity? {
         (try? identity(of: url)) ?? nil

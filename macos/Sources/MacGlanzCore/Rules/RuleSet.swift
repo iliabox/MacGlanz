@@ -27,7 +27,7 @@ public struct RuleSet: Sendable {
     }
 
     /// Loads every `*.json` in a folder, in file-name order, through the given file system.
-    public static func load(directory: URL, fileSystem: any FileSystemProviding, homeDirectory: URL) throws -> RuleSet {
+    public static func load(directory: URL, fileSystem: any DirectoryListing & FileDataReading, homeDirectory: URL) throws -> RuleSet {
         let files = try fileSystem.contentsOfDirectory(at: directory)
             .filter { $0.pathExtension == "json" }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }

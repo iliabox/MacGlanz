@@ -9,9 +9,9 @@ import MacGlanzCore
 public struct SHA256Hasher: Hashing {
     public static let chunkSize = 1_048_576
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any ChunkedFileReading
 
-    public init(fileSystem: any FileSystemProviding) {
+    public init(fileSystem: any ChunkedFileReading) {
         self.fileSystem = fileSystem
     }
 

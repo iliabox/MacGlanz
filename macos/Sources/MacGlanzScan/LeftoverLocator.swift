@@ -33,11 +33,11 @@ public struct LeftoverLocator: LeftoverLocating {
         Place(folder: "Saved Application State", key: .bundleID, suffix: ".savedState")
     ]
 
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading
     private let diskIndex: any DiskIndexing
     private let homeDirectory: URL
 
-    public init(fileSystem: any FileSystemProviding, diskIndex: any DiskIndexing, homeDirectory: URL) {
+    public init(fileSystem: any FileAttributesReading, diskIndex: any DiskIndexing, homeDirectory: URL) {
         self.fileSystem = fileSystem
         self.diskIndex = diskIndex
         self.homeDirectory = homeDirectory

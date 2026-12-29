@@ -8,13 +8,13 @@ import MacGlanzCore
 /// The apps in the given folders and one folder level below them, like /Applications/Utilities
 /// (SPEC-007 REQ-APP-01). Apps inside apps are helpers and are not listed. Read only.
 public struct AppIndex: AppIndexing {
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading
     private let metadata: any BundleMetadataReading
     private let diskIndex: any DiskIndexing
     private let roots: [URL]
 
     public init(
-        fileSystem: any FileSystemProviding, metadata: any BundleMetadataReading, diskIndex: any DiskIndexing, roots: [URL]
+        fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading, metadata: any BundleMetadataReading, diskIndex: any DiskIndexing, roots: [URL]
     ) {
         self.fileSystem = fileSystem
         self.metadata = metadata
@@ -50,10 +50,10 @@ public struct AppIndex: AppIndexing {
 /// Reads an app's Info.plist through the given file system, and when it was last opened
 /// through the given port.
 public struct BundleMetadataReader: BundleMetadataReading {
-    private let fileSystem: any FileSystemProviding
+    private let fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading
     private let lastUsedReader: any LastUsedReading
 
-    public init(fileSystem: any FileSystemProviding, lastUsed: any LastUsedReading) {
+    public init(fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading, lastUsed: any LastUsedReading) {
         self.fileSystem = fileSystem
         self.lastUsedReader = lastUsed
     }
