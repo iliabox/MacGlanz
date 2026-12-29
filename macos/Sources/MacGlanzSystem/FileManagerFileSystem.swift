@@ -12,6 +12,8 @@ public struct FileManagerFileSystem: FileSystemProviding {
         .contentModificationDateKey, .isVolumeKey
     ]
 
+    private static let keySet = Set(keys)
+
     private let feed: WorkFeed?
 
     /// `feed` hears which folder or large file is being read.
@@ -22,7 +24,7 @@ public struct FileManagerFileSystem: FileSystemProviding {
     public func attributes(of url: URL) throws -> FileAttributes {
         let values: URLResourceValues
         do {
-            values = try url.resourceValues(forKeys: Set(Self.keys))
+            values = try url.resourceValues(forKeys: Self.keySet)
         } catch {
             throw Self.mapped(error, url: url)
         }
