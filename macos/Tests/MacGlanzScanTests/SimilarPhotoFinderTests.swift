@@ -135,6 +135,22 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertFalse(pixels2.readPaths.contains("/Users/test/Pictures/IMG_1.mov"), "the .mov companion is never decoded")
     }
 
+    func testOnlyACompanionThatIsListedIsAskedFor() async {
+        let store = MockFileStore()
+        for name in ["a.heic", "A.MOV", "b.heic"] { store.addFile("/Users/test/Pictures/\(name)", size: 1_000_000) }
+        let fileSystem = CancellingFileSystem(base: store, onList: {})
+        let finder = SimilarPhotoFinder(
+            fileSystem: fileSystem,
+            pixels: FakePixels(["/Users/test/Pictures/a.heic": scene(), "/Users/test/Pictures/b.heic": scene()]),
+            flags: FakeFlags(), ignore: IgnoreList(), homeDirectory: home
+        )
+
+        _ = await finder.find(roots: [], minSize: 1)
+
+        XCTAssertFalse(fileSystem.asked.contains("/Users/test/Pictures/b.mov"), "no disk question for a file not there")
+        XCTAssertTrue(fileSystem.asked.contains("/Users/test/Pictures/a.mov"))
+    }
+
     func testPHashAlgorithmGroupsTheSameSceneWhenOptedIn() async throws {
         let store = MockFileStore()
         store.addFile("/Users/test/Pictures/a.heic", size: 2_000_000)
@@ -198,33 +214,6 @@ final class SimilarPhotoFinderTests: XCTestCase {
         XCTAssertTrue(pixels.readPaths.isEmpty)
     }
 
-    func testACancelledSearchDecodesNothingMore() async {
-        let store = MockFileStore()
-        for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name).jpg", size: 1_000_000) }
-        let pixels = FakePixels([:], onRead: { withUnsafeCurrentTask { $0?.cancel() } })
-        let finder = finder(store, pixels)
-
-        let task = Task { await finder.find(roots: [], minSize: 1) }
-        let result = await task.value
-
-        XCTAssertEqual(pixels.readPaths, ["/Users/test/Pictures/a.jpg"])
-        XCTAssertEqual(result, SimilarPhotoResult(), "half a search is not a result")
-    }
-
-    func testACancelledSearchStopsWalking() async {
-        let store = MockFileStore()
-        for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name)/notes.txt", size: 1) }
-        let fileSystem = CancellingFileSystem(base: store)
-        let finder = SimilarPhotoFinder(
-            fileSystem: fileSystem, pixels: FakePixels([:]), flags: FakeFlags(), ignore: IgnoreList(), homeDirectory: home
-        )
-
-        let task = Task { await finder.find(roots: [], minSize: 1) }
-        _ = await task.value
-
-        XCTAssertEqual(fileSystem.listings, 1)
-    }
-
     /// A 9×8 picture whose dHash is `hash`: each pixel darker than the one before where the bit is set.
     private func picture(hash: UInt64) -> PixelBuffer {
         var pixels: [UInt8] = []
@@ -251,6 +240,57 @@ final class SimilarPhotoFinderTests: XCTestCase {
         return result.groups
             .map { group in group.photos.compactMap { UInt64($0.hash, radix: 16) }.sorted() }
             .sorted { $0.lexicographicallyPrecedes($1) }
+    }
+
+    /// The whole answer for a small tree searched from two overlapping roots, so that a change in how
+    /// the files are walked and read cannot change what is found or the order it is listed in.
+    func testTheWholeAnswerForATreeOfPhotos() async {
+        let store = MockFileStore()
+        let root = "/Users/test/Pictures"
+        let hashes: [String: UInt64] = [
+            "\(root)/2025/z.jpg": 0, "\(root)/2025/b/a.jpg": 0b11, "\(root)/a.HEIC": 0,
+            "\(root)/trip/m.png": 0xFFFF_0000, "\(root)/trip/n.png": 0xFFFF_0001, "\(root)/alone.jpg": 0xF0F0_F0F0_F0F0
+        ]
+        var buffers: [String: PixelBuffer] = [:]
+        for (path, hash) in hashes {
+            store.addFile(path, size: 1_000_000)
+            buffers[path] = picture(hash: hash)
+        }
+        for path in ["\(root)/cloud/y.heic", "\(root)/cloud/c.heic", "\(root)/trip/x.dng", "\(root)/2025/broken.jpg"] {
+            store.addFile(path, size: 1_000_000)
+        }
+        store.addFile("\(root)/a.mov", size: 2_000_000)
+        let flags = FakeFlags(["\(root)/cloud/y.heic", "\(root)/cloud/c.heic"])
+
+        let result = await finder(store, FakePixels(buffers), flags: flags)
+            .find(roots: [URL(filePath: "\(root)/trip"), URL(filePath: root)], minSize: 1)
+
+        func photo(_ path: String, hash: String, companion: String? = nil) -> SimilarPhoto {
+            SimilarPhoto(
+                path: path, size: 1_000_000, width: 9, height: 8, hash: hash,
+                iCloudPlaceholder: false, livePhotoCompanion: companion
+            )
+        }
+        func placeholder(_ path: String) -> SimilarPhoto {
+            SimilarPhoto(path: path, size: 1_000_000, width: 0, height: 0, hash: "", iCloudPlaceholder: true)
+        }
+        XCTAssertEqual(result, SimilarPhotoResult(
+            groups: [
+                SimilarPhotoGroup(hash: "3", photos: [
+                    photo("\(root)/2025/b/a.jpg", hash: "3"),
+                    photo("\(root)/2025/z.jpg", hash: "0"),
+                    photo("\(root)/a.HEIC", hash: "0", companion: "\(root)/a.mov")
+                ]),
+                SimilarPhotoGroup(hash: "ffff0000", photos: [
+                    photo("\(root)/trip/m.png", hash: "ffff0000"), photo("\(root)/trip/n.png", hash: "ffff0001")
+                ])
+            ],
+            placeholders: [placeholder("\(root)/cloud/c.heic"), placeholder("\(root)/cloud/y.heic")],
+            warnings: [
+                "Skipped \(root)/2025/broken.jpg: unsupported or corrupt image",
+                "Skipped \(root)/trip/x.dng: unsupported or corrupt image"
+            ]
+        ))
     }
 
     func testAChainOfLookalikesIsNotOneGroup() async {
@@ -299,27 +339,90 @@ final class SimilarPhotoFinderTests: XCTestCase {
     }
 }
 
-/// Cancels the searching task at the first folder it lists.
+extension SimilarPhotoFinderTests {
+    func testACancelledSearchDecodesNothingMore() async {
+        let store = MockFileStore()
+        for index in 100..<200 { store.addFile("/Users/test/Pictures/\(index).jpg", size: 1_000_000) }
+        let running = RunningTask()
+        let pixels = FakePixels([:], onRead: { running.cancel() })
+        let finder = finder(store, pixels)
+        let result = Mutex<SimilarPhotoResult?>(nil)
+
+        await running.run {
+            let found = await finder.find(roots: [], minSize: 1)
+            result.withLock { $0 = found }
+        }
+
+        // Each thread may have been inside a photo of its own when the first one was cancelled.
+        XCTAssertLessThanOrEqual(pixels.readPaths.count, ProcessInfo.processInfo.activeProcessorCount)
+        XCTAssertEqual(result.withLock { $0 }, SimilarPhotoResult(), "half a search is not a result")
+    }
+
+    func testACancelledSearchStopsWalking() async {
+        let store = MockFileStore()
+        for name in ["a", "b", "c"] { store.addFile("/Users/test/Pictures/\(name)/notes.txt", size: 1) }
+        let running = RunningTask()
+        let fileSystem = CancellingFileSystem(base: store, onList: { running.cancel() })
+        let finder = SimilarPhotoFinder(
+            fileSystem: fileSystem, pixels: FakePixels([:]), flags: FakeFlags(), ignore: IgnoreList(), homeDirectory: home
+        )
+
+        await running.run { _ = await finder.find(roots: [], minSize: 1) }
+
+        XCTAssertEqual(fileSystem.listings, 1)
+    }
+}
+
+/// Tells of every folder listed and records which entries are asked about.
 private final class CancellingFileSystem: FileSystemProviding {
     private let base: MockFileStore
     private let count = Mutex(0)
+    private let onList: @Sendable () -> Void
 
-    init(base: MockFileStore) {
+    init(base: MockFileStore, onList: @escaping @Sendable () -> Void) {
         self.base = base
+        self.onList = onList
     }
 
     var listings: Int { count.withLock { $0 } }
+    /// The paths whose attributes were read.
+    var asked: [String] { paths.withLock { $0 } }
+    private let paths = Mutex<[String]>([])
 
     func contentsOfDirectory(at url: URL) throws -> [URL] {
         count.withLock { $0 += 1 }
-        withUnsafeCurrentTask { $0?.cancel() }
+        onList()
         return try base.contentsOfDirectory(at: url)
     }
 
-    func attributes(of url: URL) throws -> FileAttributes { try base.attributes(of: url) }
+    func attributes(of url: URL) throws -> FileAttributes {
+        paths.withLock { $0.append(PathMath.path(of: url)) }
+        return try base.attributes(of: url)
+    }
     func data(contentsOf url: URL) throws -> Data { try base.data(contentsOf: url) }
     func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws {
         try base.readChunks(of: url, size: size, body)
     }
     func identity(of url: URL) throws -> FileIdentity? { try base.identity(of: url) }
+}
+
+/// A task that fakes can cancel from whatever thread calls them.
+private final class RunningTask: Sendable {
+    private let task = Mutex<Task<Void, Never>?>(nil)
+
+    /// Runs `body` as a task that `cancel` reaches from its first step on.
+    func run(_ body: @escaping @Sendable () async -> Void) async {
+        let (start, signal) = AsyncStream.makeStream(of: Void.self)
+        let running = Task {
+            for await _ in start {}
+            await body()
+        }
+        task.withLock { $0 = running }
+        signal.finish()
+        await running.value
+    }
+
+    func cancel() {
+        task.withLock { $0?.cancel() }
+    }
 }
