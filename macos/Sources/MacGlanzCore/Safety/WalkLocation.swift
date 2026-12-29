@@ -18,6 +18,12 @@ public struct WalkLocation: Sendable {
     /// as `/var`, and the magic folders at the top of the disk lead elsewhere.
     private static let specialFolders: Set<String> = ["/", "/private", "/.nofollow", "/.resolve", "/.vol"]
 
+    /// `/var`, `/tmp` and `/etc` are written without `/private` only for what the disk lets one look
+    /// at, so the folders below them are asked: a locked one keeps `/private`.
+    private var isUnderAlias: Bool {
+        ["/var", "/tmp", "/etc"].contains { PathMath.isSameOrDescendant(path, of: $0) }
+    }
+
     /// The start of a walk, asked from the disk. So are its direct entries: a folder reached through
     /// a link lists them under its real path.
     public init(root url: URL) {
@@ -42,7 +48,9 @@ public struct WalkLocation: Sendable {
     /// An entry listed in this folder that is not a symbolic link. For a link the answers are those of
     /// its own name, not of where it leads.
     public func entry(_ url: URL) -> WalkLocation {
-        guard !readsEntries else { return WalkLocation(asking: url, isRoot: false) }
+        guard !readsEntries, !isUnderAlias || !url.hasDirectoryPath else {
+            return WalkLocation(asking: url, isRoot: false)
+        }
         let name = url.lastPathComponent
         let lowercased = name.lowercased()
         return WalkLocation(
