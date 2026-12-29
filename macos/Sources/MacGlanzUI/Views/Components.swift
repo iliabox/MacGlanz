@@ -33,17 +33,29 @@ struct PageHeader<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.title.bold())
-                Text(subtitle)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+        // Long translations make the controls wider: move them under the text instead of
+        // squeezing the title until it breaks in the middle of a word.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .bottom, spacing: 16) {
+                heading.frame(minWidth: 260, idealWidth: 260, maxWidth: .infinity, alignment: .leading)
+                trailing
             }
-            Spacer(minLength: 0)
-            trailing
+            VStack(alignment: .leading, spacing: 12) {
+                heading.frame(maxWidth: .infinity, alignment: .leading)
+                trailing
+            }
         }
+    }
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.title.bold())
+            Text(subtitle)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

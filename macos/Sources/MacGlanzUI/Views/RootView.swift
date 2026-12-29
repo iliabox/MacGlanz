@@ -14,7 +14,8 @@ public struct RootView: View {
     public var body: some View {
         HStack(spacing: 0) {
             SidebarView()
-                .frame(minWidth: 210, idealWidth: 232, maxWidth: 280)
+                // Wide enough for the longest section name in any of the languages.
+                .frame(minWidth: 260, idealWidth: 260, maxWidth: 320)
             Divider()
             DetailView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
