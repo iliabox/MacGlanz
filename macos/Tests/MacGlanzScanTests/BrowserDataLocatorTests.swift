@@ -47,6 +47,18 @@ final class BrowserDataLocatorTests: XCTestCase {
         XCTAssertEqual(history?.size, 62, "bookmarks are never part of it")
     }
 
+    func testSharedFilesArePromisedOnlyInPart() throws {
+        let fileSystem = MockFileStore()
+        let cache = "/Users/test/Library/Caches/Google/Chrome"
+        fileSystem.addFile(cache + "/blob", size: 900)
+        fileSystem.setFreeableLimit(cache + "/blob", 90)
+
+        let item = try XCTUnwrap(data(fileSystem, installed: ["com.google.Chrome"]).first?.items.first)
+
+        XCTAssertEqual(item.size, 900)
+        XCTAssertEqual(item.freeableSize, 90)
+    }
+
     func testOnlyInstalledBrowsersAreListed() {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Library/Caches/Google/Chrome/x", size: 1)

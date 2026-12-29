@@ -154,7 +154,10 @@ private struct BrowserCard: View {
                 get: { privacy.isBrowserDataChecked(data.browser, item.kind) },
                 set: { _ in privacy.toggleBrowserData(data.browser, item.kind) }
             )) {
-                Text(title(item.kind))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title(item.kind))
+                    SharedSpaceNote(size: item.size, freeable: item.freeableSize)
+                }
             }
             .disabled(item.files.isEmpty)
             Spacer(minLength: 12)
