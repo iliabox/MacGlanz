@@ -65,19 +65,24 @@ public final class LargeOldFilesScanner: Scanning {
         )
         let roots = context.roots.isEmpty ? self.roots : context.roots
         var found = Findings()
+        let walk = Walk(
+            limits: limits, excluded: excluded.map { PathMath.path(of: $0) }, ignore: ignore,
+            checker: ProtectedPaths.Checker(homeDirectory: homeDirectory)
+        )
         for (offset, root) in roots.enumerated() {
             if Task.isCancelled { break }
-            if !canEnter(root) {
-                found.warnings.append("Skipped \(PathMath.path(of: root)): it is protected or ignored")
+            let location = WalkLocation(root: root)
+            if !canEnter(location, walk: walk) {
+                found.warnings.append("Skipped \(location.path): it is protected or ignored")
             } else {
-                walk(root, limits: limits, depth: 0, into: &found)
+                found.add(entries(of: location, depth: 0, walk: walk))
             }
             progress(Double(offset + 1) / Double(max(roots.count, 1)))
         }
         return ScanReport(module: name, items: found.items, startedAt: startedAt, finishedAt: clock.now(), warnings: found.warnings)
     }
 
-    private struct Limits {
+    private struct Limits: Sendable {
         let minSize: Int64
         let olderThan: Date
 
@@ -88,39 +93,60 @@ public final class LargeOldFilesScanner: Scanning {
         }
     }
 
-    private struct Findings {
+    private struct Findings: Sendable {
         var items: [ScanItem] = []
         var warnings: [String] = []
+
+        mutating func add(_ other: Findings) {
+            items += other.items
+            warnings += other.warnings
+        }
     }
 
-    private func walk(_ directory: URL, limits: Limits, depth: Int, into found: inout Findings) {
-        guard depth < Self.maxDepth, !Task.isCancelled else { return }
+    private struct Walk: Sendable {
+        let limits: Limits
+        let excluded: [String]
+        let ignore: IgnoreList
+        let checker: ProtectedPaths.Checker
+    }
+
+    private func entries(of directory: WalkLocation, depth: Int, walk: Walk) -> Findings {
+        var found = Findings()
+        guard depth < Self.maxDepth, !Task.isCancelled else { return found }
         let children: [URL]
         do {
-            children = try fileSystem.contentsOfDirectory(at: directory)
+            children = try fileSystem.contentsOfDirectory(at: directory.url)
         } catch MacGlanzError.notFound {
-            return
+            return found
         } catch {
-            found.warnings.append("Could not read \(directory.path(percentEncoded: false)): \(String(describing: error))")
-            return
+            found.warnings.append("Could not read \(directory.url.path(percentEncoded: false)): \(String(describing: error))")
+            return found
         }
-        for child in children where canEnter(child) {
-            visit(child, limits: limits, depth: depth + 1, into: &found)
+        let parts = children.map { child in
+            let location = directory.entry(child)
+            return canEnter(location, walk: walk) ? visit(location, depth: depth + 1, walk: walk) : Findings()
         }
+        for part in parts {
+            found.add(part)
+        }
+        return found
     }
 
-    private func visit(_ path: URL, limits: Limits, depth: Int, into found: inout Findings) {
-        guard let attributes = try? fileSystem.attributes(of: path) else { return }
+    private func visit(_ location: WalkLocation, depth: Int, walk: Walk) -> Findings {
+        let path = location.url
+        var found = Findings()
+        guard let attributes = try? fileSystem.attributes(of: path) else { return found }
         switch attributes.kind {
         case .file:
-            report(path, size: attributes.size, modifiedAt: attributes.modifiedAt, limits: limits, into: &found)
+            report(path, size: attributes.size, modifiedAt: attributes.modifiedAt, limits: walk.limits, into: &found)
         case .directory where Self.isPackage(path):
-            report(path, size: index.size(of: path), modifiedAt: attributes.modifiedAt, limits: limits, into: &found)
+            report(path, size: index.size(of: path), modifiedAt: attributes.modifiedAt, limits: walk.limits, into: &found)
         case .directory:
-            walk(path, limits: limits, depth: depth, into: &found)
+            return entries(of: location, depth: depth, walk: walk)
         case .symbolicLink, .other:
-            return
+            break
         }
+        return found
     }
 
     private func report(_ path: URL, size: Int64, modifiedAt: Date?, limits: Limits, into found: inout Findings) {
@@ -140,10 +166,10 @@ public final class LargeOldFilesScanner: Scanning {
 
     /// Folders and files the walk may visit: outside protected trees, excluded folders, the
     /// ignore list and the Trash.
-    private func canEnter(_ path: URL) -> Bool {
-        !excluded.contains { PathMath.isSameOrDescendant(path, of: $0) }
-            && ProtectedPaths.canEnter(path, homeDirectory: homeDirectory)
-            && !ignore.isIgnored(path: path)
-            && !PathMath.isInTrash(path)
+    private func canEnter(_ location: WalkLocation, walk: Walk) -> Bool {
+        !walk.excluded.contains { PathMath.isSameOrDescendant(location.path, of: $0) }
+            && walk.checker.canEnter(location)
+            && !walk.ignore.isIgnored(standardizedPath: location.path)
+            && !PathMath.isInTrash(standardizedPath: location.path)
     }
 }

@@ -69,7 +69,10 @@ public final class TmpScanner: Scanning {
             inUse = []
             warnings.append("Could not list open files (\(String(describing: error))); only the recency rule applies")
         }
-        var state = WalkState(minSize: context.minSize, inUse: Set(inUse.map(Self.normalize)))
+        var state = WalkState(
+            minSize: context.minSize, inUse: Set(inUse.map(Self.normalize)),
+            checker: ProtectedPaths.Checker(homeDirectory: homeDirectory)
+        )
         let roots = rules.all
         for (offset, rule) in roots.enumerated() {
             if Task.isCancelled { break }
@@ -78,7 +81,7 @@ public final class TmpScanner: Scanning {
             } else if let warning = fileSystem.symlinkedRootWarning(rule.root, ruleID: rule.id) {
                 state.warnings.append(warning)
             } else {
-                walk(rule.root, rule: rule, depth: 0, state: &state)
+                walk(WalkLocation(root: rule.root), rule: rule, depth: 0, state: &state)
             }
             progress(Double(offset + 1) / Double(max(roots.count, 1)))
         }
@@ -95,6 +98,7 @@ public final class TmpScanner: Scanning {
     private struct WalkState {
         let minSize: Int64
         let inUse: Set<String>
+        let checker: ProtectedPaths.Checker
         var items: [ScanItem] = []
         var warnings: [String] = []
         var entries = 0
@@ -103,24 +107,24 @@ public final class TmpScanner: Scanning {
         var visited: Set<String> = []
     }
 
-    private func walk(_ directory: URL, rule: PathRule, depth: Int, state: inout WalkState) {
+    private func walk(_ directory: WalkLocation, rule: PathRule, depth: Int, state: inout WalkState) {
         guard !Task.isCancelled, !state.truncated else { return }
         if depth >= limits.maxDepth {
             state.tooDeep += 1
             return
         }
         // Visited-set guard: even a file system that resolves links cannot loop (SPEC-001).
-        guard state.visited.insert(Self.normalize(PathMath.path(of: directory))).inserted else { return }
+        guard state.visited.insert(directory.path).inserted else { return }
         let children: [URL]
         do {
-            children = try fileSystem.contentsOfDirectory(at: directory)
+            children = try fileSystem.contentsOfDirectory(at: directory.url)
         } catch MacGlanzError.permissionDenied {
-            state.warnings.append("Full Disk Access is needed to read \(PathMath.path(of: directory)); it was skipped")
+            state.warnings.append("Full Disk Access is needed to read \(PathMath.path(of: directory.url)); it was skipped")
             return
         } catch MacGlanzError.notFound {
             return
         } catch {
-            state.warnings.append("Could not read \(PathMath.path(of: directory)): \(String(describing: error))")
+            state.warnings.append("Could not read \(PathMath.path(of: directory.url)): \(String(describing: error))")
             return
         }
         for child in children {
@@ -129,20 +133,21 @@ public final class TmpScanner: Scanning {
                 state.truncated = true
                 return
             }
-            visit(child, rule: rule, depth: depth + 1, state: &state)
+            visit(directory.entry(child), rule: rule, depth: depth + 1, state: &state)
         }
     }
 
-    private func visit(_ path: URL, rule: PathRule, depth: Int, state: inout WalkState) {
-        guard !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory),
-              !ignore.isIgnored(path: path),
+    private func visit(_ location: WalkLocation, rule: PathRule, depth: Int, state: inout WalkState) {
+        let path = location.url
+        guard !state.checker.isProtected(location),
+              !ignore.isIgnored(standardizedPath: location.path),
               let attributes = try? fileSystem.attributes(of: path)
         else { return }
         switch attributes.kind {
         case .file:
-            classify(path, attributes: attributes, rule: rule, state: &state)
+            classify(location, attributes: attributes, rule: rule, state: &state)
         case .directory:
-            walk(path, rule: rule, depth: depth, state: &state)
+            walk(location, rule: rule, depth: depth, state: &state)
         case .symbolicLink, .other:
             return
         }
@@ -150,9 +155,10 @@ public final class TmpScanner: Scanning {
 
     /// A file is cleanable unless it is open (`.inUse`) or was modified within the last hour
     /// (`.recentlyModified`); both are still reported, with the reason, so Review can show them.
-    private func classify(_ path: URL, attributes: FileAttributes, rule: PathRule, state: inout WalkState) {
+    private func classify(_ location: WalkLocation, attributes: FileAttributes, rule: PathRule, state: inout WalkState) {
         guard attributes.size > 0, attributes.size >= state.minSize else { return }
-        let skipReason = skipReason(for: path, attributes: attributes, state: state)
+        let path = location.url
+        let skipReason = skipReason(for: location.path, attributes: attributes, state: state)
         let item = ScanItem(
             path: path, size: attributes.size, category: .systemJunk, ruleID: rule.id,
             discoveredAt: clock.now(), modifiedAt: attributes.modifiedAt, skipReason: skipReason,
@@ -162,8 +168,8 @@ public final class TmpScanner: Scanning {
         state.items.append(item)
     }
 
-    private func skipReason(for path: URL, attributes: FileAttributes, state: WalkState) -> SkipReason? {
-        if state.inUse.contains(Self.normalize(PathMath.path(of: path))) { return .inUse }
+    private func skipReason(for path: String, attributes: FileAttributes, state: WalkState) -> SkipReason? {
+        if state.inUse.contains(path) { return .inUse }
         if let modifiedAt = attributes.modifiedAt,
            clock.now().timeIntervalSince(modifiedAt) < limits.recentInterval {
             return .recentlyModified

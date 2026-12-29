@@ -28,29 +28,30 @@ public struct DiskSnapshotBuilder: SnapshotCapturing {
 
     public func capture(root: URL, takenAt: Date) async -> DiskSnapshot {
         var collected: [PathSize] = []
-        walk(path: root, depth: 0, ignore: ignoreSource.current, collected: &collected)
+        walk(at: WalkLocation(root: root), depth: 0, ignore: ignoreSource.current, collected: &collected)
         let top = collected.sorted { $0.size > $1.size }.prefix(maxEntries)
-        let entries = top.map { $0 }.sorted { $0.path < $1.path }
+        let entries = top.sorted { $0.path < $1.path }
         return DiskSnapshot(takenAt: takenAt, entries: entries)
     }
 
-    private func walk(path: URL, depth: Int, ignore: IgnoreList, collected: inout [PathSize]) {
-        guard !Task.isCancelled, !ignore.isIgnored(path: path) else { return }
+    private func walk(at location: WalkLocation, depth: Int, ignore: IgnoreList, collected: inout [PathSize]) {
+        guard !Task.isCancelled, !ignore.isIgnored(standardizedPath: location.path) else { return }
         let attributes: FileAttributes
         do {
-            attributes = try fileSystem.attributes(of: path)
+            attributes = try fileSystem.attributes(of: location.url)
         } catch {
             return
         }
         switch attributes.kind {
         case .file:
             if attributes.size > 0 {
-                collected.append(PathSize(path: PathMath.path(of: path), size: attributes.size))
+                collected.append(PathSize(path: location.path, size: attributes.size))
             }
         case .directory:
-            guard depth < Self.maxDepth, let children = try? fileSystem.contentsOfDirectory(at: path) else { return }
+            guard depth < Self.maxDepth,
+                  let children = try? fileSystem.contentsOfDirectory(at: location.url) else { return }
             for child in children {
-                walk(path: child, depth: depth + 1, ignore: ignore, collected: &collected)
+                walk(at: location.entry(child), depth: depth + 1, ignore: ignore, collected: &collected)
             }
         case .symbolicLink, .other:
             return
