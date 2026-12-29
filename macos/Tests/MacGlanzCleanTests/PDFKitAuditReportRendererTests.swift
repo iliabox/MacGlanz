@@ -3,6 +3,7 @@
 
 import Foundation
 import MacGlanzCore
+import PDFKit
 @testable import MacGlanzClean
 import XCTest
 
@@ -38,6 +39,29 @@ final class PDFKitAuditReportRendererTests: XCTestCase {
 
         XCTAssertTrue(pdf.starts(with: Data("%PDF-".utf8)))
         XCTAssertGreaterThan(pdf.count, 2000, "200 events span several pages")
+    }
+
+    /// The CLI runs its commands off the main thread, where view drawing traps.
+    func testRenderWorksOffTheMainThread() async throws {
+        let report = document([AuditEvent(time: time, type: .scanStarted, actor: .user)])
+
+        let pdf = try await Task.detached { try PDFKitAuditReportRenderer().renderPDF(report) }.value
+
+        XCTAssertTrue(pdf.starts(with: Data("%PDF-".utf8)))
+    }
+
+    func testEveryLineIsOnSomePageAndCanBeRead() throws {
+        let events = (0..<200).map { index in
+            AuditEvent(time: time + TimeInterval(index), type: .itemSkipped, actor: .user, details: ["n": "\(index)"])
+        }
+
+        let pdf = try XCTUnwrap(PDFDocument(data: PDFKitAuditReportRenderer().renderPDF(document(events))))
+        let text = try XCTUnwrap(pdf.string)
+
+        XCTAssertEqual(pdf.pageCount, 5, "207 lines, 49 to an A4 page")
+        XCTAssertTrue(text.contains("MacGlanz — Audit Report"))
+        XCTAssertTrue(text.contains("n: 199"))
+        XCTAssertTrue(text.contains("n: 0"))
     }
 
     func testTheLinesListTheMetadataAndTheEventsNewestFirst() {
