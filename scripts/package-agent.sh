@@ -42,5 +42,8 @@ cat > "${APP}/${AGENT}/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
+# Without the list of languages macOS shows the agent's system strings in English only
+"$(dirname "$0")/add-localizations.sh" "${APP}/${AGENT}/Contents/Info.plist"
+
 cp "$(dirname "$0")/../xcode/${ID}.plist" "${JOB}"
 plutil -lint -s "${APP}/${AGENT}/Contents/Info.plist" "${JOB}"
