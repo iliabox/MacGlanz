@@ -45,7 +45,43 @@ final class BundledRulesTests: XCTestCase {
 
     func testBundledRulesLoad() throws {
         let rules = try BundledRules.load(fileSystem: FileManagerFileSystem(), homeDirectory: URL(filePath: "/Users/test"))
-        XCTAssertEqual(Set(rules.all.map(\.source)), ["browsers", "system", "tmp", "xcode"])
+        XCTAssertEqual(Set(rules.all.map(\.source)), ["browsers", "packages", "system", "tmp", "xcode"])
+    }
+
+    private func bundledRules() throws -> RuleSet {
+        try BundledRules.load(fileSystem: FileManagerFileSystem(), homeDirectory: URL(filePath: "/Users/test"))
+    }
+
+    /// Caches of package managers: what they hold is downloaded again. The rules an automatic clean may
+    /// use wait until nothing changed for a month; the others it never touches.
+    func testPackageCacheRulesAreCarefulAboutAutomaticCleaning() throws {
+        let rules = try bundledRules().all.filter { $0.source == "packages" }
+
+        XCTAssertEqual(
+            Dictionary(uniqueKeysWithValues: rules.map { ($0.id, $0.rootPath) }),
+            [
+                "packages.cocoapods": "~/Library/Caches/CocoaPods", "packages.go-build": "~/Library/Caches/go-build",
+                "packages.go-modules": "~/go/pkg/mod/cache/download", "packages.gradle": "~/.gradle/caches",
+                "packages.homebrew": "~/Library/Caches/Homebrew", "packages.npm": "~/.npm/_cacache",
+                "packages.pip": "~/Library/Caches/pip", "packages.swiftpm": "~/Library/Caches/org.swift.swiftpm",
+                "packages.uv": "~/.cache/uv", "packages.yarn": "~/Library/Caches/Yarn"
+            ]
+        )
+        XCTAssertEqual(rules.filter { $0.safety == .caution }.map(\.id).sorted(), ["packages.gradle", "packages.uv"])
+        for rule in rules where rule.safety == .safe {
+            XCTAssertEqual(rule.minAgeDays, 30, rule.id)
+        }
+    }
+
+    /// Debug symbols Xcode copies from a connected device: large, and copied again on the next connection.
+    func testDeviceSupportRulesAskForCaution() throws {
+        let rules = try bundledRules().all.filter { $0.id.hasPrefix("xcode.device-support") }
+
+        XCTAssertEqual(
+            rules.map(\.rootPath).sorted(),
+            ["iOS", "tvOS", "watchOS"].map { "~/Library/Developer/Xcode/\($0) DeviceSupport" }
+        )
+        XCTAssertTrue(rules.allSatisfy { $0.safety == .caution && $0.skipWhileRunning == ["com.apple.dt.Xcode"] })
     }
 
     /// SPEC-021 REQ-TMP-01: the three tmp rules load with unique ids and caution safety.

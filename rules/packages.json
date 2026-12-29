@@ -1,0 +1,93 @@
+{
+  "rules": [
+    {
+      "id": "packages.npm",
+      "summary": "npm download cache",
+      "safety": "safe",
+      "rootPath": "~/.npm/_cacache",
+      "pattern": "**",
+      "skipWhileProcess": ["npm"],
+      "minAgeDays": 30
+    },
+    {
+      "id": "packages.yarn",
+      "summary": "Yarn download cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/Yarn",
+      "pattern": "**",
+      "skipWhileProcess": ["yarn"],
+      "minAgeDays": 30
+    },
+    {
+      "id": "packages.pip",
+      "summary": "pip download cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/pip",
+      "pattern": "**",
+      "skipWhileProcess": ["pip", "pip3"],
+      "minAgeDays": 30
+    },
+    {
+      "id": "packages.uv",
+      "summary": "uv cache of Python packages",
+      "safety": "caution",
+      "rootPath": "~/.cache/uv",
+      "pattern": "**",
+      "skipWhileProcess": ["uv", "uvx"]
+    },
+    {
+      "id": "packages.homebrew",
+      "summary": "Homebrew download cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/Homebrew",
+      "pattern": "**",
+      "skipWhileProcess": ["brew"],
+      "minAgeDays": 30
+    },
+    {
+      "id": "packages.cocoapods",
+      "summary": "CocoaPods cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/CocoaPods",
+      "pattern": "**",
+      "skipWhileProcess": ["pod"],
+      "minAgeDays": 30
+    },
+    {
+      "id": "packages.swiftpm",
+      "summary": "Swift Package Manager cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/org.swift.swiftpm",
+      "pattern": "**",
+      "skipWhileRunning": ["com.apple.dt.Xcode"],
+      "skipWhileProcess": ["swift-build", "swift-package", "xcodebuild"],
+      "minAgeDays": 30
+    },
+    {
+      "id": "packages.go-build",
+      "summary": "Go build cache",
+      "safety": "safe",
+      "rootPath": "~/Library/Caches/go-build",
+      "pattern": "**",
+      "skipWhileProcess": ["go"],
+      "minAgeDays": 30
+    },
+    {
+      "id": "packages.go-modules",
+      "summary": "Go module download cache",
+      "safety": "safe",
+      "rootPath": "~/go/pkg/mod/cache/download",
+      "pattern": "**",
+      "skipWhileProcess": ["go"],
+      "minAgeDays": 30
+    },
+    {
+      "id": "packages.gradle",
+      "summary": "Gradle cache",
+      "safety": "caution",
+      "rootPath": "~/.gradle/caches",
+      "pattern": "**",
+      "skipWhileProcess": ["gradle", "java"]
+    }
+  ]
+}

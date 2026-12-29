@@ -15,6 +15,33 @@
       "safety": "caution",
       "rootPath": "~/Library/Developer/Xcode/Archives",
       "pattern": "**"
+    },
+    {
+      "id": "xcode.device-support-ios",
+      "summary": "iOS device support files",
+      "safety": "caution",
+      "rootPath": "~/Library/Developer/Xcode/iOS DeviceSupport",
+      "pattern": "**",
+      "skipWhileRunning": ["com.apple.dt.Xcode"],
+      "skipWhileProcess": ["xcodebuild"]
+    },
+    {
+      "id": "xcode.device-support-watchos",
+      "summary": "watchOS device support files",
+      "safety": "caution",
+      "rootPath": "~/Library/Developer/Xcode/watchOS DeviceSupport",
+      "pattern": "**",
+      "skipWhileRunning": ["com.apple.dt.Xcode"],
+      "skipWhileProcess": ["xcodebuild"]
+    },
+    {
+      "id": "xcode.device-support-tvos",
+      "summary": "tvOS device support files",
+      "safety": "caution",
+      "rootPath": "~/Library/Developer/Xcode/tvOS DeviceSupport",
+      "pattern": "**",
+      "skipWhileRunning": ["com.apple.dt.Xcode"],
+      "skipWhileProcess": ["xcodebuild"]
     }
   ]
 }

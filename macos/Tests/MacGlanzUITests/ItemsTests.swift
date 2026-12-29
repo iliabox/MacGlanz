@@ -43,6 +43,16 @@ final class ItemsTests: XCTestCase {
         XCTAssertEqual(categories.first { $0.id == "xcode" }?.selectedByDefault, true)
     }
 
+    /// Downloading packages again needs the network and time, so the person ticks them.
+    func testPackageCachesStartUnchecked() throws {
+        let rules = RuleSet(rules: [try rule("packages.a", source: "packages")])
+
+        let category = try XCTUnwrap(JunkCategory.categories(for: rules).first)
+
+        XCTAssertEqual(category.title, "Package Caches")
+        XCTAssertFalse(category.selectedByDefault)
+    }
+
     func testEachCategoryOwnsTheRulesOfItsSource() throws {
         let rules = RuleSet(rules: [
             try rule("xcode.one", source: "xcode"),

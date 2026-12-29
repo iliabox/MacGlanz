@@ -6,7 +6,9 @@ practical how-to and the authoritative schema reference.
 
 ## File layout
 
-- One JSON file per domain: `system.json`, `browsers.json`, `xcode.json`, …
+- One JSON file per domain: `system.json`, `browsers.json`, `xcode.json`, `packages.json`, …
+- `packages.json` holds package manager caches. Its `safe` rules carry `minAgeDays` 30, and the
+  review list leaves the category unchecked.
 - A file is a JSON object `{"rules": [...]}` (a bare array is also accepted).
 - Every `rules/*.json` is validated in CI (`.github/workflows/ci.yml`) and covered by
   `BundledRulesTests`, so a malformed file fails the build loudly — never silently ignored.

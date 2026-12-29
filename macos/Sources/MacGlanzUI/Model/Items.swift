@@ -42,7 +42,7 @@ public struct JunkCategory: Identifiable, Hashable, Sendable {
         for rule in rules.all where !sources.contains(rule.source) {
             sources.append(rule.source)
         }
-        let order = ["xcode", "system", "browsers", "tmp"]
+        let order = ["xcode", "packages", "system", "browsers", "tmp"]
         return sources
             .sorted { (order.firstIndex(of: $0) ?? order.count, $0) < (order.firstIndex(of: $1) ?? order.count, $1) }
             .map { source in
@@ -53,8 +53,12 @@ public struct JunkCategory: Identifiable, Hashable, Sendable {
     private static func category(source: String, ruleIDs: Set<String>) -> JunkCategory {
         switch source {
         case "xcode":
-            JunkCategory(id: source, title: loc("Developer Data"), detail: loc("Xcode build caches and archives"),
+            JunkCategory(id: source, title: loc("Developer Data"), detail: loc("Xcode build caches, archives and device support"),
                          size: 0, tint: .orange, ruleIDs: ruleIDs)
+        case "packages":
+            JunkCategory(id: source, title: loc("Package Caches"),
+                         detail: loc("Downloads kept by npm, pip, Homebrew and other package managers. Off by default."),
+                         size: 0, tint: .teal, selectedByDefault: false, ruleIDs: ruleIDs)
         case "system":
             JunkCategory(id: source, title: loc("System Logs"), detail: loc("Crash reports and diagnostic logs"),
                          size: 0, tint: .pink, ruleIDs: ruleIDs)
