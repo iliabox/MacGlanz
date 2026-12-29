@@ -53,9 +53,13 @@ public protocol ChunkedFileReading: Sendable {
     func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws
     /// The first `length` bytes followed by the last `length`; a shorter file gives all it has twice.
     func readEnds(of url: URL, length: Int) throws -> Data
+    /// False where reading several files at once is slower than one after another.
+    func readsSeveralAtOnce(under url: URL) -> Bool
 }
 
 extension ChunkedFileReading {
+    public func readsSeveralAtOnce(under url: URL) -> Bool { true }
+
     /// Reads the whole file; a reader that can jump to the end does better.
     public func readEnds(of url: URL, length: Int) throws -> Data {
         var head = Data()

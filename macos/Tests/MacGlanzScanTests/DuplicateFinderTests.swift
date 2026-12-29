@@ -173,6 +173,27 @@ final class DuplicateFinderTests: XCTestCase {
         XCTAssertEqual(hasher.hashedPaths, [])
     }
 
+    /// A big file moves the bar further than a small one, and reading one at a time answers the same.
+    func testProgressFollowsTheBytesAndSerialReadingFindsTheSame() async {
+        let fileSystem = MockFileStore()
+        for path in ["/Users/test/a", "/Users/test/b"] { fileSystem.addFile(path, size: 100) }
+        for path in ["/Users/test/c", "/Users/test/d"] { fileSystem.addFile(path, size: 900) }
+        let hashes = ["/Users/test/a": "s", "/Users/test/b": "s", "/Users/test/c": "l", "/Users/test/d": "l"]
+        let finder = DuplicateFinder(
+            fileSystem: fileSystem, hasher: SerialHasher(base: FakeHasher(hashes)), roots: [home],
+            ignore: IgnoreList(), homeDirectory: home
+        )
+        let seen = Mutex<[Double]>([])
+
+        let result = await finder.findDuplicates(ScanContext()) { fraction in seen.withLock { $0.append(fraction) } }
+
+        XCTAssertEqual(result.groups.map { PathMath.path(of: $0.original) }, ["/Users/test/c", "/Users/test/a"])
+        let values = seen.withLock { $0 }
+        XCTAssertEqual(values, values.sorted())
+        XCTAssertEqual(values.last, 1)
+        XCTAssertEqual(values.dropFirst(4).first ?? 0, 0.1 + 0.9 * 100 / 2000, accuracy: 0.0001)
+    }
+
     func testUniqueFilesProduceNoItems() async {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/a", size: 10)
@@ -346,4 +367,11 @@ private struct LengthFileSystem: FileSystemProviding {
         try base.readChunks(of: url, size: size, body)
     }
     func identity(of url: URL) throws -> FileIdentity? { try base.identity(of: url) }
+}
+
+private struct SerialHasher: Hashing {
+    let base: FakeHasher
+
+    func hash(_ url: URL) throws -> String { try base.hash(url) }
+    func readsSeveralAtOnce(under url: URL) -> Bool { false }
 }

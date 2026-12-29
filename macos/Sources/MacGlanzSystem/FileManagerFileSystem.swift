@@ -98,6 +98,12 @@ public struct FileManagerFileSystem: FileSystemProviding {
         }
     }
 
+    /// Only the Mac's own disk: an external one may be a spinning disk, which loses time jumping
+    /// between files.
+    public func readsSeveralAtOnce(under url: URL) -> Bool {
+        (try? url.resourceValues(forKeys: [.volumeIsInternalKey]))?.volumeIsInternal == true
+    }
+
     static func mapped(_ error: any Error, url: URL) -> any Error {
         guard let cocoa = error as? CocoaError else { return error }
         switch cocoa.code {

@@ -76,6 +76,13 @@ final class ReadChunksOnDiskTests: XCTestCase {
         }
     }
 
+    func testOnlyTheMacsOwnDiskIsReadSeveralFilesAtOnce() {
+        let reader = FileManagerFileSystem()
+
+        XCTAssertTrue(reader.readsSeveralAtOnce(under: FileManager.default.temporaryDirectory))
+        XCTAssertFalse(reader.readsSeveralAtOnce(under: URL(filePath: "/does/not/exist")))
+    }
+
     /// The reader that jumps to the end gives what reading the whole file gives.
     func testTheEndsOfAFileAreItsFirstAndLastBytes() throws {
         let url = FileManager.default.temporaryDirectory.appending(component: "macglanz-ends-\(UUID().uuidString)")

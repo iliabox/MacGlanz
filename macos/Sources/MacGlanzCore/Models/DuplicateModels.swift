@@ -8,11 +8,14 @@ public protocol Hashing: Sendable {
     func hash(_ url: URL) throws -> String
     /// Something cheap that is equal for equal files, to tell most others apart without reading them whole.
     func fingerprint(_ url: URL) throws -> String
+    /// False where the files below `url` are better read one after another.
+    func readsSeveralAtOnce(under url: URL) -> Bool
 }
 
 extension Hashing {
     /// Tells nothing apart.
     public func fingerprint(_ url: URL) throws -> String { "" }
+    public func readsSeveralAtOnce(under url: URL) -> Bool { true }
 }
 
 /// Finds groups of files with the same content (SPEC-006).

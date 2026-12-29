@@ -27,6 +27,10 @@ public struct SHA256Hasher: Hashing {
         Self.hex(SHA256.hash(data: try fileSystem.readEnds(of: url, length: Self.endSize)))
     }
 
+    public func readsSeveralAtOnce(under url: URL) -> Bool {
+        fileSystem.readsSeveralAtOnce(under: url)
+    }
+
     private static func hex(_ digest: SHA256.Digest) -> String {
         digest.map { String(format: "%02x", $0) }.joined()
     }

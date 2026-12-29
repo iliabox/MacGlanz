@@ -3,6 +3,7 @@
 
 import Foundation
 import MacGlanzCore
+import Synchronization
 
 /// Finds files with the same content (SPEC-006): group by size on disk and length, hash only those
 /// that repeat
@@ -53,20 +54,15 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
             checker: ProtectedPaths.Checker(homeDirectory: homeDirectory), workers: ParallelWalk()
         )
         var found = Found()
-        for root in context.roots.isEmpty ? roots : context.roots {
+        let searched = context.roots.isEmpty ? roots : context.roots
+        for root in searched {
             found.add(walk.workers.run { collect(WalkLocation(root: root), depth: 0, walk: walk) })
         }
-        let sameSize = Self.repeatingSizes(distinctFiles(Self.repeatingSizes(found.files)))
-        var hashed: [GroupKey: [Candidate]] = [:]
-        let alike = sameEnds(sameSize, warnings: &found.warnings)
-        for (offset, file) in alike.enumerated() {
-            if Task.isCancelled { break }
-            do {
-                hashed[GroupKey(size: file.size, hash: try hasher.hash(file.path)), default: []].append(file)
-            } catch {
-                found.warnings.append(Self.unreadable(file, error))
-            }
-            progress(Double(offset + 1) / Double(alike.count))
+        let sameSize = Self.repeatingSizes(distinctFiles(Self.repeatingSizes(found.files))).sorted { $0.text < $1.text }
+        let reading = Reading(severalAtOnce: searched.allSatisfy(hasher.readsSeveralAtOnce), workers: walk.workers)
+        let alike = sameEnds(sameSize, reading: reading, warnings: &found.warnings) { progress($0 * Self.endsShare) }
+        let hashed = hashes(of: alike, reading: reading, warnings: &found.warnings) {
+            progress(Self.endsShare + $0 * (1 - Self.endsShare))
         }
         progress(1)
         let groups = hashed.compactMap { key, files -> DuplicateGroup? in
@@ -109,18 +105,66 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
     /// Files this short are read whole at once: looking at their ends first would save nothing.
     private static let shortFile = Int64(2 * SHA256Hasher.endSize)
 
-    private func sameEnds(_ files: [Candidate], warnings: inout [String]) -> [Candidate] {
-        var alike: [Ends: [Candidate]] = [:]
-        for file in files {
-            if Task.isCancelled { break }
-            do {
-                let print = file.length > Self.shortFile ? try hasher.fingerprint(file.path) : ""
-                alike[Ends(sizes: Sizes(onDisk: file.size, length: file.length), print: print), default: []].append(file)
-            } catch {
-                warnings.append(Self.unreadable(file, error))
+    /// The part of the progress bar that looking at the ends takes.
+    private static let endsShare = 0.1
+
+    private struct Reading {
+        let severalAtOnce: Bool
+        let workers: ParallelWalk
+    }
+
+    /// `read` for each file, several at once where that is faster, warnings in the order of the files.
+    /// `progress` hears how much of the total `weight` is done, never going back.
+    private func read(
+        _ files: [Candidate], reading: Reading, weight: @escaping @Sendable (Candidate) -> Int64, warnings: inout [String],
+        progress: @escaping @Sendable (Double) -> Void, _ read: @escaping @Sendable (Candidate) throws -> String
+    ) -> [(file: Candidate, value: String)] {
+        let total = Double(max(files.reduce(0) { $0 + weight($1) }, 1))
+        let done = Mutex<Int64>(0)
+        let one = { @Sendable (file: Candidate) -> (file: Candidate, value: Result<String, any Error>)? in
+            guard !reading.workers.isCancelled else { return nil }
+            let value = Result { try read(file) }
+            // Inside the lock, so the bar hears the values in the order they were added up.
+            done.withLock {
+                $0 += weight(file)
+                progress(Double($0) / total)
+            }
+            return (file, value)
+        }
+        let results = reading.severalAtOnce
+            ? reading.workers.run { reading.workers.map(files, atDepth: 0, one) }
+            : files.map(one)
+        return results.compactMap { result in
+            guard let result else { return nil }
+            switch result.value {
+            case let .success(value): return (result.file, value)
+            case let .failure(error):
+                warnings.append(Self.unreadable(result.file, error))
+                return nil
             }
         }
-        return alike.values.filter { $0.count > 1 }.flatMap { $0 }
+    }
+
+    /// The files that have another of the same sizes and ends.
+    private func sameEnds(
+        _ files: [Candidate], reading: Reading, warnings: inout [String], progress: @escaping @Sendable (Double) -> Void
+    ) -> [Candidate] {
+        let ends = read(files, reading: reading, weight: { _ in 1 }, warnings: &warnings, progress: progress) {
+            $0.length > Self.shortFile ? try self.hasher.fingerprint($0.path) : ""
+        }
+        let alike = Dictionary(grouping: ends) {
+            Ends(sizes: Sizes(onDisk: $0.file.size, length: $0.file.length), print: $0.value)
+        }
+        return alike.values.filter { $0.count > 1 }.flatMap { $0.map(\.file) }.sorted { $0.text < $1.text }
+    }
+
+    private func hashes(
+        of files: [Candidate], reading: Reading, warnings: inout [String], progress: @escaping @Sendable (Double) -> Void
+    ) -> [GroupKey: [Candidate]] {
+        let read = read(files, reading: reading, weight: { $0.length }, warnings: &warnings, progress: progress) {
+            try self.hasher.hash($0.path)
+        }
+        return Dictionary(grouping: read) { GroupKey(size: $0.file.size, hash: $0.value) }.mapValues { $0.map(\.file) }
     }
 
     private static func unreadable(_ file: Candidate, _ error: any Error) -> String {
