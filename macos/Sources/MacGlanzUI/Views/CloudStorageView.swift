@@ -104,6 +104,9 @@ public struct CloudStorageView: View {
                             VStack(alignment: .leading) {
                                 Text(item.path).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle)
                                 Text(item.size.byteString).font(.caption2).foregroundStyle(.secondary)
+                                if edition.offersEviction(in: folder) {
+                                    SharedSpaceNote(size: item.size, freeable: item.freeableSize)
+                                }
                             }
                             Spacer()
                             if edition.offersEviction(in: folder) {

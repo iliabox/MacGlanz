@@ -8,12 +8,15 @@ public struct CloudItem: Sendable, Equatable, Codable {
     public let path: String
     /// Bytes on the local disk; about nothing for an online-only item.
     public let size: Int64
+    /// What evicting it is sure to free: less when it shares space through clones or hard links.
+    public let freeableSize: Int64
     /// True for "online-only" items that are not downloaded (REQ-CLD-03).
     public let onlineOnly: Bool
 
-    public init(path: String, size: Int64, onlineOnly: Bool) {
+    public init(path: String, size: Int64, onlineOnly: Bool, freeableSize: Int64? = nil) {
         self.path = path
         self.size = size
+        self.freeableSize = freeableSize ?? size
         self.onlineOnly = onlineOnly
     }
 }
@@ -46,8 +49,8 @@ public struct CloudFolderReport: Sendable, Equatable, Codable {
     /// Length of the content of online-only files: what the cloud holds and this disk does not.
     public let onlineOnlyBytes: Int64
     public let fileCount: Int
-    /// Estimate of what evicting local copies could reclaim: the local bytes (REQ-CLD-04).
-    /// An upper bound — the OS may refuse individual items.
+    /// Estimate of what evicting local copies could reclaim: the local bytes that no clone or hard
+    /// link shares (REQ-CLD-04). The OS may refuse individual items.
     public let reclaimableBytes: Int64
     public let subfolders: [CloudSubfolderReport]
     /// Downloaded files that could be evicted, largest first, capped (see the analyzer).

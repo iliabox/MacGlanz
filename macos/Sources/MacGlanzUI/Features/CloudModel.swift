@@ -49,7 +49,7 @@ public final class CloudModel {
         let url = URL(filePath: item.path)
         do {
             try evictor.evict(url)
-            events.record(.cloudItemEvicted, ["path": item.path, "size": "\(item.size)"])
+            events.record(.cloudItemEvicted, ["path": item.path, "size": "\(item.freeableSize)"])
             cloudEvictError = nil
         } catch {
             // The OS refused (e.g. file in use): the file stays, the error is shown, others continue.
