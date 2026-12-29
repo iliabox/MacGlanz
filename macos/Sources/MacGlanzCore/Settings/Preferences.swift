@@ -34,6 +34,19 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable, Codable {
     }
 }
 
+/// The language of the running program only; nothing is saved.
+public enum ProcessLanguage {
+    /// Overrides `AppleLanguages` in the in-memory argument domain, which outranks what is saved
+    /// for the app. `.system` puts the system's list there. macOS reads it for the first
+    /// localized string, so call this before that.
+    public static func use(_ language: AppLanguage, defaults: UserDefaults = .standard) {
+        let key = DefaultsPreferencesStore.appleLanguagesKey
+        var arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        arguments[key] = language.code.map { [$0] } ?? defaults.persistentDomain(forName: UserDefaults.globalDomain)?[key]
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+    }
+}
+
 /// The language the app speaks.
 public protocol LanguagePreference: Sendable {
     /// The language picked in Settings; it applies from the next launch.

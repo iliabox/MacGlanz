@@ -60,6 +60,13 @@ public final class ManagedPreferencesStore: PreferencesStore, ManagedSettingsRep
 
     public var language: AppLanguage { managed?.language ?? base.language }
 
+    /// Makes this launch speak the pinned language; without a pin it does nothing. The app calls it
+    /// before its first localized string.
+    public func applyManagedLanguage() {
+        guard let language = managed?.language else { return }
+        ProcessLanguage.use(language)
+    }
+
     public func setLanguage(_ language: AppLanguage) {
         guard !isManaged(.language) else { return }
         base.setLanguage(language)
