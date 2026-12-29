@@ -125,25 +125,38 @@ public enum ImageHashing {
     ) -> [Int] {
         var grid = [Int](repeating: 0, count: columns * rows)
         guard width > 0, height > 0, pixels.count >= width * height * 4 else { return grid }
-        for rowIndex in 0..<rows {
-            for columnIndex in 0..<columns {
-                let xStart = columnIndex * width / columns
-                let xEnd = max(xStart + 1, (columnIndex + 1) * width / columns)
+        // Unchecked access and arithmetic: this loop runs for every pixel of every photo.
+        pixels.withUnsafeBufferPointer { bytes in
+            for rowIndex in 0..<rows {
                 let yStart = rowIndex * height / rows
-                let yEnd = max(yStart + 1, (rowIndex + 1) * height / rows)
-                var sum = 0
-                var count = 0
-                for rowPix in yStart..<min(yEnd, height) {
-                    for colPix in xStart..<min(xEnd, width) {
-                        let offset = (rowPix * width + colPix) * 4
-                        sum += (Int(pixels[offset]) * 299 + Int(pixels[offset + 1]) * 587 + Int(pixels[offset + 2]) * 114) / 1000
-                        count += 1
+                let yEnd = min(max(yStart + 1, (rowIndex + 1) * height / rows), height)
+                for columnIndex in 0..<columns {
+                    let xStart = columnIndex * width / columns
+                    let xEnd = min(max(xStart + 1, (columnIndex + 1) * width / columns), width)
+                    var sum = 0
+                    for row in yStart..<yEnd {
+                        sum &+= lumaSum(bytes, from: (row &* width &+ xStart) &* 4, count: xEnd - xStart)
                     }
+                    let count = (xEnd - xStart) * (yEnd - yStart)
+                    grid[rowIndex * columns + columnIndex] = count > 0 ? sum / count : 0
                 }
-                grid[rowIndex * columns + columnIndex] = count > 0 ? sum / count : 0
             }
         }
         return grid
+    }
+
+    /// The lumas of `count` RGBA pixels from byte `start` added up, each rounded down on its own.
+    private static func lumaSum(_ bytes: UnsafeBufferPointer<UInt8>, from start: Int, count: Int) -> Int {
+        var sum: UInt32 = 0
+        var offset = start
+        for _ in 0..<count {
+            let red = UInt32(bytes[offset]) &* 299
+            let green = UInt32(bytes[offset &+ 1]) &* 587
+            let blue = UInt32(bytes[offset &+ 2]) &* 114
+            sum &+= (red &+ green &+ blue) / 1000
+            offset &+= 4
+        }
+        return Int(sum)
     }
 
     /// 2-D DCT-II of a `size`×`size` grid, returned row-major.
