@@ -571,7 +571,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar o agente"
+            "value" : "Sair do agente"
           }
         },
         "es" : {
@@ -595,7 +595,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi agente"
+            "value" : "Esci dall’agente"
           }
         }
       }

@@ -70,7 +70,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita o MacGlanz em Definições do Sistema → Geral → Itens de início de sessão."
+            "value" : "Permita o MacGlanz em Definições do Sistema → Geral → Início de sessão e extensões."
           }
         },
         "uk" : {
@@ -1470,7 +1470,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar o %@"
+            "value" : "Sair de %@"
           }
         },
         "uk" : {
@@ -1498,7 +1498,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S’exécute tant que MacGlanz est ouvert, et attend si le Mac est sur batterie ou en mode économie d’énergie."
+            "value" : "S’exécute tant que MacGlanz est ouvert, et attend si le Mac est sur batterie ou en mode Économie d’énergie."
           }
         },
         "it" : {
@@ -1510,7 +1510,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "É executada enquanto o MacGlanz está aberto e aguarda se o Mac estiver a usar a bateria ou no modo de poupança de energia."
+            "value" : "É executada enquanto o MacGlanz está aberto e aguarda se o Mac estiver a usar a bateria ou no modo de baixo consumo."
           }
         },
         "uk" : {
@@ -1532,25 +1532,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciona mientras MacGlanz o su ítem de la barra de menús esté abierto, y espera mientras el Mac use la batería o el modo de bajo consumo."
+            "value" : "Funciona mientras MacGlanz o su elemento de la barra de menús estén abiertos, y espera mientras el Mac use la batería o el modo de bajo consumo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonctionne tant que MacGlanz ou son élément de barre des menus est ouvert, et attend tant que le Mac est sur batterie ou en mode économie d’énergie."
+            "value" : "Fonctionne tant que MacGlanz ou son élément de barre des menus est ouvert, et attend tant que le Mac est sur batterie ou en mode Économie d’énergie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funziona finché MacGlanz o la sua voce nella barra dei menu è aperta, e attende finché il Mac è a batteria o in modalità di risparmio energetico."
+            "value" : "Funziona finché MacGlanz o la sua icona nella barra dei menu sono attivi, e attende finché il Mac è a batteria o in modalità Risparmio energetico."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Funciona enquanto o MacGlanz ou o seu item na barra de menus estiver aberto, e espera enquanto o Mac estiver a bateria ou em modo de baixo consumo."
+            "value" : "Funciona enquanto o MacGlanz ou o seu item na barra de menus estiver aberto, e espera enquanto o Mac estiver a usar a bateria ou em modo de baixo consumo."
           }
         },
         "uk" : {
@@ -1612,13 +1612,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El asistente solo recibe tu respuesta mientras el agente de la barra de menús está activo. Activa «Iniciar el agente de la barra de menú al iniciar sesión» en Ajustes."
+            "value" : "El asistente solo recibe tu respuesta mientras el agente de la barra de menús está activo. Activa «Iniciar el agente de la barra de menús al iniciar sesión» en Ajustes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’assistant ne reçoit votre réponse que lorsque l’agent de la barre des menus est actif. Activez « Lancer l’agent de la barre de menu à la connexion » dans les réglages."
+            "value" : "L’assistant ne reçoit votre réponse que lorsque l’agent de la barre des menus est actif. Activez « Lancer l’agent de la barre des menus à la connexion » dans les réglages."
           }
         },
         "it" : {
@@ -1630,7 +1630,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O assistente só recebe a sua resposta enquanto o agente da barra de menus estiver ativo. Ative “Iniciar o agente da barra de menus no início de sessão” nas Definições."
+            "value" : "O assistente só recebe a sua resposta enquanto o agente da barra de menus estiver ativo. Ative «Iniciar o agente da barra de menus no início de sessão» nas Definições."
           }
         },
         "uk" : {
@@ -2842,31 +2842,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld starten bei der Anmeldung"
+            "value" : "Start bei der Anmeldung: %1$lld von %2$lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld se abren al iniciar sesión"
+            "value" : "Al iniciar sesión: %1$lld de %2$lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld sur %2$lld s’ouvrent à la connexion"
+            "value" : "Ouverture à la connexion : %1$lld sur %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld di %2$lld si avviano al login"
+            "value" : "Al login: %1$lld di %2$lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld abrem no início de sessão"
+            "value" : "No início de sessão: %1$lld de %2$lld"
           }
         },
         "uk" : {
@@ -4454,7 +4454,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuidado"
+            "value" : "Cuidados"
           }
         },
         "fr" : {
@@ -5888,7 +5888,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokale Time Machine-Schnappschüsse löschen"
+            "value" : "Lokale Time-Machine-Schnappschüsse löschen"
           }
         },
         "es" : {
@@ -6534,7 +6534,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las limpiezas, de la más reciente a la más antigua. Deshacer devuelve los ítems desde la Papelera."
+            "value" : "Todas las limpiezas, de la más reciente a la más antigua. Deshacer devuelve los elementos desde la Papelera."
           }
         },
         "fr" : {
@@ -6814,13 +6814,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archivos que dejaron apps que ya no están instaladas, encontrados por su bundle ID exacto. No hay nada marcado: revísalos antes de trasladarlos."
+            "value" : "Archivos que dejaron apps que ya no están instaladas, encontrados por su ID de paquete exacto. No hay nada marcado: revísalos antes de trasladarlos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichiers laissés par des apps qui ne sont plus installées, trouvés par leur bundle ID exact. Rien n’est coché : vérifiez avant de déplacer."
+            "value" : "Fichiers laissés par des apps qui ne sont plus installées, trouvés par leur identifiant de bundle exact. Rien n’est coché : vérifiez avant de déplacer."
           }
         },
         "it" : {
@@ -7328,7 +7328,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gibt ihren Platz sofort frei. Backups auf deinem Time Machine-Volume bleiben unberührt."
+            "value" : "Gibt ihren Platz sofort frei. Backups auf deinem Time-Machine-Volume bleiben unberührt."
           }
         },
         "es" : {
@@ -7700,7 +7700,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment va ce Mac : relevés d'état, tâches de maintenance et processus gourmands."
+            "value" : "Comment va ce Mac : relevés d’état, tâches de maintenance et processus gourmands."
           }
         },
         "it" : {
@@ -7848,31 +7848,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "es landet nicht im Papierkorb und kann nicht widerrufen werden."
+            "value" : "ohne Papierkorb und ohne Widerrufen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "no pasa por la Papelera y no se puede deshacer."
+            "value" : "sin pasar por la Papelera y sin poder deshacerlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "il ne passe pas par la Corbeille et ne peut pas être annulé."
+            "value" : "sans passer par la Corbeille et sans annulation possible."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "non passa dal Cestino e non può essere annullato."
+            "value" : "senza passare dal Cestino e senza possibilità di annullare."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "não passa pelo Lixo e não pode ser desfeito."
+            "value" : "sem passar pelo Lixo e sem poder desfazer."
           }
         },
         "uk" : {
@@ -7974,7 +7974,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ítems: %lld"
+            "value" : "Elementos: %lld"
           }
         },
         "fr" : {
@@ -8032,7 +8032,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lixo do sistema"
+            "value" : "Ficheiros inúteis"
           }
         },
         "uk" : {
@@ -8752,7 +8752,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Itens de início de sessão"
+            "value" : "Início de sessão"
           }
         },
         "uk" : {
@@ -8808,7 +8808,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Browserdaten werden gesucht…"
+            "value" : "Browserdaten werden gesucht …"
           }
         },
         "es" : {
@@ -8992,7 +8992,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS tem pouca memória. Encerrar apps que não está a usar ajuda, tal como reiniciar o Mac."
+            "value" : "O macOS tem pouca memória. Sair das apps que não está a usar ajuda, tal como reiniciar o Mac."
           }
         },
         "uk" : {
@@ -9232,7 +9232,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pressão de memória é crítica. Encerre apps que não está a usar ou reinicie o Mac."
+            "value" : "A pressão de memória é crítica. Saia das apps que não está a usar ou reinicie o Mac."
           }
         },
         "uk" : {
@@ -9272,7 +9272,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pressão de memória é alta. Encerrar apps que não está a usar ajuda."
+            "value" : "A pressão de memória é alta. Sair das apps que não está a usar ajuda."
           }
         },
         "uk" : {
@@ -9694,7 +9694,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Trasladar %lld ítems a la Papelera?"
+            "value" : "¿Trasladar %lld elementos a la Papelera?"
           }
         },
         "fr" : {
@@ -9768,7 +9768,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Fotos in den Papierkorb verschieben?"
+            "value" : "%lld Fotos in den Papierkorb legen?"
           }
         },
         "es" : {
@@ -9860,7 +9860,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ placés dans la Corbeille. Vous pouvez annuler dans Historique."
+            "value" : "%@ placés dans la Corbeille. Vous pouvez annuler dans l’Historique."
           }
         },
         "it" : {
@@ -9894,7 +9894,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Movido a la Papelera: %@"
+            "value" : "Trasladado a la Papelera: %@"
           }
         },
         "fr" : {
@@ -10008,13 +10008,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In den Papierkorb legen …"
+            "value" : "Wird in den Papierkorb gelegt …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moviendo a la Papelera…"
+            "value" : "Trasladando a la Papelera…"
           }
         },
         "fr" : {
@@ -10306,7 +10306,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna attività"
+            "value" : "Ancora nessuna attività"
           }
         },
         "pt-PT" : {
@@ -11066,13 +11066,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non riportato da questo disco"
+            "value" : "Non comunicato da questo disco"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não reportado por este disco"
+            "value" : "Não indicado por este disco"
           }
         },
         "uk" : {
@@ -11254,25 +11254,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay exclusiones. Usa Añadir a la lista de exclusiones en un archivo para dejarlo fuera de los análisis."
+            "value" : "No hay exclusiones. Usa «Añadir a la lista de exclusiones» en un archivo para dejarlo fuera de los análisis."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune exclusion. Utilisez Ajouter à la liste d’exclusions sur un fichier pour le garder hors des analyses."
+            "value" : "Aucune exclusion. Utilisez « Ajouter à la liste d’exclusions » sur un fichier pour le garder hors des analyses."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna esclusione. Usa Aggiungi all’elenco delle esclusioni su un file per tenerlo fuori dalle scansioni."
+            "value" : "Nessuna esclusione. Usa «Aggiungi all’elenco delle esclusioni» su un file per tenerlo fuori dalle scansioni."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não há exclusões. Use Adicionar à lista de exclusões num ficheiro para o manter fora das análises."
+            "value" : "Não há exclusões. Use «Adicionar à lista de exclusões» num ficheiro para o manter fora das análises."
           }
         },
         "uk" : {
@@ -11580,7 +11580,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seuls les éléments des règles sûres, jusqu’à 10 Go par exécution, vont à la Corbeille. Vous pouvez annuler dans Historique."
+            "value" : "Seuls les éléments des règles sûres, jusqu’à 10 Go par exécution, vont à la Corbeille. Vous pouvez annuler dans l’Historique."
           }
         },
         "it" : {
@@ -11912,7 +11912,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outro lixo"
+            "value" : "Outros ficheiros inúteis"
           }
         },
         "uk" : {
@@ -12346,13 +12346,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi"
+            "value" : "Esci"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar"
+            "value" : "Sair"
           }
         },
         "uk" : {
@@ -12386,13 +12386,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudere «%@»?"
+            "value" : "Uscire da «%@»?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar «%@»?"
+            "value" : "Sair de «%@»?"
           }
         },
         "uk" : {
@@ -12426,13 +12426,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiudi app"
+            "value" : "Esci dall’app"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar app"
+            "value" : "Sair da app"
           }
         },
         "uk" : {
@@ -12472,7 +12472,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar o MacGlanz"
+            "value" : "Sair do MacGlanz"
           }
         },
         "uk" : {
@@ -12512,7 +12512,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerre a app antes de a desinstalar."
+            "value" : "Saia da app antes de a desinstalar."
           }
         },
         "uk" : {
@@ -12552,7 +12552,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerre primeiro o navegador: os ficheiros estão em uso enquanto está aberto."
+            "value" : "Saia primeiro do navegador: os ficheiros estão em uso enquanto está aberto."
           }
         },
         "uk" : {
@@ -12608,7 +12608,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installierte Apps werden gelesen…"
+            "value" : "Installierte Apps werden gelesen …"
           }
         },
         "es" : {
@@ -12648,7 +12648,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berechtigungen werden gelesen…"
+            "value" : "Berechtigungen werden gelesen …"
           }
         },
         "es" : {
@@ -13576,7 +13576,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cachés de Safari, Chrome y Firefox. Desactivado por defecto."
+            "value" : "Cachés de Safari, Chrome y Firefox. Desactivado por omisión."
           }
         },
         "fr" : {
@@ -14262,7 +14262,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voyez ce qui prend de l'espace : une carte de votre disque, les gros fichiers et les doublons."
+            "value" : "Voyez ce qui prend de l’espace : une carte de votre disque, les gros fichiers et les doublons."
           }
         },
         "it" : {
@@ -14536,7 +14536,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los ítems seleccionados se trasladarán a la Papelera. Puedes restaurarlos desde el Historial."
+            "value" : "Los elementos seleccionados se trasladarán a la Papelera. Puedes restaurarlos desde el Historial."
           }
         },
         "fr" : {
@@ -15234,7 +15234,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A análise inteligente encontra lixo do sistema, ficheiros grandes e apps que não usa. Nada é removido sem a sua confirmação."
+            "value" : "A análise inteligente encontra ficheiros inúteis do sistema, ficheiros grandes e apps que não usa. Nada é removido sem a sua confirmação."
           }
         },
         "uk" : {
@@ -15696,13 +15696,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar el agente de la barra de menú al iniciar sesión"
+            "value" : "Iniciar el agente de la barra de menús al iniciar sesión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancer l’agent de la barre de menu à la connexion"
+            "value" : "Lancer l’agent de la barre des menus à la connexion"
           }
         },
         "it" : {
@@ -16195,7 +16195,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lixo do sistema"
+            "value" : "Ficheiros inúteis do sistema"
           }
         },
         "uk" : {
@@ -16435,7 +16435,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A app encerra da forma habitual e pode pedir-lhe que guarde o trabalho primeiro."
+            "value" : "A app fecha-se da forma habitual e pode pedir-lhe que guarde o trabalho primeiro."
           }
         },
         "uk" : {
@@ -16497,7 +16497,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La comprobación encontró problemas. Primera ayuda de Utilidad de Discos puede repararlos."
+            "value" : "La comprobación encontró problemas. Primera Ayuda de Utilidad de Discos puede repararlos."
           }
         },
         "fr" : {
@@ -16577,7 +16577,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La copia conservada de cada grupo permanece. Puedes recuperar las fotos movidas con Deshacer o desde el Historial."
+            "value" : "La copia conservada de cada grupo permanece. Puedes recuperar las fotos trasladadas con Deshacer o desde el Historial."
           }
         },
         "fr" : {
@@ -16629,7 +16629,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ultima esecuzione ha recuperato una scansione persa mentre il Mac era in stop."
+            "value" : "L’ultima esecuzione ha recuperato una scansione persa mentre il Mac era in stop."
           }
         },
         "pt-PT" : {
@@ -16675,7 +16675,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O disco de arranque está quase cheio. O Lixo do sistema, o Mapa de espaço e os Duplicados podem ajudar a libertar espaço."
+            "value" : "O disco de arranque está quase cheio. Os Ficheiros inúteis do sistema, o Mapa de espaço e os Duplicados podem ajudar a libertar espaço."
           }
         },
         "uk" : {
@@ -16817,7 +16817,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liberarán %@. Se conserva una copia de cada archivo. Puedes recuperarlos con Deshacer o desde el Historial."
+            "value" : "Se liberarán %@. Se conserva una copia de cada archivo. Puedes recuperarlos con Deshacer o desde el Historial."
           }
         },
         "fr" : {
@@ -16829,13 +16829,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libereranno %@. Resta una copia di ogni file. Puoi ripristinarli con Annulla o dalla Cronologia."
+            "value" : "Verranno liberati %@. Resta una copia di ogni file. Puoi ripristinarli con Annulla o dalla Cronologia."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libertam %@. Fica uma cópia de cada ficheiro. Pode repô-los com Desfazer ou a partir do Histórico."
+            "value" : "Isto liberta %@. Fica uma cópia de cada ficheiro. Pode repô-los com Desfazer ou a partir do Histórico."
           }
         },
         "uk" : {
@@ -16897,7 +16897,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liberarán %@. Puedes recuperarlos con Deshacer o desde el Historial."
+            "value" : "Se liberarán %@. Puedes recuperarlos con Deshacer o desde el Historial."
           }
         },
         "fr" : {
@@ -16909,13 +16909,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libereranno %@. Puoi ripristinarli con Annulla o dalla Cronologia."
+            "value" : "Verranno liberati %@. Puoi ripristinarli con Annulla o dalla Cronologia."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Libertam %@. Pode repô-los com Desfazer ou a partir do Histórico."
+            "value" : "Isto liberta %@. Pode repô-los com Desfazer ou a partir do Histórico."
           }
         },
         "uk" : {
@@ -17051,7 +17051,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokale Time Machine-Schnappschüsse"
+            "value" : "Lokale Time-Machine-Schnappschüsse"
           }
         },
         "es" : {
@@ -17915,7 +17915,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que está a usar o processador e a memória agora. Só as apps normais podem ser encerradas, da forma habitual."
+            "value" : "O que está a usar o processador e a memória agora. Só pode sair das apps normais, da forma habitual."
           }
         },
         "uk" : {
@@ -18097,7 +18097,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Restaurar %lld ítems de la Papelera?"
+            "value" : "¿Restaurar %lld elementos de la Papelera?"
           }
         },
         "fr" : {
@@ -18251,31 +18251,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichts wurde bewegt: Deine Liste ignorierter Objekte ist beschädigt und kann etwas enthalten, das du behalten möchtest."
+            "value" : "Nichts wurde bewegt: Deine Ausnahmeliste ist beschädigt und kann etwas enthalten, das du behalten möchtest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se ha movido nada: tu lista de elementos ignorados está dañada y puede incluir algo que quieres conservar."
+            "value" : "No se ha movido nada: tu lista de exclusiones está dañada y puede incluir algo que quieres conservar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’a été déplacé : votre liste d’éléments ignorés est endommagée et peut contenir un élément que vous voulez garder."
+            "value" : "Rien n’a été déplacé : votre liste d’exclusions est endommagée et peut contenir un élément que vous voulez garder."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato spostato nulla: l’elenco degli elementi ignorati è danneggiato e potrebbe contenere qualcosa che vuoi conservare."
+            "value" : "Non è stato spostato nulla: l’elenco delle esclusioni è danneggiato e potrebbe contenere qualcosa che vuoi conservare."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada foi movido: a sua lista de itens ignorados está danificada e pode incluir algo que quer manter."
+            "value" : "Nada foi movido: a sua lista de exclusões está danificada e pode incluir algo que quer manter."
           }
         },
         "uk" : {
@@ -18349,7 +18349,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignoré — modifié depuis l'analyse"
+            "value" : "Ignoré — modifié depuis l’analyse"
           }
         },
         "de" : {
@@ -18389,7 +18389,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "le fichier a un autre nom, et l'écraser abîmerait celui-ci"
+            "value" : "le fichier a un autre nom, et l’écraser abîmerait celui-ci"
           }
         },
         "de" : {
@@ -18429,7 +18429,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "le fichier est bien plus grand que l'espace qu'il occupe, il ne peut donc pas être écrasé en toute sécurité"
+            "value" : "le fichier est bien plus grand que l’espace qu’il occupe, il ne peut donc pas être écrasé en toute sécurité"
           }
         },
         "de" : {
@@ -19133,7 +19133,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voyez ce qui prend de l'espace : une carte de vos dossiers, les gros fichiers et les doublons."
+            "value" : "Voyez ce qui prend de l’espace : une carte de vos dossiers, les gros fichiers et les doublons."
           }
         },
         "it" : {
@@ -19173,7 +19173,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacGlanz compare le contenu des fichiers à partir de 1 Mo dans les dossiers que vous choisissez. Rien n'est modifié."
+            "value" : "MacGlanz compare le contenu des fichiers à partir de 1 Mo dans les dossiers que vous choisissez. Rien n’est modifié."
           }
         },
         "it" : {
@@ -19253,13 +19253,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indique la place occupée par les dossiers cloud situés dans les dossiers choisis. Rien n'est modifié."
+            "value" : "Indique la place occupée par les dossiers cloud situés dans les dossiers choisis. Rien n’est modifié."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra quanto occupano le cartelle cloud all'interno delle cartelle scelte. Non viene modificato nulla."
+            "value" : "Mostra quanto occupano le cartelle cloud all’interno delle cartelle scelte. Non viene modificato nulla."
           }
         },
         "pt-PT" : {
