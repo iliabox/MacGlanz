@@ -27,7 +27,8 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
 
     /// `minSize` is the default smallest file checked; empty files are never duplicates.
     public init(
-        fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading, hasher: any Hashing, roots: [URL], excluding: [URL] = [],
+        fileSystem: any FileAttributesReading & DirectoryListing & FileIdentityReading, hasher: any Hashing,
+        roots: [URL], excluding: [URL] = [],
         ignore: any IgnoreListProviding, homeDirectory: URL,
         minSize: Int64 = 1, clock: any Clock = SystemClock()
     ) {

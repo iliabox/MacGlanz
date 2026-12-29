@@ -34,7 +34,8 @@ public struct OrphanFinder: OrphanFinding {
     private let homeDirectory: URL
 
     public init(
-        fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading, diskIndex: any DiskIndexing, installed: any InstalledAppChecking,
+        fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading, diskIndex: any DiskIndexing,
+        installed: any InstalledAppChecking,
         homeDirectory: URL
     ) {
         self.fileSystem = fileSystem

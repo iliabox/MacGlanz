@@ -14,7 +14,8 @@ public struct AppIndex: AppIndexing {
     private let roots: [URL]
 
     public init(
-        fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading, metadata: any BundleMetadataReading, diskIndex: any DiskIndexing, roots: [URL]
+        fileSystem: any FileAttributesReading & DirectoryListing & FileDataReading, metadata: any BundleMetadataReading,
+        diskIndex: any DiskIndexing, roots: [URL]
     ) {
         self.fileSystem = fileSystem
         self.metadata = metadata

@@ -44,7 +44,10 @@ public struct BrowserDataLocator: BrowserDataLocating {
     private let installed: any InstalledAppChecking
     private let homeDirectory: URL
 
-    public init(fileSystem: any FileAttributesReading & DirectoryListing, diskIndex: any DiskIndexing, installed: any InstalledAppChecking, homeDirectory: URL) {
+    public init(
+        fileSystem: any FileAttributesReading & DirectoryListing, diskIndex: any DiskIndexing,
+        installed: any InstalledAppChecking, homeDirectory: URL
+    ) {
         self.fileSystem = fileSystem
         self.diskIndex = diskIndex
         self.installed = installed
