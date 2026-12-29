@@ -184,12 +184,13 @@ public struct ChangesSummary: Sendable, Equatable {
     /// Groups every change of `diff` under the top-level folder of its path (relative to `home`).
     public static func summarize(_ diff: DiskDiff, home: URL) -> ChangesSummary {
         var groups: [String: (delta: Int64, changes: [DiskDiff.Change])] = [:]
+        // Once: standardizing a path asks the disk.
+        let homePath = PathMath.path(of: home)
         func add(_ path: String, _ delta: Int64) {
-            let folder = topLevelFolder(of: path, home: home)
-            var group = groups[folder] ?? (delta: 0, changes: [])
-            group.delta += delta
-            group.changes.append(DiskDiff.Change(path: path, delta: delta))
-            groups[folder] = group
+            let folder = topLevelFolder(of: path, homePath: homePath)
+            // In place: a copy taken out of the dictionary would copy the whole array for every change.
+            groups[folder, default: (delta: 0, changes: [])].delta += delta
+            groups[folder, default: (delta: 0, changes: [])].changes.append(DiskDiff.Change(path: path, delta: delta))
         }
         for entry in diff.added { add(entry.path, entry.size) }
         for entry in diff.removed { add(entry.path, -entry.size) }
@@ -204,8 +205,7 @@ public struct ChangesSummary: Sendable, Equatable {
     }
 
     /// "Downloads" for "<home>/Downloads/movie.mkv"; the full path outside the home folder.
-    static func topLevelFolder(of path: String, home: URL) -> String {
-        let homePath = PathMath.path(of: home)
+    static func topLevelFolder(of path: String, homePath: String) -> String {
         guard path != homePath, PathMath.isSameOrDescendant(path, of: homePath) else { return path }
         var rest = String(path.dropFirst(homePath.count))
         if rest.hasPrefix("/") { rest.removeFirst() }

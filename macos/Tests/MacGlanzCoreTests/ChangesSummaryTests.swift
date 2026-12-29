@@ -41,4 +41,15 @@ final class ChangesSummaryTests: XCTestCase {
         XCTAssertEqual(summary.totalDelta, 0)
         XCTAssertEqual(summary.folders, [])
     }
+
+    /// Two snapshots can differ by tens of thousands of files. Copying a folder's list for every
+    /// change took seconds for these; the bound is many times what it takes now.
+    func testGroupingTensOfThousandsOfChangesIsQuick() {
+        let added = (0..<50_000).map { PathSize(path: "/Users/test/Downloads/file-\($0)", size: 1) }
+        let diff = DiskDiff(added: added, removed: [], grown: [], shrunken: [])
+
+        let took = ContinuousClock().measure { _ = ChangesSummary.summarize(diff, home: home) }
+
+        XCTAssertLessThan(took, .seconds(2))
+    }
 }
