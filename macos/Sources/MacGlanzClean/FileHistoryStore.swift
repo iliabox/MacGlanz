@@ -5,7 +5,8 @@ import Foundation
 import MacGlanzCore
 import Synchronization
 
-/// Clean history as a JSON file in Application Support (SPEC-004 §5). Writes are atomic.
+/// Clean history as a JSON file in Application Support (SPEC-004 §5). Writes are atomic. An
+/// operation is kept as long as the activity log keeps its events.
 public final class FileHistoryStore: HistoryStore {
     private struct Contents: Codable {
         var version = 1
@@ -29,7 +30,11 @@ public final class FileHistoryStore: HistoryStore {
     }
 
     public func record(_ operation: CleanOperation) throws {
-        try change { $0.append(operation) }
+        let cutoff = operation.finishedAt.addingTimeInterval(-FileAuditLog.retention)
+        try change { operations in
+            operations.removeAll { $0.finishedAt < cutoff }
+            operations.append(operation)
+        }
     }
 
     public func operations() throws -> [CleanOperation] {

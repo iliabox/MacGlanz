@@ -32,6 +32,24 @@ final class FileHistoryStoreTests: XCTestCase {
         XCTAssertEqual(try reopened.operation(id: operation.id), operation)
     }
 
+    func testRecordingDropsOperationsOlderThanTheRetention() throws {
+        let history = FileHistoryStore(fileURL: fileURL, store: MockFileStore())
+        let day: TimeInterval = 86_400
+        func operation(onDay number: Double) -> CleanOperation {
+            let time = Date(timeIntervalSince1970: number * day)
+            return CleanOperation(startedAt: time, finishedAt: time, dryRun: false, results: [])
+        }
+        let old = operation(onDay: 0)
+        let kept = operation(onDay: 2)
+        let new = operation(onDay: 91)
+
+        try history.record(old)
+        try history.record(kept)
+        try history.record(new)
+
+        XCTAssertEqual(try history.operations().map(\.id), [kept.id, new.id])
+    }
+
     func testMarkUndoneIsSavedAndReadBack() throws {
         let store = MockFileStore()
         let operation = CleanOperation(

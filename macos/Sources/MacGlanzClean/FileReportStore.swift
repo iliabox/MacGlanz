@@ -6,7 +6,8 @@ import MacGlanzCore
 import Synchronization
 
 /// Scan reports as one JSON file per report in Application Support (SPEC-011 §10: stored report
-/// ids for `clean --report <id>`). Local only; reads tolerate a missing folder (empty).
+/// ids for `clean --report <id>`). Local only; reads tolerate a missing folder (empty). A report is
+/// kept as long as the activity log keeps its events.
 public final class FileReportStore: ReportStore {
     private let folderURL: URL
     private let store: any FileSystemProviding & FileWriting
@@ -30,6 +31,10 @@ public final class FileReportStore: ReportStore {
             let id = UUID()
             let file = folderURL.appending(component: "\(id.uuidString).json", directoryHint: .notDirectory)
             try store.write(CLIJSONLike.encode(report), to: file)
+            let cutoff = report.finishedAt.addingTimeInterval(-FileAuditLog.retention)
+            for stored in loadAll() where stored.report.finishedAt < cutoff {
+                try? store.removeItem(at: stored.file)
+            }
             return id
         }
     }
@@ -43,17 +48,19 @@ public final class FileReportStore: ReportStore {
     }
 
     public func reports() throws -> [ScanReport] {
-        lock.withLock { _ in
-            guard let entries = try? store.contentsOfDirectory(at: folderURL) else { return [] }
-            return entries
-                .compactMap { entry -> ScanReport? in
-                    guard entry.pathExtension == "json",
-                          UUID(uuidString: entry.deletingPathExtension().lastPathComponent) != nil,
-                          let data = try? store.data(contentsOf: entry)
-                    else { return nil }
-                    return try? CLIJSONLike.decode(ScanReport.self, from: data)
-                }
-                .sorted { $0.finishedAt > $1.finishedAt }
+        lock.withLock { _ in loadAll().map(\.report).sorted { $0.finishedAt > $1.finishedAt } }
+    }
+
+    /// Every readable report with its file.
+    private func loadAll() -> [(file: URL, report: ScanReport)] {
+        guard let entries = try? store.contentsOfDirectory(at: folderURL) else { return [] }
+        return entries.compactMap { entry in
+            guard entry.pathExtension == "json",
+                  UUID(uuidString: entry.deletingPathExtension().lastPathComponent) != nil,
+                  let data = try? store.data(contentsOf: entry),
+                  let report = try? CLIJSONLike.decode(ScanReport.self, from: data)
+            else { return nil }
+            return (entry, report)
         }
     }
 }

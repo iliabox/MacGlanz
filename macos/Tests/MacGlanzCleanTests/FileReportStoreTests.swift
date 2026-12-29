@@ -44,6 +44,19 @@ final class FileReportStoreTests: XCTestCase {
         XCTAssertEqual(try store.reports().map(\.module), ["b", "a"])
     }
 
+    func testSavingDropsReportsOlderThanTheRetention() throws {
+        let store = store(MockFileStore())
+        func report(onDay number: Double) -> ScanReport {
+            let time = Date(timeIntervalSince1970: number * 86_400)
+            return ScanReport(module: "day \(Int(number))", items: [], startedAt: time, finishedAt: time)
+        }
+        _ = try store.save(report(onDay: 0))
+        _ = try store.save(report(onDay: 2))
+        _ = try store.save(report(onDay: 91))
+
+        XCTAssertEqual(try store.reports().map(\.module), ["day 91", "day 2"])
+    }
+
     func testFilesOnDiskArePlainJSONWithISO8601Dates() throws {
         let fileStore = MockFileStore()
         let store = store(fileStore)
