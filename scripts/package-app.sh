@@ -120,15 +120,13 @@ if command -v hiutil >/dev/null; then
         (cd "${lproj}" && hiutil -Caf search.helpindex . && hiutil -Caf search.cshelpindex .) 2>/dev/null || true
     done
 fi
+bash ../scripts/add-localizations.sh "${PLIST}"
 # What App Store Connect asks of an upload, on top of the keys above
 if [ "${MAS}" = "1" ]; then
     add MacGlanzEdition string app-store
     add LSApplicationCategoryType string public.app-category.utilities
     add ITSAppUsesNonExemptEncryption bool false
     add NSHumanReadableCopyright string "Copyright © 2026 Ilia Bulychov"
-    add CFBundleDevelopmentRegion string en
-    /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" "${PLIST}"
-    for language in en uk pt-PT es fr de it; do add CFBundleLocalizations: string "${language}"; done
     /usr/libexec/PlistBuddy -c "Add :CFBundleSupportedPlatforms array" "${PLIST}"
     add CFBundleSupportedPlatforms: string MacOSX
     # Which Xcode and SDK built it: Xcode writes these into every bundle it makes, so take them

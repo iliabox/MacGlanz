@@ -105,6 +105,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleHelpBookFolder string MacGlanz.help" "${CONTENTS}/Info.plist" 2>/dev/null
           /usr/libexec/PlistBuddy -c "Add :CFBundleHelpBookName string MacGlanz Help" "${CONTENTS}/Info.plist" 2>/dev/null
 
+          # Without the list of languages macOS shows the app in English only
+          ../scripts/add-localizations.sh "${CONTENTS}/Info.plist"
+
           # The icon in the Dock and Finder
           /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "${CONTENTS}/Info.plist"
           cp AppIcon.icns "${RESOURCES_DIR}/AppIcon.icns"
