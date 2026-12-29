@@ -3,6 +3,7 @@
 
 import SwiftUI
 import XCTest
+import MacGlanzCore
 @testable import MacGlanzUI
 
 @MainActor
@@ -124,6 +125,20 @@ final class AppModelTests: XCTestCase {
         model.largeFiles.requestMoveFilesToTrash()
         XCTAssertEqual(model.pendingConfirmation?.kind, .moveFilesToTrash)
         XCTAssertEqual(model.largeFiles.selectedFilesSize, 500 * .megabyte)
+    }
+
+    /// The row keeps the size of the file; the question adds up what removal frees.
+    func testASharedLargeFileIsShownWholeAndPromisedInPart() {
+        let item = ScanItem(
+            path: URL(filePath: "/Users/test/clone.mov"), size: 1, category: .largeOldFiles, diskSize: .gigabyte
+        )
+        let file = LargeFile(item: item, homeDirectory: URL(filePath: "/Users/test"), oldBefore: .distantPast)
+        let model = makeModel()
+        model.largeFiles.files = [file]
+        model.largeFiles.fileSelection = [file.id]
+
+        XCTAssertEqual(file.size, .gigabyte)
+        XCTAssertEqual(model.largeFiles.selectedFilesSize, 1)
     }
 
     func testFreeSpaceIsCapacityMinusUsed() {

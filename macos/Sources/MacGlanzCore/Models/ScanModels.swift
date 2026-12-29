@@ -30,7 +30,12 @@ public struct FileIdentity: Codable, Sendable, Hashable {
 public struct ScanItem: Identifiable, Codable, Sendable, Hashable {
     public let id: UUID
     public let path: URL
+    /// What removing the item is sure to free; every total, question and history figure adds these.
     public let size: Int64
+    /// What the item takes on disk, when that is more than `size` (clones and hard links).
+    public let diskSize: Int64?
+    /// What the item takes on disk, whether or not removing it frees all of it.
+    public var sizeOnDisk: Int64 { diskSize ?? size }
     public let category: ScanCategory
     public let ruleID: String?
     public let discoveredAt: Date
@@ -54,11 +59,13 @@ public struct ScanItem: Identifiable, Codable, Sendable, Hashable {
         discoveredAt: Date = Date(),
         modifiedAt: Date? = nil,
         skipReason: SkipReason? = nil,
-        fileID: FileIdentity? = nil
+        fileID: FileIdentity? = nil,
+        diskSize: Int64? = nil
     ) {
         self.id = id
         self.path = path
         self.size = size
+        self.diskSize = diskSize.flatMap { $0 > size ? $0 : nil }
         self.category = category
         self.ruleID = ruleID
         self.discoveredAt = discoveredAt
@@ -134,9 +141,22 @@ extension Scanning {
     }
 }
 
+/// What a file or folder takes on disk, and how much of that removing it is sure to free.
+public struct DiskSizes: Sendable, Equatable {
+    public let onDisk: Int64
+    public let freeable: Int64
+
+    public init(onDisk: Int64, freeable: Int64? = nil) {
+        self.onDisk = onDisk
+        self.freeable = min(onDisk, max(0, freeable ?? onDisk))
+    }
+}
+
 /// Size of a file or a whole folder on disk (SPEC-003 §5).
 public protocol DiskIndexing: Sendable {
     func size(of path: URL) -> Int64
+    /// Both figures from one walk, for whatever offers to remove the item.
+    func sizes(of path: URL) -> DiskSizes
     /// The size right now, and whether it is the whole size: `complete` is false when the walk hit
     /// its depth limit or could not read a folder, so `bytes` may be too small (SPEC-022 REQ-SEC-06).
     func measure(of path: URL) -> (bytes: Int64, complete: Bool)
@@ -148,6 +168,8 @@ public protocol DiskIndexing: Sendable {
 }
 
 extension DiskIndexing {
+    /// Knows of nothing shared.
+    public func sizes(of path: URL) -> DiskSizes { DiskSizes(onDisk: size(of: path)) }
     public func measure(of path: URL) -> (bytes: Int64, complete: Bool) { (size(of: path), true) }
     public func newestChange(of path: URL) -> Date? { nil }
 

@@ -3,6 +3,7 @@
 
 import Darwin
 import MacGlanzCore
+import MacGlanzScan
 import MacGlanzSystem
 import XCTest
 
@@ -92,6 +93,25 @@ final class CloneAttributesOnDiskTests: XCTestCase {
         try FileManager.default.linkItem(at: original, to: root.appending(component: "link"))
 
         XCTAssertEqual(fileSystem.freeableLimit(of: original), 0)
+    }
+
+    /// A listing gives the two keys that say whether a file needs asking about.
+    func testAttributesAndFolderSizesLeaveOutWhatIsShared() throws {
+        let plain = try file("plain")
+        let original = try file("original")
+        _ = try clone(original, "copy")
+        let linked = try file("linked")
+        try FileManager.default.linkItem(at: linked, to: root.appending(component: "link"))
+
+        let listed = try fileSystem.contentsOfDirectory(at: root)
+        let freeable = try Dictionary(uniqueKeysWithValues: listed.map {
+            ($0.lastPathComponent, try fileSystem.attributes(of: $0).freeable)
+        })
+        let sizes = DiskIndex(fileSystem: fileSystem).sizes(of: root)
+
+        let size = try fileSystem.attributes(of: plain).size
+        XCTAssertEqual(freeable, ["plain": size, "original": 0, "copy": 0, "linked": 0, "link": 0])
+        XCTAssertEqual(sizes, DiskSizes(onDisk: size * 5, freeable: size))
     }
 
     func testAMissingFileOrAFolderGivesNoIdentity() {

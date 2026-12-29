@@ -56,6 +56,19 @@ final class SimilarPhotoFinderTests: XCTestCase {
         return PixelBuffer(pixels: pixels, width: width, height: height)
     }
 
+    func testAClonedPhotoSaysWhatRemovalFrees() async {
+        let store = MockFileStore()
+        store.addFile("/Users/test/Pictures/a.jpg", size: 1000)
+        store.addFile("/Users/test/Pictures/b.jpg", size: 1000)
+        store.setFreeableLimit("/Users/test/Pictures/b.jpg", 0)
+        let pixels = FakePixels(["/Users/test/Pictures/a.jpg": scene(), "/Users/test/Pictures/b.jpg": scene()])
+
+        let result = await finder(store, pixels).find(roots: [URL(filePath: "/Users/test/Pictures")], minSize: 0)
+
+        XCTAssertEqual(result.groups.first?.photos.map(\.size), [1000, 1000])
+        XCTAssertEqual(result.groups.first?.photos.map(\.freeableSize), [1000, 0])
+    }
+
     private func finder(_ store: MockFileStore, _ pixels: FakePixels, flags: FakeFlags = FakeFlags()) -> SimilarPhotoFinder {
         SimilarPhotoFinder(
             fileSystem: store, pixels: pixels, flags: flags, ignore: IgnoreList(), homeDirectory: home

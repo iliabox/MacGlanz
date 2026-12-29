@@ -179,3 +179,17 @@ struct SymbolTile: View {
             .accessibilityHidden(true)
     }
 }
+
+/// Under a row whose removal frees less than the row's size: clones and hard links keep the rest.
+struct SharedSpaceNote: View {
+    let size: Int64
+    let freeable: Int64
+
+    var body: some View {
+        if freeable < size {
+            Text(loc("Shares disk space: removing it is sure to free only \(freeable.byteString)."))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+}

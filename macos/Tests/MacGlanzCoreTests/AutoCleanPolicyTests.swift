@@ -117,6 +117,18 @@ final class AutoCleanPolicyTests: XCTestCase {
         XCTAssertTrue(selection.reachedCap)
     }
 
+    /// Without a fresh measurement the cap counts what an item takes, not only what it frees.
+    func testTheCapCountsSharedSpaceToo() throws {
+        let shared = ScanItem(
+            path: URL(filePath: "/Users/test/Library/Developer/Xcode/DerivedData/A"), size: 0, category: .systemJunk,
+            ruleID: "xcode.derived-data", fileID: FileIdentity(device: 1, inode: 1), diskSize: 20 * Self.gigabyte
+        )
+
+        let selection = AutoCleanPolicy(capBytes: 10 * Self.gigabyte).select([shared], rules: try rules())
+
+        XCTAssertEqual(selection.overCap, [shared])
+    }
+
     func testIncompleteSizeIsNotAutoCleaned() throws {
         let unknown = item("/Users/test/Library/Developer/Xcode/DerivedData/A", 1, rule: "xcode.derived-data")
         let known = item("/Users/test/Library/Developer/Xcode/DerivedData/B", 1, rule: "xcode.derived-data")

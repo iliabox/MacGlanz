@@ -189,6 +189,7 @@ private struct SimilarPhotoRow: View {
                 Text("\(photo.width)×\(photo.height) · \(photo.size.byteString)\(live)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                SharedSpaceNote(size: photo.size, freeable: photo.freeableSize)
             }
             if similarPhotos.isSimilarPhotoKept(photo) {
                 Spacer(minLength: 8)
@@ -227,11 +228,7 @@ private struct DuplicateRow: View {
                 Text(paths.displayPath(path))
                     .lineLimit(1)
                     .truncationMode(.middle)
-                if group.freeableBytes(of: path) < group.size {
-                    Text(loc("Shares disk space: removing it is sure to free only \(group.freeableBytes(of: path).byteString)."))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+                SharedSpaceNote(size: group.size, freeable: group.freeableBytes(of: path))
             }
             Spacer(minLength: 8)
             if isKept {

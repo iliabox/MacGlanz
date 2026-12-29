@@ -122,7 +122,8 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
         return .photo(SimilarPhoto(
             path: candidate.path, size: candidate.size, width: buffer.width, height: buffer.height,
             hash: String(hash, radix: 16), iCloudPlaceholder: false,
-            livePhotoCompanion: candidate.hasMovie ? livePhotoCompanion(of: candidate.url) : nil
+            livePhotoCompanion: candidate.hasMovie ? livePhotoCompanion(of: candidate.url) : nil,
+            freeableSize: candidate.freeable
         ))
     }
 
@@ -137,6 +138,7 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
         /// `PathMath.path(of:)`, taken from the walk, which does not ask the disk for it.
         let path: String
         let size: Int64
+        let freeable: Int64
         /// The folder lists a `.mov` of the same name, so asking for the companion is worth it.
         let hasMovie: Bool
     }
@@ -172,7 +174,10 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
                 let path = location.entry(entry).path
                 guard !walk.ignore.isIgnored(standardizedPath: path) else { return [] }
                 let movie = "\(entry.deletingPathExtension().lastPathComponent).\(Self.livePhotoCompanionExtension)"
-                return [Candidate(url: entry, path: path, size: attributes.size, hasMovie: movies.contains(movie.lowercased()))]
+                return [Candidate(
+                    url: entry, path: path, size: attributes.size, freeable: attributes.freeable,
+                    hasMovie: movies.contains(movie.lowercased())
+                )]
             case .directory:
                 return collect(location.entry(entry), depth: depth + 1, walk: walk)
             case .symbolicLink, .other:

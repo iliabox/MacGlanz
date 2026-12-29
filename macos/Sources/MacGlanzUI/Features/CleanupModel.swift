@@ -8,7 +8,10 @@ import Observation
 public struct JunkReviewItem: Identifiable, Equatable, Sendable {
     public let id: ScanItem.ID
     public let displayPath: String
+    /// What the item takes on disk.
     public let size: Int64
+    /// What removing it is sure to free, which the totals add up.
+    public let freeable: Int64
     public let ruleID: String?
     public let ruleSummary: String?
     public fileprivate(set) var isIncluded: Bool
@@ -89,12 +92,13 @@ public final class CleanupModel: ItemListingFeature {
         let rows = junkItems
             .filter { $0.ruleID.map(category.ruleIDs.contains) ?? false }
             // The path is asked for only between files of one size: it is slow to read.
-            .sorted { $0.size != $1.size ? $0.size > $1.size : $0.path.path() < $1.path.path() }
+            .sorted { $0.sizeOnDisk != $1.sizeOnDisk ? $0.sizeOnDisk > $1.sizeOnDisk : $0.path.path() < $1.path.path() }
             .map { item in
                 JunkReviewItem(
                     id: item.id,
                     displayPath: displayPath(of: item.path),
-                    size: item.size,
+                    size: item.sizeOnDisk,
+                    freeable: item.size,
                     ruleID: item.ruleID,
                     ruleSummary: item.ruleID.flatMap { summaries[$0] }.map(SystemTexts.ruleSummary),
                     isIncluded: true,

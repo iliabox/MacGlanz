@@ -75,7 +75,7 @@ public final class OrphansModel: ItemListingFeature {
     var orphansToMove: [ScanItem] {
         orphans.flatMap(\.leftovers)
             .filter(isOrphanLeftoverChecked)
-            .map { ScanItem(path: $0.path, size: $0.size, category: .appLeftovers) }
+            .map { ScanItem(path: $0.path, size: $0.freeableSize, category: .appLeftovers, diskSize: $0.size) }
     }
 
     public var orphansToMoveCount: Int { orphansToMove.count }

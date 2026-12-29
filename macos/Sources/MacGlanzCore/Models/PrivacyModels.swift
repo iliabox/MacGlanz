@@ -49,7 +49,10 @@ public struct BrowserDataItem: Sendable, Equatable, Identifiable {
     }
 
     public var id: BrowserDataKind { kind }
+    /// What the files take on disk.
     public var size: Int64 { files.reduce(0) { $0 + $1.size } }
+    /// What removing them is sure to free.
+    public var freeableSize: Int64 { files.reduce(0) { $0 + $1.freeableSize } }
 }
 
 public struct BrowserData: Sendable, Equatable, Identifiable {

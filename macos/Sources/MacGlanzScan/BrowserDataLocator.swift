@@ -100,6 +100,7 @@ public struct BrowserDataLocator: BrowserDataLocating {
               let kind = try? fileSystem.attributes(of: url).kind,
               kind == .file || (kind == .directory && !filesOnly)
         else { return nil }
-        return Leftover(path: url, size: diskIndex.size(of: url))
+        let sizes = diskIndex.sizes(of: url)
+        return Leftover(path: url, size: sizes.onDisk, freeableSize: sizes.freeable)
     }
 }

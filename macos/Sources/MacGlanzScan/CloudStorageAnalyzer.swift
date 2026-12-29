@@ -122,6 +122,7 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
     private func analyzeFolder(_ provider: CloudProvider, folder: URL) -> CloudFolderReport {
         var localBytes: Int64 = 0
         var onlineOnlyBytes: Int64 = 0
+        var reclaimableBytes: Int64 = 0
         var fileCount = 0
         var evictable: [CloudItem] = []
         var subfolders: [String: SubfolderTotals] = [:]
@@ -132,7 +133,10 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
                 onlineOnlyBytes += item.logicalSize
             } else {
                 localBytes += item.size
-                evictable.append(CloudItem(path: PathMath.path(of: item.url), size: item.size, onlineOnly: false))
+                reclaimableBytes += item.freeable
+                evictable.append(CloudItem(
+                    path: PathMath.path(of: item.url), size: item.size, onlineOnly: false, freeableSize: item.freeable
+                ))
             }
             let top = topLevelComponent(of: item.url, under: folder)
             var sub = subfolders[top, default: SubfolderTotals()]
@@ -159,7 +163,7 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
             localBytes: localBytes,
             onlineOnlyBytes: onlineOnlyBytes,
             fileCount: fileCount,
-            reclaimableBytes: localBytes,
+            reclaimableBytes: reclaimableBytes,
             subfolders: subReports,
             evictableItems: capped
         )
@@ -176,6 +180,7 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
     private struct WalkItem {
         let url: URL
         let size: Int64
+        let freeable: Int64
         /// What an online-only file holds; on disk it takes about nothing.
         let logicalSize: Int64
     }
@@ -195,7 +200,9 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
             guard let attributes = try? fileSystem.attributes(of: entry) else { continue }
             switch attributes.kind {
             case .file:
-                visit(WalkItem(url: entry, size: attributes.size, logicalSize: attributes.logicalSize))
+                visit(WalkItem(
+                    url: entry, size: attributes.size, freeable: attributes.freeable, logicalSize: attributes.logicalSize
+                ))
             case .directory:
                 walk(entry, depth: depth + 1, into: visit)
             case .symbolicLink, .other:

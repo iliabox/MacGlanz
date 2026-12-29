@@ -99,9 +99,12 @@ private struct OrphanRow: View {
             )
             .toggleStyle(.checkbox)
             .labelsHidden()
-            Text(paths.displayPath(leftover.path))
-                .lineLimit(1)
-                .truncationMode(.middle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(paths.displayPath(leftover.path))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                SharedSpaceNote(size: leftover.size, freeable: leftover.freeableSize)
+            }
             Spacer(minLength: 8)
             Text(leftover.size.byteString)
                 .monospacedDigit()

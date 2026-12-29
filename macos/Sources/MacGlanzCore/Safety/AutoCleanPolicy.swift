@@ -61,7 +61,8 @@ public struct AutoCleanPolicy: Sendable, Equatable {
                 }
                 size = measured.bytes
             } else {
-                size = item.size
+                // The cap stays on what the item takes, not only on what is sure to be freed.
+                size = item.sizeOnDisk
             }
             if total + size > capBytes {
                 overCap.append(item)

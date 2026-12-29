@@ -119,7 +119,9 @@ public final class MockFileStore: FileStore, @unchecked Sendable {
         if state.withLock({ $0.volumes.contains(path) }) { return FileAttributes(kind: .directory, isVolume: true) }
         switch state.withLock({ $0.nodes[path] }) {
         case let .file(size, modifiedAt): let logicalSize = state.withLock { $0.logicalSizes[path] }
-            return FileAttributes(kind: .file, size: size, modifiedAt: modifiedAt, logicalSize: logicalSize)
+            return FileAttributes(
+                kind: .file, size: size, modifiedAt: modifiedAt, logicalSize: logicalSize, freeable: freeableLimit(of: url)
+            )
         case let .fileData(data): return FileAttributes(kind: .file, size: Int64(data.count))
         case .directory, .unreadableDirectory: return FileAttributes(kind: .directory)
         case .symbolicLink: return FileAttributes(kind: .symbolicLink)

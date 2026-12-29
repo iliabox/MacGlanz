@@ -42,9 +42,11 @@ public struct AppIndex: AppIndexing {
     private func app(at bundle: URL) -> AppInfo {
         let info = metadata.metadata(ofBundleAt: bundle)
         let fallbackName = bundle.deletingPathExtension().lastPathComponent
+        let sizes = diskIndex.sizes(of: bundle)
         return AppInfo(
             bundleID: info?.bundleID ?? "", name: info?.name.flatMap { $0.isEmpty ? nil : $0 } ?? fallbackName,
-            path: bundle, version: info?.version ?? "", size: diskIndex.size(of: bundle), lastUsed: info?.lastUsed
+            path: bundle, version: info?.version ?? "", size: sizes.onDisk, lastUsed: info?.lastUsed,
+            freeableSize: sizes.freeable
         )
     }
 }

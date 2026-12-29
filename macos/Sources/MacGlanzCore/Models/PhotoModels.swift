@@ -6,7 +6,10 @@ import Foundation
 /// One photo found by the similar-photos finder (SPEC-017 §4).
 public struct SimilarPhoto: Sendable, Equatable, Codable {
     public let path: String
+    /// What the file takes on disk.
     public let size: Int64
+    /// What removing it is sure to free: less for a clone or a file with other hard links.
+    public let freeableSize: Int64
     public let width: Int
     public let height: Int
     /// The perceptual hash (dHash by default, pHash when opted in).
@@ -18,8 +21,9 @@ public struct SimilarPhoto: Sendable, Equatable, Codable {
 
     public init(
         path: String, size: Int64, width: Int, height: Int, hash: String,
-        iCloudPlaceholder: Bool, livePhotoCompanion: String? = nil
+        iCloudPlaceholder: Bool, livePhotoCompanion: String? = nil, freeableSize: Int64? = nil
     ) {
+        self.freeableSize = freeableSize ?? size
         self.path = path
         self.size = size
         self.width = width

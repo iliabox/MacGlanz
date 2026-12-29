@@ -47,6 +47,21 @@ final class CloudStorageTests: XCTestCase {
         XCTAssertTrue(report.unreadable.isEmpty)
     }
 
+    func testEvictionPromisesOnlyWhatIsNotShared() async throws {
+        let store = MockFileStore()
+        let icloud = "/Users/test/Library/Mobile Documents/com~apple~CloudDocs"
+        store.addFile("\(icloud)/doc.pdf", size: 1_000)
+        store.addFile("\(icloud)/clone.pdf", size: 2_000)
+        store.setFreeableLimit("\(icloud)/clone.pdf", 100)
+
+        let report = await analyze(store, flags: FakeFlags())
+        let folder = try XCTUnwrap(report.folders.first)
+
+        XCTAssertEqual(folder.localBytes, 3_000)
+        XCTAssertEqual(folder.reclaimableBytes, 1_100)
+        XCTAssertEqual(folder.evictableItems.map(\.freeableSize), [100, 1_000])
+    }
+
     func testOnlineOnlyFilesCountTheirContentNotTheEmptyPlaceOnDisk() async throws {
         let store = MockFileStore()
         let icloud = "/Users/test/Library/Mobile Documents/com~apple~CloudDocs"

@@ -74,19 +74,26 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
         let isProtected = { walk.checker.isProtected(location) }
         switch attributes.kind {
         case .file:
-            return Found(node: SpaceNode(path: path, size: attributes.size, kind: .file, isProtected: isProtected()))
+            return Found(node: SpaceNode(
+                path: path, size: attributes.size, kind: .file, isProtected: isProtected(), freeableSize: attributes.freeable
+            ))
         case .directory where LargeOldFilesScanner.isPackage(path):
             let inside = children(of: location, depth: depth, walk: walk)
             let size = inside.nodes.reduce(0) { $0 + $1.size }
-            return Found(
-                node: SpaceNode(path: path, size: size, kind: .package, isProtected: isProtected()), warnings: inside.warnings
+            let package = SpaceNode(
+                path: path, size: size, kind: .package, isProtected: isProtected(),
+                freeableSize: inside.nodes.reduce(0) { $0 + $1.freeableSize }
             )
+            return Found(node: package, warnings: inside.warnings)
         case .directory:
             let inside = children(of: location, depth: depth, walk: walk)
             let all = inside.nodes.sorted { $0.size > $1.size }
             let size = all.reduce(0) { $0 + $1.size }
             let kept = depth < detailDepth ? folded(all, in: path) : []
-            let node = SpaceNode(path: path, size: size, kind: .directory, isProtected: isProtected(), children: kept)
+            let node = SpaceNode(
+                path: path, size: size, kind: .directory, isProtected: isProtected(), children: kept,
+                freeableSize: all.reduce(0) { $0 + $1.freeableSize }
+            )
             return Found(node: node, warnings: inside.warnings)
         case .symbolicLink, .other:
             return Found()
@@ -113,7 +120,7 @@ public struct SpaceMapBuilder: SpaceMapBuilding {
         let rest = children.dropFirst(maxChildren)
         let others = SpaceNode(
             path: directory.appending(component: SpaceNode.othersName), size: rest.reduce(0) { $0 + $1.size },
-            kind: .others(count: rest.count), isProtected: true
+            kind: .others(count: rest.count), isProtected: true, freeableSize: rest.reduce(0) { $0 + $1.freeableSize }
         )
         return Array(children.prefix(maxChildren)) + [others]
     }

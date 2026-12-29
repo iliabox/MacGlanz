@@ -18,16 +18,22 @@ public struct SpaceNode: Identifiable, Sendable, Equatable {
     public static let othersName = "…"
 
     public let path: URL
+    /// What it takes on disk.
     public let size: Int64
+    /// What removing it is sure to free: less when it shares space through clones or hard links.
+    public let freeableSize: Int64
     public let kind: Kind
     /// Read-only in the map: protected paths can never be picked for cleaning (REQ-STO-05).
     public let isProtected: Bool
     /// Largest first. Empty for files, packages, folded boxes and folders below the detail depth.
     public let children: [SpaceNode]
 
-    public init(path: URL, size: Int64, kind: Kind, isProtected: Bool, children: [SpaceNode] = []) {
+    public init(
+        path: URL, size: Int64, kind: Kind, isProtected: Bool, children: [SpaceNode] = [], freeableSize: Int64? = nil
+    ) {
         self.path = path
         self.size = size
+        self.freeableSize = freeableSize ?? size
         self.kind = kind
         self.isProtected = isProtected
         self.children = children
@@ -63,18 +69,21 @@ extension SpaceNode {
     public func removing(_ path: URL) -> SpaceNode {
         let target = PathMath.path(of: path)
         guard PathMath.isSameOrDescendant(target, of: id), target != id,
-              let removed = size(at: target) else { return self }
+              let removed = node(at: target) else { return self }
         let children = children.compactMap { child -> SpaceNode? in
             child.id == target ? nil : child.removing(path)
         }
-        return SpaceNode(path: self.path, size: size - removed, kind: kind, isProtected: isProtected, children: children)
+        return SpaceNode(
+            path: self.path, size: size - removed.size, kind: kind, isProtected: isProtected, children: children,
+            freeableSize: freeableSize - removed.freeableSize
+        )
     }
 
-    /// The size of the node at `target` inside this tree, nil when it is not shown.
-    private func size(at target: String) -> Int64? {
-        if id == target { return size }
+    /// The node at `target` inside this tree, nil when it is not shown.
+    private func node(at target: String) -> SpaceNode? {
+        if id == target { return self }
         return children.lazy.compactMap { child in
-            PathMath.isSameOrDescendant(target, of: child.id) ? child.size(at: target) : nil
+            PathMath.isSameOrDescendant(target, of: child.id) ? child.node(at: target) : nil
         }.first
     }
 }

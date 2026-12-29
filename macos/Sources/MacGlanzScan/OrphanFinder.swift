@@ -56,7 +56,8 @@ public struct OrphanFinder: OrphanFinding {
                       !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory),
                       let kind = try? fileSystem.attributes(of: path).kind, kind == .file || kind == .directory
                 else { continue }
-                found[bundleID, default: []].append(Leftover(path: path, size: diskIndex.size(of: path)))
+                let sizes = diskIndex.sizes(of: path)
+                found[bundleID, default: []].append(Leftover(path: path, size: sizes.onDisk, freeableSize: sizes.freeable))
             }
         }
         return found.map { Orphan(bundleID: $0.key, leftovers: $0.value) }

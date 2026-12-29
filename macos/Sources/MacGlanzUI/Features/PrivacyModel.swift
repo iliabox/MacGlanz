@@ -69,7 +69,9 @@ public final class PrivacyModel: ItemListingFeature {
     }
 
     var browserDataToClear: [ScanItem] {
-        checkedBrowserItems.flatMap(\.item.files).map { ScanItem(path: $0.path, size: $0.size, category: .browserData) }
+        checkedBrowserItems.flatMap(\.item.files).map {
+            ScanItem(path: $0.path, size: $0.freeableSize, category: .browserData, diskSize: $0.size)
+        }
     }
 
     public var browserDataToClearSize: Int64 { browserDataToClear.reduce(0) { $0 + $1.size } }

@@ -59,6 +59,18 @@ final class TmpScannerTests: XCTestCase {
         XCTAssertTrue(report.warnings.isEmpty)
     }
 
+    func testASharedFilePromisesOnlyWhatRemovalFrees() async throws {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/tmp/a", size: 100, modifiedAt: now.addingTimeInterval(-7200))
+        fileSystem.setFreeableLimit("/tmp/a", 0)
+
+        let report = await scan(try scanner(fileSystem))
+
+        XCTAssertEqual(report.items.map(\.size), [0])
+        XCTAssertEqual(report.items.map(\.sizeOnDisk), [100])
+        XCTAssertEqual(report.totalBytes, 0)
+    }
+
     func testInUseFilesAreReportedWithSkipReasonAndNeverCleanable() async throws {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/tmp/lock", size: 100, modifiedAt: now.addingTimeInterval(-7200))

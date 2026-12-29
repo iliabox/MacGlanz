@@ -58,6 +58,7 @@ struct JunkReviewRow: View {
                         .font(.caption)
                         .foregroundStyle(item.skipReason == nil ? .secondary : Color.orange)
                         .lineLimit(1)
+                    SharedSpaceNote(size: item.size, freeable: item.freeable)
                 }
                 Spacer(minLength: 12)
                 Text(item.size.byteString)

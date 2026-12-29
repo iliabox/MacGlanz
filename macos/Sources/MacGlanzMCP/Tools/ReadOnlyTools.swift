@@ -141,7 +141,10 @@ struct LeftoversTool: MCPTool {
             throw MCPError("APP_NOT_FOUND", "No app with bundle id '\(bundleID)'.", code: JSONRPC.invalidParams)
         }
         let found: [JSONValue] = locator.leftovers(for: app).map { leftover in
-            ["path": .string(PathMath.path(of: leftover.path)), "size": .int(leftover.size)]
+            [
+                "path": .string(PathMath.path(of: leftover.path)), "size": .int(leftover.size),
+                "freeableSize": .int(leftover.freeableSize)
+            ]
         }
         let payload: [String: JSONValue] = ["bundleID": .string(app.bundleID), "leftovers": .array(found)]
         return (try? MCPJSON.encode(JSONValue.object(payload))) ?? "{}"

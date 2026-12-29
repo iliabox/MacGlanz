@@ -44,6 +44,22 @@ final class LargeOldFilesScannerTests: XCTestCase {
         XCTAssertEqual(report.items.count, 6)
     }
 
+    /// A shared file is listed for what it takes and promises only what removal frees.
+    func testSharedFilesAndPackagesPromiseOnlyWhatRemovalFrees() async {
+        let fileSystem = MockFileStore()
+        fileSystem.addFile("/Users/test/Movies/clone.mov", size: 200_000_000, modifiedAt: now)
+        fileSystem.setFreeableLimit("/Users/test/Movies/clone.mov", 0)
+        fileSystem.addFile("/Users/test/Movies/Editor.app/Contents/own", size: 100_000_000, modifiedAt: now)
+        fileSystem.addFile("/Users/test/Movies/Editor.app/Contents/shared", size: 300_000_000, modifiedAt: now)
+        fileSystem.setFreeableLimit("/Users/test/Movies/Editor.app/Contents/shared", 1_000_000)
+
+        let report = await scan(fileSystem)
+
+        let figures = Dictionary(uniqueKeysWithValues: report.items.map { ($0.path.lastPathComponent, [$0.size, $0.sizeOnDisk]) })
+        XCTAssertEqual(figures, ["clone.mov": [0, 200_000_000], "Editor.app": [101_000_000, 400_000_000]])
+        XCTAssertEqual(report.totalBytes, 101_000_000)
+    }
+
     func testFindsLargeAndOldFilesWithTheDefaults() async {
         let fileSystem = MockFileStore()
         fileSystem.addFile("/Users/test/Movies/big.mov", size: 200_000_000, modifiedAt: now)

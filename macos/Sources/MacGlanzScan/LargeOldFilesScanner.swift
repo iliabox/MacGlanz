@@ -140,9 +140,10 @@ public final class LargeOldFilesScanner: Scanning {
         guard let attributes = try? fileSystem.attributes(of: path) else { return found }
         switch attributes.kind {
         case .file:
-            report(path, size: attributes.size, modifiedAt: attributes.modifiedAt, limits: walk.limits, into: &found)
+            let sizes = DiskSizes(onDisk: attributes.size, freeable: attributes.freeable)
+            report(path, sizes: sizes, modifiedAt: attributes.modifiedAt, limits: walk.limits, into: &found)
         case .directory where Self.isPackage(path):
-            report(path, size: index.size(of: path), modifiedAt: attributes.modifiedAt, limits: walk.limits, into: &found)
+            report(path, sizes: index.sizes(of: path), modifiedAt: attributes.modifiedAt, limits: walk.limits, into: &found)
         case .directory:
             return entries(of: location, depth: depth, walk: walk)
         case .symbolicLink, .other:
@@ -151,11 +152,12 @@ public final class LargeOldFilesScanner: Scanning {
         return found
     }
 
-    private func report(_ path: URL, size: Int64, modifiedAt: Date?, limits: Limits, into found: inout Findings) {
-        guard limits.match(size: size, modifiedAt: modifiedAt),
+    private func report(_ path: URL, sizes: DiskSizes, modifiedAt: Date?, limits: Limits, into found: inout Findings) {
+        guard limits.match(size: sizes.onDisk, modifiedAt: modifiedAt),
               !ProtectedPaths.isProtected(path, homeDirectory: homeDirectory) else { return }
         let item = ScanItem(
-            path: path, size: size, category: .largeOldFiles, modifiedAt: modifiedAt, fileID: fileSystem.identityOrNil(of: path)
+            path: path, size: sizes.freeable, category: .largeOldFiles, modifiedAt: modifiedAt,
+            fileID: fileSystem.identityOrNil(of: path), diskSize: sizes.onDisk
         )
         // A package moves as a whole, so an ignored path inside keeps all of it.
         guard !ignore.isIgnored(item), !ignore.isIgnoredResolving(path: path), !ignore.containsIgnoredPath(within: path) else { return }

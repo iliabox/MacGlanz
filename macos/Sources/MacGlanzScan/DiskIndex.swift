@@ -45,8 +45,14 @@ public struct DiskIndex: DiskIndexing {
         measure(of: path).bytes
     }
 
+    public func sizes(of path: URL) -> DiskSizes {
+        let sum = walked(path, excluding: [])
+        return DiskSizes(onDisk: sum.bytes, freeable: sum.freeable)
+    }
+
     public func measure(of path: URL) -> (bytes: Int64, complete: Bool) {
-        walked(path, excluding: [])
+        let sum = walked(path, excluding: [])
+        return (sum.bytes, sum.complete)
     }
 
     /// The excluded folders are not walked at all. A folder that does not exist holds nothing, so
@@ -59,15 +65,17 @@ public struct DiskIndex: DiskIndexing {
         } catch {
             return (0, false)
         }
-        return walked(path, excluding: excluded)
+        let sum = walked(path, excluding: excluded)
+        return (sum.bytes, sum.complete)
     }
 
-    private func walked(_ path: URL, excluding excluded: [URL]) -> (bytes: Int64, complete: Bool) {
+    private func walked(_ path: URL, excluding excluded: [URL]) -> Sum {
         let rootPath = PathMath.path(of: path)
         let skipped = Self.skippedFolders(from: rootPath).union(excluded.map { PathMath.path(of: $0) })
         let walk = Walk(skipped: skipped, workers: ParallelWalk())
-        let sum = walk.workers.run { sum(of: path, at: rootPath, depth: 0, walk: walk) }
-        return (sum.bytes, sum.complete && !Task.isCancelled)
+        var sum = walk.workers.run { sum(of: path, at: rootPath, depth: 0, walk: walk) }
+        sum.complete = sum.complete && !Task.isCancelled
+        return sum
     }
 
     /// The newest change among the files in a folder, or of the folder itself when it holds none.
@@ -109,6 +117,7 @@ public struct DiskIndex: DiskIndexing {
     /// `complete` is false when anything was left out of the sum.
     private struct Sum: Sendable {
         var bytes: Int64 = 0
+        var freeable: Int64 = 0
         var complete = true
     }
 
@@ -119,7 +128,7 @@ public struct DiskIndex: DiskIndexing {
         }
         switch attributes.kind {
         case .file:
-            return Sum(bytes: attributes.size)
+            return Sum(bytes: attributes.size, freeable: attributes.freeable)
         case .directory:
             // A disk mounted inside the folder (a simulator image, say) has its own space: its
             // file on this disk is counted where it lies.
@@ -134,6 +143,7 @@ public struct DiskIndex: DiskIndexing {
             }
             return parts.reduce(into: Sum()) { total, part in
                 total.bytes += part.bytes
+                total.freeable += part.freeable
                 total.complete = total.complete && part.complete
             }
         case .symbolicLink, .other:
