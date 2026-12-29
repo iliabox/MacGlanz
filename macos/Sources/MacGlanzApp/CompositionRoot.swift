@@ -110,7 +110,10 @@ enum CompositionRoot {
                 ignore: ignore, homeDirectory: home
             ),
             // SPEC-018: read-only cloud-storage analysis + OS eviction per selected item.
-            cloudAnalyzer: CloudStorageAnalyzer(fileSystem: fileSystem, flags: URLResourceFileFlags()),
+            cloudAnalyzer: CloudStorageAnalyzer(
+                fileSystem: fileSystem, flags: URLResourceFileFlags(),
+                chosenRoots: { [grants = infra.grants] in grants?.readyFolders ?? [] }
+            ),
             cloudEvictor: BrctlEvictor(),
             folderGrants: infra.grants
         )

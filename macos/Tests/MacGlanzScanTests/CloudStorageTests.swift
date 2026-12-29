@@ -4,6 +4,7 @@
 import Foundation
 import MacGlanzCore
 import MacGlanzScan
+import MacGlanzSystem
 import TestingUtilities
 import XCTest
 
@@ -114,6 +115,73 @@ final class CloudStorageTests: XCTestCase {
         let report = await analyze(store, flags: FakeFlags())
         XCTAssertEqual(report.folders.map(\.provider), ["OneDrive"])
         XCTAssertEqual(report.folders.first?.localBytes, 100)
+    }
+
+    func testFindsProvidersUnderLibraryCloudStorageOnDisk() async throws {
+        let home = URL.temporaryDirectory.resolvingSymlinksInPath()
+            .appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let cloud = home.appending(path: "Library/CloudStorage", directoryHint: .isDirectory)
+        // Other providers and look-alike names are not listed.
+        let names = [
+            "Dropbox", "GoogleDrive-me@example.com", "OneDrive-Contoso", "OneDrive-Personal",
+            "Box-Box", "DropboxOther"
+        ]
+        for name in names {
+            let folder = cloud.appending(path: name, directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data("x".utf8).write(to: folder.appending(path: "a.txt"))
+        }
+        // What macOS leaves at the old place after the move: a link, not a second folder.
+        try FileManager.default.createSymbolicLink(
+            at: home.appending(path: "Dropbox"), withDestinationURL: cloud.appending(path: "Dropbox")
+        )
+        try FileManager.default.createDirectory(
+            at: home.appending(path: ".dropbox"), withIntermediateDirectories: true
+        )
+        try Data().write(to: home.appending(path: ".dropbox/instance.db"))
+
+        let analyzer = CloudStorageAnalyzer(fileSystem: FileManagerFileSystem(), flags: FakeFlags())
+        let report = await analyzer.analyze(home: home)
+        XCTAssertEqual(report.folders.map(\.provider), ["Dropbox", "Google Drive", "OneDrive", "OneDrive"])
+        XCTAssertEqual(report.folders.map { URL(filePath: $0.path).lastPathComponent }, Array(names.prefix(4)))
+        XCTAssertEqual(report.folders.map(\.fileCount), [1, 1, 1, 1])
+        XCTAssertTrue(report.unreadable.isEmpty)
+    }
+
+    /// The App Store edition: `Library/CloudStorage` cannot be listed, a folder chosen in it can.
+    func testChosenProviderFolderIsFoundWhenCloudStorageCannotBeListed() async throws {
+        let store = MockFileStore()
+        let cloud = "/Users/test/Library/CloudStorage"
+        store.addUnreadableDirectory(cloud)
+        store.addFile("\(cloud)/OneDrive-Personal/a.txt", size: 100)
+        store.addFile("\(cloud)/Dropbox/b.txt", size: 200)
+        func analyze(chosen: [String]) async -> CloudStorageReport {
+            let roots = chosen.map { URL(filePath: $0, directoryHint: .isDirectory) }
+            return await CloudStorageAnalyzer(fileSystem: store, flags: FakeFlags(), chosenRoots: { roots })
+                .analyze(home: home)
+        }
+
+        let chosen = await analyze(chosen: ["\(cloud)/OneDrive-Personal", "/Users/test/Pictures"])
+        XCTAssertEqual(chosen.folders.map(\.path), ["\(cloud)/OneDrive-Personal"])
+        XCTAssertTrue(chosen.unreadable.isEmpty)
+
+        // Nothing chosen there: the report says what it could not look into.
+        let nothing = await analyze(chosen: [])
+        XCTAssertTrue(nothing.folders.isEmpty)
+        XCTAssertEqual(nothing.unreadable, [cloud])
+    }
+
+    func testChosenFolderIsNotListedTwice() async throws {
+        let store = MockFileStore()
+        let dropbox = "/Users/test/Library/CloudStorage/Dropbox"
+        store.addFile("\(dropbox)/a.txt", size: 100)
+        let analyzer = CloudStorageAnalyzer(
+            fileSystem: store, flags: FakeFlags(),
+            chosenRoots: { [URL(filePath: dropbox, directoryHint: .isDirectory)] }
+        )
+        let report = await analyzer.analyze(home: home)
+        XCTAssertEqual(report.folders.map(\.path), [dropbox])
     }
 
     func testOnlineOnlyBytesAreCountedPerSubfolder() async throws {

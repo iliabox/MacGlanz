@@ -4,19 +4,23 @@
 import Foundation
 import MacGlanzCore
 
-/// A known cloud-sync provider: its folder under the home folder and a marker that proves the
-/// provider is actually installed (SPEC-018 §6: a renamed or moved folder is not listed).
+/// A known cloud-sync provider: where its folders are. The old place is a folder in the home folder
+/// with a marker that proves the provider is installed (SPEC-018 §6: a renamed or moved folder is
+/// not listed). The current place is `~/Library/CloudStorage`, which macOS manages itself.
 public struct CloudProvider: Sendable, Equatable {
     public let name: String
     /// The synced folder, relative to the home folder.
     public let relativePath: String
     /// A file or folder (relative to home) that marks the provider as installed; nil = the folder itself.
     public let markerPath: String?
+    /// Its folders in `~/Library/CloudStorage` are named this, or this and `-<account>`; nil = none.
+    public let cloudStorageName: String?
 
-    public init(name: String, relativePath: String, markerPath: String? = nil) {
+    public init(name: String, relativePath: String, markerPath: String? = nil, cloudStorageName: String? = nil) {
         self.name = name
         self.relativePath = relativePath
         self.markerPath = markerPath
+        self.cloudStorageName = cloudStorageName
     }
 }
 
@@ -24,10 +28,12 @@ public struct CloudProvider: Sendable, Equatable {
 public enum CloudProviders {
     public static let known: [CloudProvider] = [
         CloudProvider(name: "iCloud Drive", relativePath: "Library/Mobile Documents/com~apple~CloudDocs"),
-        CloudProvider(name: "Dropbox", relativePath: "Dropbox", markerPath: ".dropbox/instance.db"),
+        CloudProvider(name: "Dropbox", relativePath: "Dropbox", markerPath: ".dropbox/instance.db",
+                      cloudStorageName: "Dropbox"),
         CloudProvider(name: "Google Drive", relativePath: "Google Drive",
-                      markerPath: "Library/Application Support/Google/Drive"),
-        CloudProvider(name: "OneDrive", relativePath: "OneDrive", markerPath: "Library/Application Support/OneDrive")
+                      markerPath: "Library/Application Support/Google/Drive", cloudStorageName: "GoogleDrive"),
+        CloudProvider(name: "OneDrive", relativePath: "OneDrive", markerPath: "Library/Application Support/OneDrive",
+                      cloudStorageName: "OneDrive")
     ]
 }
 
@@ -43,34 +49,66 @@ public final class CloudStorageAnalyzer: CloudStorageAnalyzing {
     private let fileSystem: any FileSystemProviding
     private let flags: any CloudFileFlagReading
     private let providers: [CloudProvider]
+    private let chosenRoots: @Sendable () -> [URL]
 
+    /// `chosenRoots`: the folders the person chose in the App Store edition. The sandbox may not list
+    /// `~/Library/CloudStorage`, so a provider folder chosen in it is found through them.
     public init(
         fileSystem: any FileSystemProviding,
         flags: any CloudFileFlagReading,
-        providers: [CloudProvider] = CloudProviders.known
+        providers: [CloudProvider] = CloudProviders.known,
+        chosenRoots: @escaping @Sendable () -> [URL] = { [] }
     ) {
         self.fileSystem = fileSystem
         self.flags = flags
         self.providers = providers
+        self.chosenRoots = chosenRoots
     }
 
     public func analyze(home: URL) async -> CloudStorageReport {
         var folders: [CloudFolderReport] = []
         var unreadable: [String] = []
+        let managed = cloudStorageEntries(home: home, unreadable: &unreadable)
         for provider in providers {
-            let folder = home.appending(path: provider.relativePath, directoryHint: .isDirectory)
-            guard isDetected(provider, folder: folder, home: home) else { continue }
-            // A folder we cannot list is reported as unreadable, not an error (§6).
-            guard (try? fileSystem.contentsOfDirectory(at: folder)) != nil else {
-                unreadable.append(PathMath.path(of: folder))
-                continue
+            for folder in providerFolders(provider, home: home, managed: managed) {
+                // A folder we cannot list is reported as unreadable, not an error (§6).
+                guard (try? fileSystem.contentsOfDirectory(at: folder)) != nil else {
+                    unreadable.append(PathMath.path(of: folder))
+                    continue
+                }
+                folders.append(analyzeFolder(provider, folder: folder))
             }
-            folders.append(analyzeFolder(provider, folder: folder))
         }
         return CloudStorageReport(folders: folders, unreadable: unreadable)
     }
 
-    /// A provider is listed only when its folder exists and its marker proves it is installed.
+    /// The folders in `~/Library/CloudStorage`: the listed ones and the chosen ones. When it cannot
+    /// be listed and nothing in it was chosen, it is added to `unreadable`.
+    private func cloudStorageEntries(home: URL, unreadable: inout [String]) -> [URL] {
+        let root = home.appending(path: "Library/CloudStorage", directoryHint: .isDirectory)
+        guard isDirectory(root) else { return [] }
+        let rootPath = PathMath.path(of: root)
+        let chosen = chosenRoots().filter { PathMath.path(of: $0.deletingLastPathComponent()) == rootPath }
+        let listed = try? fileSystem.contentsOfDirectory(at: root)
+        if listed == nil && chosen.isEmpty { unreadable.append(rootPath) }
+        var seen: Set<String> = []
+        return ((listed ?? []) + chosen)
+            .filter { seen.insert(PathMath.path(of: $0)).inserted && isDirectory($0) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    /// The old folder when it is detected, then this provider's folders in `~/Library/CloudStorage`.
+    /// An old path that macOS turned into a link is not a folder, so nothing is counted twice.
+    private func providerFolders(_ provider: CloudProvider, home: URL, managed: [URL]) -> [URL] {
+        let old = home.appending(path: provider.relativePath, directoryHint: .isDirectory)
+        var found = isDetected(provider, folder: old, home: home) ? [old] : []
+        if let name = provider.cloudStorageName {
+            found += managed.filter { $0.lastPathComponent == name || $0.lastPathComponent.hasPrefix(name + "-") }
+        }
+        return found
+    }
+
+    /// The old folder counts only when it exists and its marker proves it is installed.
     private func isDetected(_ provider: CloudProvider, folder: URL, home: URL) -> Bool {
         guard isDirectory(folder) else { return false }
         guard let markerPath = provider.markerPath else { return true }
