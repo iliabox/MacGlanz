@@ -22,6 +22,9 @@ public final class HistoryModel {
     public internal(set) var undoing: CleanOperation.ID?
     /// Runs after an undo, with the number of files that could not be put back.
     @ObservationIgnored var didUndo: @MainActor (CleanOperation.ID, Int) async -> Void = { _, _ in }
+    /// Cleans with nothing left in the Trash. What left the Trash does not come back, and finding
+    /// that out takes a look for every moved file, so each is looked for only until then.
+    @ObservationIgnored private var emptied: Set<CleanOperation.ID> = []
     private let session: CleanSession
     private let trash: TrashModel
     private let dependencies: Dependencies?
@@ -38,12 +41,21 @@ public final class HistoryModel {
         isLoading = true
         defer { isLoading = false }
         let reader = dependencies.history
+        let inspector = trash.inspector
+        let known = emptied
         do {
-            history = try await Task.detached {
-                try reader.operations()
+            let loaded = try await Task.detached {
+                let operations = try reader.operations()
                     .filter { !$0.dryRun }
                     .sorted { $0.startedAt > $1.startedAt }
+                let gone = operations.filter { operation in
+                    guard let inspector, operation.undoneAt == nil, !known.contains(operation.id) else { return false }
+                    return !Self.hasSomethingInTrash(operation, inspector.contains)
+                }
+                return (operations: operations, gone: gone.map(\.id))
             }.value
+            emptied.formUnion(loaded.gone)
+            history = loaded.operations
         } catch {
             session.warnings.append(loc("History could not be read."))
         }
@@ -60,9 +72,16 @@ public final class HistoryModel {
     /// Undo is offered only while at least one moved item is still in the Trash; emptying the
     /// Trash in Finder removes the button, because nothing could be put back anymore.
     private func stillInTrash(_ operation: CleanOperation) -> Bool {
-        operation.movedResults.contains { result in
-            guard let trashURL = result.trashURL else { return false }
-            return trash.contains(trashURL)
+        guard !emptied.contains(operation.id) else { return false }
+        let found = Self.hasSomethingInTrash(operation, trash.contains)
+        if !found { emptied.insert(operation.id) }
+        return found
+    }
+
+    private nonisolated static func hasSomethingInTrash(_ operation: CleanOperation, _ contains: (URL) -> Bool) -> Bool {
+        operation.results.contains { result in
+            guard result.status == .movedToTrash, let trashURL = result.trashURL else { return false }
+            return contains(trashURL)
         }
     }
 

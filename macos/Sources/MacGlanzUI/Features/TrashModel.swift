@@ -36,6 +36,9 @@ public final class TrashModel {
         dependencies?.inspector.contains(url) ?? true
     }
 
+    /// The same question for work off the main thread; nil in previews.
+    var inspector: (any TrashInspecting)? { dependencies?.inspector }
+
     /// Measures the Trash again, after a scan and after a clean (undo ends with a scan).
     /// Off the main thread: a Trash with many files takes a while, and the menu bar asks every few seconds.
     public func refreshTrashSize() async {

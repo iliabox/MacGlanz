@@ -10,6 +10,10 @@ import Synchronization
 public final class StubTrashInspector: TrashInspecting {
     private let state: Mutex<Int64?>
     private let remaining: Mutex<Set<URL>?> = Mutex(nil)
+    private let asked = Mutex(0)
+
+    /// How often `contains` was asked: each one is a look at the disk in the app.
+    public var lookups: Int { asked.withLock { $0 } }
 
     public init(size: Int64?) {
         state = Mutex(size)
@@ -25,7 +29,8 @@ public final class StubTrashInspector: TrashInspecting {
     }
 
     public func contains(_ trashURL: URL) -> Bool {
-        remaining.withLock { $0?.contains(trashURL) ?? true }
+        asked.withLock { $0 += 1 }
+        return remaining.withLock { $0?.contains(trashURL) ?? true }
     }
 
     /// Empties the Trash: no recorded item can be put back anymore.

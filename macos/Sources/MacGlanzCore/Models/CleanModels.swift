@@ -102,7 +102,7 @@ public struct CleanOperation: Identifiable, Codable, Sendable, Equatable {
     public var hasProblems: Bool { results.contains { $0.status != .movedToTrash } }
 
     /// True while something it moved can still be put back: not undone yet and not a dry run.
-    public var isUndoable: Bool { undoneAt == nil && !dryRun && !movedResults.isEmpty }
+    public var isUndoable: Bool { undoneAt == nil && !dryRun && results.contains { $0.status == .movedToTrash } }
 
     public func markedUndone(at date: Date) -> CleanOperation {
         CleanOperation(id: id, startedAt: startedAt, finishedAt: finishedAt, dryRun: dryRun, results: results, undoneAt: date)

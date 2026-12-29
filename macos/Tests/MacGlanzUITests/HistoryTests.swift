@@ -90,6 +90,34 @@ final class HistoryTests: XCTestCase {
         XCTAssertFalse(model.pastCleans.canUndo(recorded), "an emptied Trash leaves nothing to put back")
     }
 
+    /// A clean can move ten thousand files. Once the Trash was emptied, finding that out takes a
+    /// look for every one of them: it is done while the history loads, off the main thread, and not
+    /// again while the rows are drawn.
+    func testAnEmptiedCleanIsNotLookedForAgainOnEveryRedraw() async throws {
+        let fixture = JunkFixture()
+        let results = (0..<100).map { index in
+            CleanResult.moved(
+                JunkFixture.item("/Users/test/Library/Caches/\(index)", 1, "xcode.archives"),
+                to: URL(filePath: "/test-trash/\(index)")
+            )
+        }
+        try fixture.history.record(CleanOperation(
+            startedAt: Date(timeIntervalSince1970: 1_000), finishedAt: Date(timeIntervalSince1970: 1_001),
+            dryRun: false, results: results
+        ))
+        let model = try fixture.makeModel()
+        fixture.trashInspector.empty()
+
+        await model.pastCleans.loadHistory()
+        let afterLoading = fixture.trashInspector.lookups
+        let operation = try XCTUnwrap(model.pastCleans.history.first)
+
+        XCTAssertFalse(model.pastCleans.canUndo(operation))
+        XCTAssertFalse(model.pastCleans.canUndo(operation))
+        XCTAssertEqual(afterLoading, 100)
+        XCTAssertEqual(fixture.trashInspector.lookups, afterLoading)
+    }
+
     func testRecheckTrashBumpsTheRevisionSoViewsReevaluate() async throws {
         let fixture = JunkFixture()
         try fixture.history.record(operation(at: 1_000, size: 10))
