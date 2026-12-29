@@ -84,6 +84,20 @@ public struct FileManagerFileSystem: FileSystemProviding {
         }
     }
 
+    public func readEnds(of url: URL, length: Int) throws -> Data {
+        feed?.note(url)
+        do {
+            let file = try FileHandle(forReadingFrom: url)
+            defer { try? file.close() }
+            let head = try file.read(upToCount: length) ?? Data()
+            let end = try file.seekToEnd()
+            try file.seek(toOffset: end - min(end, UInt64(length)))
+            return head + (try file.read(upToCount: length) ?? Data())
+        } catch {
+            throw Self.mapped(error, url: url)
+        }
+    }
+
     static func mapped(_ error: any Error, url: URL) -> any Error {
         guard let cocoa = error as? CocoaError else { return error }
         switch cocoa.code {

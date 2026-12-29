@@ -41,6 +41,24 @@ final class HashingTests: XCTestCase {
         XCTAssertEqual(try hasher.hash(one), try hasher.hash(write("three", Data(repeating: 0x61, count: size), store: store)))
     }
 
+    func testTheFingerprintTellsApartEndsAndNotTheMiddle() throws {
+        let store = MockFileStore()
+        let size = SHA256Hasher.endSize * 4
+        let hasher = SHA256Hasher(fileSystem: store)
+        let print = { (name: String, changed: Int?) throws -> String in
+            var data = Data(repeating: 0x61, count: size)
+            if let changed { data[changed] = 0x62 }
+            return try hasher.fingerprint(self.write(name, data, store: store))
+        }
+
+        let plain = try print("plain", nil)
+
+        XCTAssertEqual(try print("middle", size / 2), plain)
+        XCTAssertNotEqual(try print("first", 0), plain)
+        XCTAssertNotEqual(try print("last", size - 1), plain)
+        XCTAssertThrowsError(try hasher.fingerprint(URL(filePath: "/files/missing")))
+    }
+
     func testAMissingFileThrows() {
         let store = MockFileStore()
         XCTAssertThrowsError(try SHA256Hasher(fileSystem: store).hash(URL(filePath: "/files/missing")))

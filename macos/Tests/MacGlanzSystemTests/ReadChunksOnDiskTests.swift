@@ -4,6 +4,7 @@
 import Foundation
 import MacGlanzCore
 import MacGlanzSystem
+import TestingUtilities
 import XCTest
 
 /// SPEC-006 REQ-DUP-01: a real file is read piece by piece, so a large one never fills the memory.
@@ -72,6 +73,23 @@ final class ReadChunksOnDiskTests: XCTestCase {
             XCTAssertEqual(try system.identity(of: file), first)
             XCTAssertNotEqual(try system.identity(of: link), first, "the link itself, not its target")
             XCTAssertThrowsError(try system.identity(of: folder.appending(component: "missing")))
+        }
+    }
+
+    /// The reader that jumps to the end gives what reading the whole file gives.
+    func testTheEndsOfAFileAreItsFirstAndLastBytes() throws {
+        let url = FileManager.default.temporaryDirectory.appending(component: "macglanz-ends-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = MockFileStore()
+        for length in [0, 3, 10, 25] {
+            let content = Data((0..<length).map { UInt8($0) })
+            try content.write(to: url)
+            store.addFileData("/ends", content)
+
+            let ends = try FileManagerFileSystem().readEnds(of: url, length: 10)
+
+            XCTAssertEqual(ends, content.prefix(10) + content.suffix(10), "\(length)")
+            XCTAssertEqual(try store.readEnds(of: URL(filePath: "/ends"), length: 10), ends, "\(length)")
         }
     }
 }

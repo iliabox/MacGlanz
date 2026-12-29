@@ -5,7 +5,8 @@ import Foundation
 import MacGlanzCore
 
 /// Finds files with the same content (SPEC-006): group by size on disk and length, hash only those
-/// that repeat, group by hash. Hard links to one file are one file under several names, not copies.
+/// that repeat
+/// and whose first and last bytes agree, group by hash. Hard links to one file are one file under several names, not copies.
 /// In each group the first path alphabetically is the original and is never offered
 /// (REQ-DUP-03), except that a file with more hard-linked names comes first: moving one of them
 /// frees nothing. Read only; packages (.app, Photos libraries…) are never opened, so a file
@@ -52,14 +53,15 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         }
         let sameSize = Self.repeatingSizes(distinctFiles(Self.repeatingSizes(walk.files)))
         var hashed: [GroupKey: [Candidate]] = [:]
-        for (offset, file) in sameSize.enumerated() {
+        let alike = sameEnds(sameSize, warnings: &walk.warnings)
+        for (offset, file) in alike.enumerated() {
             if Task.isCancelled { break }
             do {
                 hashed[GroupKey(size: file.size, hash: try hasher.hash(file.path)), default: []].append(file)
             } catch {
-                walk.warnings.append("Could not read \(PathMath.path(of: file.path)): \(String(describing: error))")
+                walk.warnings.append(Self.unreadable(file, error))
             }
-            progress(Double(offset + 1) / Double(sameSize.count))
+            progress(Double(offset + 1) / Double(alike.count))
         }
         progress(1)
         let groups = hashed.compactMap { key, files -> DuplicateGroup? in
@@ -95,6 +97,32 @@ public final class DuplicateFinder: Scanning, DuplicateFinding {
         let length: Int64
         /// How many of the paths found are this file: more than one for hard links.
         var names = 1
+    }
+
+    /// Files this short are read whole at once: looking at their ends first would save nothing.
+    private static let shortFile = Int64(2 * SHA256Hasher.endSize)
+
+    private func sameEnds(_ files: [Candidate], warnings: inout [String]) -> [Candidate] {
+        var alike: [Ends: [Candidate]] = [:]
+        for file in files {
+            if Task.isCancelled { break }
+            do {
+                let print = file.length > Self.shortFile ? try hasher.fingerprint(file.path) : ""
+                alike[Ends(sizes: Sizes(onDisk: file.size, length: file.length), print: print), default: []].append(file)
+            } catch {
+                warnings.append(Self.unreadable(file, error))
+            }
+        }
+        return alike.values.filter { $0.count > 1 }.flatMap { $0 }
+    }
+
+    private static func unreadable(_ file: Candidate, _ error: any Error) -> String {
+        "Could not read \(PathMath.path(of: file.path)): \(String(describing: error))"
+    }
+
+    private struct Ends: Hashable {
+        let sizes: Sizes
+        let print: String
     }
 
     private struct Sizes: Hashable {

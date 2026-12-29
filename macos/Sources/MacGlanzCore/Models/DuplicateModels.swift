@@ -6,6 +6,13 @@ import Foundation
 /// The content hash of a file (SPEC-006 REQ-DUP-05).
 public protocol Hashing: Sendable {
     func hash(_ url: URL) throws -> String
+    /// Something cheap that is equal for equal files, to tell most others apart without reading them whole.
+    func fingerprint(_ url: URL) throws -> String
+}
+
+extension Hashing {
+    /// Tells nothing apart.
+    public func fingerprint(_ url: URL) throws -> String { "" }
 }
 
 /// Finds groups of files with the same content (SPEC-006).

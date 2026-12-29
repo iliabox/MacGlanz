@@ -51,6 +51,22 @@ public protocol FileDataReading: Sendable {
 public protocol ChunkedFileReading: Sendable {
     /// Gives the content to `body` in order, at most `size` bytes at a time; nothing for an empty file.
     func readChunks(of url: URL, size: Int, _ body: (Data) throws -> Void) throws
+    /// The first `length` bytes followed by the last `length`; a shorter file gives all it has twice.
+    func readEnds(of url: URL, length: Int) throws -> Data
+}
+
+extension ChunkedFileReading {
+    /// Reads the whole file; a reader that can jump to the end does better.
+    public func readEnds(of url: URL, length: Int) throws -> Data {
+        var head = Data()
+        var tail = Data()
+        try readChunks(of: url, size: max(1, length)) { chunk in
+            if head.count < length { head.append(chunk.prefix(length - head.count)) }
+            tail.append(chunk)
+            tail = Data(tail.suffix(length))
+        }
+        return head + tail
+    }
 }
 
 /// Which file a path is, whatever it is called.
