@@ -11,7 +11,7 @@ public struct JunkReviewItem: Identifiable, Equatable, Sendable {
     public let size: Int64
     public let ruleID: String?
     public let ruleSummary: String?
-    public let isIncluded: Bool
+    public fileprivate(set) var isIncluded: Bool
     /// SPEC-021: set when the scan skipped the file (in use / recently modified); such rows
     /// are listed but can never be checked.
     public let skipReason: SkipReason?
@@ -30,7 +30,12 @@ public final class CleanupModel: ItemListingFeature {
     public internal(set) var junk: [JunkCategory]
     public var junkSelection: Set<JunkCategory.ID>
     /// Items found by the last scan; each belongs to the category whose rules found it.
-    public internal(set) var junkItems: [ScanItem] = []
+    public internal(set) var junkItems: [ScanItem] = [] {
+        didSet { reviewRows = [:] }
+    }
+    /// The review rows of each category already opened, until the items change: the screen reads
+    /// them on every redraw, and sorting and describing thousands of files takes a while.
+    @ObservationIgnored private var reviewRows: [JunkCategory.ID: [JunkReviewItem]] = [:]
     /// Items the user unchecked in the review table; they stay where they are.
     public internal(set) var excludedJunkItems: Set<ScanItem.ID> = []
     private let session: CleanSession
@@ -67,13 +72,24 @@ public final class CleanupModel: ItemListingFeature {
 
     /// The category's items from the last scan, largest first.
     public func reviewItems(in categoryID: JunkCategory.ID) -> [JunkReviewItem] {
+        // Read even when the rows are known, so the screen is drawn again when the items change.
+        _ = junkItems
+        return (reviewRows[categoryID] ?? makeReviewRows(in: categoryID)).map { row in
+            var row = row
+            row.isIncluded = isJunkItemIncluded(row.id)
+            return row
+        }
+    }
+
+    private func makeReviewRows(in categoryID: JunkCategory.ID) -> [JunkReviewItem] {
         guard let category = junk.first(where: { $0.id == categoryID }) else { return [] }
         let summaries = Dictionary(
             (dependencies?.rules.all ?? []).map { ($0.id, $0.summary) }, uniquingKeysWith: { first, _ in first }
         )
-        return junkItems
+        let rows = junkItems
             .filter { $0.ruleID.map(category.ruleIDs.contains) ?? false }
-            .sorted { ($1.size, $0.path.path()) < ($0.size, $1.path.path()) }
+            // The path is asked for only between files of one size: it is slow to read.
+            .sorted { $0.size != $1.size ? $0.size > $1.size : $0.path.path() < $1.path.path() }
             .map { item in
                 JunkReviewItem(
                     id: item.id,
@@ -81,10 +97,12 @@ public final class CleanupModel: ItemListingFeature {
                     size: item.size,
                     ruleID: item.ruleID,
                     ruleSummary: item.ruleID.flatMap { summaries[$0] }.map(SystemTexts.ruleSummary),
-                    isIncluded: isJunkItemIncluded(item.id),
+                    isIncluded: true,
                     skipReason: item.skipReason
                 )
             }
+        reviewRows[categoryID] = rows
+        return rows
     }
 
     public func isJunkItemIncluded(_ id: ScanItem.ID) -> Bool {

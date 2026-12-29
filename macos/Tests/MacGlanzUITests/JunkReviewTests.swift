@@ -11,6 +11,22 @@ import XCTest
 /// size and the rule that found it, and the user can leave single items out of the clean.
 @MainActor
 final class JunkReviewTests: XCTestCase {
+    /// The review is read on every redraw and a category can hold thousands of files: the rows are
+    /// sorted and described once, not each time.
+    func testReadingTheReviewAgainDoesNotSortItAgain() async throws {
+        let items = (0..<5_000).map {
+            JunkFixture.item("/Users/test/Library/Developer/Xcode/DerivedData/file-\($0)", Int64($0 % 100), "xcode.derived-data")
+        }
+        let model = try JunkFixture(items: items).makeModel()
+        await model.smartScan.scan()
+        let clock = ContinuousClock()
+
+        let first = clock.measure { _ = model.cleanup.reviewItems(in: "xcode") }
+        let again = clock.measure { for _ in 0..<3 { _ = model.cleanup.reviewItems(in: "xcode") } }
+
+        XCTAssertLessThan(again, first)
+    }
+
     func testReviewListsACategoryLargestFirstWithPathSizeAndRule() async throws {
         let model = try JunkFixture().makeModel()
         await model.smartScan.scan()
