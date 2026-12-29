@@ -21,10 +21,9 @@ public protocol ManagedSettingsReporting: Sendable {
     var lockedSettings: [ManagedSetting] { get }
 }
 
-/// `PreferencesStore` with a managed config overlaid (SPEC-020 REQ-MDM-02/03): precedence
-/// managed-config.json > MDM managed preferences > user defaults. The MDM-profile layer lands in
-/// the app's own defaults domain, so the base store already carries it; this decorator adds
-/// the managed file on top. Managed keys are locked: getters return the managed value and
+/// `PreferencesStore` with a managed config overlaid (SPEC-020 REQ-MDM-02/03). The config is what
+/// `LayeredManagedConfigReader` read from the file, a profile and `defaults write`; the base store is
+/// the person's own settings. Managed keys are locked: getters return the managed value and
 /// setters ignore writes (the UI disables the controls, the CLI exits 1).
 public final class ManagedPreferencesStore: PreferencesStore, ManagedSettingsReporting {
     private let base: any PreferencesStore
@@ -40,17 +39,7 @@ public final class ManagedPreferencesStore: PreferencesStore, ManagedSettingsRep
 
     /// True when the managed config pins this setting (locked in the UI, REQ-MDM-02).
     public func isManaged(_ setting: ManagedSetting) -> Bool {
-        guard let managed else { return false }
-        switch setting {
-        case .dryRun: return managed.dryRun != nil
-        case .schedule: return managed.schedule != nil
-        case .autoCleanCapBytes: return managed.autoCleanCapBytes != nil
-        case .ignorePaths: return managed.ignorePaths != nil
-        case .language: return managed.language != nil
-        case .menuBarItem: return managed.menuBarItem != nil
-        case .agentStartsAtLogin: return managed.agentStartsAtLogin != nil
-        case .shredder: return managed.shredder != nil
-        }
+        managed?.pins(setting) ?? false
     }
 
     /// Every pinned setting, for the UI's lock notes and `config show`.
@@ -59,6 +48,13 @@ public final class ManagedPreferencesStore: PreferencesStore, ManagedSettingsRep
     }
 
     public var language: AppLanguage { managed?.language ?? base.language }
+
+    /// Makes this launch speak the pinned language; without a pin it does nothing. The app calls it
+    /// before its first localized string.
+    public func applyManagedLanguage() {
+        guard let language = managed?.language else { return }
+        ProcessLanguage.use(language)
+    }
 
     public func setLanguage(_ language: AppLanguage) {
         guard !isManaged(.language) else { return }
