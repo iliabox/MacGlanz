@@ -8,6 +8,7 @@ It finds junk, large and duplicate files, and removes apps together with their l
 [![License](https://img.shields.io/github/license/iliabox/MacGlanz)](LICENSE)
 [![Swift 6.2](https://img.shields.io/badge/swift-6.2-orange?logo=swift)](https://swift.org)
 [![macOS 26+](https://img.shields.io/badge/macos-26%2B-black?logo=apple)](https://developer.apple.com/macos/)
+[![Notarized by Apple](https://img.shields.io/badge/notarized-by%20Apple-brightgreen)](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
 ![The MacGlanz window on the Smart Scan screen, with a sidebar of tools, a Scan button, a storage bar and summary cards](assets/screenshot-smartscan.png)
 
