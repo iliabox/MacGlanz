@@ -21,9 +21,18 @@ public final class ActivityModel {
         let clock: any Clock
     }
 
-    public internal(set) var activity: [AuditEvent] = []
-    public var activityFilter: AuditEventType?
-    public var activitySearch = ""
+    public internal(set) var activity: [AuditEvent] = [] {
+        didSet { filterActivity() }
+    }
+    public var activityFilter: AuditEventType? {
+        didSet { filterActivity() }
+    }
+    public var activitySearch = "" {
+        didSet { filterActivity() }
+    }
+    /// The events the filter and the search let through. Kept, because the screen reads it several
+    /// times each time it draws, and the log holds tens of thousands.
+    public private(set) var visibleActivity: [AuditEvent] = []
     public internal(set) var activityVerification: AuditVerification?
     public internal(set) var isLoading = false
     public internal(set) var isVerifying = false
@@ -40,15 +49,6 @@ public final class ActivityModel {
         isLoading = true
         defer { isLoading = false }
         activity = await Task.detached { ((try? log.events()) ?? []).sorted { $0.time > $1.time } }.value
-    }
-
-    public var visibleActivity: [AuditEvent] {
-        let search = activitySearch.trimmingCharacters(in: .whitespaces)
-        return activity.filter { event in
-            (activityFilter == nil || event.type == activityFilter)
-                && (search.isEmpty || event.details.values.contains { $0.localizedCaseInsensitiveContains(search) }
-                    || event.type.rawValue.localizedCaseInsensitiveContains(search))
-        }
     }
 
     /// Checks that no line was edited (REQ-AUD-07).
@@ -83,6 +83,15 @@ public final class ActivityModel {
         isExporting = true
         defer { isExporting = false }
         return await Task.detached { (try? renderer.renderPDF(document)) ?? Data() }.value
+    }
+
+    private func filterActivity() {
+        let search = activitySearch.trimmingCharacters(in: .whitespaces)
+        visibleActivity = activity.filter { event in
+            (activityFilter == nil || event.type == activityFilter)
+                && (search.isEmpty || event.details.values.contains { $0.localizedCaseInsensitiveContains(search) }
+                    || event.type.rawValue.localizedCaseInsensitiveContains(search))
+        }
     }
 
     private nonisolated static func json(_ events: [AuditEvent]) -> Data {

@@ -45,6 +45,27 @@ final class ActivityTests: XCTestCase {
         XCTAssertEqual(quit?.details["name"], "Editor")
     }
 
+    /// The screen reads the visible events several times on every redraw, and the log holds tens of
+    /// thousands: they are filtered when the log, the filter or the search changes, not when read.
+    func testTheLogIsFilteredWhenTheSearchChangesNotWhenItIsRead() async throws {
+        let fixture = JunkFixture()
+        for index in 0..<5_000 {
+            fixture.audit.append(AuditEvent(
+                time: Date(timeIntervalSince1970: Double(index)), type: .itemMovedToTrash, actor: .user,
+                details: ["path": "/Users/test/file-\(index)"]
+            ))
+        }
+        let model = try fixture.makeModel()
+        await model.activityLog.loadActivity()
+        let clock = ContinuousClock()
+
+        let changing = clock.measure { model.activityLog.activitySearch = "file-1" }
+        let reading = clock.measure { for _ in 0..<3 { _ = model.activityLog.visibleActivity.count } }
+
+        XCTAssertEqual(model.activityLog.visibleActivity.count, 1_111)
+        XCTAssertLessThan(reading, changing)
+    }
+
     func testActivityIsNewestFirstWithFilterAndSearch() async throws {
         let fixture = JunkFixture()
         let base = Date(timeIntervalSince1970: 2_000_000_000)
