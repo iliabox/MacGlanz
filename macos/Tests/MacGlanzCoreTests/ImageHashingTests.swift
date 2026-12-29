@@ -108,6 +108,37 @@ final class ImageHashingTests: XCTestCase {
         let neighbours = await task.value
         XCTAssertEqual(neighbours, [[], [], []])
     }
+
+    /// Noise over uneven stripes, the same on every run.
+    private func noise(width: Int, height: Int, seed: UInt64) -> [UInt8] {
+        var state = seed
+        return (0..<(width * height * 4)).map { index in
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            let (column, row) = (index / 4 % width, index / 4 / width)
+            return UInt8(truncatingIfNeeded: (state >> 56) / 4 &+ UInt64((column * column * 3 / width + row * 11) % 190))
+        }
+    }
+
+    /// The bits of the two hashes for buffers of awkward sizes, so that a faster way to them
+    /// cannot change what counts as similar.
+    func testHashesOfGivenPixelsNeverChange() {
+        let sizes = [(1, 1), (7, 5), (9, 8), (64, 64), (101, 67), (640, 479)]
+        let hashes = sizes.enumerated().map { index, size in
+            let pixels = noise(width: size.0, height: size.1, seed: UInt64(index + 1))
+            return [
+                ImageHashing.dhash(pixels, width: size.0, height: size.1),
+                ImageHashing.phash(pixels, width: size.0, height: size.1)
+            ]
+        }
+        XCTAssertEqual(hashes, [
+            [0, 2316073084376899307],
+            [5503504722105739818, 14394139090221940305],
+            [3937492592785459868, 11455442619330633861],
+            [16144965441314568384, 12459398069990517929],
+            [11269022644250582112, 6399994339072760049],
+            [3050382071656883080, 13836135610786249119]
+        ])
+    }
 }
 
 /// SplitMix64: the same numbers on every run.

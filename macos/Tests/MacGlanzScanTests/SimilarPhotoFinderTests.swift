@@ -253,6 +253,57 @@ final class SimilarPhotoFinderTests: XCTestCase {
             .sorted { $0.lexicographicallyPrecedes($1) }
     }
 
+    /// The whole answer for a small tree searched from two overlapping roots, so that a change in how
+    /// the files are walked and read cannot change what is found or the order it is listed in.
+    func testTheWholeAnswerForATreeOfPhotos() async {
+        let store = MockFileStore()
+        let root = "/Users/test/Pictures"
+        let hashes: [String: UInt64] = [
+            "\(root)/2025/z.jpg": 0, "\(root)/2025/b/a.jpg": 0b11, "\(root)/a.HEIC": 0,
+            "\(root)/trip/m.png": 0xFFFF_0000, "\(root)/trip/n.png": 0xFFFF_0001, "\(root)/alone.jpg": 0xF0F0_F0F0_F0F0
+        ]
+        var buffers: [String: PixelBuffer] = [:]
+        for (path, hash) in hashes {
+            store.addFile(path, size: 1_000_000)
+            buffers[path] = picture(hash: hash)
+        }
+        for path in ["\(root)/cloud/y.heic", "\(root)/cloud/c.heic", "\(root)/trip/x.dng", "\(root)/2025/broken.jpg"] {
+            store.addFile(path, size: 1_000_000)
+        }
+        store.addFile("\(root)/a.mov", size: 2_000_000)
+        let flags = FakeFlags(["\(root)/cloud/y.heic", "\(root)/cloud/c.heic"])
+
+        let result = await finder(store, FakePixels(buffers), flags: flags)
+            .find(roots: [URL(filePath: "\(root)/trip"), URL(filePath: root)], minSize: 1)
+
+        func photo(_ path: String, hash: String, companion: String? = nil) -> SimilarPhoto {
+            SimilarPhoto(
+                path: path, size: 1_000_000, width: 9, height: 8, hash: hash,
+                iCloudPlaceholder: false, livePhotoCompanion: companion
+            )
+        }
+        func placeholder(_ path: String) -> SimilarPhoto {
+            SimilarPhoto(path: path, size: 1_000_000, width: 0, height: 0, hash: "", iCloudPlaceholder: true)
+        }
+        XCTAssertEqual(result, SimilarPhotoResult(
+            groups: [
+                SimilarPhotoGroup(hash: "3", photos: [
+                    photo("\(root)/2025/b/a.jpg", hash: "3"),
+                    photo("\(root)/2025/z.jpg", hash: "0"),
+                    photo("\(root)/a.HEIC", hash: "0", companion: "\(root)/a.mov")
+                ]),
+                SimilarPhotoGroup(hash: "ffff0000", photos: [
+                    photo("\(root)/trip/m.png", hash: "ffff0000"), photo("\(root)/trip/n.png", hash: "ffff0001")
+                ])
+            ],
+            placeholders: [placeholder("\(root)/cloud/c.heic"), placeholder("\(root)/cloud/y.heic")],
+            warnings: [
+                "Skipped \(root)/2025/broken.jpg: unsupported or corrupt image",
+                "Skipped \(root)/trip/x.dng: unsupported or corrupt image"
+            ]
+        ))
+    }
+
     func testAChainOfLookalikesIsNotOneGroup() async {
         // a–b and b–c are 3 bits apart, a–c 6: more than the 5 that make two photos similar.
         let groups = await groupedHashes([0, 0b111, 0b111111])
