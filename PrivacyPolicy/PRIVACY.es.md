@@ -10,10 +10,10 @@ MacGlanz **no tiene analítica, telemetría, cuentas ni anuncios** y **no hace n
 
 | Qué | Archivo o carpeta | Cuánto tiempo |
 |---|---|---|
-| Historial de limpiezas: rutas, tamaños y lugar de cada ítem en la Papelera, para deshacer | `history.json` | Hasta que lo borres |
+| Historial de limpiezas: rutas, tamaños y lugar de cada elemento en la Papelera, para deshacer | `history.json` | Hasta que lo borres |
 | Registro de actividad: análisis, limpiezas, deshacer, cambios de ajustes y otras acciones, con rutas de archivos cuando corresponde | `audit.jsonl` | 90 días; las entradas más antiguas se eliminan al abrir la app |
-| Instantáneas del disco tras un Smart Scan para la pantalla de cambios: rutas y tamaños de hasta 100 000 archivos más grandes | `snapshots/` | Las 30 más recientes y una por semana durante 12 semanas más |
-| Ítems ignorados: las rutas que has excluido | `ignore.json` | Hasta que las quites en Ajustes |
+| Instantáneas del disco tras un análisis inteligente para la pantalla «Cambios»: rutas y tamaños de hasta 100 000 archivos más grandes | `snapshots/` | Las 30 más recientes y una por semana durante 12 semanas más |
+| Exclusiones: las rutas que has excluido | `ignore.json` | Hasta que las quites en Ajustes |
 | Ajustes, como el idioma y la programación | preferencias | Hasta que los borres |
 
 ## Edición del Mac App Store

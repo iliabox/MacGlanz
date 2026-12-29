@@ -10,10 +10,10 @@ O MacGlanz **não tem análise, telemetria, contas nem publicidade** e **não fa
 
 | O quê | Ficheiro ou pasta | Quanto tempo |
 |---|---|---|
-| Histórico de limpezas: caminhos, tamanhos e localização no Lixo, para anular | `history.json` | Até o apagar |
-| Registo de atividade: análises, limpezas, anulações, alterações de definições e outras ações, com caminhos de ficheiros quando se aplica | `audit.jsonl` | 90 dias; as entradas mais antigas são removidas quando a app arranca |
-| Instantâneos do disco após uma Smart Scan para o ecrã de alterações: caminhos e tamanhos de até 100 000 maiores ficheiros | `snapshots/` | Os 30 mais recentes e um por semana durante mais 12 semanas |
-| Itens ignorados: os caminhos que excluiu | `ignore.json` | Até os remover nas Definições |
+| Histórico de limpezas: caminhos, tamanhos e localização no Lixo, para desfazer | `history.json` | Até o apagar |
+| Registo de atividade: análises, limpezas, operações desfeitas, alterações de definições e outras ações, com caminhos de ficheiros quando se aplica | `audit.jsonl` | 90 dias; as entradas mais antigas são removidas quando a app arranca |
+| Instantâneos do disco após uma análise inteligente para o ecrã «Alterações»: caminhos e tamanhos de até 100 000 maiores ficheiros | `snapshots/` | Os 30 mais recentes e um por semana durante mais 12 semanas |
+| Exclusões: os caminhos que excluiu | `ignore.json` | Até os remover nas Definições |
 | Definições, como o idioma e o agendamento | preferências | Até as apagar |
 
 ## Edição da Mac App Store

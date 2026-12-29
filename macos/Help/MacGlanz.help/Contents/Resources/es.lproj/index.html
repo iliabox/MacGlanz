@@ -12,7 +12,7 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 </head>
 <body>
 <h1>Ayuda de MacGlanz</h1>
-<p>MacGlanz mantiene tu Mac limpio, rápido y privado. Encuentra archivos basura, muestra el mapa de almacenamiento, halla duplicados y elimina apps con sus restos. Por defecto nada se borra definitivamente: todo va a la Papelera y se puede deshacer desde el Historial.</p>
+<p>MacGlanz mantiene tu Mac limpio, rápido y privado. Encuentra archivos basura, muestra el mapa de almacenamiento, encuentra duplicados y elimina apps con sus restos. Por defecto nada se borra definitivamente: todo va a la Papelera y se puede deshacer desde el Historial.</p>
 <p>Atajos: ⌘R análisis inteligente, ⌘, ajustes, ⌘Q salir.</p>
 <nav>
 <h2>Temas</h2>
@@ -24,9 +24,9 @@ code { background: #eee; padding: 1px 4px; border-radius: 4px; }
 <h2 id="clean">Analizar, limpiar y deshacer</h2>
 <p>Pulsa ⌘R (o «Analizar») para un análisis inteligente. Revisa los elementos y «Limpiar» traslada los seleccionados a la Papelera: no borra nada. El Historial lista cada operación; Deshacer las revierte. Algunos análisis necesitan acceso total al disco (Ajustes del Sistema → Privacidad y seguridad).</p>
 <h2 id="mcp">Asistentes de IA (MCP)</h2>
-<p>MacGlanz incluye un servidor MCP (macglanz-mcp) para que asistentes de IA (Claude Desktop, Cursor, …) trabajen con tu Mac de forma segura. Las acciones de solo lectura (análisis, estado, historial) no necesitan aprobación. Una acción destructiva muestra una solicitud en la ventana que se abre desde MacGlanz en la barra de menús (con notificación): comprueba qué se quitaría y pulsa «Aprobar». Solo entonces aparece un código GLZ-XXXX; escríbelo en el chat. O cancela (en el Terminal: macglanz-cli cancel GLZ-XXXX). Para tareas repetidas: macglanz-cli policy allow --rules safe --cap 10GB. Todo lo que hace un agente consta en el Historial con activador «agent». Tu respuesta llega al asistente solo mientras MacGlanz está abierto y «Iniciar el agente de la barra de menú al iniciar sesión» está activado en Ajustes. Una política cuenta solo después de pulsar Permitir en la barra de menús, y de nuevo tras reiniciar MacGlanz.</p>
+<p>MacGlanz incluye un servidor MCP (macglanz-mcp) para que asistentes de IA (Claude Desktop, Cursor, …) trabajen con tu Mac de forma segura. Las acciones de solo lectura (análisis, estado, historial) no necesitan aprobación. Una acción destructiva muestra una solicitud en la ventana que se abre desde MacGlanz en la barra de menús (con notificación): comprueba qué se quitaría y pulsa «Aprobar». Solo entonces aparece un código GLZ-XXXX; escríbelo en el chat. O cancela (en Terminal: macglanz-cli cancel GLZ-XXXX). Para tareas repetidas: macglanz-cli policy allow --rules safe --cap 10GB. Todo lo que hace un agente consta en el Historial con el origen «agent». Tu respuesta llega al asistente solo mientras MacGlanz está abierto y «Iniciar el agente de la barra de menús al iniciar sesión» está activado en Ajustes. Una política cuenta solo después de pulsar Permitir en la barra de menús, y de nuevo tras reiniciar MacGlanz.</p>
 <h2 id="safety">Modelo de seguridad</h2>
-<p>Las rutas protegidas (/System, /usr, llaveros, iCloud Drive, Mail, Mensajes, …) nunca se tocan. Carpetas excluibles en Ajustes → Exclusiones. «Destruir» es la única eliminación permanente y solo se aplica si la eliges para un archivo. Sin telemetría ni cuentas; no usa la red.</p>
+<p>Las rutas protegidas (/System, /usr, llaveros, iCloud Drive, Mail, Mensajes, …) nunca se tocan. Puedes excluir carpetas en Ajustes → Exclusiones. «Destruir» es la única eliminación permanente y solo se aplica si la eliges para un archivo. Sin telemetría ni cuentas; no usa la red.</p>
 <h2 id="cli">Línea de comandos (macglanz-cli)</h2>
 <p><code>macglanz-cli scan [--module <name>] [--root <path>] [--json] · macglanz-cli clean --report <file> [--dry-run | --yes] · macglanz-cli history · macglanz-cli undo <id> · macglanz-cli policy allow/list/revoke · macglanz-cli cancel GLZ-XXXX. Referencia completa: macglanz-cli --help.</code></p>
 </body>
