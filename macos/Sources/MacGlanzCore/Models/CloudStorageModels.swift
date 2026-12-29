@@ -35,6 +35,10 @@ public struct CloudSubfolderReport: Sendable, Equatable, Codable {
 
 /// One cloud-sync folder's report (SPEC-018 §4).
 public struct CloudFolderReport: Sendable, Equatable, Codable {
+    public static let iCloudDrive = "iCloud Drive"
+    /// Only iCloud Drive: the system gives other apps no way to remove another provider's downloads.
+    public var canEvict: Bool { provider == Self.iCloudDrive }
+
     public let provider: String
     public let path: String
     /// Bytes of downloaded (local) files.

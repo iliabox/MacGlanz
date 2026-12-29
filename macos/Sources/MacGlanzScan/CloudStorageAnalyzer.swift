@@ -27,7 +27,7 @@ public struct CloudProvider: Sendable, Equatable {
 /// The providers MacGlanz knows (REQ-CLD-01).
 public enum CloudProviders {
     public static let known: [CloudProvider] = [
-        CloudProvider(name: "iCloud Drive", relativePath: "Library/Mobile Documents/com~apple~CloudDocs"),
+        CloudProvider(name: CloudFolderReport.iCloudDrive, relativePath: "Library/Mobile Documents/com~apple~CloudDocs"),
         CloudProvider(name: "Dropbox", relativePath: "Dropbox", markerPath: ".dropbox/instance.db",
                       cloudStorageName: "Dropbox"),
         CloudProvider(name: "Google Drive", relativePath: "Google Drive",

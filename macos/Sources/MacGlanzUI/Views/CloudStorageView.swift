@@ -6,7 +6,7 @@ import MacGlanzCore
 import SwiftUI
 
 /// The Cloud Storage screen (SPEC-018): what the cloud-sync folders occupy locally, which files
-/// are online-only, and a per-item "Evict download" that goes through the OS (`brctl evict`).
+/// are online-only, and, for iCloud Drive, a per-item "Evict download" that goes through the OS (`brctl evict`).
 /// The analysis is read-only; nothing is evicted automatically. The App Store edition has no
 /// eviction (SPEC-023).
 public struct CloudStorageView: View {
@@ -77,7 +77,7 @@ public struct CloudStorageView: View {
                 GridRow {
                     Text(loc("Files")).foregroundStyle(.secondary)
                     Text("\(folder.fileCount)")
-                    if edition.evictsCloudDownloads {
+                    if edition.offersEviction(in: folder) {
                         Text(loc("Reclaimable if evicted (estimate)")).foregroundStyle(.secondary)
                         Text(folder.reclaimableBytes.byteString)
                     }
@@ -106,7 +106,7 @@ public struct CloudStorageView: View {
                                 Text(item.size.byteString).font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            if edition.evictsCloudDownloads {
+                            if edition.offersEviction(in: folder) {
                                 Button(loc("Evict download")) {
                                     cloud.evictCloudItem(item)
                                 }

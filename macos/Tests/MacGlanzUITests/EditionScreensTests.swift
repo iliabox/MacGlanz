@@ -50,7 +50,24 @@ final class EditionScreensTests: XCTestCase {
         XCTAssertTrue(edition.storageSubtitle.contains("your disk"))
         XCTAssertEqual(edition.spaceMapTargetLabel, "Disk")
         XCTAssertTrue(edition.cloudExplanation.contains("Evict download"))
+        XCTAssertTrue(edition.cloudExplanation.contains("iCloud Drive"))
         XCTAssertTrue(edition.noCloudFoldersText.contains("home folder"))
+    }
+
+    /// SPEC-018 REQ-CLD-04: `brctl` refuses anything outside iCloud.
+    func testOnlyICloudDriveDownloadsCanBeEvicted() {
+        func folder(_ provider: String) -> CloudFolderReport {
+            CloudFolderReport(
+                provider: provider, path: "/Users/test/Cloud", localBytes: 0, onlineOnlyBytes: 0, fileCount: 0,
+                reclaimableBytes: 0, subfolders: [], evictableItems: []
+            )
+        }
+
+        XCTAssertTrue(EditionFeatures(isMAS: false).offersEviction(in: folder("iCloud Drive")))
+        XCTAssertFalse(EditionFeatures(isMAS: true).offersEviction(in: folder("iCloud Drive")))
+        for provider in ["Dropbox", "Google Drive", "OneDrive"] {
+            XCTAssertFalse(EditionFeatures(isMAS: false).offersEviction(in: folder(provider)), provider)
+        }
     }
 
     func testAppStoreEditionNamesOnlyTheChosenFolders() {

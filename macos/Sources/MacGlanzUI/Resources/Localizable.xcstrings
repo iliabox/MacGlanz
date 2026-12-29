@@ -13889,42 +13889,42 @@
         }
       }
     },
-    "Read-only analysis. “Evict download” asks the system to remove only that one local copy; the file stays in the cloud." : {
+    "Read-only analysis. For iCloud Drive, “Evict download” asks the system to remove only that one local copy; the file stays in the cloud." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur-Lese-Analyse. „Download entfernen“ bittet das System, nur diese eine lokale Kopie zu entfernen; die Datei bleibt in der Cloud."
+            "value" : "Nur-Lese-Analyse. Bei iCloud Drive bittet „Download entfernen“ das System, nur diese eine lokale Kopie zu entfernen; die Datei bleibt in der Cloud."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Análisis de solo lectura. «Eliminar descarga» pide al sistema que elimine solo esa copia local; el archivo permanece en la nube."
+            "value" : "Análisis de solo lectura. En iCloud Drive, «Eliminar descarga» pide al sistema que elimine solo esa copia local; el archivo permanece en la nube."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyse en lecture seule. « Supprimer le téléchargement » demande au système de supprimer uniquement cette copie locale ; le fichier reste dans le cloud."
+            "value" : "Analyse en lecture seule. Pour iCloud Drive, « Supprimer le téléchargement » demande au système de supprimer uniquement cette copie locale ; le fichier reste dans le cloud."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analisi di sola lettura. «Rimuovi download» chiede al sistema di rimuovere solo quella copia locale; il file resta nel cloud."
+            "value" : "Analisi di sola lettura. Per iCloud Drive, «Rimuovi download» chiede al sistema di rimuovere solo quella copia locale; il file resta nel cloud."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Análise só de leitura. «Remover descarga» pede ao sistema para remover apenas essa cópia local; o ficheiro fica na nuvem."
+            "value" : "Análise só de leitura. No iCloud Drive, «Remover descarga» pede ao sistema para remover apenas essa cópia local; o ficheiro fica na nuvem."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Аналіз лише для читання. «Прибрати завантаження» просить систему видалити лише цю одну локальну копію; файл залишається в хмарі."
+            "value" : "Аналіз лише для читання. Для iCloud Drive «Прибрати завантаження» просить систему видалити лише цю одну локальну копію; файл залишається в хмарі."
           }
         }
       }
