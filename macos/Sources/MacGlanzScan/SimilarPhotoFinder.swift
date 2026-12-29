@@ -56,7 +56,8 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
         var warnings: [String] = []
         var seen: Set<String> = []
         for root in effectiveRoots {
-            walk(root, depth: 0, seen: &seen) { url, size in
+            walk(root, depth: 0, seen: &seen) { url, attributes in
+                let size = attributes.size
                 let path = PathMath.path(of: url)
                 guard size >= minSize else { return }
                 if flags.isOnlineOnly(url) {
@@ -76,7 +77,7 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
                 photos.append(SimilarPhoto(
                     path: path, size: size, width: buffer.width, height: buffer.height,
                     hash: String(hash, radix: 16), iCloudPlaceholder: false,
-                    livePhotoCompanion: livePhotoCompanion(of: url)
+                    livePhotoCompanion: livePhotoCompanion(of: url), freeableSize: attributes.freeable
                 ))
             }
         }
@@ -111,7 +112,7 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
 
     /// Depth-first walk; symlinks never followed, protected/ignored paths and tiny files skipped.
     /// Packages are never opened: a photo moved out of a Photos library would damage the library.
-    private func walk(_ directory: URL, depth: Int, seen: inout Set<String>, visit: (URL, Int64) -> Void) {
+    private func walk(_ directory: URL, depth: Int, seen: inout Set<String>, visit: (URL, FileAttributes) -> Void) {
         guard depth <= Self.maxDepth, !Task.isCancelled, !LargeOldFilesScanner.isPackage(directory) else { return }
         // Read-only walk: protected-as-a-whole folders (~/Pictures…) may be entered; the Cleaner
         // still refuses to move anything protected. Only protected trees (Keychains, Mail…) are skipped.
@@ -129,7 +130,7 @@ public final class SimilarPhotoFinder: SimilarPhotoFinding {
                 seen.insert(path)
                 let ext = entry.pathExtension.lowercased()
                 if Self.imageExtensions.contains(ext), attributes.size >= 1 {
-                    visit(entry, attributes.size)
+                    visit(entry, attributes)
                 } else if ext == Self.livePhotoCompanionExtension {
                     continue // companions are reported with their image, never scanned alone
                 }

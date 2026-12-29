@@ -105,7 +105,9 @@ public final class SimilarPhotosModel: ItemListingFeature {
         var skipped = Set(photos.filter { !isSimilarPhotoMarked($0) }.compactMap(\.livePhotoCompanion))
         var items: [ScanItem] = []
         for photo in photos where isSimilarPhotoMarked(photo) {
-            items.append(ScanItem(path: URL(filePath: photo.path), size: photo.size, category: .duplicates))
+            items.append(ScanItem(
+                path: URL(filePath: photo.path), size: photo.freeableSize, category: .duplicates, diskSize: photo.size
+            ))
             if let companion = photo.livePhotoCompanion, skipped.insert(companion).inserted {
                 items.append(ScanItem(path: URL(filePath: companion), size: 0, category: .duplicates))
             }

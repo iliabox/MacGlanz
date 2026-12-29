@@ -189,6 +189,7 @@ private struct SimilarPhotoRow: View {
                 Text("\(photo.width)×\(photo.height) · \(photo.size.byteString)\(live)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                SharedSpaceNote(size: photo.size, freeable: photo.freeableSize)
             }
             if similarPhotos.isSimilarPhotoKept(photo) {
                 Spacer(minLength: 8)
