@@ -24,8 +24,9 @@ public struct AppIndex: AppIndexing {
     }
 
     public func allApps() -> [AppInfo] {
-        roots.flatMap { bundles(in: $0, depth: 0) }
-            .map(app(at:))
+        let found = roots.flatMap { bundles(in: $0, depth: 0) }
+        let workers = ParallelWalk()
+        return workers.run { workers.map(found, atDepth: 0) { app(at: $0) } }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
