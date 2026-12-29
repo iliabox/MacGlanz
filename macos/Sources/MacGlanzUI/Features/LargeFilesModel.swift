@@ -40,7 +40,8 @@ public final class LargeFilesModel: ItemListingFeature {
 
     public var selectedFiles: [LargeFile] { files.filter { fileSelection.contains($0.id) } }
 
-    public var selectedFilesSize: Int64 { selectedFiles.reduce(0) { $0 + $1.size } }
+    /// What moving the selection is sure to free.
+    public var selectedFilesSize: Int64 { selectedFiles.reduce(0) { $0 + $1.freeable } }
 
     public var totalFilesSize: Int64 { files.reduce(0) { $0 + $1.size } }
 

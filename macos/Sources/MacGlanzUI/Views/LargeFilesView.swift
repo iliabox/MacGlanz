@@ -85,6 +85,7 @@ struct LargeFilesView: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
+                        SharedSpaceNote(size: file.size, freeable: file.freeable)
                     }
                 }
                 .help("\(file.location)/\(file.name)")

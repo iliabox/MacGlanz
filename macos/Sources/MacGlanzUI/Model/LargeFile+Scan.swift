@@ -20,8 +20,9 @@ extension LargeFile {
             kind: type?.localizedDescription ?? loc("Document"),
             symbol: Self.symbol(for: type),
             modifiedAt: item.modifiedAt ?? item.discoveredAt,
-            size: item.size,
-            isOld: item.modifiedAt.map { $0 < oldBefore } ?? false
+            size: item.sizeOnDisk,
+            isOld: item.modifiedAt.map { $0 < oldBefore } ?? false,
+            freeable: item.size
         )
     }
 

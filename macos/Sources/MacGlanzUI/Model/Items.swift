@@ -84,13 +84,17 @@ public struct LargeFile: Identifiable, Hashable, Sendable {
     public let kind: String
     public let symbol: String
     public let modifiedAt: Date
+    /// What the file takes on disk.
     public let size: Int64
+    /// What removing it is sure to free.
+    public let freeable: Int64
     public let isOld: Bool
 
     public init(
         id: String, name: String, location: String, kind: String, symbol: String,
-        modifiedAt: Date, size: Int64, isOld: Bool
+        modifiedAt: Date, size: Int64, isOld: Bool, freeable: Int64? = nil
     ) {
+        self.freeable = freeable ?? size
         self.id = id
         self.name = name
         self.location = location
