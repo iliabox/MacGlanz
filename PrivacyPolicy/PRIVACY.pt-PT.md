@@ -46,7 +46,7 @@ O acesso total ao disco é opcional. Permite à app ler caches e registos, e pod
 
 Os ficheiros movidos para o Lixo ficam lá até ser esvaziado. Os relatórios exportados ficam onde os guardou. As ligações para esta política, para o GitHub e, apenas na transferência direta, para o Buy Me a Coffee abrem no seu navegador quando clica; esses sites têm as suas próprias políticas de privacidade.
 
-Perguntas: glanz@aistra.dev — [GitHub](https://github.com/iliabox/MacGlanz).
+Perguntas: support@macglanz.com — [GitHub](https://github.com/iliabox/MacGlanz).
 
 ---
 

@@ -46,7 +46,7 @@ L’accès complet au disque est facultatif. Il permet à l’app de lire les ca
 
 Les fichiers placés dans la Corbeille y restent jusqu’à ce qu’elle soit vidée. Les rapports exportés restent là où vous les avez enregistrés. Les liens vers cette politique, vers GitHub et, dans le téléchargement direct uniquement, vers Buy Me a Coffee s’ouvrent dans votre navigateur quand vous cliquez ; ces sites ont leurs propres politiques de confidentialité.
 
-Questions : glanz@aistra.dev — [GitHub](https://github.com/iliabox/MacGlanz).
+Questions : support@macglanz.com — [GitHub](https://github.com/iliabox/MacGlanz).
 
 ---
 

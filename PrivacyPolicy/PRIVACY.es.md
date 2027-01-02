@@ -46,7 +46,7 @@ El acceso total al disco es opcional. Permite a la app leer cachés y registros,
 
 Los archivos que mueves a la Papelera siguen allí hasta que se vacía. Los informes exportados quedan donde los guardaste. Los enlaces a esta política, a GitHub y, solo en la descarga directa, a Buy Me a Coffee se abren en tu navegador cuando haces clic; esos sitios tienen sus propias políticas de privacidad.
 
-Preguntas: glanz@aistra.dev — [GitHub](https://github.com/iliabox/MacGlanz).
+Preguntas: support@macglanz.com — [GitHub](https://github.com/iliabox/MacGlanz).
 
 ---
 

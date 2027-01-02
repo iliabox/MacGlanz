@@ -46,7 +46,7 @@ Der Festplattenvollzugriff ist optional. Damit liest die App Caches und Protokol
 
 Dateien im Papierkorb bleiben dort, bis er geleert wird. Exportierte Berichte bleiben dort, wo du sie gesichert hast. Links zu dieser Erklärung, zu GitHub und, nur im Direktdownload, zu Buy Me a Coffee öffnet dein Browser, wenn du sie anklickst; diese Websites haben eigene Datenschutzerklärungen.
 
-Fragen: glanz@aistra.dev — [GitHub](https://github.com/iliabox/MacGlanz).
+Fragen: support@macglanz.com — [GitHub](https://github.com/iliabox/MacGlanz).
 
 ---
 

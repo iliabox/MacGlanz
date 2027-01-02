@@ -2,7 +2,7 @@
 
 Questions, problems and suggestions for both editions, the direct download and the Mac App Store one.
 
-- Email: glanz@aistra.dev
+- Email: support@macglanz.com
 - Bugs and ideas: [open an issue](https://github.com/iliabox/MacGlanz/issues) (issues are public, so leave out file names and paths you would not share)
 - Security problems: report them privately, as [SECURITY.md](SECURITY.md) describes
 

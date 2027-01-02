@@ -46,7 +46,7 @@ L’accesso completo al disco è facoltativo. Permette all’app di leggere cach
 
 I file spostati nel Cestino restano lì finché non viene svuotato. I rapporti esportati restano dove li hai salvati. I link a questa informativa, a GitHub e, solo nel download diretto, a Buy Me a Coffee si aprono nel browser quando fai clic; quei siti hanno le proprie informative.
 
-Domande: glanz@aistra.dev — [GitHub](https://github.com/iliabox/MacGlanz).
+Domande: support@macglanz.com — [GitHub](https://github.com/iliabox/MacGlanz).
 
 ---
 

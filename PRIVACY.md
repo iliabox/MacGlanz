@@ -12,7 +12,7 @@ MacGlanz collects nothing: **no analytics SDK, no telemetry, no accounts** — a
 | Português (Portugal) | [PRIVACY.pt-PT.md](PrivacyPolicy/PRIVACY.pt-PT.md) |
 | Українська | [PRIVACY.uk.md](PrivacyPolicy/PRIVACY.uk.md) |
 
-Questions: glanz@aistra.dev — see [the repository](https://github.com/iliabox/MacGlanz).
+Questions: support@macglanz.com — see [the repository](https://github.com/iliabox/MacGlanz).
 
 ---
 

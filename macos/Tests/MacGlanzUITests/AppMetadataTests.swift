@@ -18,7 +18,7 @@ final class AppMetadataTests: XCTestCase {
         XCTAssertEqual(metadata.name, "MacGlanz")
         XCTAssertEqual(metadata.version, AppConstants.version)
         XCTAssertNil(metadata.build)
-        XCTAssertEqual(metadata.copyrightLine, "Copyright © 2026 Ilia Bulychov glanz@aistra.dev")
+        XCTAssertEqual(metadata.copyrightLine, "Copyright © 2026 Ilia Bulychov support@macglanz.com")
         XCTAssertEqual(metadata.repositoryURL, URL(string: "https://github.com/iliabox/MacGlanz")!)
         XCTAssertEqual(metadata.supportURL, AppMetadata.defaultSupportURL)
         XCTAssertEqual(metadata.licenseLine, "GPL-3.0-only")

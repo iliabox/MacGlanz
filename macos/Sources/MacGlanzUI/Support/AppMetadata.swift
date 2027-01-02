@@ -46,7 +46,7 @@ public struct AppMetadata: Equatable, Sendable {
         let version = plist?.shortVersionString ?? plist?.build ?? AppConstants.version
         return AppMetadata(
             name: name, version: version, build: plist?.build,
-            copyrightLine: "Copyright © 2026 Ilia Bulychov glanz@aistra.dev",
+            copyrightLine: "Copyright © 2026 Ilia Bulychov support@macglanz.com",
             supportURL: isMAS ? nil : defaultSupportURL,
             licenseLine: isMAS ? nil : defaultLicenseLine
         )

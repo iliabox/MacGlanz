@@ -46,7 +46,7 @@ Full Disk Access is optional. It lets the app read caches and logs, and you can 
 
 Files you move to the Trash stay there until the Trash is emptied. Reports you export stay where you saved them. Links to this policy, to GitHub and, in the direct download only, to Buy Me a Coffee open in your browser when you click them; those sites have their own privacy policies.
 
-Questions: glanz@aistra.dev — [GitHub](https://github.com/iliabox/MacGlanz).
+Questions: support@macglanz.com — [GitHub](https://github.com/iliabox/MacGlanz).
 
 ---
 

@@ -155,7 +155,7 @@ final class ScreenAppearanceTests: XCTestCase {
 
     private static let metadata = AppMetadata(
         name: "MacGlanz", version: "1.2.3", build: nil,
-        copyrightLine: "Copyright © 2026 Ilia Bulychov glanz@aistra.dev",
+        copyrightLine: "Copyright © 2026 Ilia Bulychov support@macglanz.com",
         supportURL: AppMetadata.defaultSupportURL
     )
 
@@ -163,7 +163,7 @@ final class ScreenAppearanceTests: XCTestCase {
                                  licenseLine: String? = AppMetadata.defaultLicenseLine) -> AppMetadata {
         AppMetadata(
             name: "MacGlanz", version: "1.2.3", build: nil,
-            copyrightLine: "Copyright © 2026 Ilia Bulychov glanz@aistra.dev",
+            copyrightLine: "Copyright © 2026 Ilia Bulychov support@macglanz.com",
             supportURL: supportURL,
             licenseLine: licenseLine
         )

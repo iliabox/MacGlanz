@@ -152,7 +152,7 @@ MacGlanz is a non-commercial project maintained in spare time. Issues are read, 
 
 ## Support
 
-Write to glanz@aistra.dev or see [SUPPORT.md](SUPPORT.md).
+Write to support@macglanz.com or see [SUPPORT.md](SUPPORT.md).
 
 ## License, privacy, trademarks
 

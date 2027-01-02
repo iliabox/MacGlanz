@@ -31,4 +31,4 @@ under the MacGlanz name, ask first.
 
 ## Questions
 
-glanz@aistra.dev
+support@macglanz.com
